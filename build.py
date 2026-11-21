@@ -1,0 +1,21 @@
+#!/usr/bin/env python3
+"""Assemble le fichier unique index.html à partir de src/.
+
+  src/app.html          : page, styles et moteur existant (synthèse vocale, jeux, zoom, PWA)
+  src/style.css         : styles de la nouvelle navigation
+  src/data/*.js         : LA structure de données PROGRAMME (00-structure.js), puis le contenu
+                          de chaque matière (un fichier par matière, ordre alphabétique)
+  src/app.js            : accueil, page matière, fiche de cours, test, bilan
+
+Usage : python3 build.py   ->   écrit index.html (autonome, sans dépendance externe)
+"""
+import pathlib
+root = pathlib.Path(__file__).parent
+src = root / "src"
+page = (src / "app.html").read_text(encoding="utf-8")
+data = "\n".join(f.read_text(encoding="utf-8") for f in sorted((src / "data").glob("*.js")))
+page = page.replace("/*@@CSS@@*/", (src / "style.css").read_text(encoding="utf-8"))
+page = page.replace("/*@@DATA@@*/", data)
+page = page.replace("/*@@APP@@*/", (src / "app.js").read_text(encoding="utf-8"))
+(root / "index.html").write_text(page, encoding="utf-8")
+print("index.html :", len(page.encode("utf-8")) // 1024, "Ko")
