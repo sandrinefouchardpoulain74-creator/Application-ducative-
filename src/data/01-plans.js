@@ -22,6 +22,44 @@
     prevoir("maths", "cm1", ["Les grands nombres", "Fractions et nombres décimaux", "Calculer", "Problèmes et proportionnalité", "Grandeurs et mesures", "Espace et géométrie", "Données et probabilités"]);
     prevoir("maths", "cm2", ["Les grands nombres", "Fractions et nombres décimaux", "Calculer", "Problèmes et proportionnalité", "Grandeurs et mesures", "Espace et géométrie", "Données et probabilités"]);
 
+    // ---------- Lot 2 : sources ----------
+    set("sciences", "programme", "Programmes de sciences et technologie des cycles 2 et 3, arrêté du 5 juin 2026, BO n° 24 du 11 juin 2026 (CP et CM1 à la rentrée 2026 ; CE1, CE2, CM2 et 6e à la rentrée 2027). Il remplace la partie « Questionner le monde du vivant, de la matière et des objets » du cycle 2 et l'ancien programme de sciences et technologie du cycle 3. Domaines : la matière, les mesures, l'électricité (cycle 2) ou la matière, les mouvements et les signaux (cycle 3) ; les êtres vivants dans leur environnement ; le corps humain et la santé ; les objets techniques au cœur de la société.");
+    set("histoire", "programme", "Cycles 2 et 3 : programmes d'histoire-géographie, BO n° 22 du 28 mai 2026 (CP et CM1 à la rentrée 2026 ; CE1, CE2, CM2 et 6e à la rentrée 2027 ; en 2026-2027, les classes de CE1, CE2, CM2 et 6e suivent encore les anciens programmes, dont les exercices restent disponibles). 5e, 4e, 3e : programme du cycle 4 de 2015 modifié en 2020. Lycée : programmes de 2019 (BO spécial n° 1 du 22 janvier 2019).");
+    set("geographie", "programme", "Cycles 2 et 3 : programmes d'histoire-géographie, BO n° 22 du 28 mai 2026 (CP et CM1 à la rentrée 2026 ; CE1, CE2, CM2 et 6e à la rentrée 2027). 5e, 4e, 3e : programme du cycle 4 de 2015 modifié en 2020. Lycée : programmes de 2019 (BO spécial n° 1 du 22 janvier 2019).");
+    set("emc", "programme", "Programme d'enseignement moral et civique du CP à la terminale, arrêté du 29 mai 2024, BO n° 24 du 13 juin 2024 (mise en œuvre progressive, tous les niveaux à la rentrée 2026). Chaque classe a un thème annuel : CP « Se reconnaître comme individu et élève », CE1 « Respecter les autres », CE2 « Apprendre ensemble et vivre ensemble », CM1 « Faire société », CM2 « Vivre en République », 6e « Apprendre à vivre dans une société démocratique ».");
+
+    // ---------- Sciences et technologie (cycles 2 et 3, 2026) ----------
+    prevoir("sciences", "cp", ["Masse, volumes et température", "Les états de l'eau", "Le vivant et son environnement", "Alimentation, croissance et mouvement", "Santé et hygiène de vie", "Les objets techniques"]);
+    prevoir("sciences", "ce1", ["Masse, volumes et états de la matière", "L'électricité", "Nutrition des êtres vivants", "Sens et perception chez les animaux", "Le corps humain et la santé", "Les objets techniques"]);
+    prevoir("sciences", "ce2", ["Masse, volumes et mesure du temps", "États physiques de la matière", "Unité, diversité et développement du vivant", "Locomotion chez les animaux", "Le corps humain et la santé", "Les objets techniques"]);
+    prevoir("sciences", "cm1", ["États et constitution de la matière", "Mouvements et signaux", "Unité et diversité du vivant", "Reproduction, croissance et écosystèmes", "La Terre, une planète active", "Le cerveau, la puberté et la reproduction", "Les objets techniques et la programmation"]);
+    prevoir("sciences", "cm2", ["États et constitution de la matière", "Mouvements et signaux", "Le vivant et les écosystèmes", "La Terre, une planète active", "Alimentation humaine, puberté et reproduction", "Concevoir et programmer un objet technique"]);
+    prevoir("sciences", "6e", ["États et constitution de la matière", "Mouvements et signaux", "Unité et diversité du vivant", "Reproduction, croissance et écosystèmes", "Alimentation humaine, puberté et reproduction", "Les objets techniques"]);
+
+    // ---------- Histoire (cycles 2 et 3, 2026) ----------
+    prevoir("histoire", "cp", ["Les manifestations naturelles du temps", "Les représentations humaines du temps", "Situer des évènements dans le temps"]);
+    prevoir("histoire", "ce1", ["Du passé proche au passé lointain", "Les grandes périodes de l'histoire", "Les traces du passé"]);
+    prevoir("histoire", "ce2", ["Paléolithique et Néolithique", "Vivre à Rome et en Gaule romaine", "La construction du royaume de France"]);
+    prevoir("histoire", "cm1", ["La vie quotidienne au Moyen Âge", "La monarchie en France (XVIe-XVIIe siècles)", "Explorations et conquêtes européennes", "1789, une année révolutionnaire"]);
+    prevoir("histoire", "cm2", ["De la République à l'Empire (1792-1815)", "Vers une France républicaine (1848-1914)", "L'âge industriel en France", "La France dans la Première Guerre mondiale", "La France pendant la Seconde Guerre mondiale", "La France depuis 1945"]);
+    prevoir("histoire", "6e", ["Du Paléolithique au Néolithique", "Proche-Orient et Égypte pharaonique", "Le monde grec", "Les mondes celtes"]);
+
+    // ---------- Géographie (cycles 2 et 3, 2026) ----------
+    prevoir("geographie", "cp", ["Autour de l'école", "Des représentations du monde"]);
+    prevoir("geographie", "ce1", ["La Terre est peuplée", "Les lieux où vivent les êtres humains"]);
+    prevoir("geographie", "ce2", ["La population en France", "Se loger en France", "Travailler en France"]);
+    prevoir("geographie", "cm1", ["Se nourrir", "Les inégalités dans le monde", "Se déplacer", "Communiquer dans le monde avec Internet"]);
+    prevoir("geographie", "cm2", ["L'organisation du territoire français", "Les usages de l'eau douce en France", "L'Union européenne"]);
+    prevoir("geographie", "6e", ["Se repérer à la surface de la Terre", "Le peuplement de la Terre", "Habiter une métropole", "Habiter un espace aux contraintes naturelles", "Habiter un espace exposé aux risques"]);
+
+    // ---------- EMC (programme 2024) ----------
+    prevoir("emc", "cp", ["Connaissance et maîtrise de soi", "Les règles collectives et l'autonomie", "Règles d'hygiène et intimité", "Être élève à l'école de la République"]);
+    prevoir("emc", "ce1", ["Altérité et sociabilité", "Règles collectives et prise d'initiative", "Principes et symboles de la République"]);
+    prevoir("emc", "ce2", ["L'engagement pour le bien commun", "La République et son fonctionnement"]);
+    prevoir("emc", "cm1", ["Civisme et citoyenneté", "L'égalité dans la dignité", "Comment faire société"]);
+    prevoir("emc", "cm2", ["Citoyenneté et nationalité", "Libertés et droits fondamentaux", "Respecter les droits de tous", "À l'école laïque"]);
+    prevoir("emc", "6e", ["Représenter les autres et servir l'intérêt général", "La laïcité à l'École", "Le droit à la vie privée"]);
+
     // ---------- Philosophie (Terminale) : les 17 notions du programme de 2019, dans l'ordre du programme ----------
     prevoir("philosophie", "tle", ["L'art", "Le bonheur", "La conscience", "Le devoir", "L'État", "L'inconscient", "La justice", "Le langage", "La liberté",
       "La nature", "La raison", "La religion", "La science", "La technique", "Le temps", "Le travail", "La vérité"]);

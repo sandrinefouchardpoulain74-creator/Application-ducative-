@@ -51,13 +51,13 @@
   matiere({ id: "francais", nom: "Français", emoji: "📖", couleur: "#ffd9cc", niveaux: de("cp", "1re"), resume: "Lecture, écriture, grammaire, orthographe, littérature",
     programme: "Cycles 2 et 3 : programmes 2024-2025. Lycée : épreuve anticipée en 1re." });
   matiere({ id: "maths", nom: "Mathématiques", emoji: "🔢", couleur: "#cfe8ff", niveaux: de("cp", "tle"), resume: "Nombres, calcul, géométrie, grandeurs, données" });
-  matiere({ id: "qlm", nom: "Questionner le monde", emoji: "🔎", couleur: "#c9f0d2", niveaux: de("cp", "ce2"), resume: "Le vivant, la matière, les objets, l'espace et le temps" });
-  matiere({ id: "histoire", nom: "Histoire", emoji: "🏛️", couleur: "#f8d9a8", niveaux: de("cm1", "tle"), resume: "De la Préhistoire au monde d'aujourd'hui",
-    programme: "CM2 et 6e (année 2026-2027) : programme du cycle 3 de 2015 modifié en 2020. 5e, 4e, 3e : programme du cycle 4 de 2015 modifié en 2020. Lycée, enseignement commun : programmes de 2019 (BO spécial n° 1 du 22 janvier 2019).",
-    notes: { cm1: "Un nouveau programme d'histoire-géographie du cycle 3 (BO n° 22 du 28 mai 2026) s'applique en CM1 à la rentrée 2026. Ses chapitres seront ajoutés une fois les intitulés exacts vérifiés." } });
-  matiere({ id: "geographie", nom: "Géographie", emoji: "🗺️", couleur: "#c6f1ee", niveaux: de("cm1", "tle"), resume: "Habiter, se déplacer, territoires et mondialisation" });
+  matiere({ id: "qlm", nom: "Questionner le monde", emoji: "🔎", couleur: "#c9f0d2", niveaux: de("cp", "ce2"), resume: "Anciens exercices : le vivant, la matière, l'espace et le temps",
+    programme: "Enseignement du programme de 2015-2020, remplacé par les programmes de 2026 : sciences et technologie du cycle 2 (BO n° 24 du 11 juin 2026) et histoire-géographie du cycle 2 (BO n° 22 du 28 mai 2026). Les nouveaux chapitres sont dans les matières Sciences et technologie, Histoire et Géographie ; les anciens exercices restent disponibles ici." });
+  matiere({ id: "histoire", nom: "Histoire", emoji: "🏛️", couleur: "#f8d9a8", niveaux: de("cp", "tle"), resume: "Se repérer dans le temps, de la Préhistoire au monde d'aujourd'hui",
+    programme: "" });
+  matiere({ id: "geographie", nom: "Géographie", emoji: "🗺️", couleur: "#c6f1ee", niveaux: de("cp", "tle"), resume: "Se repérer dans l'espace, habiter, territoires et mondialisation" });
   matiere({ id: "emc", nom: "EMC", emoji: "🤝", couleur: "#ffe9a8", niveaux: de("cp", "tle"), resume: "Enseignement moral et civique : valeurs, droits, citoyenneté" });
-  matiere({ id: "sciences", nom: "Sciences et technologie", emoji: "🔬", couleur: "#d4f0c0", niveaux: de("cm1", "6e"), resume: "Matière, vivant, énergie, objets techniques (cycle 3)" });
+  matiere({ id: "sciences", nom: "Sciences et technologie", emoji: "🔬", couleur: "#d4f0c0", niveaux: de("cp", "6e"), resume: "Matière, vivant, corps humain, objets techniques" });
   matiere({ id: "svt", nom: "SVT", emoji: "🌱", couleur: "#c9f0d2", niveaux: de("5e", "tle"), resume: "Sciences de la vie et de la Terre" });
   matiere({ id: "pc", nom: "Physique-chimie", emoji: "⚗️", couleur: "#e3d4ff", niveaux: de("5e", "tle"), resume: "Matière, mouvement, énergie, signaux" });
   matiere({ id: "techno", nom: "Technologie", emoji: "⚙️", couleur: "#dfe3ea", niveaux: de("5e", "3e"), resume: "Objets techniques, matériaux, programmation" });
