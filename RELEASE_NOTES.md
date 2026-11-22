@@ -1,21 +1,22 @@
-# Application éducative 1.6 — Lot 2 : sciences, histoire, géographie et EMC du CP à la 6e
+# Application éducative 1.7 — Lot 3 : anglais du CP à la Terminale
 
 ## Fait
-- **98 nouveaux chapitres**, chacun avec une fiche (L'essentiel, notions clés, vocabulaire, exemple, À retenir) et un test de 15 questions (5 faciles, 6 moyennes, 4 difficiles), 15 notions et 15 bonnes réponses différentes :
-  - Sciences et technologie : CP 6, CE1 6, CE2 6, CM1 7, CM2 6, 6e 6 (37 chapitres).
-  - Histoire : CP 3, CE1 3, CE2 3, CM1 4, CM2 6, 6e 4 (23 chapitres).
-  - Géographie : CP 2, CE1 2, CE2 3, CM1 4, CM2 3, 6e 5 (19 chapitres).
-  - EMC : CP 4, CE1 3, CE2 2, CM1 3, CM2 4, 6e 3 (19 chapitres).
-- **Programmes les plus récents**, vérifiés sur les textes officiels : sciences et technologie des cycles 2 et 3 (arrêté du 5 juin 2026, BO n° 24 du 11 juin 2026) ; histoire-géographie des cycles 2 et 3 (BO n° 22 du 28 mai 2026) ; EMC (arrêté du 29 mai 2024, BO n° 24 du 13 juin 2024). Les sources et le calendrier d'application (CP et CM1 en 2026, CE1, CE2, CM2 et 6e en 2027) sont notés dans le champ « programme » de chaque matière.
-- **Nouvelle organisation** : ces programmes remplacent « Questionner le monde ». Sciences et technologie, Histoire et Géographie commencent désormais dès le CP. « Questionner le monde » garde ses anciens exercices, toujours accessibles ; aucune clé de sauvegarde n'a changé.
-- **Doublons** : 87 doublons ou questions trop proches repérés par le contrôle automatique pendant l'écriture, tous remplacés par une question sur une autre notion ; les rappels et les questions qui laissaient deviner une autre réponse ont aussi été réécrits. Contrôle final : 0 erreur sur 169 chapitres (2 535 questions) ; les avertissements restants ont été relus un par un.
-- **APK** 1.6 (versionCode 7), signé avec la même clé (v1 + v2), aligné sur 4 octets, `resources.arsc` et PNG stockés sans compression.
+- **68 nouveaux chapitres d'anglais**, chacun avec une fiche (L'essentiel, notions clés, vocabulaire, exemple, À retenir) et un test de 15 questions (5 faciles, 6 moyennes, 4 difficiles), 15 notions et 15 bonnes réponses différentes :
+  - École : CP 5, CE1 5, CE2 5, CM1 6, CM2 6 (organisés par activités langagières : communiquer, vocabulaire, lire, écrire, culture).
+  - Collège : 6e 5, 5e 6, 4e 6, 3e 6 (un chapitre par axe culturel ; l'axe 6 porte sur le Royaume-Uni en 5e, l'Irlande en 4e, les États-Unis en 3e).
+  - Lycée : 2nde 6, 1re 6, Terminale 6 (un chapitre par axe ; axe 6 : Commonwealth, aires anglophones américaines, Royaume-Uni et ses nations).
+- **Programmes les plus récents**, vérifiés sur les textes officiels : langues vivantes du CP au CM2 (arrêté du 26 février 2026, BO n° 12 du 19 mars 2026) ; collège et lycée (BO n° 22 du 29 mai 2025). La grammaire suit les repères de chaque classe (présent simple et can en 6e, prétérit et futur en 5e, present perfect et conditionnel en 4e, passif et past perfect en 3e, puis B1 à B2 au lycée). Sources et calendrier d'application notés dans le champ « programme » de la matière.
+- **Doublons** : pendant l'écriture, 13 doublons ou questions trop proches et 86 questions dont la réponse se devinait dans une autre question ou un rappel ont été repérés et réécrits. Contrôle final : 0 erreur sur 237 chapitres (3 555 questions) ; les avertissements restants ont été relus un par un (notions différentes).
+- **Contrôle automatique** affiné : deux questions de vocabulaire sur des mots cités différents ne sont plus comptées comme « trop proches ».
+- Rien de cassé : fiches, tests, entraînements, Jeu des lettres, voix et clés de sauvegarde inchangés (tests de navigation et de réinitialisation repassés).
+- **APK** 1.7 (versionCode 8), signé avec la même clé (v1 + v2), aligné sur 4 octets, `resources.arsc` et PNG stockés sans compression.
 
 ## SUIVI
 - Français, mathématiques : CP → CM2 complets.
 - Sciences et technologie, histoire, géographie, EMC : CP → 6e complets.
+- Anglais : CP → Terminale complet (68 chapitres).
 - Philosophie (Terminale) : 9/17.
 - Autres matières et classes : à venir.
 
 ## Reste
-- Lot 3 : chapitres d'anglais du CP à la Terminale, puis les lots 4 à 10.
+- Lot 4 : collège 5e → 3e (français, maths, histoire, géographie, SVT, physique-chimie, technologie, EMC), puis les lots 5 à 10.
