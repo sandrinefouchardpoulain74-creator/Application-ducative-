@@ -116,6 +116,16 @@
     const n = md.chrono ? 80 : md.n || s.n;
     REVIEW = review ? review.ids : null;
     let qs; try { qs = fromQs || md.gen({ n: n, f: f, classe: maClasse(), review: !!review }); } finally { REVIEW = null; }
+    // Jamais deux questions sur la même notion dans une série (même élément, ou même question et même réponse)
+    if (!fromQs) {
+      const vu = new Set(), cle = q => q.id || norm(plain(q.prompt)) + "|" + norm(plain(q.answer));
+      const garder = q => { const k = cle(q); if (vu.has(k)) return false; vu.add(k); return true; };
+      qs = qs.filter(garder);
+      for (let essai = 0; essai < 6 && qs.length < n && !md.n; essai++) {
+        REVIEW = review ? review.ids : null;
+        try { md.gen({ n: n - qs.length, f: f, classe: maClasse(), review: !!review }).forEach(q => { if (qs.length < n && garder(q)) qs.push(q); }); } finally { REVIEW = null; }
+      }
+    }
     if (!qs.length) { cpBody.innerHTML = '<p class="lvl-empty">Aucune question pour cette sélection : choisis d\'autres filtres.</p>'; return; }
     setLast({ kind: "train", mid: mid, mode: md.id, label: md.nom, sub: "Entraînement · " + MAT(mid).nom });
     show("cp");

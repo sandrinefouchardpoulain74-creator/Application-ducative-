@@ -31,12 +31,20 @@
   };
   const NIV_IDS = PROGRAMME.niveaux.map(n => n.id);
   const de = (a, b) => NIV_IDS.slice(NIV_IDS.indexOf(a), NIV_IDS.indexOf(b) + 1);
-  const matiere = m => PROGRAMME.matieres.push(Object.assign({ section: "matieres", notes: {}, chapitres: {}, programme: "" }, m));
+  const matiere = m => PROGRAMME.matieres.push(Object.assign({ section: "matieres", notes: {}, chapitres: {}, plan: {}, programme: "" }, m));
   const langue = m => matiere(Object.assign({ section: "langues" }, m));
   function ajouterChapitres(id, niveau, liste) {
     const m = PROGRAMME.matieres.find(x => x.id === id);
     if (!m) throw new Error("Matière inconnue : " + id);
     m.chapitres[niveau] = (m.chapitres[niveau] || []).concat(liste);
+  }
+  // Chapitres au programme d'une classe (titres, dans l'ordre du programme) : ceux qui ne sont pas encore écrits
+  // s'affichent « en préparation » et comptent dans le suivi (X chapitres prêts sur Y).
+  // prevoir("francais", "cp", ["Titre 1", "Titre 2", …]) ; un chapitre écrit plus tard avec le même titre prend sa place.
+  function prevoir(id, niveau, titres, theme) {
+    const m = PROGRAMME.matieres.find(x => x.id === id);
+    if (!m) throw new Error("Matière inconnue : " + id);
+    m.plan[niveau] = titres.map(t => typeof t === "string" ? { titre: t, theme: theme } : t);
   }
 
   // ---------- Matières ----------

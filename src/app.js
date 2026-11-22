@@ -49,22 +49,30 @@
     : '<span class="' + cls + '" aria-hidden="true">' + m.emoji + '</span>';
   const titleIcon = m => m.natif ? "" : m.emoji + " ";
   // Contenu prêt d'une matière (à un niveau donné, ou sur tous ses niveaux) : tests, exercices interactifs, entraînement
+  // Avancement d'une matière (pour une classe, ou toutes ses classes) : chapitres prêts (fiche + test) sur chapitres au programme
   function readiness(m, niv) {
     const levels = niv ? (m.niveaux.includes(niv) ? [niv] : []) : m.niveaux;
-    let tests = 0, ex = 0;
-    levels.forEach(n => { (m.chapitres[n] || []).forEach(c => { if (hasTest(c)) tests++; }); ex += legacyFor(m, n).length; });
-    const train = !!TRAIN[m.id];
-    return { tests: tests, ex: ex, train: train, ready: tests + ex > 0 || train };
+    let tests = 0, ex = 0, prevus = 0, planOk = levels.length > 0;
+    levels.forEach(n => {
+      (m.chapitres[n] || []).forEach(c => { if (hasTest(c)) tests++; });
+      ex += legacyFor(m, n).length;
+      if (m.plan[n]) prevus += Math.max(m.plan[n].length, (m.chapitres[n] || []).filter(hasTest).length); else planOk = false;
+    });
+    const train = !!TRAIN[m.id], ready = tests + ex > 0 || train;
+    const statut = !ready ? "Bientôt" : planOk && tests >= prevus ? "Complet" : "En cours";
+    return { tests: tests, ex: ex, train: train, ready: ready, prevus: planOk ? prevus : null, statut: statut };
   }
-  const byReady = (list, niv) => list.map(m => ({ m: m, r: readiness(m, niv) })).sort((a, b) => (b.r.ready - a.r.ready) || (b.r.tests - a.r.tests));
+  const byReady = (list, niv) => list.map(m => ({ m: m, r: readiness(m, niv) })).sort((a, b) => (b.r.ready - a.r.ready) || ((b.r.statut === "Complet") - (a.r.statut === "Complet")) || (b.r.tests - a.r.tests));
+  const chapLabel = r => r.prevus ? r.tests + "/" + r.prevus + " chapitres" : r.tests ? r.tests + " chapitre" + (r.tests > 1 ? "s" : "") : "";
   function homeCard(m, niv, rd) {
-    const r = rd || readiness(m, niv), tags = [];
-    if (r.tests) tags.push(r.tests + " test" + (r.tests > 1 ? "s" : ""));
+    const r = rd || readiness(m, niv), tags = [], cl = chapLabel(r);
+    if (cl) tags.push(cl);
     if (r.train) tags.push("Entraînement");
     if (!r.tests && r.ex) tags.push("Exercices");
+    const st = '<span class="statut s-' + (r.statut === "Complet" ? "ok" : r.statut === "En cours" ? "wip" : "soon") + '">' + r.statut + '</span>';
     return '<button class="subj-card' + (r.ready ? "" : " soon") + '" type="button" data-m="' + m.id + '" style="--c:' + m.couleur + '">' + iconHTML(m, "sc-emoji") +
       '<span class="sc-name">' + m.nom + '</span><span class="sc-range">' + range(m) + '</span>' +
-      '<span class="sc-tags">' + (r.ready ? tags.map(t => '<span class="tagc">' + t + '</span>').join("") : '<span class="tagc soon">Bientôt</span>') + '</span></button>';
+      '<span class="sc-tags">' + st + (r.ready ? tags.map(t => '<span class="tagc">' + t + '</span>').join("") : "") + '</span></button>';
   }
   function openMatiere(m, niv) { mstate = { q: "", niv: niv && m.niveaux.includes(niv) ? niv : "" }; show("cp"); viewMatiere(m); }
   function resumeLast() {
@@ -87,7 +95,8 @@
     const cl = maClasse(), h = new Date().getHours(), last = lsGet(LAST, null), prenom = (profil().prenom || "").trim();
     const hello = (h >= 18 || h < 5 ? "Bonsoir" : "Bonjour") + (prenom ? " " + esc(prenom) : "") + " !";
     const mats = cl ? byReady(PROGRAMME.matieres.filter(m => m.niveaux.includes(cl)), cl) : [];
-    const mine = mats.filter(x => x.m.section === "matieres").concat(mats.filter(x => x.m.section === "langues" && x.r.ready)).slice(0, 8);
+    // Les matières « Bientôt » (aucun contenu) ne sont pas montrées sur l'accueil
+    const mine = mats.filter(x => x.r.ready && x.m.section === "matieres").concat(mats.filter(x => x.m.section === "langues" && x.r.ready)).slice(0, 8);
     $("homeBody").innerHTML =
       '<header class="app-head"><div class="brandbar"><span class="logo" aria-hidden="true">' + LOGO_SVG + '</span><span class="brand-txt"><span class="app-name">Application éducative</span><span class="app-tag">Du CP à la Terminale</span></span></div>' +
       '<h1 class="greet">' + hello + '</h1><p class="greet-sub">' + (cl ? 'Classe de <b>' + NIV(cl).nom + '</b> · <button class="linkish" id="chgClass" type="button">changer</button>' : 'Qu\'est-ce qu\'on apprend aujourd\'hui ?') + '</p></header>' +
@@ -136,10 +145,14 @@
     let html = "", shown = 0;
     m.niveaux.filter(n => !mstate.niv || n === mstate.niv).forEach(n => {
       const chs = (m.chapitres[n] || []).map((c, i) => ({ c: c, i: i })).filter(x => match(x.c.titre, x.c.theme));
-      const old = (m.chapitres[n] || []).some(hasTest) ? [] : legacyFor(m, n).map((x, i) => ({ x: x, i: i })).filter(o => match(o.x.ch.name));
+      // Les anciens exercices interactifs restent accessibles tant que tous les chapitres de la classe ne sont pas écrits
+      const lvlDone = m.plan[n] && (m.chapitres[n] || []).filter(hasTest).length >= m.plan[n].length;
+      const old = lvlDone ? [] : legacyFor(m, n).map((x, i) => ({ x: x, i: i })).filter(o => match(o.x.ch.name));
       if (q && !chs.length && !old.length) return;
       shown++;
-      html += '<div class="lvl-sep"><span class="lvl-name">' + NIV(n).nom + '</span><span class="lvl-cycle">' + NIV(n).cycle + '</span></div>';
+      const nb = (m.chapitres[n] || []).filter(hasTest).length, pv = m.plan[n] ? Math.max(m.plan[n].length, nb) : 0;
+      html += '<div class="lvl-sep"><span class="lvl-name">' + NIV(n).nom + '</span><span class="lvl-cycle">' + NIV(n).cycle + '</span>' +
+        '<span class="lvl-count' + (pv && nb >= pv ? " ok" : "") + '">' + (pv ? nb + " chapitre" + (nb > 1 ? "s" : "") + " prêt" + (nb > 1 ? "s" : "") + " sur " + pv : nb ? nb + " chapitre" + (nb > 1 ? "s" : "") + " prêt" + (nb > 1 ? "s" : "") : "") + '</span></div>';
       if (m.notes[n] && !q) html += '<p class="lvl-note">ℹ️ ' + m.notes[n] + '</p>';
       let theme = null, cards = "";
       const flush = () => { if (cards) html += '<div class="chap-grid">' + cards + '</div>'; cards = ""; };
@@ -186,7 +199,9 @@
   // ----- Test -----
   function startTest(m, niv, idx) {
     const ch = m.chapitres[niv][idx];
-    const qs = sh(ch.questions).map(x => ({ d: x[0], type: x[1], notion: x[2], r: x[3], q: x[4], ok: x[5][0], o: sh(x[5]), e: x[6] }));
+    // Jamais deux questions de la même notion dans un même test
+    const vu = new Set(), qs = sh(ch.questions).filter(x => { const k = norm(x[2]); if (vu.has(k)) return false; vu.add(k); return true; })
+      .map(x => ({ d: x[0], type: x[1], notion: x[2], r: x[3], q: x[4], ok: x[5][0], o: sh(x[5]), e: x[6] }));
     T = { m: m, niv: niv, idx: idx, ch: ch, qs: qs, i: 0, score: 0, log: [] };
     renderTQ();
   }

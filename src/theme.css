@@ -422,3 +422,13 @@
   .ob-opt span { grid-row: span 2; font-size: 1.8rem; } .ob-opt small { color: var(--muted); }
   .ob-card .btn { margin-top: 24px; }
   .icon-btn[hidden], .btn[hidden], .link[hidden] { display: none !important; }
+  /* Statut des matières et avancement par classe */
+  .statut { padding: 2px 8px; border-radius: 999px; font-size: 0.68rem; font-weight: 800; line-height: 1.5; }
+  .statut.s-ok { background: var(--ok-soft); color: var(--ok); }
+  .statut.s-wip { background: var(--warn-soft); color: var(--warn); }
+  .statut.s-soon { background: var(--surface-2); color: var(--muted); }
+  .sc-tags .tagc + .tagc { background: var(--brand-soft); color: var(--brand-ink); }
+  .sc-tags .tagc { background: var(--surface-2); color: var(--text-2); }
+  .lvl-count { margin-left: auto; padding: 2px 10px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); font-size: 0.72rem; font-weight: 700; }
+  .lvl-count.ok { background: var(--ok-soft); color: var(--ok); }
+  .lvl-count:empty { display: none; }

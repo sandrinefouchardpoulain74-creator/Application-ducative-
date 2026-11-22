@@ -4,7 +4,7 @@
   //  Nouvelles clés localStorage : jeux-profil, jeux-reglages, jeux-jours-actifs, jeux-compteurs,
   //  jeux-notions-a-revoir (les clés existantes ne changent pas).
   // =====================================================================
-  const APP_VERSION = "1.3";
+  const APP_VERSION = "1.4";
   const PROFIL = "jeux-profil", REGL = "jeux-reglages", JOURS = "jeux-jours-actifs", COMPT = "jeux-compteurs", NOTIONS = "jeux-notions-a-revoir";
   const profil = () => lsGet(PROFIL, {});
   const regl = () => Object.assign({ zoom: 0, son: true, vitesse: 1, theme: "auto" }, lsGet(REGL, {}));
@@ -377,6 +377,23 @@
     setRegl({ son: ob.son });
     onb.hidden = true; goHome();
   }
+
+  // ----- Plans du programme : chapitres prévus mis dans l'ordre, « en préparation » tant qu'ils ne sont pas écrits -----
+  PROGRAMME.matieres.forEach(m => Object.keys(m.plan).forEach(n => {
+    const list = m.chapitres[n] || [], titres = m.plan[n].map(p => p.titre);
+    m.chapitres[n] = m.plan[n].map(p => list.find(c => c.titre === p.titre) || { titre: p.titre, theme: p.theme, prevu: true })
+      .concat(list.filter(c => !titres.includes(c.titre)));
+  }));
+  // ----- SUIVI : pour chaque matière et chaque classe, chapitres faits / chapitres au programme (calculé à partir des données) -----
+  // prevus = null quand le plan de la classe n'est pas encore saisi.
+  const SUIVI = [];
+  PROGRAMME.matieres.forEach(m => m.niveaux.forEach(n => {
+    const faits = (m.chapitres[n] || []).filter(hasTest).length;
+    SUIVI.push({ matiere: m.nom, id: m.id, classe: NIV(n).nom, niveau: n, faits: faits, prevus: m.plan[n] ? Math.max(m.plan[n].length, faits) : null });
+  }));
+  // Contrôles automatiques (outil tools/audit.js) : ouvrir index.html#audit expose les données en lecture
+  if (location.hash === "#audit") window.__AUDIT = { PROGRAMME: PROGRAMME, LEVELS: LEVELS, TRAIN: TRAIN, SUIVI: SUIVI, hasTest: hasTest, legacyFor: legacyFor,
+    banques: { EN: EN, IRR: EN_IRRV, LV: LV, LAW: LAW, HD: HD, HP: HP, GP: GP, GF: GF, SV: SV, CIT: PC, DICTEE: lines(FR_DICTEE), HOM: HOM, PLUR: PLUR, FEM: FEM } };
 
   // ----- Démarrage -----
   (function seedDays() {
