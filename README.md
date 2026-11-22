@@ -17,3 +17,12 @@ Les sources sont dans `src/` ; la structure de données unique `PROGRAMME` est d
 Ajouter un fichier `src/data/<matiere>.js` qui appelle `ajouterChapitres("<matiere>", "<niveau>", [ … ])`, puis :
 
     python3 build.py
+
+## Application Android (APK)
+`dist/jeux-cp-terminale.apk` : l'application installable sur Android (5.0 et plus), hors ligne, sans autorisation.
+Elle embarque `index.html` dans une WebView ; la voix passe par la synthèse vocale du téléphone ; le bouton
+« retour » suit la navigation de l'appli. Sources : `android/` ; reconstruction :
+
+    ANDROID_HOME=/chemin/sdk ./android/build-apk.sh   # SDK : platforms;android-34 + build-tools;35.0.0
+
+Garder la même clé de signature (KEYSTORE=…) pour que les mises à jour s'installent par-dessus sans perdre la progression.

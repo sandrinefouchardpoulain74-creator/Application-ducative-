@@ -10,6 +10,25 @@
 <meta name="theme-color" content="#f5efdf">
 <title>Jeux du CP à la Terminale</title>
 <link id="manifestLink" rel="manifest">
+<script>
+/* Application Android (APK) : la WebView n'a pas de synthèse vocale web ; on la remplace par le pont natif AndroidTTS.
+   Dans un navigateur, ce script ne fait rien. */
+(function () {
+  if (!window.AndroidTTS) return;
+  var map = {}, n = 0;
+  function Utt(text) { this.text = text || ""; this.lang = "fr-FR"; this.rate = 1; this.pitch = 1; this.volume = 1; this.voice = null; this.onend = null; this.onerror = null; }
+  var synth = {
+    speaking: false, pending: false, paused: false, onvoiceschanged: null,
+    getVoices: function () { return []; },
+    speak: function (u) { var id = "u" + (++n); map[id] = u; AndroidTTS.speak(id, String(u.text), String(u.lang || "fr-FR"), +u.rate || 1, +u.pitch || 1); },
+    cancel: function () { map = {}; AndroidTTS.stop(); },
+    pause: function () {}, resume: function () {}
+  };
+  window.__ttsEvent = function (id, type) { var u = map[id]; delete map[id]; if (!u) return; var f = type === "end" ? u.onend : u.onerror; if (f) try { f({ type: type }); } catch (e) {} };
+  try { Object.defineProperty(window, "speechSynthesis", { value: synth, configurable: true }); } catch (e) {}
+  window.SpeechSynthesisUtterance = Utt;
+})();
+</script>
 <style>
   :root {
     --paper: #f5efdf; --card: #fffdf6; --ink: #1c2340; --muted: #666b82;

@@ -244,3 +244,9 @@
     if (/^[1-9]$/.test(e.key) && !x.done && x.o[+e.key - 1] !== undefined) answer(+e.key - 1);
     else if (x.done && (e.key === "ArrowRight" || (e.key === "Enter" && document.activeElement.tagName !== "BUTTON"))) { e.preventDefault(); const b = $("nextBtn"); if (b) b.click(); }
   });
+  // Bouton « retour » du téléphone (application Android) : suit la navigation de l'appli ; false = quitter
+  window.__androidBack = () => {
+    if (!screens.cp.hidden) { $("backCp").click(); return true; }
+    if (!screens.lettres.hidden) { $("backLettres").click(); return true; }
+    return false;
+  };
