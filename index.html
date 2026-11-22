@@ -9421,6 +9421,33 @@
   ] }
   ]);
 
+  // ===== PHYSIQUE-CHIMIE — 5e (suite) : la lumière =====
+  ajouterChapitres("pc", "5e", [
+  { theme: "Des signaux pour observer et communiquer", titre: "La lumière", fiche: [
+    { h: "L'essentiel", t: "Pour voir un objet, il faut que de la lumière venant de cet objet entre dans notre œil. La lumière se propage en ligne droite, très vite, et peut être arrêtée par des objets opaques, ce qui crée des ombres." },
+    { h: "Les notions clés", items: ["Sources primaires : produisent leur propre lumière (Soleil, lampe, flamme). Objets diffusants : renvoient la lumière reçue (Lune, livre, planètes).", "Dans un milieu homogène et transparent, la lumière se propage en ligne droite ; on la représente par un rayon lumineux (une droite fléchée).", "Vitesse de la lumière dans le vide : environ 300 000 km/s.", "Un objet opaque éclairé présente une ombre propre (sa partie non éclairée) et crée une ombre portée derrière lui.", "Phases de la Lune et éclipses s'expliquent par la propagation rectiligne de la lumière et les positions du Soleil, de la Terre et de la Lune."] },
+    { h: "Le vocabulaire", pairs: [["source primaire", "objet qui produit sa propre lumière"], ["objet diffusant", "objet qui renvoie la lumière reçue"], ["opaque", "qui ne laisse pas passer la lumière"], ["ombre portée", "zone sombre derrière un objet opaque"]] },
+    { h: "Un exemple", t: "La lumière du Soleil met environ 8 minutes pour atteindre la Terre, située à 150 millions de kilomètres." },
+    { h: "À retenir", items: ["Voir = recevoir de la lumière dans l'œil.", "Propagation rectiligne, environ 300 000 km/s."] }
+  ], questions: [
+    [1, "calcul", "Source primaire", "Elle produit sa propre lumière.", "Lequel est une source primaire de lumière ?", ["le Soleil", "la Lune", "un miroir", "un livre"], "La Lune ne fait que renvoyer la lumière du Soleil."],
+    [1, "calcul", "Objet diffusant", "Il renvoie la lumière.", "Pourquoi voit-on la Lune la nuit ?", ["elle renvoie la lumière du Soleil", "elle produit sa propre lumière", "elle est en feu", "elle reflète les lampadaires"], "La Lune est un objet diffusant."],
+    [1, "calcul", "Propagation", "Pensez au faisceau d'un phare dans le brouillard.", "Comment se propage la lumière dans un milieu homogène et transparent ?", ["en ligne droite", "en zigzag", "en cercle", "elle ne se propage pas"], "On la représente par des rayons rectilignes."],
+    [1, "calcul", "Opaque", "La lumière ne passe pas.", "Lequel de ces objets est opaque ?", ["une planche de bois", "une vitre propre", "l'air", "l'eau claire"], "Il ne laisse pas passer la lumière et crée une ombre."],
+    [1, "calcul", "Condition pour voir", "L'œil reçoit la lumière.", "Que faut-il pour voir un objet ?", ["que de la lumière venant de l'objet entre dans notre œil", "que l'œil envoie de la lumière vers l'objet", "fermer les yeux", "que l'objet soit chaud"], "L'œil est un récepteur de lumière, pas un émetteur."],
+    [2, "calcul", "Vitesse de la lumière", "Très rapide.", "Quelle est la vitesse approximative de la lumière dans le vide ?", ["environ 300 000 km/s", "environ 340 m/s", "environ 100 km/h", "environ 3 km/s"], "340 m/s correspond à la vitesse du son dans l'air."],
+    [2, "calcul", "Ombre portée", "Derrière l'objet.", "Qu'est-ce que l'ombre portée ?", ["la zone sombre derrière un objet opaque éclairé", "la partie éclairée de l'objet", "la source de lumière", "un reflet dans un miroir"], "Elle se forme sur un écran ou le sol."],
+    [2, "calcul", "Ombre propre", "Sur l'objet lui-même.", "Qu'est-ce que l'ombre propre d'un objet ?", ["la partie de l'objet qui n'est pas éclairée", "l'ombre sur le sol", "la lumière renvoyée", "la couleur de l'objet"], "La face cachée de la Lune (côté opposé au Soleil) est dans son ombre propre."],
+    [2, "calcul", "Lumière du Soleil", "8 minutes.", "Combien de temps environ met la lumière du Soleil pour arriver sur Terre ?", ["environ 8 minutes", "environ 1 seconde", "environ 1 jour", "environ 1 an"], "150 000 000 km ÷ 300 000 km/s ≈ 500 s ≈ 8 min."],
+    [2, "calcul", "Rayon lumineux", "Une modélisation.", "Comment représente-t-on le trajet de la lumière ?", ["par une droite fléchée appelée rayon lumineux", "par un cercle", "par un point", "par une spirale"], "La flèche indique le sens de propagation."],
+    [2, "calcul", "Translucide", "Entre opaque et transparent.", "Comment appelle-t-on un objet qui laisse passer la lumière sans qu'on voie nettement à travers ?", ["translucide", "opaque", "transparent", "diffusant"], "Le papier calque ou le verre dépoli sont translucides."],
+    [3, "calcul", "Éclipse de Lune", "La Terre fait de l'ombre.", "Que se passe-t-il lors d'une éclipse de Lune ?", ["la Lune passe dans l'ombre de la Terre", "la Lune cache le Soleil", "le Soleil s'éteint", "la Terre passe dans l'ombre de la Lune"], "Le Soleil, la Terre et la Lune sont alors alignés, la Terre au milieu."],
+    [3, "calcul", "Éclipse de Soleil", "La Lune fait de l'ombre.", "En plein jour, le Soleil disparaît quelques minutes derrière un disque noir. Quelle est l'explication ?", ["la Lune s'interpose entre le Soleil et la Terre", "la Terre passe entre le Soleil et la Lune", "le Soleil s'arrête de briller", "la Lune devient une source primaire"], "Une partie de la Terre se trouve alors dans l'ombre de la Lune."],
+    [3, "calcul", "Phases de la Lune", "Une moitié toujours éclairée.", "Pourquoi la Lune change-t-elle d'aspect au cours du mois ?", ["on voit une partie plus ou moins grande de sa moitié éclairée par le Soleil", "l'ombre de la Terre la cache chaque soir", "elle change de forme", "elle s'allume progressivement"], "Selon sa position autour de la Terre, nous voyons plus ou moins sa face éclairée."],
+    [3, "calcul", "Année-lumière", "Une unité de distance.", "Qu'est-ce qu'une année-lumière ?", ["la distance parcourue par la lumière en un an", "une durée d'un an", "la vitesse de la lumière", "l'âge d'une étoile"], "Elle vaut environ 9 460 milliards de kilomètres."]
+  ] }
+  ]);
+
   // ===== PHILOSOPHIE — Terminale (programme de 2019) : notions 1 à 9, dans l'ordre alphabétique du programme =====
   // Voie technologique : l'art, la justice, la liberté, la nature, la religion, la technique, la vérité.
   const VG = "Notion des voies générale et technologique", VGO = "Notion de la voie générale";
