@@ -21,4 +21,9 @@ public final class LocalOnlyClient extends WebViewClient {
         try { a.startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { /* aucun navigateur */ }
         return true;
     }
+
+    @Override
+    public void onPageFinished(WebView view, String url) {
+        if (a instanceof MainActivity) ((MainActivity) a).pageReady();
+    }
 }

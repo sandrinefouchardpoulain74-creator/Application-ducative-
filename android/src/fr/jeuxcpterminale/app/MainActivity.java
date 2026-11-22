@@ -1,9 +1,12 @@
 package fr.jeuxcpterminale.app;
 
 import android.app.Activity;
+import android.content.res.Configuration;
 import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
+import android.view.View;
 import android.webkit.ValueCallback;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -11,7 +14,7 @@ import android.webkit.WebView;
 import java.util.Locale;
 
 /**
- * Application « Jeux du CP à la Terminale » : affiche le fichier unique index.html (dans assets/), hors ligne.
+ * « Application éducative » : affiche le fichier unique index.html (dans assets/), hors ligne.
  * La WebView d'Android ne fournit pas la synthèse vocale du web : le pont « AndroidTTS » (TtsBridge)
  * la relie au moteur de synthèse vocale du téléphone.
  * (Pas de classe interne ni anonyme : l'outil d8 du build-tools 34 plante sur celles compilées par le JDK 21.)
@@ -25,9 +28,10 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         web = new WebView(this);
-        web.setBackgroundColor(Color.parseColor("#f5efdf"));
+        // La page reste cachée derrière l'écran de démarrage (thème AppTheme) jusqu'à la fin de son chargement
+        web.setBackgroundColor(Color.TRANSPARENT);
+        web.setVisibility(View.INVISIBLE);
         setContentView(web);
-        getWindow().setStatusBarColor(Color.parseColor("#f5efdf"));
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -37,11 +41,26 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         s.setTextZoom(100);
 
         web.addJavascriptInterface(new TtsBridge(this), "AndroidTTS");
+        web.addJavascriptInterface(new AppBridge(this), "AndroidApp");
         web.setWebViewClient(new LocalOnlyClient(this));
 
         tts = new TextToSpeech(this, this);
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
         else web.loadUrl("file:///android_asset/index.html");
+    }
+
+    /** Appelé par LocalOnlyClient quand la page est chargée : on remplace l'écran de démarrage par la page. */
+    void pageReady() {
+        if (web.getVisibility() == View.VISIBLE) return;
+        boolean night = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        int bg = Color.parseColor(night ? "#0f1220" : "#f6f7fb");
+        getWindow().setBackgroundDrawable(new ColorDrawable(bg));
+        web.setBackgroundColor(bg);
+        web.setVisibility(View.VISIBLE);
+    }
+
+    String versionName() {
+        try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return ""; }
     }
 
     @Override

@@ -48,67 +48,74 @@
     ? '<span class="' + cls + ' native" lang="' + (m.natifLang || "") + '"' + (m.rtl ? ' dir="rtl"' : "") + '>' + m.natif + '</span>'
     : '<span class="' + cls + '" aria-hidden="true">' + m.emoji + '</span>';
   const titleIcon = m => m.natif ? "" : m.emoji + " ";
-  function homeCard(m, dim) {
-    let ready = 0; Object.values(m.chapitres).forEach(l => l.forEach(c => { if (hasTest(c)) ready++; }));
-    const badges = (TRAIN[m.id] ? '<span class="sc-badge train" title="Entraînement disponible">🎯</span>' : "") + (ready ? '<span class="sc-badge">' + ready + ' test' + (ready > 1 ? "s" : "") + '</span>' : "");
-    return '<button class="subj-card' + (dim ? " dim" : "") + '" type="button" data-m="' + m.id + '" style="--c:' + m.couleur + '">' + iconHTML(m, "sc-emoji") +
-      '<span class="sc-name">' + m.nom + '</span><span class="sc-range">' + range(m) + '</span>' + (badges ? '<span class="sc-badges">' + badges + '</span>' : "") + '</button>';
+  // Contenu prêt d'une matière (à un niveau donné, ou sur tous ses niveaux) : tests, exercices interactifs, entraînement
+  function readiness(m, niv) {
+    const levels = niv ? (m.niveaux.includes(niv) ? [niv] : []) : m.niveaux;
+    let tests = 0, ex = 0;
+    levels.forEach(n => { (m.chapitres[n] || []).forEach(c => { if (hasTest(c)) tests++; }); ex += legacyFor(m, n).length; });
+    const train = !!TRAIN[m.id];
+    return { tests: tests, ex: ex, train: train, ready: tests + ex > 0 || train };
   }
+  const byReady = (list, niv) => list.map(m => ({ m: m, r: readiness(m, niv) })).sort((a, b) => (b.r.ready - a.r.ready) || (b.r.tests - a.r.tests));
+  function homeCard(m, niv, rd) {
+    const r = rd || readiness(m, niv), tags = [];
+    if (r.tests) tags.push(r.tests + " test" + (r.tests > 1 ? "s" : ""));
+    if (r.train) tags.push("Entraînement");
+    if (!r.tests && r.ex) tags.push("Exercices");
+    return '<button class="subj-card' + (r.ready ? "" : " soon") + '" type="button" data-m="' + m.id + '" style="--c:' + m.couleur + '">' + iconHTML(m, "sc-emoji") +
+      '<span class="sc-name">' + m.nom + '</span><span class="sc-range">' + range(m) + '</span>' +
+      '<span class="sc-tags">' + (r.ready ? tags.map(t => '<span class="tagc">' + t + '</span>').join("") : '<span class="tagc soon">Bientôt</span>') + '</span></button>';
+  }
+  function openMatiere(m, niv) { mstate = { q: "", niv: niv && m.niveaux.includes(niv) ? niv : "" }; show("cp"); viewMatiere(m); }
   function resumeLast() {
     const a = lsGet(LAST, null); if (!a) return;
-    if (a.kind === "lettres") return show("lettres");
+    if (a.kind === "lettres") return openJeu(JEUX[0]);
     const m = MAT(a.mid); if (!m) return;
     if (a.kind === "train" && TRAIN[a.mid]) {
-      APP_BACK.trainHome = goHome;
       const md = TRAIN[a.mid].modes.find(x => x.id === a.mode);
       if (!md) return viewTrain(a.mid);
       if (md.filtres) { show("cp"); viewTrainMode(a.mid, md); } else startTrain(a.mid, md.id);
       return;
     }
-    if (a.kind === "fiche") { const i = (m.chapitres[a.niv] || []).findIndex(c => c.titre === a.titre); if (i >= 0) { show("cp"); viewMatiere(m); viewFiche(m, a.niv, i); } return; }
-    if (a.kind === "legacy") { const it = legacyFor(m, a.niv).find(x => x.ch.name === a.name); if (it) { show("cp"); viewMatiere(m); openLegacy(m, a.niv, it); } }
+    if (a.kind === "fiche") { const i = (m.chapitres[a.niv] || []).findIndex(c => c.titre === a.titre); if (i >= 0) { openMatiere(m, a.niv); viewFiche(m, a.niv, i); } return; }
+    if (a.kind === "legacy") { const it = legacyFor(m, a.niv).find(x => x.ch.name === a.name); if (it) { openMatiere(m, a.niv); openLegacy(m, a.niv, it); } }
   }
+  const JEUX_VEDETTE = [0, 1, 3, 6];
+  // ----- Accueil court : salutation, Reprendre, jeux en vedette, matières de MA classe -----
   function renderHome() {
-    const cl = maClasse(), h = new Date().getHours(), last = lsGet(LAST, null);
-    const hello = h >= 18 || h < 5 ? "Bonsoir" : "Bonjour";
-    const sec = (title, sub, list) => {
-      const mine = cl ? list.filter(m => m.niveaux.includes(cl)) : list, rest = cl ? list.filter(m => !m.niveaux.includes(cl)) : [];
-      return '<section class="home-sec" aria-label="' + title + '"><h2 class="eyebrow">' + title + (cl && mine.length ? ' · ' + NIV(cl).nom : "") + '</h2>' + (sub ? '<p class="sec-sub">' + sub + '</p>' : "") +
-        '<div class="subj-grid">' + mine.map(m => homeCard(m)).join("") + '</div>' +
-        (rest.length ? '<details class="more"><summary>Autres ' + (title === "Langues" ? "langues" : "matières") + ' (' + rest.length + ')</summary><div class="subj-grid">' + rest.map(m => homeCard(m, true)).join("") + '</div></details>' : "") + '</section>';
-    };
+    enter("home", goHome);
+    const cl = maClasse(), h = new Date().getHours(), last = lsGet(LAST, null), prenom = (profil().prenom || "").trim();
+    const hello = (h >= 18 || h < 5 ? "Bonsoir" : "Bonjour") + (prenom ? " " + esc(prenom) : "") + " !";
+    const mats = cl ? byReady(PROGRAMME.matieres.filter(m => m.niveaux.includes(cl)), cl) : [];
+    const mine = mats.filter(x => x.m.section === "matieres").concat(mats.filter(x => x.m.section === "langues" && x.r.ready)).slice(0, 8);
     $("homeBody").innerHTML =
       '<header class="app-head"><div class="brandbar"><span class="logo" aria-hidden="true">' + LOGO_SVG + '</span><span class="brand-txt"><span class="app-name">Application éducative</span><span class="app-tag">Du CP à la Terminale</span></span></div>' +
-      '<h1 class="greet">' + hello + '\u00a0!</h1><p class="greet-sub">Choisis ta classe, puis un jeu ou une matière : fiches de cours, tests et entraînements t\'attendent.</p></header>' +
-      '<section class="class-pick" aria-label="Ma classe"><h2 class="eyebrow">Ma classe</h2><div class="chips" role="group" aria-label="Choisir ma classe">' +
-      ['<button type="button" class="fchip" data-cl="" aria-pressed="' + !cl + '">Toutes</button>'].concat(PROGRAMME.niveaux.map(n => '<button type="button" class="fchip" data-cl="' + n.id + '" aria-pressed="' + (cl === n.id) + '">' + n.nom + '</button>')).join("") + '</div></section>' +
+      '<h1 class="greet">' + hello + '</h1><p class="greet-sub">' + (cl ? 'Classe de <b>' + NIV(cl).nom + '</b> · <button class="linkish" id="chgClass" type="button">changer</button>' : 'Qu\'est-ce qu\'on apprend aujourd\'hui ?') + '</p></header>' +
+      (!cl ? '<section class="home-sec first" aria-label="Ma classe"><h2 class="eyebrow">Choisis ta classe</h2><div class="chips wrap" role="group" aria-label="Choisir ma classe">' +
+        PROGRAMME.niveaux.map(n => '<button type="button" class="fchip" data-cl="' + n.id + '">' + n.nom + '</button>').join("") + '</div></section>' : "") +
       (last && (last.kind === "lettres" || MAT(last.mid)) ? '<button class="resume" id="resumeBtn" type="button"><span class="rs-ico" aria-hidden="true">▶</span><span class="rs-txt"><small>Reprendre</small><b>' + esc(last.label) + '</b><small>' + esc(last.sub || "") + '</small></span><span class="chev" aria-hidden="true">›</span></button>' : "") +
-      '<section class="home-sec" aria-label="Jeux et entraînements"><h2 class="eyebrow">Jeux et entraînements</h2><div class="jeux-row">' +
-      JEUX.map((j, i) => '<button class="jeu-card" type="button" data-j="' + i + '"><span class="jc-emoji" aria-hidden="true">' + j[2] + '</span><b>' + j[3] + '</b><small>' + j[4] + '</small></button>').join("") +
-      '<button class="jeu-card all" type="button" id="allTrain"><span class="jc-emoji" aria-hidden="true">🎯</span><b>Tous les entraînements</b><small>' + Object.keys(TRAIN).length + ' matières</small></button></div></section>' +
-      sec("Matières", "", PROGRAMME.matieres.filter(m => m.section === "matieres")) +
-      sec("Langues", "Langues vivantes étrangères et régionales, langues anciennes et LSF", PROGRAMME.matieres.filter(m => m.section === "langues"));
+      '<section class="home-sec" aria-label="Jeux en vedette"><div class="sec-head"><h2 class="eyebrow">Jeux en vedette</h2><button class="linkish" type="button" data-tab="jeux">Tous les jeux ›</button></div><div class="jeux-grid">' +
+      JEUX_VEDETTE.map(i => jeuCard(i)).join("") + '</div></section>' +
+      (cl ? '<section class="home-sec" aria-label="Mes matières"><div class="sec-head"><h2 class="eyebrow">Mes matières · ' + NIV(cl).nom + '</h2></div><div class="subj-grid">' + mine.map(x => homeCard(x.m, cl, x.r)).join("") + '</div>' +
+        '<button class="btn alt" type="button" data-tab="matieres">Voir toutes les matières</button></section>'
+        : '<button class="btn alt" type="button" data-tab="matieres">Voir toutes les matières</button>');
     const hb = $("homeBody");
-    hb.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { const m = MAT(b.dataset.m); mstate = { q: "", niv: cl && m.niveaux.includes(cl) ? cl : "" }; show("cp"); viewMatiere(m); });
-    hb.querySelectorAll("[data-cl]").forEach(b => b.onclick = () => { lsSet(MYCLASS, b.dataset.cl); renderHome(); const f = $("homeBody").querySelector('[data-cl="' + b.dataset.cl + '"]'); if (f) f.focus({ preventScroll: true }); });
+    hb.querySelectorAll("[data-m]").forEach(b => b.onclick = () => openMatiere(MAT(b.dataset.m), cl));
+    hb.querySelectorAll("[data-cl]").forEach(b => b.onclick = () => { lsSet(MYCLASS, b.dataset.cl); renderHome(); });
     hb.querySelectorAll("[data-j]").forEach(b => b.onclick = () => openJeu(JEUX[+b.dataset.j]));
-    $("allTrain").onclick = viewAllTrain;
+    hb.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => goTab(b.dataset.tab));
+    if ($("chgClass")) $("chgClass").onclick = () => viewReglages();
     if ($("resumeBtn")) $("resumeBtn").onclick = resumeLast;
   }
-  function viewAllTrain() {
-    st = null; T = null; nav = { view: "allTrain" }; APP_BACK.allTrain = goHome; show("cp");
-    cpTitle.textContent = "🎯 Tous les entraînements"; cpSub.textContent = "Séries rapides, par matière";
-    const list = PROGRAMME.matieres.filter(m => TRAIN[m.id]);
-    cpBody.innerHTML = '<p class="sec-sub">Des séries de 10 ou 20 questions, avec répétition espacée : ce que tu rates revient plus souvent.</p><div class="subj-grid">' + list.map(m => homeCard(m)).join("") + '</div>';
-    cpBody.querySelectorAll("[data-m]").forEach(b => b.onclick = () => viewTrain(b.dataset.m, viewAllTrain));
-    window.scrollTo(0, 0);
-  }
-  function goHome() { stopSay(); st = null; T = null; TS = null; show("menu"); renderHome(); }
+  const jeuCard = i => { const j = JEUX[i]; return '<button class="jeu-card" type="button" data-j="' + i + '"><span class="jc-emoji" aria-hidden="true">' + j[2] + '</span><b>' + j[3] + '</b><small>' + j[4] + '</small></button>'; };
+  function viewAllTrain() { viewJeux(); }
+  function goHome() { stopSay(); st = null; T = null; TS = null; show("menu"); renderHome(); window.scrollTo(0, 0); }
 
   // ----- Page d'une matière : tous les chapitres, regroupés par niveau -----
   let mstate = { q: "", niv: "" }, T = null;
   function viewMatiere(m) {
-    st = null; T = null; nav = { view: "matiere" }; APP_BACK.matiere = goHome;
+    st = null; T = null; nav = { view: "matiere" };
+    enter("matiere:" + m.id, () => viewMatiere(m));
     show("cp");
     cpTitle.textContent = titleIcon(m) + m.nom; cpSub.textContent = range(m) + " · choisis un chapitre";
     cpBody.innerHTML = '<div class="qcard m-head" style="--c:' + m.couleur + '">' + iconHTML(m, "mh-emoji") + '<div><h2>' + m.nom + '</h2><p>' + m.resume + '</p></div></div>' +
@@ -116,7 +123,7 @@
       '<div class="filters"><input class="search" id="mSearch" type="search" placeholder="Rechercher un chapitre…" aria-label="Rechercher un chapitre" value="' + esc(mstate.q) + '">' +
       '<div class="chips" role="group" aria-label="Filtrer par niveau">' + ['<button type="button" class="fchip" data-n="">Tous</button>'].concat(m.niveaux.map(n => '<button type="button" class="fchip" data-n="' + n + '">' + NIV(n).nom + '</button>')).join("") + '</div></div>' +
       '<div id="mList"></div>' + (m.programme ? '<p class="refs"><b>Programme officiel</b><br>' + m.programme + '<br>Textes complets : eduscol.education.gouv.fr</p>' : "");
-    if ($("mTrain")) $("mTrain").onclick = () => viewTrain(m.id, () => viewMatiere(m));
+    if ($("mTrain")) $("mTrain").onclick = () => viewTrain(m.id);
     const input = $("mSearch");
     input.oninput = () => { mstate.q = input.value; paintList(m); };
     cpBody.querySelectorAll(".fchip").forEach(b => b.onclick = () => { mstate.niv = b.dataset.n; paintList(m); });
@@ -161,7 +168,8 @@
   // ----- Fiche de cours -----
   function viewFiche(m, niv, idx, fromEnd) {
     const ch = m.chapitres[niv][idx];
-    st = null; nav = { view: "fiche" }; APP_BACK.fiche = () => viewMatiere(m);
+    st = null; nav = { view: "fiche" };
+    enter("fiche:" + m.id + ":" + niv + ":" + idx, () => viewFiche(m, niv, idx));
     setLast({ kind: "fiche", mid: m.id, niv: niv, titre: ch.titre, label: ch.titre, sub: m.nom + " · " + NIV(niv).nom });
     cpTitle.textContent = ch.titre; cpSub.textContent = m.nom + " · " + NIV(niv).nom + " · fiche de cours";
     cpBody.innerHTML = '<div class="qcard lesson"><div class="tag" style="--tone:' + m.couleur + '">' + m.emoji + ' ' + m.nom + ' · ' + NIV(niv).nom + '</div>' +
@@ -171,7 +179,7 @@
       '<button class="link" id="backBtn" type="button">' + (fromEnd ? "Revenir au bilan" : "Retour aux chapitres") + '</button>';
     if (TTS) $("listenLesson").onclick = () => say(lessonParts({ name: ch.titre }, ch.fiche), true);
     $("goBtn").onclick = () => { stopSay(); startTest(m, niv, idx); };
-    $("backBtn").onclick = () => { stopSay(); fromEnd ? fromEnd() : viewMatiere(m); };
+    $("backBtn").onclick = () => { stopSay(); if (fromEnd) fromEnd(); else if (!navBack()) viewMatiere(m); };
     window.scrollTo(0, 0);
   }
 
@@ -184,7 +192,7 @@
   }
   function renderTQ() {
     const t = T, x = t.qs[t.i], long = x.o.some(o => String(o).length > 22);
-    nav = { view: "test" }; APP_BACK.test = () => viewFiche(t.m, t.niv, t.idx);
+    nav = { view: "test" }; enter("test", null, true);
     cpTitle.textContent = t.ch.titre; cpSub.textContent = t.m.nom + " · " + NIV(t.niv).nom + " · question " + (t.i + 1) + " sur " + t.qs.length;
     cpBody.innerHTML = '<div class="bar"><i style="width:' + (t.i / t.qs.length * 100) + '%"></i></div>' +
       '<div class="stats"><span>Question ' + (t.i + 1) + ' / ' + t.qs.length + '</span><span>✓ ' + t.score + ' bonne' + (t.score > 1 ? "s" : "") + ' réponse' + (t.score > 1 ? "s" : "") + '</span></div>' +
@@ -219,8 +227,9 @@
   }
   function endTest() {
     const t = T, n = t.qs.length, pct = t.score / n, note = Math.round(pct * 200) / 10;
-    nav = { view: "bilan" }; APP_BACK.bilan = () => viewMatiere(t.m);
+    nav = { view: "bilan" }; enter("bilan", null, true);
     bestSave(bestKey(t.m, t.niv, t.ch), t.score);
+    if (!t.counted) { t.counted = 1; bump("tests"); if (t.score === n) bump("sansFaute"); saveNotions(t); }
     const byD = [1, 2, 3].map(d => { const l = t.log.filter(y => y.x.d === d); return { d: d, n: l.length, ok: l.filter(y => y.good).length }; }).filter(y => y.n);
     const miss = t.log.filter(y => !y.good), notions = [...new Set(miss.map(y => y.x.notion))];
     const msg = pct >= 0.9 ? "Remarquable : ce chapitre est maîtrisé !" : pct >= 0.7 ? "Très bon travail, encore quelques détails à consolider." : pct >= 0.5 ? "C'est un bon début : relis la fiche et retente le test." : "Pas de panique : relis la fiche tranquillement, puis réessaie. Tu vas progresser !";
@@ -247,9 +256,3 @@
     if (/^[1-9]$/.test(e.key) && !x.done && x.o[+e.key - 1] !== undefined) answer(+e.key - 1);
     else if (x.done && (e.key === "ArrowRight" || (e.key === "Enter" && document.activeElement.tagName !== "BUTTON"))) { e.preventDefault(); const b = $("nextBtn"); if (b) b.click(); }
   });
-  // Bouton « retour » du téléphone (application Android) : suit la navigation de l'appli ; false = quitter
-  window.__androidBack = () => {
-    if (!screens.cp.hidden) { $("backCp").click(); return true; }
-    if (!screens.lettres.hidden) { $("backLettres").click(); return true; }
-    return false;
-  };

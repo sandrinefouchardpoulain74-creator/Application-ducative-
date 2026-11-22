@@ -1,0 +1,389 @@
+  // =====================================================================
+  //  COQUILLE DE L'APPLICATION : navigation (pile d'écrans + historique + bouton retour Android),
+  //  barre d'onglets, premier lancement, onglets Matières / Jeux / Progrès, Réglages.
+  //  Nouvelles clés localStorage : jeux-profil, jeux-reglages, jeux-jours-actifs, jeux-compteurs,
+  //  jeux-notions-a-revoir (les clés existantes ne changent pas).
+  // =====================================================================
+  const APP_VERSION = "1.3";
+  const PROFIL = "jeux-profil", REGL = "jeux-reglages", JOURS = "jeux-jours-actifs", COMPT = "jeux-compteurs", NOTIONS = "jeux-notions-a-revoir";
+  const profil = () => lsGet(PROFIL, {});
+  const regl = () => Object.assign({ zoom: 0, son: true, vitesse: 1, theme: "auto" }, lsGet(REGL, {}));
+  function bump(k) { const c = lsGet(COMPT, {}); c[k] = (c[k] || 0) + 1; lsSet(COMPT, c); }
+  const ymd = t => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  function markActive() { const j = lsGet(JOURS, []), d = ymd(Date.now()); if (!j.includes(d)) { j.push(d); lsSet(JOURS, j.slice(-800)); } }
+  // Notions manquées dans les tests de chapitre : gardées jusqu'à ce qu'elles soient réussies
+  function saveNotions(t) {
+    const N = lsGet(NOTIONS, {});
+    t.log.forEach(y => {
+      const k = t.m.id + "|" + t.niv + "|" + t.ch.titre + "|" + y.x.notion;
+      if (y.good) delete N[k]; else N[k] = { mid: t.m.id, niv: t.niv, idx: t.idx, titre: t.ch.titre, notion: y.x.notion, t: Date.now() };
+    });
+    lsSet(NOTIONS, N);
+  }
+
+  // ----- Icônes SVG (onglets, réglages) -----
+  const SVI = (d, cls) => '<svg class="' + (cls || "ic") + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + d + '</svg>';
+  const ICONS = {
+    home: SVI('<path d="M3.5 10.5L12 3.8l8.5 6.7V20a1 1 0 01-1 1h-5v-6h-5v6h-5a1 1 0 01-1-1z"/>'),
+    matieres: SVI('<path d="M4 4.5A1.5 1.5 0 015.5 3H19v15H5.5A1.5 1.5 0 004 19.5z"/><path d="M4 19.5A1.5 1.5 0 005.5 21H19v-3"/><path d="M8 7.5h7M8 11h5"/>'),
+    jeux: SVI('<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r="1" fill="currentColor"/><circle cx="17.5" cy="14" r="1" fill="currentColor"/>'),
+    progres: SVI('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>')
+  };
+
+  // ----- Pile de navigation : « retour » ramène toujours à l'écran précédent -----
+  // enter(clé, fonction d'affichage, transitoire) est appelé par chaque écran. Les écrans transitoires
+  // (question, bilan…) ne sont pas empilés : « retour » depuis un test ramène à la fiche.
+  const STACK = [], TAB_ROOTS = ["catalog", "jeux", "progres"];
+  let CUR = null, GOING_BACK = false;
+  const IS_ANDROID = !!window.AndroidTTS, USE_HIST = !IS_ANDROID && !!(window.history && history.pushState);
+  // Historique du navigateur : une seule entrée « sentinelle » tant qu'il reste un écran où revenir.
+  // Le bouton retour du navigateur la consomme (popstate) : on revient d'un écran et on la recrée si besoin.
+  // (Jamais d'history.go() asynchrone : impossible de sortir de l'appli par erreur.)
+  let sentinel = false;
+  const ensureSentinel = () => { if (USE_HIST && STACK.length && !sentinel) { try { history.pushState({ appEducative: 1 }, ""); sentinel = true; } catch (e) {} } };
+  const pushHist = () => {}, trimHist = () => {};
+  function enter(key, render, transient) {
+    if (!CUR || CUR.key !== key) {
+      if (key === "home") { trimHist(STACK.length); STACK.length = 0; }
+      else if (TAB_ROOTS.includes(key) && !GOING_BACK) {
+        // un onglet repart de l'accueil : « retour » depuis un onglet ramène à l'accueil
+        trimHist(STACK.length); STACK.length = 0; STACK.push({ key: "home", render: goHome }); pushHist();
+      } else {
+        const i = STACK.findIndex(x => x.key === key);
+        if (i >= 0) { trimHist(STACK.length - i); STACK.length = i; }
+        else if (!GOING_BACK && CUR && !CUR.transient && CUR.render) { STACK.push(CUR); pushHist(); }
+      }
+    }
+    CUR = { key: key, render: render || (CUR && CUR.key === key ? CUR.render : null), transient: !!transient };
+    if (transient || key === "lettres") markActive();
+    updateChrome(); ensureSentinel();
+  }
+  function navBack() {
+    const p = STACK.pop(); if (!p) return false;
+    stopSay(); clearTimeout(tickT); TS = null; T = null; st = null;
+    GOING_BACK = true; try { p.render(); } finally { GOING_BACK = false; }
+    window.scrollTo(0, 0);
+    return true;
+  }
+  // Retour demandé par l'interface (flèche en haut à gauche) : passe par l'historique du navigateur s'il existe
+  function uiBack() { if (!navBack() && (!CUR || CUR.key !== "home")) goHome(); }
+  window.addEventListener("popstate", () => {
+    sentinel = false;
+    if (!navBack() && CUR && CUR.key !== "home") goHome();
+    ensureSentinel();
+  });
+  // Bouton retour du téléphone (MainActivity appelle cette fonction) : true = géré, false = quitter l'appli
+  window.__androidBack = () => {
+    if (!screens.onb.hidden) return onbBack();
+    if (confirmOpen()) return true;
+    if (STACK.length) { navBack(); return true; }
+    if (CUR && CUR.key !== "home") { goHome(); return true; }
+    return false;
+  };
+
+  // ----- Barre d'onglets -----
+  const TABS = [["home", "Accueil"], ["matieres", "Matières"], ["jeux", "Jeux"], ["progres", "Progrès"]];
+  const tabbar = document.createElement("nav");
+  tabbar.className = "tabbar"; tabbar.id = "tabbar"; tabbar.setAttribute("aria-label", "Navigation principale");
+  tabbar.innerHTML = TABS.map(t => '<button type="button" class="tab" data-tab="' + t[0] + '">' + ICONS[t[0]] + '<span>' + t[1] + '</span></button>').join("");
+  document.body.appendChild(tabbar);
+  tabbar.querySelectorAll(".tab").forEach(b => b.onclick = () => goTab(b.dataset.tab));
+  function goTab(t) {
+    stopSay(); clearTimeout(tickT); TS = null; T = null; st = null;
+    if (t === "home") goHome(); else if (t === "matieres") viewCatalog(); else if (t === "jeux") viewJeux(); else viewProgres();
+    window.scrollTo(0, 0);
+  }
+  function updateChrome() {
+    const k = CUR ? CUR.key : "home", hide = !CUR || CUR.transient || !screens.onb.hidden;
+    const tab = k === "home" ? "home" : /^(catalog|matiere:|fiche:|legacy)/.test(k) ? "matieres" : /^(jeux|train|lettres)/.test(k) ? "jeux" : k === "progres" ? "progres" : "";
+    tabbar.hidden = hide; document.body.classList.toggle("with-tabs", !hide);
+    tabbar.querySelectorAll(".tab").forEach(b => { if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+    $("backCp").hidden = TAB_ROOTS.includes(k);
+    document.querySelectorAll("#cpScreen .js-settings").forEach(b => { b.hidden = k === "reglages"; });
+  }
+  document.querySelectorAll(".js-settings").forEach(b => b.onclick = () => viewReglages());
+
+  // ----- Onglet Matières : recherche, filtre par classe, sections repliables -----
+  const cat = { q: "", niv: null, open: { matieres: true, langues: true } };
+  function viewCatalog() {
+    st = null; T = null; nav = { view: "catalog" }; show("cp"); enter("catalog", viewCatalog);
+    if (cat.niv === null) cat.niv = maClasse();
+    cpTitle.textContent = "Matières"; cpSub.textContent = "Toutes les matières et les langues";
+    cpBody.innerHTML = '<div class="filters"><input class="search" id="catQ" type="search" placeholder="Rechercher une matière ou une langue…" aria-label="Rechercher une matière" value="' + esc(cat.q) + '">' +
+      '<div class="chips" role="group" aria-label="Filtrer par classe">' + ['<button type="button" class="fchip" data-cn="">Toutes</button>'].concat(PROGRAMME.niveaux.map(n => '<button type="button" class="fchip" data-cn="' + n.id + '">' + n.nom + '</button>')).join("") + '</div></div><div id="catList"></div>';
+    $("catQ").oninput = () => { cat.q = $("catQ").value; paintCatalog(); };
+    cpBody.querySelectorAll("[data-cn]").forEach(b => b.onclick = () => { cat.niv = b.dataset.cn; paintCatalog(); });
+    paintCatalog();
+  }
+  function paintCatalog() {
+    cpBody.querySelectorAll("[data-cn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.cn === cat.niv)));
+    const q = norm(cat.q.trim()), niv = cat.niv;
+    const keep = m => (!niv || m.niveaux.includes(niv)) && (!q || norm(m.nom + " " + m.resume + " " + (m.natif || "")).includes(q));
+    const sect = (id, title, list) => {
+      const rows = byReady(list.filter(keep), niv), ready = rows.filter(x => x.r.ready).length;
+      return '<details class="sect" data-sec="' + id + '"' + (cat.open[id] || q ? " open" : "") + '><summary><span>' + title + '</span><span class="count">' + rows.length + (rows.length - ready ? ' · ' + (rows.length - ready) + ' bientôt' : "") + '</span></summary>' +
+        (rows.length ? '<div class="subj-grid">' + rows.map(x => homeCard(x.m, niv, x.r)).join("") + '</div>' : '<p class="lvl-empty">Aucun résultat.</p>') + '</details>';
+    };
+    $("catList").innerHTML = sect("matieres", "Matières", PROGRAMME.matieres.filter(m => m.section === "matieres")) + sect("langues", "Langues", PROGRAMME.matieres.filter(m => m.section === "langues"));
+    $("catList").querySelectorAll("details.sect").forEach(d => d.ontoggle = () => { if (!cat.q) cat.open[d.dataset.sec] = d.open; });
+    $("catList").querySelectorAll("[data-m]").forEach(b => b.onclick = () => openMatiere(MAT(b.dataset.m), niv));
+  }
+
+  // ----- Onglet Jeux -----
+  function viewJeux() {
+    st = null; T = null; nav = { view: "jeux" }; show("cp"); enter("jeux", viewJeux);
+    cpTitle.textContent = "Jeux"; cpSub.textContent = "Jeux et entraînements rapides";
+    const list = PROGRAMME.matieres.filter(m => TRAIN[m.id]);
+    cpBody.innerHTML = '<section class="home-sec first"><h2 class="eyebrow">Jeux</h2><div class="jeux-grid">' + JEUX.map((j, i) => jeuCard(i)).join("") + '</div></section>' +
+      '<section class="home-sec"><h2 class="eyebrow">Entraînements par matière</h2><p class="sec-sub">Séries de 10 ou 20 questions : ce que tu rates revient plus souvent.</p><div class="subj-grid">' +
+      list.map(m => '<button class="subj-card" type="button" data-m="' + m.id + '" style="--c:' + m.couleur + '">' + iconHTML(m, "sc-emoji") + '<span class="sc-name">' + m.nom + '</span><span class="sc-range">' + TRAIN[m.id].modes.length + ' exercice' + (TRAIN[m.id].modes.length > 1 ? "s" : "") + '</span></button>').join("") + '</div></section>';
+    cpBody.querySelectorAll("[data-j]").forEach(b => b.onclick = () => openJeu(JEUX[+b.dataset.j]));
+    cpBody.querySelectorAll("[data-m]").forEach(b => b.onclick = () => viewTrain(b.dataset.m));
+  }
+
+  // ----- Progrès : données déjà enregistrées (scores, étoiles, répétition espacée, jours actifs) -----
+  const SRS_RULES = [
+    [/^en$/, "anglais", "voc", { type: "mix", pal: "0", th: "", cat: "" }, v => { const x = EN.find(y => y.w === v); return v + (x ? " — " + x.fr.replace(/\//g, " / ") : ""); }],
+    [/^plur$/, "anglais", "plur", { pal: "0" }, v => "pluriel de « " + v + " »"],
+    [/^irr$/, "anglais", "irr", { kind: "mix", set: "all" }, v => v + " (verbe irrégulier)"],
+    [/^(es|it|pt|de)$/, null, "voc", { type: "mix", pal: "0", th: "", cat: "" }, (v, p) => { const x = LV[p].find(y => y.w === v); return v + (x ? " — " + x.fr.split("/")[0] : ""); }],
+    [/^(es|it|pt)conj$/, null, "conj", { set: "all", kind: "mix" }, v => v + " au présent"],
+    [/^(it|pt|de)art$/, null, "art", { pal: "0" }, v => "article : " + v],
+    [/^deplur$/, "allemand", "plur", { pal: "0" }, v => "pluriel de « " + v + " »"],
+    [/^la$/, "latin", "voc", { dir: "mix", cat: "" }, v => v],
+    [/^decl$/, "latin", "decl", { d: "", mots: "aussi" }, v => v.split(":")[0] + " (déclinaison)"],
+    [/^frconj$/, "francais", "conj", { t: "auto", v: "" }, v => { const [vb, t] = v.split(":"); return vb + " (" + (TN[t] || t) + ")"; }],
+    [/^homo$/, "francais", "homo", {}, v => v.replace("___", "…")],
+    [/^frpl$/, "francais", "plur", {}, v => v],
+    [/^dict$/, "francais", "dictee", {}, v => "dictée : " + v],
+    [/^mt$/, "maths", "tables", { t: "0" }, v => v.replace("x", " × ")],
+    [/^hd$/, "histoire", "dates", { c: "5" }, v => { const x = HD.find(y => String(y.y) === v); return x ? yr(x.y) + " : " + x.e : v; }],
+    [/^hp$/, "histoire", "pers", {}, v => v],
+    [/^cap$/, "geographie", "cap", { co: "", k: "mix" }, v => "capitale : " + v],
+    [/^fl$/, "geographie", "drap", { co: "" }, v => "drapeau : " + v],
+    [/^fv$/, "geographie", "fleuves", {}, v => "fleuve : " + v],
+    [/^sci$/, null, "defs", { k: "mix" }, v => v],
+    [/^cit$/, "philosophie", "cit", {}, v => "« " + (v.length > 60 ? v.slice(0, 57) + "…" : v) + " »"],
+    [/^phq$/, "philosophie", "notions", { no: "" }, v => v.length > 70 ? v.slice(0, 67) + "…" : v]
+  ];
+  const LANG_MID = { es: "espagnol", it: "italien", pt: "portugais", de: "allemand" };
+  function srsInfo(id) {
+    const i = id.indexOf(":"), p = id.slice(0, i), v = id.slice(i + 1);
+    for (const r of SRS_RULES) if (r[0].test(p)) {
+      let mid = r[1];
+      if (!mid) mid = p === "sci" ? ((SV_FIND(v) || {}).m === "pc" ? "pc" : "svt") : LANG_MID[p.slice(0, 2)];
+      let label = v; try { label = r[4](v, p.slice(0, 2)); } catch (e) {}
+      return { mid: mid, mode: r[2], f: r[3], label: label };
+    }
+    return null;
+  }
+  const SV_FIND = t => SV.find(x => x.t === t);
+  // Étoiles de l'ancien moteur (clé jeux-primaire-progression) rattachées aux nouvelles matières
+  function legacyStars() {
+    const out = {}, d = lsGet("jeux-primaire-progression", {});
+    Object.keys(d).forEach(k => {
+      const p = k.split("|"), lv = PROGRAMME.niveaux.find(n => n.ancien === p[0]), L = LEVELS[p[0]]; if (!lv || !L) return;
+      const sj = L.subjects.find(s => s.k === p[1]); if (!sj) return;
+      const name = p[2] === "v2" ? p[3] : (sj.chapters[+p[2]] || {}).name; if (!name) return;
+      const mid = mapOld(lv.id, sj.k, name); if (!mid) return;
+      const o = out[mid] || (out[mid] = { n: 0, stars: 0 }); o.n++; o.stars += Math.min(3, +d[k] || 0);
+    });
+    return out;
+  }
+  function stats() {
+    const best = bestLoad(), per = {};
+    const get = mid => per[mid] || (per[mid] = { tests: 0, pct: 0, ex: 0, stars: 0, seen: 0, ok: 0 });
+    let perfect = 0, testsDone = 0;
+    Object.keys(best).forEach(k => {
+      const [mid, niv, ...rest] = k.split("|"), titre = rest.join("|"), m = MAT(mid); if (!m) return;
+      const ch = (m.chapitres[niv] || []).find(c => c.titre === titre); if (!ch || !hasTest(ch)) return;
+      const g = get(mid), p = best[k] / ch.questions.length; g.tests++; g.pct += p; testsDone++; if (p >= 1) perfect++;
+    });
+    Object.entries(legacyStars()).forEach(([mid, o]) => { const g = get(mid); g.ex += o.n; g.stars += o.stars; });
+    const learned = {}, toReview = [];
+    Object.keys(srs).forEach(id => {
+      const s = srs[id], info = srsInfo(id); if (!info) return;
+      const g = get(info.mid); g.seen++; if (s.b >= 2) { g.ok++; const lp = id.slice(0, id.indexOf(":")); learned[lp] = (learned[lp] || 0) + 1; }
+      if (s.b === 0 && s.n > 0) toReview.push(Object.assign({ id: id, t: s.t || 0 }, info));
+    });
+    toReview.sort((a, b) => b.t - a.t);
+    return { per: per, perfect: perfect, testsDone: testsDone, learned: learned, toReview: toReview };
+  }
+  function streaks() {
+    const set = new Set(lsGet(JOURS, [])), day = 864e5;
+    let cur = 0, t = Date.now(); if (!set.has(ymd(t))) t -= day;
+    while (set.has(ymd(t))) { cur++; t -= day; }
+    const sorted = [...set].sort(); let best = 0, run = 0, prev = null;
+    sorted.forEach(d => { const x = new Date(d + "T12:00:00").getTime(); run = prev !== null && Math.round((x - prev) / day) === 1 ? run + 1 : 1; best = Math.max(best, run); prev = x; });
+    return { cur: cur, best: best, set: set };
+  }
+  function badges(S, K) {
+    const C = lsGet(COMPT, {}), L = S.learned, langs = ["en", "es", "it", "pt", "de", "la"].filter(p => (L[p] || 0) >= 5).length;
+    const subjects = Object.keys(S.per).length, tests = Math.max(C.tests || 0, S.testsDone);
+    return [
+      ["🎯", "Premier test", "Terminer un test de chapitre", tests, 1],
+      ["🏅", "10 tests", "Terminer 10 tests de chapitre", tests, 10],
+      ["💯", "Sans faute", "Réussir un test sans aucune erreur", Math.max(C.sansFaute || 0, S.perfect), 1],
+      ["🔤", "10 mots d'anglais", "Apprendre 10 mots d'anglais", L.en || 0, 10],
+      ["📚", "100 mots d'anglais", "Apprendre 100 mots d'anglais", L.en || 0, 100],
+      ["🔁", "20 verbes irréguliers", "Maîtriser 20 verbes irréguliers", L.irr || 0, 20],
+      ["🧮", "As des tables", "Maîtriser 60 produits des tables", L.mt || 0, 60],
+      ["🔥", "3 jours de suite", "Venir apprendre 3 jours d'affilée", K.best, 3],
+      ["🌟", "7 jours de suite", "Venir apprendre 7 jours d'affilée", K.best, 7],
+      ["🧭", "Explorateur", "Travailler dans 5 matières", subjects, 5],
+      ["🌍", "Polyglotte", "Apprendre 5 mots dans 3 langues", langs, 3],
+      ["🔠", "Jeu des lettres", "Jouer au Jeu des lettres", C.lettres || 0, 1]
+    ].map(b => ({ e: b[0], nom: b[1], desc: b[2], val: b[3], goal: b[4], ok: b[3] >= b[4] }));
+  }
+  function viewProgres() {
+    st = null; T = null; nav = { view: "progres" }; show("cp"); enter("progres", viewProgres);
+    cpTitle.textContent = "Mes progrès"; cpSub.textContent = "Scores, séries, badges et révisions";
+    const S = stats(), K = streaks(), B = badges(S, K), C = lsGet(COMPT, {}), N = Object.values(lsGet(NOTIONS, {})).sort((a, b) => b.t - a.t);
+    const words = ["en", "es", "it", "pt", "de", "la"].reduce((a, p) => a + (S.learned[p] || 0), 0);
+    const days = Array.from({ length: 7 }, (_, i) => { const t = Date.now() - (6 - i) * 864e5; return { on: K.set.has(ymd(t)), l: ["D", "L", "M", "M", "J", "V", "S"][new Date(t).getDay()] }; });
+    const rows = Object.entries(S.per).map(([mid, g]) => {
+      const m = MAT(mid); if (!m) return null;
+      const pct = g.tests ? g.pct / g.tests : g.ex ? g.stars / (3 * g.ex) : g.seen ? g.ok / g.seen : 0;
+      const parts = [];
+      if (g.tests) parts.push(g.tests + " test" + (g.tests > 1 ? "s" : "") + " · moyenne " + Math.round(g.pct / g.tests * 100) + " %");
+      if (g.ex) parts.push(g.ex + " exercice" + (g.ex > 1 ? "s" : "") + " · " + g.stars + " ★");
+      if (g.seen) parts.push(g.ok + " / " + g.seen + " éléments maîtrisés");
+      return { m: m, pct: pct, txt: parts.join(" · "), w: g.tests * 10 + g.ex * 3 + g.seen };
+    }).filter(Boolean).sort((a, b) => b.w - a.w);
+    const review = S.toReview.slice(0, 12), canReview = S.toReview.length || N.length;
+    cpBody.innerHTML =
+      '<div class="kpis"><div class="kpi"><b>' + K.cur + '</b><span>jour' + (K.cur > 1 ? "s" : "") + ' de suite</span></div><div class="kpi"><b>' + Math.max(C.tests || 0, S.testsDone) + '</b><span>tests terminés</span></div><div class="kpi"><b>' + words + '</b><span>mots appris</span></div></div>' +
+      '<button class="btn" id="reviseNow" type="button"' + (canReview ? "" : " disabled") + '>Réviser maintenant</button>' + (canReview ? "" : '<p class="muted center">Rien à réviser pour l\'instant : fais un test ou un entraînement.</p>') +
+      '<section class="home-sec"><h2 class="eyebrow">Ma série</h2><div class="qcard streak"><div class="flame" aria-hidden="true">🔥</div><div><b>' + K.cur + ' jour' + (K.cur > 1 ? "s" : "") + ' d\'affilée</b><small>Record : ' + K.best + ' jour' + (K.best > 1 ? "s" : "") + '</small></div>' +
+      '<div class="week" aria-label="Les 7 derniers jours">' + days.map(d => '<span class="day' + (d.on ? " on" : "") + '"><i></i>' + d.l + '</span>').join("") + '</div></div></section>' +
+      '<section class="home-sec"><h2 class="eyebrow">Par matière</h2>' + (rows.length ? '<div class="qcard prog-list">' + rows.map(r => '<button class="prog-row" type="button" data-m="' + r.m.id + '" style="--c:' + r.m.couleur + '">' + iconHTML(r.m, "pr-ico") +
+        '<span class="pr-main"><span class="pr-top"><b>' + r.m.nom + '</b><span>' + Math.round(r.pct * 100) + ' %</span></span><span class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(r.pct * 100) + '"><i style="width:' + Math.round(r.pct * 100) + '%"></i></span><small>' + r.txt + '</small></span></button>').join("") + '</div>'
+        : '<p class="lvl-empty">Tes meilleurs scores apparaîtront ici après ton premier test ou entraînement.</p>') + '</section>' +
+      '<section class="home-sec"><h2 class="eyebrow">Badges · ' + B.filter(b => b.ok).length + ' / ' + B.length + '</h2><div class="badges">' + B.map(b => '<div class="bdg' + (b.ok ? " ok" : "") + '" title="' + b.desc + '"><span class="be" aria-hidden="true">' + b.e + '</span><b>' + b.nom + '</b><small>' + (b.ok ? "Obtenu" : Math.min(b.val, b.goal) + " / " + b.goal) + '</small></div>').join("") + '</div></section>' +
+      '<section class="home-sec"><h2 class="eyebrow">À revoir</h2>' + (review.length || N.length ? '<div class="qcard review">' +
+        N.slice(0, 8).map((x, i) => '<button class="rv-row" type="button" data-nt="' + i + '"><span class="rv-tag">Notion</span><span><b>' + esc(x.notion) + '</b><small>' + esc(x.titre) + ' · ' + (MAT(x.mid) || {}).nom + '</small></span><span class="chev" aria-hidden="true">›</span></button>').join("") +
+        review.map(x => '<div class="rv-row"><span class="rv-tag">' + (MAT(x.mid) || {}).nom + '</span><span><b>' + esc(x.label) + '</b></span></div>').join("") + '</div>'
+        : '<p class="lvl-empty">Aucune erreur à revoir pour l\'instant. 👏</p>') + '</section>';
+    cpBody.querySelectorAll("[data-m]").forEach(b => b.onclick = () => openMatiere(MAT(b.dataset.m), maClasse()));
+    cpBody.querySelectorAll("[data-nt]").forEach(b => b.onclick = () => { const x = N[+b.dataset.nt], m = MAT(x.mid), i = (m.chapitres[x.niv] || []).findIndex(c => c.titre === x.titre); if (i >= 0) viewFiche(m, x.niv, i); });
+    $("reviseNow").onclick = () => reviseNow(S, N);
+  }
+  // « Réviser maintenant » : une série sur les éléments ratés de l'exercice qui en compte le plus
+  function reviseNow(S, N) {
+    const groups = {};
+    S.toReview.forEach(x => { const k = x.mid + "|" + x.mode; (groups[k] || (groups[k] = { mid: x.mid, mode: x.mode, f: x.f, ids: new Set() })).ids.add(x.id); });
+    const g = Object.values(groups).sort((a, b) => b.ids.size - a.ids.size)[0];
+    if (g && TRAIN[g.mid]) {
+      const md = TRAIN[g.mid].modes.find(x => x.id === g.mode); if (!md) return;
+      const f = {}; (md.filtres || []).forEach(F => { f[F.id] = typeof F.defaut === "function" ? F.defaut() : F.defaut !== undefined ? F.defaut : F.options[0][0]; });
+      return startTrain(g.mid, g.mode, null, { ids: g.ids, f: Object.assign(f, g.f) });
+    }
+    if (N.length) { const x = N[0], m = MAT(x.mid), i = (m.chapitres[x.niv] || []).findIndex(c => c.titre === x.titre); if (i >= 0) viewFiche(m, x.niv, i); }
+  }
+
+  // ----- Réglages -----
+  const ZOOMS_R = [1, 1.15, 1.3];
+  function isDark() { const r = regl(); return r.theme === "dark" || (r.theme === "auto" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches); }
+  function applyReglages() {
+    const r = regl(), root = document.documentElement;
+    root.style.setProperty("--zoom", ZOOMS_R[r.zoom] || 1);
+    if (r.theme === "auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", r.theme);
+    VOICE_SPEED = r.vitesse || 1;
+    setSound(r.son !== false);
+    updateBars();
+  }
+  // Couleur de la barre d'état (navigateur et Android) assortie au thème
+  function updateBars() {
+    const dark = isDark(), bg = dark ? "#0f1220" : "#f6f7fb", nav = dark ? "#181c2e" : "#ffffff";
+    document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute("content", bg));
+    if (window.AndroidApp && AndroidApp.setBars) { try { AndroidApp.setBars(bg, !dark, nav, !dark); } catch (e) {} }
+  }
+  if (window.matchMedia) { const mq = matchMedia("(prefers-color-scheme: dark)"); const f = () => { if (regl().theme === "auto") updateBars(); }; if (mq.addEventListener) mq.addEventListener("change", f); else if (mq.addListener) mq.addListener(f); }
+  const setRegl = patch => { lsSet(REGL, Object.assign(regl(), patch)); applyReglages(); };
+  const chipsRow = (name, opts, val) => '<div class="chips wrap" role="group" aria-label="' + name + '">' + opts.map(o => '<button type="button" class="fchip" data-set="' + name + '" data-v="' + o[0] + '" aria-pressed="' + (String(val) === String(o[0])) + '">' + o[1] + '</button>').join("") + '</div>';
+  let confirmBox = null;
+  const confirmOpen = () => { if (confirmBox && !confirmBox.hidden) { confirmBox.hidden = true; return true; } return false; };
+  function viewReglages() {
+    st = null; T = null; nav = { view: "reglages" }; show("cp"); enter("reglages", viewReglages);
+    const r = regl(), p = profil(), cl = maClasse();
+    cpTitle.textContent = "Réglages"; cpSub.textContent = "Profil, affichage, son, données";
+    cpBody.innerHTML =
+      '<section class="set-sec"><h2 class="eyebrow">Profil</h2><div class="qcard set-card"><label class="set-row col"><span>Prénom <small>(facultatif)</small></span><input class="search" id="setName" type="text" maxlength="30" autocomplete="off" value="' + esc(p.prenom || "") + '" placeholder="Ton prénom"></label>' +
+      '<div class="set-row col"><span>Ma classe</span>' + chipsRow("classe", [["", "Aucune"]].concat(PROGRAMME.niveaux.map(n => [n.id, n.nom])), cl) + '</div></div></section>' +
+      '<section class="set-sec"><h2 class="eyebrow">Affichage</h2><div class="qcard set-card"><div class="set-row col"><span>Taille du texte</span>' + chipsRow("zoom", [[0, "Normale"], [1, "Grande"], [2, "Très grande"]], r.zoom) + '</div>' +
+      '<div class="set-row col"><span>Thème</span>' + chipsRow("theme", [["auto", "Automatique"], ["light", "Clair"], ["dark", "Sombre"]], r.theme) + '</div></div></section>' +
+      '<section class="set-sec"><h2 class="eyebrow">Son</h2><div class="qcard set-card"><div class="set-row col"><span>Lecture à voix haute</span>' + chipsRow("son", [["1", "Activée"], ["0", "Coupée"]], r.son !== false ? "1" : "0") + '</div>' +
+      '<div class="set-row col"><span>Vitesse de la voix</span>' + chipsRow("vitesse", [[0.8, "Lente"], [1, "Normale"], [1.2, "Rapide"]], r.vitesse) + '</div>' +
+      (TTS ? '<button class="btn alt" id="testVoice" type="button">🔊 Tester la voix</button>' : '<p class="muted">La synthèse vocale n\'est pas disponible sur cet appareil.</p>') + '</div></section>' +
+      '<section class="set-sec"><h2 class="eyebrow">Données</h2><div class="qcard set-card"><p class="muted">Tout reste sur cet appareil : aucune donnée n\'est envoyée.</p><button class="btn danger" id="resetBtn2" type="button">Réinitialiser la progression</button>' +
+      '<div class="confirm" id="confirmBox" hidden role="alertdialog" aria-labelledby="cfT"><b id="cfT">Effacer toute la progression ?</b><p>Scores, étoiles, séries, badges et éléments à revoir seront supprimés définitivement. Ton prénom, ta classe et tes réglages sont conservés.</p>' +
+      '<div class="cf-btns"><button class="btn alt" id="cfNo" type="button">Annuler</button><button class="btn danger" id="cfYes" type="button">Effacer</button></div></div><p class="muted" id="resetDone" hidden>✓ Progression réinitialisée.</p></div></section>' +
+      '<section class="set-sec"><h2 class="eyebrow">À propos</h2><div class="qcard set-card about"><div class="about-head"><span class="logo" aria-hidden="true">' + LOGO_SVG + '</span><span><b>Application éducative</b><small>Version ' + APP_VERSION + ' · du CP à la Terminale · hors ligne</small></span></div>' +
+      '<p><b>Programmes officiels</b> : Éducation nationale, Bulletin officiel et Éduscol (eduscol.education.gouv.fr). Les références précises sont rappelées en bas de chaque page matière : programmes du cycle 2 et 3 (2024-2025), histoire-géographie de cycle 3 et 4 (2015, modifiés en 2020), lycée (2019), philosophie de Terminale (BO spécial n° 8 du 25 juillet 2019).</p>' +
+      '<p><b>Vocabulaire</b> : classement par fréquence d\'après les données wordfreq (R. Speer, corpus multi-sources).</p></div></section>';
+    $("setName").oninput = () => lsSet(PROFIL, Object.assign(profil(), { prenom: $("setName").value.trim() }));
+    cpBody.querySelectorAll("[data-set]").forEach(b => b.onclick = () => {
+      const k = b.dataset.set, v = b.dataset.v;
+      cpBody.querySelectorAll('[data-set="' + k + '"]').forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      if (k === "classe") { lsSet(MYCLASS, v); cat.niv = null; }
+      else if (k === "zoom") setRegl({ zoom: +v });
+      else if (k === "theme") setRegl({ theme: v });
+      else if (k === "son") setRegl({ son: v === "1" });
+      else if (k === "vitesse") setRegl({ vitesse: +v });
+    });
+    if ($("testVoice")) $("testVoice").onclick = () => say([["Bonjour ! Voici la voix de l'application.", "fr-FR"], ["Hello!", "en-GB"]], true);
+    confirmBox = $("confirmBox");
+    $("resetBtn2").onclick = () => { confirmBox.hidden = false; $("cfNo").focus(); };
+    $("cfNo").onclick = () => { confirmBox.hidden = true; };
+    $("cfYes").onclick = () => {
+      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+      srs = {}; confirmBox.hidden = true; $("resetDone").hidden = false;
+    };
+  }
+
+  // ----- Premier lancement : prénom, classe, son -----
+  const onb = document.createElement("main");
+  onb.className = "screen onb"; onb.id = "onbScreen"; onb.hidden = true;
+  document.body.insertBefore(onb, tabbar);
+  screens.onb = onb;
+  const ob = { step: 1, prenom: "", classe: "", son: true };
+  function startOnboarding() { const p = profil(); ob.step = 1; ob.prenom = p.prenom || ""; ob.classe = maClasse(); ob.son = regl().son !== false; show("onb"); CUR = null; updateChrome(); paintOnb(); }
+  function onbBack() { if (ob.step > 1) { ob.step--; paintOnb(); return true; } return false; }
+  function paintOnb() {
+    const dots = '<div class="ob-dots" aria-label="Étape ' + ob.step + ' sur 3">' + [1, 2, 3].map(i => '<i class="' + (i === ob.step ? "on" : i < ob.step ? "done" : "") + '"></i>').join("") + '</div>';
+    let body = "";
+    if (ob.step === 1) body = '<div class="ob-logo" aria-hidden="true">' + LOGO_SVG + '</div><h1>Bienvenue&nbsp;!</h1><p class="ob-sub">Fiches de cours, tests, jeux et entraînements, du CP à la Terminale.</p>' +
+      '<label class="ob-label" for="obName">Comment t\'appelles-tu ? <small>(facultatif)</small></label><input class="search" id="obName" type="text" maxlength="30" autocomplete="off" placeholder="Ton prénom" value="' + esc(ob.prenom) + '">' +
+      '<button class="btn" id="obNext" type="button">Continuer</button><button class="link" id="obSkip" type="button">Passer</button>';
+    else if (ob.step === 2) body = '<h1>' + (ob.prenom ? "Enchanté, " + esc(ob.prenom) + "&nbsp;!" : "Ta classe") + '</h1><p class="ob-sub">En quelle classe es-tu ? Tes matières seront mises en avant.</p>' +
+      '<div class="ob-grid" role="group" aria-label="Classe">' + PROGRAMME.niveaux.map(n => '<button type="button" class="ob-cl" data-cl="' + n.id + '" aria-pressed="' + (ob.classe === n.id) + '">' + n.nom + '</button>').join("") + '</div>' +
+      '<button class="btn" id="obNext" type="button">Continuer</button><button class="link" id="obSkip" type="button">Je choisirai plus tard</button>';
+    else body = '<h1>Le son</h1><p class="ob-sub">L\'application peut lire les questions et les mots à voix haute.</p>' +
+      '<div class="ob-opts" role="group" aria-label="Son"><button type="button" class="ob-opt" data-son="1" aria-pressed="' + ob.son + '"><span aria-hidden="true">🔊</span><b>Activer le son</b><small>Lecture à voix haute</small></button>' +
+      '<button type="button" class="ob-opt" data-son="0" aria-pressed="' + !ob.son + '"><span aria-hidden="true">🔇</span><b>Sans son</b><small>Tu pourras l\'activer plus tard</small></button></div>' +
+      '<button class="btn" id="obNext" type="button">Commencer</button>';
+    onb.innerHTML = '<div class="ob-card">' + dots + body + (ob.step > 1 ? '<button class="link" id="obPrev" type="button">‹ Retour</button>' : "") + '<p class="muted center">Modifiable à tout moment dans Réglages.</p></div>';
+    const name = $("obName"); if (name) { name.oninput = () => { ob.prenom = name.value.trim(); }; name.onkeydown = e => { if (e.key === "Enter") $("obNext").click(); }; }
+    onb.querySelectorAll("[data-cl]").forEach(b => b.onclick = () => { ob.classe = b.dataset.cl; onb.querySelectorAll("[data-cl]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
+    onb.querySelectorAll("[data-son]").forEach(b => b.onclick = () => { ob.son = b.dataset.son === "1"; onb.querySelectorAll("[data-son]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
+    $("obNext").onclick = () => { if (ob.step < 3) { ob.step++; paintOnb(); } else finishOnb(); };
+    if ($("obSkip")) $("obSkip").onclick = () => { if (ob.step === 1) ob.prenom = ""; else ob.classe = ""; ob.step++; paintOnb(); };
+    if ($("obPrev")) $("obPrev").onclick = onbBack;
+    const f = onb.querySelector("input, .ob-cl[aria-pressed=true], #obNext"); if (f && ob.step > 1) f.focus({ preventScroll: true });
+  }
+  function finishOnb() {
+    lsSet(PROFIL, Object.assign(profil(), { prenom: ob.prenom, onboarded: true, depuis: profil().depuis || Date.now() }));
+    lsSet(MYCLASS, ob.classe);
+    setRegl({ son: ob.son });
+    onb.hidden = true; goHome();
+  }
+
+  // ----- Démarrage -----
+  (function seedDays() {
+    // Jours actifs déjà connus : dates des réponses enregistrées par la répétition espacée et de la dernière activité
+    if (localStorage.getItem(JOURS) !== null) return;
+    const j = new Set(); Object.values(srs).forEach(s => { if (s.t) j.add(ymd(s.t)); }); const l = lsGet(LAST, null); if (l && l.t) j.add(ymd(l.t));
+    lsSet(JOURS, [...j].sort());
+  })();
+  applyReglages();
+  if (!profil().onboarded) startOnboarding(); else renderHome();

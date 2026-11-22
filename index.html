@@ -332,8 +332,9 @@
     --bd: 1px solid var(--line);
     --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
   }
+  /* Mode sombre : automatique (réglage du téléphone) sauf si l'on force « Clair » dans Réglages ; ou forcé « Sombre » */
   @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not([data-theme="light"]) {
       color-scheme: dark;
       --bg: #0f1220; --surface: #181c2e; --surface-2: #20253a; --line: #2a3048; --line-2: #363d59;
       --text: #e8eaf4; --text-2: #b8bdd4; --muted: #9298b4;
@@ -349,6 +350,22 @@
       --tint: 18%;
     }
   }
+  :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f1220; --surface: #181c2e; --surface-2: #20253a; --line: #2a3048; --line-2: #363d59;
+      --text: #e8eaf4; --text-2: #b8bdd4; --muted: #9298b4;
+      --brand: #6366f1; --brand-600: #5457e6; --brand-soft: #23264a; --brand-ink: #a5b0ff;
+      --accent: #fbbf24; --accent-soft: #3a2e12;
+      --ok: #4ade80; --ok-soft: #13301f; --ok-line: #23623d;
+      --ko: #f87171; --ko-soft: #3a1717; --ko-line: #7a2c2c;
+      --warn: #fbbf24; --warn-soft: #33290f; --warn-line: #6b5419;
+      --info-soft: #1b2240;
+      --sh-1: 0 1px 2px rgba(0, 0, 0, .35);
+      --sh-2: 0 2px 6px rgba(0, 0, 0, .35), 0 8px 24px rgba(0, 0, 0, .25);
+      --sh-3: 0 6px 16px rgba(0, 0, 0, .45);
+      --tint: 18%;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
 
   /* ----- Base ----- */
   body { background: var(--bg); background-image: none; color: var(--text); font-family: var(--font); line-height: 1.5;
@@ -588,14 +605,137 @@
     .home-tools .js-fs { display: none; }
   }
 
+  /* =====================================================================
+     Version 1.3 : barre d'onglets, accueil court, Matières, Progrès, Réglages, premier lancement
+     ===================================================================== */
+  body.with-tabs { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+  .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: grid; grid-template-columns: repeat(4, 1fr);
+    padding: 6px max(8px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    background: color-mix(in srgb, var(--surface) 94%, transparent); border-top: 1px solid var(--line);
+    -webkit-backdrop-filter: saturate(1.4) blur(12px); backdrop-filter: saturate(1.4) blur(12px); box-shadow: 0 -4px 16px rgba(20, 26, 60, .05); }
+  .tabbar[hidden] { display: none; }
+  .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 56px; padding: 6px 4px; border: 0; border-radius: 12px; background: none; color: var(--muted); font-size: 0.72rem; font-weight: 600; cursor: pointer; }
+  .tab .ic { width: 24px; height: 24px; }
+  .tab[aria-current="page"] { color: var(--brand-ink); }
+  .tab[aria-current="page"] .ic { background: var(--brand-soft); border-radius: 999px; padding: 2px 14px; width: 52px; box-sizing: content-box; height: 22px; }
+  .tab:active { transform: scale(.96); }
+  @media (min-width: 900px) { .tabbar { left: 50%; right: auto; transform: translateX(-50%); bottom: 12px; width: 480px; border: 1px solid var(--line); border-radius: 20px; padding-bottom: 6px; box-shadow: var(--sh-3); } }
+
+  /* Accueil court */
+  .home-tools .js-settings { width: 40px; }
+  .brandbar { padding-right: 56px; }
+  .greet-sub .linkish { font-size: inherit; }
+  .linkish { padding: 0; border: 0; background: none; color: var(--brand-ink); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .sec-head .eyebrow { margin: 0; }
+  .sec-head .linkish { font-size: 0.85rem; text-decoration: none; }
+  .home-sec.first { margin-top: 0; }
+  .jeux-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 12px; }
+  .jeux-grid .jeu-card { min-height: 7.5rem; }
+  .home-sec .btn.alt { margin-top: 16px; }
+
+  /* Cartes de matière : libellés clairs, « Bientôt » grisé */
+  .sc-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+  .tagc { padding: 2px 8px; border-radius: 999px; background: var(--brand-soft); color: var(--brand-ink); font-size: 0.68rem; font-weight: 700; line-height: 1.5; }
+  .tagc + .tagc { background: var(--accent-soft); color: var(--warn); }
+  .tagc.soon { background: var(--surface-2); color: var(--muted); }
+  .subj-card.soon { background: var(--surface-2); box-shadow: none; border-style: dashed; }
+  .subj-card.soon .sc-emoji, .subj-card.soon .sc-name { opacity: .55; filter: grayscale(.6); }
+  .sc-badges { display: none; }
+
+  /* Onglet Matières : sections repliables */
+  details.sect { margin-top: 16px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh-1); }
+  details.sect > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px; list-style: none; cursor: pointer; font-weight: 800; font-size: 1.05rem; }
+  details.sect > summary::-webkit-details-marker { display: none; }
+  details.sect > summary::after { content: ""; width: 10px; height: 10px; margin-left: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform .2s; }
+  details.sect[open] > summary::after { transform: rotate(-135deg); }
+  details.sect > summary span:first-child { flex: 1; }
+  details.sect .count { color: var(--muted); font-size: 0.8rem; font-weight: 600; }
+  details.sect > .subj-grid, details.sect > .lvl-empty { padding: 0 16px 16px; margin: 0; }
+  details.sect > .lvl-empty { margin: 0 16px 16px; }
+
+  /* Progrès */
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .kpi { display: flex; flex-direction: column; align-items: center; padding: 16px 8px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); box-shadow: var(--sh-1); text-align: center; }
+  .kpi b { font-size: 1.6rem; font-weight: 800; color: var(--brand-ink); line-height: 1.1; }
+  .kpi span { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+  .center { text-align: center; }
+  .streak { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px 16px; text-align: left; }
+  .streak .flame { font-size: 2rem; }
+  .streak b { display: block; font-size: 1.1rem; } .streak small { color: var(--muted); }
+  .week { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 8px; }
+  .day { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.7rem; color: var(--muted); font-weight: 600; }
+  .day i { width: 28px; height: 28px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--line); }
+  .day.on i { background: linear-gradient(140deg, #f59e0b, #f97316); border-color: transparent; }
+  .day.on { color: var(--text); }
+  .prog-list { padding: 8px; text-align: left; }
+  .prog-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 8px; border: 0; border-radius: 12px; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+  .prog-row + .prog-row { border-top: 1px solid var(--line); border-radius: 0; }
+  .pr-ico { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: color-mix(in srgb, var(--c) var(--tint), var(--surface)); font-size: 1.2rem; }
+  .pr-ico.native { width: auto; padding: 0 8px; font-size: 0.72rem; font-weight: 700; }
+  .pr-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .pr-top { display: flex; justify-content: space-between; gap: 8px; } .pr-top span { color: var(--brand-ink); font-weight: 700; font-size: 0.85rem; }
+  .pr-main small { color: var(--muted); font-size: 0.74rem; }
+  .pbar { display: block; height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
+  .pbar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #6366f1, var(--brand)); }
+  .badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.8rem, 1fr)); gap: 8px; }
+  .bdg { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 8px; border: 1px dashed var(--line-2); border-radius: var(--r); background: transparent; text-align: center; }
+  .bdg .be { font-size: 1.7rem; filter: grayscale(1); opacity: .45; }
+  .bdg b { font-size: 0.78rem; line-height: 1.25; color: var(--muted); }
+  .bdg small { font-size: 0.68rem; color: var(--muted); }
+  .bdg.ok { border: 1px solid var(--line); background: var(--surface); box-shadow: var(--sh-1); }
+  .bdg.ok .be { filter: none; opacity: 1; } .bdg.ok b { color: var(--text); } .bdg.ok small { color: var(--ok); font-weight: 700; }
+  .review { padding: 8px; text-align: left; }
+  .rv-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 8px; border: 0; background: none; color: var(--text); font: inherit; text-align: left; }
+  button.rv-row { cursor: pointer; border-radius: 10px; }
+  .rv-row + .rv-row { border-top: 1px solid var(--line); }
+  .rv-row b { display: block; font-weight: 600; font-size: 0.9rem; } .rv-row small { color: var(--muted); font-size: 0.74rem; }
+  .rv-row > span:nth-child(2) { flex: 1; min-width: 0; }
+  .rv-tag { flex: none; padding: 2px 8px; border-radius: 999px; background: var(--ko-soft); color: var(--ko); font-size: 0.68rem; font-weight: 700; }
+  .rv-row .chev { color: var(--muted); }
+
+  /* Réglages */
+  .set-sec { margin-top: 24px; } .set-sec:first-child { margin-top: 0; }
+  .set-card { text-align: left; padding: 16px; }
+  .set-row { display: flex; gap: 8px; } .set-row.col { flex-direction: column; }
+  .set-row + .set-row { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .set-row > span { font-weight: 700; font-size: 0.92rem; } .set-row small { color: var(--muted); font-weight: 500; }
+  .set-card .btn { margin-top: 16px; }
+  .btn.danger { background: var(--ko); box-shadow: none; } .btn.danger:hover:not(:disabled) { background: color-mix(in srgb, var(--ko) 85%, black); }
+  .btn.alt.danger, .cf-btns .btn.alt { background: var(--surface); color: var(--text); }
+  .confirm { margin-top: 16px; padding: 16px; border: 1px solid var(--ko-line); border-radius: var(--r); background: var(--ko-soft); }
+  .confirm p { margin: 8px 0 0; color: var(--text-2); font-size: 0.9rem; }
+  .cf-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .cf-btns .btn { margin-top: 16px; }
+  .about p { margin-top: 12px; font-size: 0.88rem; color: var(--text-2); line-height: 1.55; }
+  .about-head { display: flex; align-items: center; gap: 12px; } .about-head b { display: block; } .about-head small { color: var(--muted); }
+
+  /* Premier lancement */
+  .onb { display: flex; align-items: center; justify-content: center; min-height: calc(100dvh - 48px); }
+  .onb[hidden] { display: none; }
+  .ob-card { width: 100%; max-width: 440px; padding: 32px 24px 24px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); box-shadow: var(--sh-3); text-align: center; }
+  .ob-dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 24px; }
+  .ob-dots i { width: 8px; height: 8px; border-radius: 999px; background: var(--line-2); transition: width .2s; }
+  .ob-dots i.on { width: 24px; background: var(--brand); } .ob-dots i.done { background: color-mix(in srgb, var(--brand) 45%, var(--surface)); }
+  .ob-logo { width: 72px; height: 72px; margin: 0 auto 16px; display: grid; place-items: center; border-radius: 20px; background: linear-gradient(140deg, #6366f1, #4338ca); box-shadow: 0 8px 20px rgba(79, 70, 229, .35); }
+  .ob-logo svg { width: 56px; height: 56px; }
+  .ob-card h1 { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.02em; }
+  .ob-sub { margin: 8px 0 24px; color: var(--text-2); }
+  .ob-label { display: block; margin-bottom: 8px; text-align: left; font-weight: 700; font-size: 0.9rem; } .ob-label small { color: var(--muted); font-weight: 500; }
+  .ob-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .ob-cl { min-height: 48px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
+  .ob-cl[aria-pressed="true"], .ob-opt[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-ink); box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 30%, transparent); }
+  .ob-opts { display: grid; gap: 8px; }
+  .ob-opt { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 16px; padding: 16px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+  .ob-opt span { grid-row: span 2; font-size: 1.8rem; } .ob-opt small { color: var(--muted); }
+  .ob-card .btn { margin-top: 24px; }
+  .icon-btn[hidden], .btn[hidden], .link[hidden] { display: none !important; }
+
 </style>
 </head>
 <body>
   <main class="screen" id="menuScreen">
     <div class="home-tools">
-      <button class="icon-btn js-zoom" type="button" aria-label="Taille du texte"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 18L8.5 6h1L14 18M5.6 14h6.8"/><path d="M15.5 18l3-8 3 8M16.6 15.3h3.8"/></svg></button>
-      <button class="icon-btn js-fs" type="button" aria-label="Plein écran"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-      <button class="icon-btn js-sound" type="button" aria-label="Son"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/></svg></button>
+      <button class="icon-btn js-settings" type="button" aria-label="Réglages"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
     </div>
     <div id="homeBody"></div>
   </main>
@@ -604,9 +744,7 @@
     <div class="topbar">
       <button class="icon-btn" id="backCp" type="button" aria-label="Retour"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button>
       <div class="ttl"><h1 id="cpTitle"></h1><div class="sub" id="cpSub"></div></div>
-      <button class="icon-btn js-zoom" type="button" aria-label="Taille du texte"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 18L8.5 6h1L14 18M5.6 14h6.8"/><path d="M15.5 18l3-8 3 8M16.6 15.3h3.8"/></svg></button>
-      <button class="icon-btn js-fs" type="button" aria-label="Plein écran"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-      <button class="icon-btn js-sound" type="button" aria-label="Son"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/></svg></button>
+      <button class="icon-btn js-settings" type="button" aria-label="Réglages"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
     </div>
     <div id="cpBody"></div>
   </main>
@@ -615,7 +753,7 @@
     <div class="topbar">
       <button class="icon-btn" id="backLettres" type="button" aria-label="Retour"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button>
       <div class="ttl"><h1>Jeu des lettres</h1><div class="sub">Pays, prénom, ville, célébrité, cours d'eau, animal</div></div>
-      <button class="icon-btn js-sound" type="button" aria-label="Son"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/></svg></button>
+      <button class="icon-btn js-settings" type="button" aria-label="Réglages"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
     </div>
     <div class="bar" aria-hidden="true"><i id="progressFill"></i></div>
     <div class="card">
@@ -655,7 +793,7 @@
   // ===== Synthèse vocale (Web Speech API) : voix fr-FR / anglaise, débit ralenti =====
   const TTS = !!window.speechSynthesis;
   const FR_RATE = 0.85, EN_RATE = 0.8, PITCH = 1.05;
-  let soundOn = true, frV = null, enV = null, token = 0;
+  let soundOn = true, frV = null, enV = null, token = 0, VOICE_SPEED = 1;
   const VOICES = {};
   // Voix par langue (fr, en, es, it, pt, de…) : la meilleure voix installée sur l'appareil
   function voiceFor(lang) {
@@ -700,7 +838,7 @@
         const x = list[i++], fr = x[1].toLowerCase().startsWith("fr");
         const u = new SpeechSynthesisUtterance(x[0]), v = voiceFor(x[1]);
         if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = x[1]; }
-        u.rate = fr ? FR_RATE : EN_RATE; u.pitch = PITCH; u.volume = 1;
+        u.rate = (fr ? FR_RATE : EN_RATE) * VOICE_SPEED; u.pitch = PITCH; u.volume = 1;
         let done = false, tm = null;
         const next = () => { if (done) return; done = true; clearTimeout(tm); setTimeout(go, 220); };
         u.onend = next; u.onerror = next;
@@ -1558,6 +1696,7 @@
     return parts;
   }
   function renderLesson(sj, ch, go, goLabel, back, backLabel) {
+    enter("legacyLesson", null, true);
     const secs = lessonFor(ch, lvlKey);
     nav = { view: "lesson", sj: sj, back: back };
     cpTitle.textContent = ch.name; cpSub.textContent = lvl.name + " · " + sj.name + " · leçon";
@@ -1591,6 +1730,7 @@
     renderQ();
   }
   function renderQ() {
+    enter("legacyQuiz", null, true);
     const q = st.q, slot = st.slot, sj = slot.sj, a = st.att;
     nav = { view: "quiz", sj: sj };
     cpTitle.textContent = st.title;
@@ -1665,6 +1805,7 @@
 
   // ----- Bilan : notions acquises et à revoir -----
   function end() {
+    enter("legacyEnd", null, true);
     const L = st.log, n = L.length, groups = new Map();
     L.forEach(x => { const c = x.slot.ch, g = groups.get(c) || { ch: c, sj: x.slot.sj, n: 0, ok: 0 }; g.n++; if (x.status === "first") g.ok++; groups.set(c, g); });
     const rows = [...groups.values()], acquired = rows.filter(g => g.ok / g.n >= ACQUIRED), review = rows.filter(g => g.ok / g.n < ACQUIRED);
@@ -1686,13 +1827,8 @@
     $("other").onclick = () => legacyBack();
     say("Bilan. " + st.stars + " réussites du premier coup. " + msg);
   }
-  $("backCp").onclick = () => {
-    stopSay();
-    if (nav.view === "lesson") nav.back();
-    else if (nav.view === "quiz") legacyBack();
-    else if (APP_BACK[nav.view]) APP_BACK[nav.view]();
-    else goHome();
-  };
+  // Flèche « retour » : revient à l'écran précédent (pile de navigation, voir shell.js)
+  $("backCp").onclick = () => { stopSay(); uiBack(); };
 
   // ----- Confort de classe : clavier, plein écran, taille du texte -----
   document.addEventListener("keydown", e => {
@@ -4840,67 +4976,74 @@ léger|adj|desc|ligero||leggero||leve||leicht|||6064|4040|1234|481`;
     ? '<span class="' + cls + ' native" lang="' + (m.natifLang || "") + '"' + (m.rtl ? ' dir="rtl"' : "") + '>' + m.natif + '</span>'
     : '<span class="' + cls + '" aria-hidden="true">' + m.emoji + '</span>';
   const titleIcon = m => m.natif ? "" : m.emoji + " ";
-  function homeCard(m, dim) {
-    let ready = 0; Object.values(m.chapitres).forEach(l => l.forEach(c => { if (hasTest(c)) ready++; }));
-    const badges = (TRAIN[m.id] ? '<span class="sc-badge train" title="Entraînement disponible">🎯</span>' : "") + (ready ? '<span class="sc-badge">' + ready + ' test' + (ready > 1 ? "s" : "") + '</span>' : "");
-    return '<button class="subj-card' + (dim ? " dim" : "") + '" type="button" data-m="' + m.id + '" style="--c:' + m.couleur + '">' + iconHTML(m, "sc-emoji") +
-      '<span class="sc-name">' + m.nom + '</span><span class="sc-range">' + range(m) + '</span>' + (badges ? '<span class="sc-badges">' + badges + '</span>' : "") + '</button>';
+  // Contenu prêt d'une matière (à un niveau donné, ou sur tous ses niveaux) : tests, exercices interactifs, entraînement
+  function readiness(m, niv) {
+    const levels = niv ? (m.niveaux.includes(niv) ? [niv] : []) : m.niveaux;
+    let tests = 0, ex = 0;
+    levels.forEach(n => { (m.chapitres[n] || []).forEach(c => { if (hasTest(c)) tests++; }); ex += legacyFor(m, n).length; });
+    const train = !!TRAIN[m.id];
+    return { tests: tests, ex: ex, train: train, ready: tests + ex > 0 || train };
   }
+  const byReady = (list, niv) => list.map(m => ({ m: m, r: readiness(m, niv) })).sort((a, b) => (b.r.ready - a.r.ready) || (b.r.tests - a.r.tests));
+  function homeCard(m, niv, rd) {
+    const r = rd || readiness(m, niv), tags = [];
+    if (r.tests) tags.push(r.tests + " test" + (r.tests > 1 ? "s" : ""));
+    if (r.train) tags.push("Entraînement");
+    if (!r.tests && r.ex) tags.push("Exercices");
+    return '<button class="subj-card' + (r.ready ? "" : " soon") + '" type="button" data-m="' + m.id + '" style="--c:' + m.couleur + '">' + iconHTML(m, "sc-emoji") +
+      '<span class="sc-name">' + m.nom + '</span><span class="sc-range">' + range(m) + '</span>' +
+      '<span class="sc-tags">' + (r.ready ? tags.map(t => '<span class="tagc">' + t + '</span>').join("") : '<span class="tagc soon">Bientôt</span>') + '</span></button>';
+  }
+  function openMatiere(m, niv) { mstate = { q: "", niv: niv && m.niveaux.includes(niv) ? niv : "" }; show("cp"); viewMatiere(m); }
   function resumeLast() {
     const a = lsGet(LAST, null); if (!a) return;
-    if (a.kind === "lettres") return show("lettres");
+    if (a.kind === "lettres") return openJeu(JEUX[0]);
     const m = MAT(a.mid); if (!m) return;
     if (a.kind === "train" && TRAIN[a.mid]) {
-      APP_BACK.trainHome = goHome;
       const md = TRAIN[a.mid].modes.find(x => x.id === a.mode);
       if (!md) return viewTrain(a.mid);
       if (md.filtres) { show("cp"); viewTrainMode(a.mid, md); } else startTrain(a.mid, md.id);
       return;
     }
-    if (a.kind === "fiche") { const i = (m.chapitres[a.niv] || []).findIndex(c => c.titre === a.titre); if (i >= 0) { show("cp"); viewMatiere(m); viewFiche(m, a.niv, i); } return; }
-    if (a.kind === "legacy") { const it = legacyFor(m, a.niv).find(x => x.ch.name === a.name); if (it) { show("cp"); viewMatiere(m); openLegacy(m, a.niv, it); } }
+    if (a.kind === "fiche") { const i = (m.chapitres[a.niv] || []).findIndex(c => c.titre === a.titre); if (i >= 0) { openMatiere(m, a.niv); viewFiche(m, a.niv, i); } return; }
+    if (a.kind === "legacy") { const it = legacyFor(m, a.niv).find(x => x.ch.name === a.name); if (it) { openMatiere(m, a.niv); openLegacy(m, a.niv, it); } }
   }
+  const JEUX_VEDETTE = [0, 1, 3, 6];
+  // ----- Accueil court : salutation, Reprendre, jeux en vedette, matières de MA classe -----
   function renderHome() {
-    const cl = maClasse(), h = new Date().getHours(), last = lsGet(LAST, null);
-    const hello = h >= 18 || h < 5 ? "Bonsoir" : "Bonjour";
-    const sec = (title, sub, list) => {
-      const mine = cl ? list.filter(m => m.niveaux.includes(cl)) : list, rest = cl ? list.filter(m => !m.niveaux.includes(cl)) : [];
-      return '<section class="home-sec" aria-label="' + title + '"><h2 class="eyebrow">' + title + (cl && mine.length ? ' · ' + NIV(cl).nom : "") + '</h2>' + (sub ? '<p class="sec-sub">' + sub + '</p>' : "") +
-        '<div class="subj-grid">' + mine.map(m => homeCard(m)).join("") + '</div>' +
-        (rest.length ? '<details class="more"><summary>Autres ' + (title === "Langues" ? "langues" : "matières") + ' (' + rest.length + ')</summary><div class="subj-grid">' + rest.map(m => homeCard(m, true)).join("") + '</div></details>' : "") + '</section>';
-    };
+    enter("home", goHome);
+    const cl = maClasse(), h = new Date().getHours(), last = lsGet(LAST, null), prenom = (profil().prenom || "").trim();
+    const hello = (h >= 18 || h < 5 ? "Bonsoir" : "Bonjour") + (prenom ? " " + esc(prenom) : "") + " !";
+    const mats = cl ? byReady(PROGRAMME.matieres.filter(m => m.niveaux.includes(cl)), cl) : [];
+    const mine = mats.filter(x => x.m.section === "matieres").concat(mats.filter(x => x.m.section === "langues" && x.r.ready)).slice(0, 8);
     $("homeBody").innerHTML =
       '<header class="app-head"><div class="brandbar"><span class="logo" aria-hidden="true">' + LOGO_SVG + '</span><span class="brand-txt"><span class="app-name">Application éducative</span><span class="app-tag">Du CP à la Terminale</span></span></div>' +
-      '<h1 class="greet">' + hello + '\u00a0!</h1><p class="greet-sub">Choisis ta classe, puis un jeu ou une matière : fiches de cours, tests et entraînements t\'attendent.</p></header>' +
-      '<section class="class-pick" aria-label="Ma classe"><h2 class="eyebrow">Ma classe</h2><div class="chips" role="group" aria-label="Choisir ma classe">' +
-      ['<button type="button" class="fchip" data-cl="" aria-pressed="' + !cl + '">Toutes</button>'].concat(PROGRAMME.niveaux.map(n => '<button type="button" class="fchip" data-cl="' + n.id + '" aria-pressed="' + (cl === n.id) + '">' + n.nom + '</button>')).join("") + '</div></section>' +
+      '<h1 class="greet">' + hello + '</h1><p class="greet-sub">' + (cl ? 'Classe de <b>' + NIV(cl).nom + '</b> · <button class="linkish" id="chgClass" type="button">changer</button>' : 'Qu\'est-ce qu\'on apprend aujourd\'hui ?') + '</p></header>' +
+      (!cl ? '<section class="home-sec first" aria-label="Ma classe"><h2 class="eyebrow">Choisis ta classe</h2><div class="chips wrap" role="group" aria-label="Choisir ma classe">' +
+        PROGRAMME.niveaux.map(n => '<button type="button" class="fchip" data-cl="' + n.id + '">' + n.nom + '</button>').join("") + '</div></section>' : "") +
       (last && (last.kind === "lettres" || MAT(last.mid)) ? '<button class="resume" id="resumeBtn" type="button"><span class="rs-ico" aria-hidden="true">▶</span><span class="rs-txt"><small>Reprendre</small><b>' + esc(last.label) + '</b><small>' + esc(last.sub || "") + '</small></span><span class="chev" aria-hidden="true">›</span></button>' : "") +
-      '<section class="home-sec" aria-label="Jeux et entraînements"><h2 class="eyebrow">Jeux et entraînements</h2><div class="jeux-row">' +
-      JEUX.map((j, i) => '<button class="jeu-card" type="button" data-j="' + i + '"><span class="jc-emoji" aria-hidden="true">' + j[2] + '</span><b>' + j[3] + '</b><small>' + j[4] + '</small></button>').join("") +
-      '<button class="jeu-card all" type="button" id="allTrain"><span class="jc-emoji" aria-hidden="true">🎯</span><b>Tous les entraînements</b><small>' + Object.keys(TRAIN).length + ' matières</small></button></div></section>' +
-      sec("Matières", "", PROGRAMME.matieres.filter(m => m.section === "matieres")) +
-      sec("Langues", "Langues vivantes étrangères et régionales, langues anciennes et LSF", PROGRAMME.matieres.filter(m => m.section === "langues"));
+      '<section class="home-sec" aria-label="Jeux en vedette"><div class="sec-head"><h2 class="eyebrow">Jeux en vedette</h2><button class="linkish" type="button" data-tab="jeux">Tous les jeux ›</button></div><div class="jeux-grid">' +
+      JEUX_VEDETTE.map(i => jeuCard(i)).join("") + '</div></section>' +
+      (cl ? '<section class="home-sec" aria-label="Mes matières"><div class="sec-head"><h2 class="eyebrow">Mes matières · ' + NIV(cl).nom + '</h2></div><div class="subj-grid">' + mine.map(x => homeCard(x.m, cl, x.r)).join("") + '</div>' +
+        '<button class="btn alt" type="button" data-tab="matieres">Voir toutes les matières</button></section>'
+        : '<button class="btn alt" type="button" data-tab="matieres">Voir toutes les matières</button>');
     const hb = $("homeBody");
-    hb.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { const m = MAT(b.dataset.m); mstate = { q: "", niv: cl && m.niveaux.includes(cl) ? cl : "" }; show("cp"); viewMatiere(m); });
-    hb.querySelectorAll("[data-cl]").forEach(b => b.onclick = () => { lsSet(MYCLASS, b.dataset.cl); renderHome(); const f = $("homeBody").querySelector('[data-cl="' + b.dataset.cl + '"]'); if (f) f.focus({ preventScroll: true }); });
+    hb.querySelectorAll("[data-m]").forEach(b => b.onclick = () => openMatiere(MAT(b.dataset.m), cl));
+    hb.querySelectorAll("[data-cl]").forEach(b => b.onclick = () => { lsSet(MYCLASS, b.dataset.cl); renderHome(); });
     hb.querySelectorAll("[data-j]").forEach(b => b.onclick = () => openJeu(JEUX[+b.dataset.j]));
-    $("allTrain").onclick = viewAllTrain;
+    hb.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => goTab(b.dataset.tab));
+    if ($("chgClass")) $("chgClass").onclick = () => viewReglages();
     if ($("resumeBtn")) $("resumeBtn").onclick = resumeLast;
   }
-  function viewAllTrain() {
-    st = null; T = null; nav = { view: "allTrain" }; APP_BACK.allTrain = goHome; show("cp");
-    cpTitle.textContent = "🎯 Tous les entraînements"; cpSub.textContent = "Séries rapides, par matière";
-    const list = PROGRAMME.matieres.filter(m => TRAIN[m.id]);
-    cpBody.innerHTML = '<p class="sec-sub">Des séries de 10 ou 20 questions, avec répétition espacée : ce que tu rates revient plus souvent.</p><div class="subj-grid">' + list.map(m => homeCard(m)).join("") + '</div>';
-    cpBody.querySelectorAll("[data-m]").forEach(b => b.onclick = () => viewTrain(b.dataset.m, viewAllTrain));
-    window.scrollTo(0, 0);
-  }
-  function goHome() { stopSay(); st = null; T = null; TS = null; show("menu"); renderHome(); }
+  const jeuCard = i => { const j = JEUX[i]; return '<button class="jeu-card" type="button" data-j="' + i + '"><span class="jc-emoji" aria-hidden="true">' + j[2] + '</span><b>' + j[3] + '</b><small>' + j[4] + '</small></button>'; };
+  function viewAllTrain() { viewJeux(); }
+  function goHome() { stopSay(); st = null; T = null; TS = null; show("menu"); renderHome(); window.scrollTo(0, 0); }
 
   // ----- Page d'une matière : tous les chapitres, regroupés par niveau -----
   let mstate = { q: "", niv: "" }, T = null;
   function viewMatiere(m) {
-    st = null; T = null; nav = { view: "matiere" }; APP_BACK.matiere = goHome;
+    st = null; T = null; nav = { view: "matiere" };
+    enter("matiere:" + m.id, () => viewMatiere(m));
     show("cp");
     cpTitle.textContent = titleIcon(m) + m.nom; cpSub.textContent = range(m) + " · choisis un chapitre";
     cpBody.innerHTML = '<div class="qcard m-head" style="--c:' + m.couleur + '">' + iconHTML(m, "mh-emoji") + '<div><h2>' + m.nom + '</h2><p>' + m.resume + '</p></div></div>' +
@@ -4908,7 +5051,7 @@ léger|adj|desc|ligero||leggero||leve||leicht|||6064|4040|1234|481`;
       '<div class="filters"><input class="search" id="mSearch" type="search" placeholder="Rechercher un chapitre…" aria-label="Rechercher un chapitre" value="' + esc(mstate.q) + '">' +
       '<div class="chips" role="group" aria-label="Filtrer par niveau">' + ['<button type="button" class="fchip" data-n="">Tous</button>'].concat(m.niveaux.map(n => '<button type="button" class="fchip" data-n="' + n + '">' + NIV(n).nom + '</button>')).join("") + '</div></div>' +
       '<div id="mList"></div>' + (m.programme ? '<p class="refs"><b>Programme officiel</b><br>' + m.programme + '<br>Textes complets : eduscol.education.gouv.fr</p>' : "");
-    if ($("mTrain")) $("mTrain").onclick = () => viewTrain(m.id, () => viewMatiere(m));
+    if ($("mTrain")) $("mTrain").onclick = () => viewTrain(m.id);
     const input = $("mSearch");
     input.oninput = () => { mstate.q = input.value; paintList(m); };
     cpBody.querySelectorAll(".fchip").forEach(b => b.onclick = () => { mstate.niv = b.dataset.n; paintList(m); });
@@ -4953,7 +5096,8 @@ léger|adj|desc|ligero||leggero||leve||leicht|||6064|4040|1234|481`;
   // ----- Fiche de cours -----
   function viewFiche(m, niv, idx, fromEnd) {
     const ch = m.chapitres[niv][idx];
-    st = null; nav = { view: "fiche" }; APP_BACK.fiche = () => viewMatiere(m);
+    st = null; nav = { view: "fiche" };
+    enter("fiche:" + m.id + ":" + niv + ":" + idx, () => viewFiche(m, niv, idx));
     setLast({ kind: "fiche", mid: m.id, niv: niv, titre: ch.titre, label: ch.titre, sub: m.nom + " · " + NIV(niv).nom });
     cpTitle.textContent = ch.titre; cpSub.textContent = m.nom + " · " + NIV(niv).nom + " · fiche de cours";
     cpBody.innerHTML = '<div class="qcard lesson"><div class="tag" style="--tone:' + m.couleur + '">' + m.emoji + ' ' + m.nom + ' · ' + NIV(niv).nom + '</div>' +
@@ -4963,7 +5107,7 @@ léger|adj|desc|ligero||leggero||leve||leicht|||6064|4040|1234|481`;
       '<button class="link" id="backBtn" type="button">' + (fromEnd ? "Revenir au bilan" : "Retour aux chapitres") + '</button>';
     if (TTS) $("listenLesson").onclick = () => say(lessonParts({ name: ch.titre }, ch.fiche), true);
     $("goBtn").onclick = () => { stopSay(); startTest(m, niv, idx); };
-    $("backBtn").onclick = () => { stopSay(); fromEnd ? fromEnd() : viewMatiere(m); };
+    $("backBtn").onclick = () => { stopSay(); if (fromEnd) fromEnd(); else if (!navBack()) viewMatiere(m); };
     window.scrollTo(0, 0);
   }
 
@@ -4976,7 +5120,7 @@ léger|adj|desc|ligero||leggero||leve||leicht|||6064|4040|1234|481`;
   }
   function renderTQ() {
     const t = T, x = t.qs[t.i], long = x.o.some(o => String(o).length > 22);
-    nav = { view: "test" }; APP_BACK.test = () => viewFiche(t.m, t.niv, t.idx);
+    nav = { view: "test" }; enter("test", null, true);
     cpTitle.textContent = t.ch.titre; cpSub.textContent = t.m.nom + " · " + NIV(t.niv).nom + " · question " + (t.i + 1) + " sur " + t.qs.length;
     cpBody.innerHTML = '<div class="bar"><i style="width:' + (t.i / t.qs.length * 100) + '%"></i></div>' +
       '<div class="stats"><span>Question ' + (t.i + 1) + ' / ' + t.qs.length + '</span><span>✓ ' + t.score + ' bonne' + (t.score > 1 ? "s" : "") + ' réponse' + (t.score > 1 ? "s" : "") + '</span></div>' +
@@ -5011,8 +5155,9 @@ léger|adj|desc|ligero||leggero||leve||leicht|||6064|4040|1234|481`;
   }
   function endTest() {
     const t = T, n = t.qs.length, pct = t.score / n, note = Math.round(pct * 200) / 10;
-    nav = { view: "bilan" }; APP_BACK.bilan = () => viewMatiere(t.m);
+    nav = { view: "bilan" }; enter("bilan", null, true);
     bestSave(bestKey(t.m, t.niv, t.ch), t.score);
+    if (!t.counted) { t.counted = 1; bump("tests"); if (t.score === n) bump("sansFaute"); saveNotions(t); }
     const byD = [1, 2, 3].map(d => { const l = t.log.filter(y => y.x.d === d); return { d: d, n: l.length, ok: l.filter(y => y.good).length }; }).filter(y => y.n);
     const miss = t.log.filter(y => !y.good), notions = [...new Set(miss.map(y => y.x.notion))];
     const msg = pct >= 0.9 ? "Remarquable : ce chapitre est maîtrisé !" : pct >= 0.7 ? "Très bon travail, encore quelques détails à consolider." : pct >= 0.5 ? "C'est un bon début : relis la fiche et retente le test." : "Pas de panique : relis la fiche tranquillement, puis réessaie. Tu vas progresser !";
@@ -5039,12 +5184,6 @@ léger|adj|desc|ligero||leggero||leve||leicht|||6064|4040|1234|481`;
     if (/^[1-9]$/.test(e.key) && !x.done && x.o[+e.key - 1] !== undefined) answer(+e.key - 1);
     else if (x.done && (e.key === "ArrowRight" || (e.key === "Enter" && document.activeElement.tagName !== "BUTTON"))) { e.preventDefault(); const b = $("nextBtn"); if (b) b.click(); }
   });
-  // Bouton « retour » du téléphone (application Android) : suit la navigation de l'appli ; false = quitter
-  window.__androidBack = () => {
-    if (!screens.cp.hidden) { $("backCp").click(); return true; }
-    if (!screens.lettres.hidden) { $("backLettres").click(); return true; }
-    return false;
-  };
 
   // =====================================================================
   //  ENTRAÎNEMENT : un moteur commun (séries, saisie tolérante, écoute, chrono,
@@ -5074,7 +5213,9 @@ léger|adj|desc|ligero||leggero||leve||leicht|||6064|4040|1234|481`;
     s.t = Date.now(); srs[id] = s; lsSet(TR_PROG, srs);
   }
   const WEIGHT = [10, 6, 4, 2, 1, 1];
+  let REVIEW = null;   // ensemble d'identifiants à réviser (bouton « Réviser maintenant »)
   function srsPick(pool, key, n) {
+    if (REVIEW) { const f = pool.filter(x => REVIEW.has(key(x))); if (f.length) pool = f; }
     if (!pool.length) return [];
     const items = pool.map(x => { const s = srs[key(x)]; return { x: x, w: s ? WEIGHT[s.b] : 4 }; }), out = [];
     while (out.length < n && items.length) {
@@ -5124,8 +5265,8 @@ léger|adj|desc|ligero||leggero||leve||leicht|||6064|4040|1234|481`;
   const trState = {};
   function viewTrain(mid, back) {
     const def = TRAIN[mid], m = MAT(mid);
-    st = null; T = null; TS = null; nav = { view: "trainHome" }; APP_BACK.trainHome = back || goHome;
-    show("cp");
+    st = null; T = null; TS = null; nav = { view: "trainHome" };
+    show("cp"); enter("train:" + mid, () => viewTrain(mid));
     const s = trState[mid] || (trState[mid] = { n: 10 });
     cpTitle.textContent = "Entraînement · " + m.nom; cpSub.textContent = "Choisis un exercice";
     cpBody.innerHTML = '<div class="qcard m-head" style="--c:' + m.couleur + '">' + iconHTML(m, "mh-emoji") + '<div><h2>🎯 Entraînement</h2><p>' + def.intro + '</p></div></div>' +
@@ -5142,7 +5283,7 @@ léger|adj|desc|ligero||leggero||leve||leicht|||6064|4040|1234|481`;
     const def = TRAIN[mid], m = MAT(mid), s = trState[mid] || (trState[mid] = { n: 10 });
     const f = s["f_" + md.id] || (s["f_" + md.id] = {});
     md.filtres.forEach(F => { if (f[F.id] === undefined) f[F.id] = typeof F.defaut === "function" ? F.defaut() : (F.defaut !== undefined ? F.defaut : F.options[0][0]); });
-    nav = { view: "trainMode" }; APP_BACK.trainMode = () => viewTrain(mid, APP_BACK.trainHome);
+    nav = { view: "trainMode" }; enter("trainMode:" + mid + ":" + md.id, () => { show("cp"); viewTrainMode(mid, md); });
     cpTitle.textContent = md.emoji + " " + md.nom; cpSub.textContent = "Entraînement · " + m.nom;
     cpBody.innerHTML = '<div class="qcard"><p class="mc-intro">' + md.desc + '</p>' + md.filtres.map(F => '<div class="eyebrow">' + F.label + '</div><div class="chips wrap" role="group" aria-label="' + F.label + '">' +
       F.options.map(o => '<button type="button" class="fchip" data-f="' + F.id + '" data-v="' + o[0] + '" aria-pressed="' + (String(f[F.id]) === String(o[0])) + '">' + o[1] + '</button>').join("") + '</div>').join("") +
@@ -5153,16 +5294,16 @@ léger|adj|desc|ligero||leggero||leve||leicht|||6064|4040|1234|481`;
     });
     info();
     $("goTrain").onclick = () => startTrain(mid, md.id);
-    $("backTrain").onclick = () => viewTrain(mid, APP_BACK.trainHome);
+    $("backTrain").onclick = () => { if (!navBack()) viewTrain(mid); };
   }
-  function startTrain(mid, modeId, fromQs) {
+  function startTrain(mid, modeId, fromQs, review) {
     const def = TRAIN[mid], md = def.modes.find(x => x.id === modeId), s = trState[mid] || (trState[mid] = { n: 10 });
-    const f = s["f_" + md.id] || (s["f_" + md.id] = {});
+    const f = review ? Object.assign({}, review.f) : s["f_" + md.id] || (s["f_" + md.id] = {});
     (md.filtres || []).forEach(F => { if (f[F.id] === undefined) f[F.id] = typeof F.defaut === "function" ? F.defaut() : (F.defaut !== undefined ? F.defaut : F.options[0][0]); });
     const n = md.chrono ? 80 : md.n || s.n;
-    const qs = fromQs || md.gen({ n: n, f: f, classe: maClasse() });
+    REVIEW = review ? review.ids : null;
+    let qs; try { qs = fromQs || md.gen({ n: n, f: f, classe: maClasse(), review: !!review }); } finally { REVIEW = null; }
     if (!qs.length) { cpBody.innerHTML = '<p class="lvl-empty">Aucune question pour cette sélection : choisis d\'autres filtres.</p>'; return; }
-    if (!APP_BACK.trainHome) APP_BACK.trainHome = goHome;
     setLast({ kind: "train", mid: mid, mode: md.id, label: md.nom, sub: "Entraînement · " + MAT(mid).nom });
     show("cp");
     TS = { mid: mid, md: md, qs: qs, i: 0, ok: 0, presque: 0, log: [], t0: Date.now(), end: md.chrono ? Date.now() + md.chrono * 1000 : 0, retry: !!fromQs };
@@ -5181,7 +5322,7 @@ léger|adj|desc|ligero||leggero||leve||leicht|||6064|4040|1234|481`;
   function renderTrainQ() {
     const t = TS, q = t.qs[t.i], m = MAT(t.mid);
     q.st = null;
-    nav = { view: "trainQ" }; APP_BACK.trainQ = () => { clearTimeout(tickT); TS = null; viewTrain(t.mid, APP_BACK.trainHome); };
+    nav = { view: "trainQ" }; enter("trainQ", null, true);
     cpTitle.textContent = t.md.emoji + " " + t.md.nom; cpSub.textContent = m.nom + " · " + (t.end ? "série chrono" : "question " + (t.i + 1) + " sur " + t.qs.length);
     const opts = q.kind === "qcm" ? '<div class="opts' + (q.options.some(o => String(o).length > 22) ? " long" : "") + '">' + q.options.map((o, k) => '<button class="opt" type="button" data-k="' + k + '"><span class="kbd" aria-hidden="true">' + (k + 1) + '</span>' + esc(o) + '</button>').join("") + '</div>' : "";
     const write = q.kind === "write" ? '<form class="write" id="wForm" autocomplete="off"><label class="sr" for="wIn">Ta réponse</label><input class="search" id="wIn" type="text" inputmode="' + (q.num ? "decimal" : "text") + '" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Écris ta réponse…" lang="' + (q.lang || "fr") + '"><button class="btn sm" type="submit">Valider</button></form>' : "";
@@ -5260,7 +5401,8 @@ léger|adj|desc|ligero||leggero||leve||leicht|||6064|4040|1234|481`;
     const t = TS; if (!t) return;
     clearTimeout(tickT);
     const n = t.log.length, pts = t.ok + t.presque / 2, m = MAT(t.mid);
-    nav = { view: "trainEnd" }; APP_BACK.trainEnd = () => { TS = null; viewTrain(t.mid, APP_BACK.trainHome); };
+    nav = { view: "trainEnd" }; enter("trainEnd", null, true);
+    if (!t.counted) { t.counted = 1; bump("series"); }
     let rec = "";
     if (t.end) {
       const R = lsGet(TR_REC, {}), k = t.mid + "|" + t.md.id, best = R[k] || 0;
@@ -5282,7 +5424,7 @@ léger|adj|desc|ligero||leggero||leve||leicht|||6064|4040|1234|481`;
     cpBody.querySelectorAll("[data-say]").forEach(b => b.onclick = () => say(t.log[+b.dataset.say].q.sayAns, true));
     if ($("trRetry")) $("trRetry").onclick = () => startTrain(t.mid, t.md.id, sh(miss.map(x => Object.assign({}, x.q, { st: null, options: x.q.options ? sh(x.q.options) : x.q.options, items: x.q.items ? sh(x.q.items) : x.q.items }))));
     $("trAgain").onclick = () => startTrain(t.mid, t.md.id);
-    $("trBack").onclick = () => { TS = null; viewTrain(t.mid, APP_BACK.trainHome); };
+    $("trBack").onclick = () => { TS = null; viewTrain(t.mid); };
     say("Bilan : " + String(pts).replace(".", ",") + " sur " + n + ". " + msg);
     window.scrollTo(0, 0);
   }
@@ -5551,7 +5693,7 @@ léger|adj|desc|ligero||leggero||leve||leicht|||6064|4040|1234|481`;
     { id: "conj", nom: "Conjugaison", emoji: "🔤", desc: "Choisis un verbe et un temps, puis écris la forme conjuguée.",
       filtres: [{ id: "t", label: "Temps", options: [["auto", "Selon ma classe"]].concat(Object.keys(TN).map(k => [k, TN[k]])) }, { id: "v", label: "Verbe", options: [["", "Tous"]].concat(Object.keys(CONJ).map(v => [v, v])) }],
       gen: ctx => {
-        const ts = ctx.f.t === "auto" ? tensesFor(ctx.classe) : [ctx.f.t], vs = ctx.f.v ? [ctx.f.v] : Object.keys(CONJ);
+        const ts = ctx.review ? Object.keys(TN) : ctx.f.t === "auto" ? tensesFor(ctx.classe) : [ctx.f.t], vs = ctx.f.v ? [ctx.f.v] : Object.keys(CONJ);
         if (ctx.count) return vs.length * ts.length * 6;
         const pool = []; vs.forEach(v => ts.forEach(t => pool.push([v, t])));
         return srsPick(pool, x => "frconj:" + x[0] + ":" + x[1], ctx.n).map(x => {
@@ -5700,15 +5842,403 @@ léger|adj|desc|ligero||leggero||leve||leicht|||6064|4040|1234|481`;
   ];
   function openJeu(j) {
     stopSay();
-    if (j[0] === "lettres") { setLast({ kind: "lettres", label: "Jeu des lettres", sub: "Jeu" }); show("lettres"); return; }
-    APP_BACK.trainHome = goHome;
+    if (j[0] === "lettres") { setLast({ kind: "lettres", label: "Jeu des lettres", sub: "Jeu" }); bump("lettres"); show("lettres"); enter("lettres", () => show("lettres")); return; }
     const md = TRAIN[j[0]].modes.find(x => x.id === j[1]);
     if (md.filtres) { show("cp"); viewTrainMode(j[0], md); } else startTrain(j[0], j[1]);
   }
-  renderHome();
+
+  // =====================================================================
+  //  COQUILLE DE L'APPLICATION : navigation (pile d'écrans + historique + bouton retour Android),
+  //  barre d'onglets, premier lancement, onglets Matières / Jeux / Progrès, Réglages.
+  //  Nouvelles clés localStorage : jeux-profil, jeux-reglages, jeux-jours-actifs, jeux-compteurs,
+  //  jeux-notions-a-revoir (les clés existantes ne changent pas).
+  // =====================================================================
+  const APP_VERSION = "1.3";
+  const PROFIL = "jeux-profil", REGL = "jeux-reglages", JOURS = "jeux-jours-actifs", COMPT = "jeux-compteurs", NOTIONS = "jeux-notions-a-revoir";
+  const profil = () => lsGet(PROFIL, {});
+  const regl = () => Object.assign({ zoom: 0, son: true, vitesse: 1, theme: "auto" }, lsGet(REGL, {}));
+  function bump(k) { const c = lsGet(COMPT, {}); c[k] = (c[k] || 0) + 1; lsSet(COMPT, c); }
+  const ymd = t => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  function markActive() { const j = lsGet(JOURS, []), d = ymd(Date.now()); if (!j.includes(d)) { j.push(d); lsSet(JOURS, j.slice(-800)); } }
+  // Notions manquées dans les tests de chapitre : gardées jusqu'à ce qu'elles soient réussies
+  function saveNotions(t) {
+    const N = lsGet(NOTIONS, {});
+    t.log.forEach(y => {
+      const k = t.m.id + "|" + t.niv + "|" + t.ch.titre + "|" + y.x.notion;
+      if (y.good) delete N[k]; else N[k] = { mid: t.m.id, niv: t.niv, idx: t.idx, titre: t.ch.titre, notion: y.x.notion, t: Date.now() };
+    });
+    lsSet(NOTIONS, N);
+  }
+
+  // ----- Icônes SVG (onglets, réglages) -----
+  const SVI = (d, cls) => '<svg class="' + (cls || "ic") + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + d + '</svg>';
+  const ICONS = {
+    home: SVI('<path d="M3.5 10.5L12 3.8l8.5 6.7V20a1 1 0 01-1 1h-5v-6h-5v6h-5a1 1 0 01-1-1z"/>'),
+    matieres: SVI('<path d="M4 4.5A1.5 1.5 0 015.5 3H19v15H5.5A1.5 1.5 0 004 19.5z"/><path d="M4 19.5A1.5 1.5 0 005.5 21H19v-3"/><path d="M8 7.5h7M8 11h5"/>'),
+    jeux: SVI('<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r="1" fill="currentColor"/><circle cx="17.5" cy="14" r="1" fill="currentColor"/>'),
+    progres: SVI('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>')
+  };
+
+  // ----- Pile de navigation : « retour » ramène toujours à l'écran précédent -----
+  // enter(clé, fonction d'affichage, transitoire) est appelé par chaque écran. Les écrans transitoires
+  // (question, bilan…) ne sont pas empilés : « retour » depuis un test ramène à la fiche.
+  const STACK = [], TAB_ROOTS = ["catalog", "jeux", "progres"];
+  let CUR = null, GOING_BACK = false;
+  const IS_ANDROID = !!window.AndroidTTS, USE_HIST = !IS_ANDROID && !!(window.history && history.pushState);
+  // Historique du navigateur : une seule entrée « sentinelle » tant qu'il reste un écran où revenir.
+  // Le bouton retour du navigateur la consomme (popstate) : on revient d'un écran et on la recrée si besoin.
+  // (Jamais d'history.go() asynchrone : impossible de sortir de l'appli par erreur.)
+  let sentinel = false;
+  const ensureSentinel = () => { if (USE_HIST && STACK.length && !sentinel) { try { history.pushState({ appEducative: 1 }, ""); sentinel = true; } catch (e) {} } };
+  const pushHist = () => {}, trimHist = () => {};
+  function enter(key, render, transient) {
+    if (!CUR || CUR.key !== key) {
+      if (key === "home") { trimHist(STACK.length); STACK.length = 0; }
+      else if (TAB_ROOTS.includes(key) && !GOING_BACK) {
+        // un onglet repart de l'accueil : « retour » depuis un onglet ramène à l'accueil
+        trimHist(STACK.length); STACK.length = 0; STACK.push({ key: "home", render: goHome }); pushHist();
+      } else {
+        const i = STACK.findIndex(x => x.key === key);
+        if (i >= 0) { trimHist(STACK.length - i); STACK.length = i; }
+        else if (!GOING_BACK && CUR && !CUR.transient && CUR.render) { STACK.push(CUR); pushHist(); }
+      }
+    }
+    CUR = { key: key, render: render || (CUR && CUR.key === key ? CUR.render : null), transient: !!transient };
+    if (transient || key === "lettres") markActive();
+    updateChrome(); ensureSentinel();
+  }
+  function navBack() {
+    const p = STACK.pop(); if (!p) return false;
+    stopSay(); clearTimeout(tickT); TS = null; T = null; st = null;
+    GOING_BACK = true; try { p.render(); } finally { GOING_BACK = false; }
+    window.scrollTo(0, 0);
+    return true;
+  }
+  // Retour demandé par l'interface (flèche en haut à gauche) : passe par l'historique du navigateur s'il existe
+  function uiBack() { if (!navBack() && (!CUR || CUR.key !== "home")) goHome(); }
+  window.addEventListener("popstate", () => {
+    sentinel = false;
+    if (!navBack() && CUR && CUR.key !== "home") goHome();
+    ensureSentinel();
+  });
+  // Bouton retour du téléphone (MainActivity appelle cette fonction) : true = géré, false = quitter l'appli
+  window.__androidBack = () => {
+    if (!screens.onb.hidden) return onbBack();
+    if (confirmOpen()) return true;
+    if (STACK.length) { navBack(); return true; }
+    if (CUR && CUR.key !== "home") { goHome(); return true; }
+    return false;
+  };
+
+  // ----- Barre d'onglets -----
+  const TABS = [["home", "Accueil"], ["matieres", "Matières"], ["jeux", "Jeux"], ["progres", "Progrès"]];
+  const tabbar = document.createElement("nav");
+  tabbar.className = "tabbar"; tabbar.id = "tabbar"; tabbar.setAttribute("aria-label", "Navigation principale");
+  tabbar.innerHTML = TABS.map(t => '<button type="button" class="tab" data-tab="' + t[0] + '">' + ICONS[t[0]] + '<span>' + t[1] + '</span></button>').join("");
+  document.body.appendChild(tabbar);
+  tabbar.querySelectorAll(".tab").forEach(b => b.onclick = () => goTab(b.dataset.tab));
+  function goTab(t) {
+    stopSay(); clearTimeout(tickT); TS = null; T = null; st = null;
+    if (t === "home") goHome(); else if (t === "matieres") viewCatalog(); else if (t === "jeux") viewJeux(); else viewProgres();
+    window.scrollTo(0, 0);
+  }
+  function updateChrome() {
+    const k = CUR ? CUR.key : "home", hide = !CUR || CUR.transient || !screens.onb.hidden;
+    const tab = k === "home" ? "home" : /^(catalog|matiere:|fiche:|legacy)/.test(k) ? "matieres" : /^(jeux|train|lettres)/.test(k) ? "jeux" : k === "progres" ? "progres" : "";
+    tabbar.hidden = hide; document.body.classList.toggle("with-tabs", !hide);
+    tabbar.querySelectorAll(".tab").forEach(b => { if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+    $("backCp").hidden = TAB_ROOTS.includes(k);
+    document.querySelectorAll("#cpScreen .js-settings").forEach(b => { b.hidden = k === "reglages"; });
+  }
+  document.querySelectorAll(".js-settings").forEach(b => b.onclick = () => viewReglages());
+
+  // ----- Onglet Matières : recherche, filtre par classe, sections repliables -----
+  const cat = { q: "", niv: null, open: { matieres: true, langues: true } };
+  function viewCatalog() {
+    st = null; T = null; nav = { view: "catalog" }; show("cp"); enter("catalog", viewCatalog);
+    if (cat.niv === null) cat.niv = maClasse();
+    cpTitle.textContent = "Matières"; cpSub.textContent = "Toutes les matières et les langues";
+    cpBody.innerHTML = '<div class="filters"><input class="search" id="catQ" type="search" placeholder="Rechercher une matière ou une langue…" aria-label="Rechercher une matière" value="' + esc(cat.q) + '">' +
+      '<div class="chips" role="group" aria-label="Filtrer par classe">' + ['<button type="button" class="fchip" data-cn="">Toutes</button>'].concat(PROGRAMME.niveaux.map(n => '<button type="button" class="fchip" data-cn="' + n.id + '">' + n.nom + '</button>')).join("") + '</div></div><div id="catList"></div>';
+    $("catQ").oninput = () => { cat.q = $("catQ").value; paintCatalog(); };
+    cpBody.querySelectorAll("[data-cn]").forEach(b => b.onclick = () => { cat.niv = b.dataset.cn; paintCatalog(); });
+    paintCatalog();
+  }
+  function paintCatalog() {
+    cpBody.querySelectorAll("[data-cn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.cn === cat.niv)));
+    const q = norm(cat.q.trim()), niv = cat.niv;
+    const keep = m => (!niv || m.niveaux.includes(niv)) && (!q || norm(m.nom + " " + m.resume + " " + (m.natif || "")).includes(q));
+    const sect = (id, title, list) => {
+      const rows = byReady(list.filter(keep), niv), ready = rows.filter(x => x.r.ready).length;
+      return '<details class="sect" data-sec="' + id + '"' + (cat.open[id] || q ? " open" : "") + '><summary><span>' + title + '</span><span class="count">' + rows.length + (rows.length - ready ? ' · ' + (rows.length - ready) + ' bientôt' : "") + '</span></summary>' +
+        (rows.length ? '<div class="subj-grid">' + rows.map(x => homeCard(x.m, niv, x.r)).join("") + '</div>' : '<p class="lvl-empty">Aucun résultat.</p>') + '</details>';
+    };
+    $("catList").innerHTML = sect("matieres", "Matières", PROGRAMME.matieres.filter(m => m.section === "matieres")) + sect("langues", "Langues", PROGRAMME.matieres.filter(m => m.section === "langues"));
+    $("catList").querySelectorAll("details.sect").forEach(d => d.ontoggle = () => { if (!cat.q) cat.open[d.dataset.sec] = d.open; });
+    $("catList").querySelectorAll("[data-m]").forEach(b => b.onclick = () => openMatiere(MAT(b.dataset.m), niv));
+  }
+
+  // ----- Onglet Jeux -----
+  function viewJeux() {
+    st = null; T = null; nav = { view: "jeux" }; show("cp"); enter("jeux", viewJeux);
+    cpTitle.textContent = "Jeux"; cpSub.textContent = "Jeux et entraînements rapides";
+    const list = PROGRAMME.matieres.filter(m => TRAIN[m.id]);
+    cpBody.innerHTML = '<section class="home-sec first"><h2 class="eyebrow">Jeux</h2><div class="jeux-grid">' + JEUX.map((j, i) => jeuCard(i)).join("") + '</div></section>' +
+      '<section class="home-sec"><h2 class="eyebrow">Entraînements par matière</h2><p class="sec-sub">Séries de 10 ou 20 questions : ce que tu rates revient plus souvent.</p><div class="subj-grid">' +
+      list.map(m => '<button class="subj-card" type="button" data-m="' + m.id + '" style="--c:' + m.couleur + '">' + iconHTML(m, "sc-emoji") + '<span class="sc-name">' + m.nom + '</span><span class="sc-range">' + TRAIN[m.id].modes.length + ' exercice' + (TRAIN[m.id].modes.length > 1 ? "s" : "") + '</span></button>').join("") + '</div></section>';
+    cpBody.querySelectorAll("[data-j]").forEach(b => b.onclick = () => openJeu(JEUX[+b.dataset.j]));
+    cpBody.querySelectorAll("[data-m]").forEach(b => b.onclick = () => viewTrain(b.dataset.m));
+  }
+
+  // ----- Progrès : données déjà enregistrées (scores, étoiles, répétition espacée, jours actifs) -----
+  const SRS_RULES = [
+    [/^en$/, "anglais", "voc", { type: "mix", pal: "0", th: "", cat: "" }, v => { const x = EN.find(y => y.w === v); return v + (x ? " — " + x.fr.replace(/\//g, " / ") : ""); }],
+    [/^plur$/, "anglais", "plur", { pal: "0" }, v => "pluriel de « " + v + " »"],
+    [/^irr$/, "anglais", "irr", { kind: "mix", set: "all" }, v => v + " (verbe irrégulier)"],
+    [/^(es|it|pt|de)$/, null, "voc", { type: "mix", pal: "0", th: "", cat: "" }, (v, p) => { const x = LV[p].find(y => y.w === v); return v + (x ? " — " + x.fr.split("/")[0] : ""); }],
+    [/^(es|it|pt)conj$/, null, "conj", { set: "all", kind: "mix" }, v => v + " au présent"],
+    [/^(it|pt|de)art$/, null, "art", { pal: "0" }, v => "article : " + v],
+    [/^deplur$/, "allemand", "plur", { pal: "0" }, v => "pluriel de « " + v + " »"],
+    [/^la$/, "latin", "voc", { dir: "mix", cat: "" }, v => v],
+    [/^decl$/, "latin", "decl", { d: "", mots: "aussi" }, v => v.split(":")[0] + " (déclinaison)"],
+    [/^frconj$/, "francais", "conj", { t: "auto", v: "" }, v => { const [vb, t] = v.split(":"); return vb + " (" + (TN[t] || t) + ")"; }],
+    [/^homo$/, "francais", "homo", {}, v => v.replace("___", "…")],
+    [/^frpl$/, "francais", "plur", {}, v => v],
+    [/^dict$/, "francais", "dictee", {}, v => "dictée : " + v],
+    [/^mt$/, "maths", "tables", { t: "0" }, v => v.replace("x", " × ")],
+    [/^hd$/, "histoire", "dates", { c: "5" }, v => { const x = HD.find(y => String(y.y) === v); return x ? yr(x.y) + " : " + x.e : v; }],
+    [/^hp$/, "histoire", "pers", {}, v => v],
+    [/^cap$/, "geographie", "cap", { co: "", k: "mix" }, v => "capitale : " + v],
+    [/^fl$/, "geographie", "drap", { co: "" }, v => "drapeau : " + v],
+    [/^fv$/, "geographie", "fleuves", {}, v => "fleuve : " + v],
+    [/^sci$/, null, "defs", { k: "mix" }, v => v],
+    [/^cit$/, "philosophie", "cit", {}, v => "« " + (v.length > 60 ? v.slice(0, 57) + "…" : v) + " »"],
+    [/^phq$/, "philosophie", "notions", { no: "" }, v => v.length > 70 ? v.slice(0, 67) + "…" : v]
+  ];
+  const LANG_MID = { es: "espagnol", it: "italien", pt: "portugais", de: "allemand" };
+  function srsInfo(id) {
+    const i = id.indexOf(":"), p = id.slice(0, i), v = id.slice(i + 1);
+    for (const r of SRS_RULES) if (r[0].test(p)) {
+      let mid = r[1];
+      if (!mid) mid = p === "sci" ? ((SV_FIND(v) || {}).m === "pc" ? "pc" : "svt") : LANG_MID[p.slice(0, 2)];
+      let label = v; try { label = r[4](v, p.slice(0, 2)); } catch (e) {}
+      return { mid: mid, mode: r[2], f: r[3], label: label };
+    }
+    return null;
+  }
+  const SV_FIND = t => SV.find(x => x.t === t);
+  // Étoiles de l'ancien moteur (clé jeux-primaire-progression) rattachées aux nouvelles matières
+  function legacyStars() {
+    const out = {}, d = lsGet("jeux-primaire-progression", {});
+    Object.keys(d).forEach(k => {
+      const p = k.split("|"), lv = PROGRAMME.niveaux.find(n => n.ancien === p[0]), L = LEVELS[p[0]]; if (!lv || !L) return;
+      const sj = L.subjects.find(s => s.k === p[1]); if (!sj) return;
+      const name = p[2] === "v2" ? p[3] : (sj.chapters[+p[2]] || {}).name; if (!name) return;
+      const mid = mapOld(lv.id, sj.k, name); if (!mid) return;
+      const o = out[mid] || (out[mid] = { n: 0, stars: 0 }); o.n++; o.stars += Math.min(3, +d[k] || 0);
+    });
+    return out;
+  }
+  function stats() {
+    const best = bestLoad(), per = {};
+    const get = mid => per[mid] || (per[mid] = { tests: 0, pct: 0, ex: 0, stars: 0, seen: 0, ok: 0 });
+    let perfect = 0, testsDone = 0;
+    Object.keys(best).forEach(k => {
+      const [mid, niv, ...rest] = k.split("|"), titre = rest.join("|"), m = MAT(mid); if (!m) return;
+      const ch = (m.chapitres[niv] || []).find(c => c.titre === titre); if (!ch || !hasTest(ch)) return;
+      const g = get(mid), p = best[k] / ch.questions.length; g.tests++; g.pct += p; testsDone++; if (p >= 1) perfect++;
+    });
+    Object.entries(legacyStars()).forEach(([mid, o]) => { const g = get(mid); g.ex += o.n; g.stars += o.stars; });
+    const learned = {}, toReview = [];
+    Object.keys(srs).forEach(id => {
+      const s = srs[id], info = srsInfo(id); if (!info) return;
+      const g = get(info.mid); g.seen++; if (s.b >= 2) { g.ok++; const lp = id.slice(0, id.indexOf(":")); learned[lp] = (learned[lp] || 0) + 1; }
+      if (s.b === 0 && s.n > 0) toReview.push(Object.assign({ id: id, t: s.t || 0 }, info));
+    });
+    toReview.sort((a, b) => b.t - a.t);
+    return { per: per, perfect: perfect, testsDone: testsDone, learned: learned, toReview: toReview };
+  }
+  function streaks() {
+    const set = new Set(lsGet(JOURS, [])), day = 864e5;
+    let cur = 0, t = Date.now(); if (!set.has(ymd(t))) t -= day;
+    while (set.has(ymd(t))) { cur++; t -= day; }
+    const sorted = [...set].sort(); let best = 0, run = 0, prev = null;
+    sorted.forEach(d => { const x = new Date(d + "T12:00:00").getTime(); run = prev !== null && Math.round((x - prev) / day) === 1 ? run + 1 : 1; best = Math.max(best, run); prev = x; });
+    return { cur: cur, best: best, set: set };
+  }
+  function badges(S, K) {
+    const C = lsGet(COMPT, {}), L = S.learned, langs = ["en", "es", "it", "pt", "de", "la"].filter(p => (L[p] || 0) >= 5).length;
+    const subjects = Object.keys(S.per).length, tests = Math.max(C.tests || 0, S.testsDone);
+    return [
+      ["🎯", "Premier test", "Terminer un test de chapitre", tests, 1],
+      ["🏅", "10 tests", "Terminer 10 tests de chapitre", tests, 10],
+      ["💯", "Sans faute", "Réussir un test sans aucune erreur", Math.max(C.sansFaute || 0, S.perfect), 1],
+      ["🔤", "10 mots d'anglais", "Apprendre 10 mots d'anglais", L.en || 0, 10],
+      ["📚", "100 mots d'anglais", "Apprendre 100 mots d'anglais", L.en || 0, 100],
+      ["🔁", "20 verbes irréguliers", "Maîtriser 20 verbes irréguliers", L.irr || 0, 20],
+      ["🧮", "As des tables", "Maîtriser 60 produits des tables", L.mt || 0, 60],
+      ["🔥", "3 jours de suite", "Venir apprendre 3 jours d'affilée", K.best, 3],
+      ["🌟", "7 jours de suite", "Venir apprendre 7 jours d'affilée", K.best, 7],
+      ["🧭", "Explorateur", "Travailler dans 5 matières", subjects, 5],
+      ["🌍", "Polyglotte", "Apprendre 5 mots dans 3 langues", langs, 3],
+      ["🔠", "Jeu des lettres", "Jouer au Jeu des lettres", C.lettres || 0, 1]
+    ].map(b => ({ e: b[0], nom: b[1], desc: b[2], val: b[3], goal: b[4], ok: b[3] >= b[4] }));
+  }
+  function viewProgres() {
+    st = null; T = null; nav = { view: "progres" }; show("cp"); enter("progres", viewProgres);
+    cpTitle.textContent = "Mes progrès"; cpSub.textContent = "Scores, séries, badges et révisions";
+    const S = stats(), K = streaks(), B = badges(S, K), C = lsGet(COMPT, {}), N = Object.values(lsGet(NOTIONS, {})).sort((a, b) => b.t - a.t);
+    const words = ["en", "es", "it", "pt", "de", "la"].reduce((a, p) => a + (S.learned[p] || 0), 0);
+    const days = Array.from({ length: 7 }, (_, i) => { const t = Date.now() - (6 - i) * 864e5; return { on: K.set.has(ymd(t)), l: ["D", "L", "M", "M", "J", "V", "S"][new Date(t).getDay()] }; });
+    const rows = Object.entries(S.per).map(([mid, g]) => {
+      const m = MAT(mid); if (!m) return null;
+      const pct = g.tests ? g.pct / g.tests : g.ex ? g.stars / (3 * g.ex) : g.seen ? g.ok / g.seen : 0;
+      const parts = [];
+      if (g.tests) parts.push(g.tests + " test" + (g.tests > 1 ? "s" : "") + " · moyenne " + Math.round(g.pct / g.tests * 100) + " %");
+      if (g.ex) parts.push(g.ex + " exercice" + (g.ex > 1 ? "s" : "") + " · " + g.stars + " ★");
+      if (g.seen) parts.push(g.ok + " / " + g.seen + " éléments maîtrisés");
+      return { m: m, pct: pct, txt: parts.join(" · "), w: g.tests * 10 + g.ex * 3 + g.seen };
+    }).filter(Boolean).sort((a, b) => b.w - a.w);
+    const review = S.toReview.slice(0, 12), canReview = S.toReview.length || N.length;
+    cpBody.innerHTML =
+      '<div class="kpis"><div class="kpi"><b>' + K.cur + '</b><span>jour' + (K.cur > 1 ? "s" : "") + ' de suite</span></div><div class="kpi"><b>' + Math.max(C.tests || 0, S.testsDone) + '</b><span>tests terminés</span></div><div class="kpi"><b>' + words + '</b><span>mots appris</span></div></div>' +
+      '<button class="btn" id="reviseNow" type="button"' + (canReview ? "" : " disabled") + '>Réviser maintenant</button>' + (canReview ? "" : '<p class="muted center">Rien à réviser pour l\'instant : fais un test ou un entraînement.</p>') +
+      '<section class="home-sec"><h2 class="eyebrow">Ma série</h2><div class="qcard streak"><div class="flame" aria-hidden="true">🔥</div><div><b>' + K.cur + ' jour' + (K.cur > 1 ? "s" : "") + ' d\'affilée</b><small>Record : ' + K.best + ' jour' + (K.best > 1 ? "s" : "") + '</small></div>' +
+      '<div class="week" aria-label="Les 7 derniers jours">' + days.map(d => '<span class="day' + (d.on ? " on" : "") + '"><i></i>' + d.l + '</span>').join("") + '</div></div></section>' +
+      '<section class="home-sec"><h2 class="eyebrow">Par matière</h2>' + (rows.length ? '<div class="qcard prog-list">' + rows.map(r => '<button class="prog-row" type="button" data-m="' + r.m.id + '" style="--c:' + r.m.couleur + '">' + iconHTML(r.m, "pr-ico") +
+        '<span class="pr-main"><span class="pr-top"><b>' + r.m.nom + '</b><span>' + Math.round(r.pct * 100) + ' %</span></span><span class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(r.pct * 100) + '"><i style="width:' + Math.round(r.pct * 100) + '%"></i></span><small>' + r.txt + '</small></span></button>').join("") + '</div>'
+        : '<p class="lvl-empty">Tes meilleurs scores apparaîtront ici après ton premier test ou entraînement.</p>') + '</section>' +
+      '<section class="home-sec"><h2 class="eyebrow">Badges · ' + B.filter(b => b.ok).length + ' / ' + B.length + '</h2><div class="badges">' + B.map(b => '<div class="bdg' + (b.ok ? " ok" : "") + '" title="' + b.desc + '"><span class="be" aria-hidden="true">' + b.e + '</span><b>' + b.nom + '</b><small>' + (b.ok ? "Obtenu" : Math.min(b.val, b.goal) + " / " + b.goal) + '</small></div>').join("") + '</div></section>' +
+      '<section class="home-sec"><h2 class="eyebrow">À revoir</h2>' + (review.length || N.length ? '<div class="qcard review">' +
+        N.slice(0, 8).map((x, i) => '<button class="rv-row" type="button" data-nt="' + i + '"><span class="rv-tag">Notion</span><span><b>' + esc(x.notion) + '</b><small>' + esc(x.titre) + ' · ' + (MAT(x.mid) || {}).nom + '</small></span><span class="chev" aria-hidden="true">›</span></button>').join("") +
+        review.map(x => '<div class="rv-row"><span class="rv-tag">' + (MAT(x.mid) || {}).nom + '</span><span><b>' + esc(x.label) + '</b></span></div>').join("") + '</div>'
+        : '<p class="lvl-empty">Aucune erreur à revoir pour l\'instant. 👏</p>') + '</section>';
+    cpBody.querySelectorAll("[data-m]").forEach(b => b.onclick = () => openMatiere(MAT(b.dataset.m), maClasse()));
+    cpBody.querySelectorAll("[data-nt]").forEach(b => b.onclick = () => { const x = N[+b.dataset.nt], m = MAT(x.mid), i = (m.chapitres[x.niv] || []).findIndex(c => c.titre === x.titre); if (i >= 0) viewFiche(m, x.niv, i); });
+    $("reviseNow").onclick = () => reviseNow(S, N);
+  }
+  // « Réviser maintenant » : une série sur les éléments ratés de l'exercice qui en compte le plus
+  function reviseNow(S, N) {
+    const groups = {};
+    S.toReview.forEach(x => { const k = x.mid + "|" + x.mode; (groups[k] || (groups[k] = { mid: x.mid, mode: x.mode, f: x.f, ids: new Set() })).ids.add(x.id); });
+    const g = Object.values(groups).sort((a, b) => b.ids.size - a.ids.size)[0];
+    if (g && TRAIN[g.mid]) {
+      const md = TRAIN[g.mid].modes.find(x => x.id === g.mode); if (!md) return;
+      const f = {}; (md.filtres || []).forEach(F => { f[F.id] = typeof F.defaut === "function" ? F.defaut() : F.defaut !== undefined ? F.defaut : F.options[0][0]; });
+      return startTrain(g.mid, g.mode, null, { ids: g.ids, f: Object.assign(f, g.f) });
+    }
+    if (N.length) { const x = N[0], m = MAT(x.mid), i = (m.chapitres[x.niv] || []).findIndex(c => c.titre === x.titre); if (i >= 0) viewFiche(m, x.niv, i); }
+  }
+
+  // ----- Réglages -----
+  const ZOOMS_R = [1, 1.15, 1.3];
+  function isDark() { const r = regl(); return r.theme === "dark" || (r.theme === "auto" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches); }
+  function applyReglages() {
+    const r = regl(), root = document.documentElement;
+    root.style.setProperty("--zoom", ZOOMS_R[r.zoom] || 1);
+    if (r.theme === "auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", r.theme);
+    VOICE_SPEED = r.vitesse || 1;
+    setSound(r.son !== false);
+    updateBars();
+  }
+  // Couleur de la barre d'état (navigateur et Android) assortie au thème
+  function updateBars() {
+    const dark = isDark(), bg = dark ? "#0f1220" : "#f6f7fb", nav = dark ? "#181c2e" : "#ffffff";
+    document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute("content", bg));
+    if (window.AndroidApp && AndroidApp.setBars) { try { AndroidApp.setBars(bg, !dark, nav, !dark); } catch (e) {} }
+  }
+  if (window.matchMedia) { const mq = matchMedia("(prefers-color-scheme: dark)"); const f = () => { if (regl().theme === "auto") updateBars(); }; if (mq.addEventListener) mq.addEventListener("change", f); else if (mq.addListener) mq.addListener(f); }
+  const setRegl = patch => { lsSet(REGL, Object.assign(regl(), patch)); applyReglages(); };
+  const chipsRow = (name, opts, val) => '<div class="chips wrap" role="group" aria-label="' + name + '">' + opts.map(o => '<button type="button" class="fchip" data-set="' + name + '" data-v="' + o[0] + '" aria-pressed="' + (String(val) === String(o[0])) + '">' + o[1] + '</button>').join("") + '</div>';
+  let confirmBox = null;
+  const confirmOpen = () => { if (confirmBox && !confirmBox.hidden) { confirmBox.hidden = true; return true; } return false; };
+  function viewReglages() {
+    st = null; T = null; nav = { view: "reglages" }; show("cp"); enter("reglages", viewReglages);
+    const r = regl(), p = profil(), cl = maClasse();
+    cpTitle.textContent = "Réglages"; cpSub.textContent = "Profil, affichage, son, données";
+    cpBody.innerHTML =
+      '<section class="set-sec"><h2 class="eyebrow">Profil</h2><div class="qcard set-card"><label class="set-row col"><span>Prénom <small>(facultatif)</small></span><input class="search" id="setName" type="text" maxlength="30" autocomplete="off" value="' + esc(p.prenom || "") + '" placeholder="Ton prénom"></label>' +
+      '<div class="set-row col"><span>Ma classe</span>' + chipsRow("classe", [["", "Aucune"]].concat(PROGRAMME.niveaux.map(n => [n.id, n.nom])), cl) + '</div></div></section>' +
+      '<section class="set-sec"><h2 class="eyebrow">Affichage</h2><div class="qcard set-card"><div class="set-row col"><span>Taille du texte</span>' + chipsRow("zoom", [[0, "Normale"], [1, "Grande"], [2, "Très grande"]], r.zoom) + '</div>' +
+      '<div class="set-row col"><span>Thème</span>' + chipsRow("theme", [["auto", "Automatique"], ["light", "Clair"], ["dark", "Sombre"]], r.theme) + '</div></div></section>' +
+      '<section class="set-sec"><h2 class="eyebrow">Son</h2><div class="qcard set-card"><div class="set-row col"><span>Lecture à voix haute</span>' + chipsRow("son", [["1", "Activée"], ["0", "Coupée"]], r.son !== false ? "1" : "0") + '</div>' +
+      '<div class="set-row col"><span>Vitesse de la voix</span>' + chipsRow("vitesse", [[0.8, "Lente"], [1, "Normale"], [1.2, "Rapide"]], r.vitesse) + '</div>' +
+      (TTS ? '<button class="btn alt" id="testVoice" type="button">🔊 Tester la voix</button>' : '<p class="muted">La synthèse vocale n\'est pas disponible sur cet appareil.</p>') + '</div></section>' +
+      '<section class="set-sec"><h2 class="eyebrow">Données</h2><div class="qcard set-card"><p class="muted">Tout reste sur cet appareil : aucune donnée n\'est envoyée.</p><button class="btn danger" id="resetBtn2" type="button">Réinitialiser la progression</button>' +
+      '<div class="confirm" id="confirmBox" hidden role="alertdialog" aria-labelledby="cfT"><b id="cfT">Effacer toute la progression ?</b><p>Scores, étoiles, séries, badges et éléments à revoir seront supprimés définitivement. Ton prénom, ta classe et tes réglages sont conservés.</p>' +
+      '<div class="cf-btns"><button class="btn alt" id="cfNo" type="button">Annuler</button><button class="btn danger" id="cfYes" type="button">Effacer</button></div></div><p class="muted" id="resetDone" hidden>✓ Progression réinitialisée.</p></div></section>' +
+      '<section class="set-sec"><h2 class="eyebrow">À propos</h2><div class="qcard set-card about"><div class="about-head"><span class="logo" aria-hidden="true">' + LOGO_SVG + '</span><span><b>Application éducative</b><small>Version ' + APP_VERSION + ' · du CP à la Terminale · hors ligne</small></span></div>' +
+      '<p><b>Programmes officiels</b> : Éducation nationale, Bulletin officiel et Éduscol (eduscol.education.gouv.fr). Les références précises sont rappelées en bas de chaque page matière : programmes du cycle 2 et 3 (2024-2025), histoire-géographie de cycle 3 et 4 (2015, modifiés en 2020), lycée (2019), philosophie de Terminale (BO spécial n° 8 du 25 juillet 2019).</p>' +
+      '<p><b>Vocabulaire</b> : classement par fréquence d\'après les données wordfreq (R. Speer, corpus multi-sources).</p></div></section>';
+    $("setName").oninput = () => lsSet(PROFIL, Object.assign(profil(), { prenom: $("setName").value.trim() }));
+    cpBody.querySelectorAll("[data-set]").forEach(b => b.onclick = () => {
+      const k = b.dataset.set, v = b.dataset.v;
+      cpBody.querySelectorAll('[data-set="' + k + '"]').forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      if (k === "classe") { lsSet(MYCLASS, v); cat.niv = null; }
+      else if (k === "zoom") setRegl({ zoom: +v });
+      else if (k === "theme") setRegl({ theme: v });
+      else if (k === "son") setRegl({ son: v === "1" });
+      else if (k === "vitesse") setRegl({ vitesse: +v });
+    });
+    if ($("testVoice")) $("testVoice").onclick = () => say([["Bonjour ! Voici la voix de l'application.", "fr-FR"], ["Hello!", "en-GB"]], true);
+    confirmBox = $("confirmBox");
+    $("resetBtn2").onclick = () => { confirmBox.hidden = false; $("cfNo").focus(); };
+    $("cfNo").onclick = () => { confirmBox.hidden = true; };
+    $("cfYes").onclick = () => {
+      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+      srs = {}; confirmBox.hidden = true; $("resetDone").hidden = false;
+    };
+  }
+
+  // ----- Premier lancement : prénom, classe, son -----
+  const onb = document.createElement("main");
+  onb.className = "screen onb"; onb.id = "onbScreen"; onb.hidden = true;
+  document.body.insertBefore(onb, tabbar);
+  screens.onb = onb;
+  const ob = { step: 1, prenom: "", classe: "", son: true };
+  function startOnboarding() { const p = profil(); ob.step = 1; ob.prenom = p.prenom || ""; ob.classe = maClasse(); ob.son = regl().son !== false; show("onb"); CUR = null; updateChrome(); paintOnb(); }
+  function onbBack() { if (ob.step > 1) { ob.step--; paintOnb(); return true; } return false; }
+  function paintOnb() {
+    const dots = '<div class="ob-dots" aria-label="Étape ' + ob.step + ' sur 3">' + [1, 2, 3].map(i => '<i class="' + (i === ob.step ? "on" : i < ob.step ? "done" : "") + '"></i>').join("") + '</div>';
+    let body = "";
+    if (ob.step === 1) body = '<div class="ob-logo" aria-hidden="true">' + LOGO_SVG + '</div><h1>Bienvenue&nbsp;!</h1><p class="ob-sub">Fiches de cours, tests, jeux et entraînements, du CP à la Terminale.</p>' +
+      '<label class="ob-label" for="obName">Comment t\'appelles-tu ? <small>(facultatif)</small></label><input class="search" id="obName" type="text" maxlength="30" autocomplete="off" placeholder="Ton prénom" value="' + esc(ob.prenom) + '">' +
+      '<button class="btn" id="obNext" type="button">Continuer</button><button class="link" id="obSkip" type="button">Passer</button>';
+    else if (ob.step === 2) body = '<h1>' + (ob.prenom ? "Enchanté, " + esc(ob.prenom) + "&nbsp;!" : "Ta classe") + '</h1><p class="ob-sub">En quelle classe es-tu ? Tes matières seront mises en avant.</p>' +
+      '<div class="ob-grid" role="group" aria-label="Classe">' + PROGRAMME.niveaux.map(n => '<button type="button" class="ob-cl" data-cl="' + n.id + '" aria-pressed="' + (ob.classe === n.id) + '">' + n.nom + '</button>').join("") + '</div>' +
+      '<button class="btn" id="obNext" type="button">Continuer</button><button class="link" id="obSkip" type="button">Je choisirai plus tard</button>';
+    else body = '<h1>Le son</h1><p class="ob-sub">L\'application peut lire les questions et les mots à voix haute.</p>' +
+      '<div class="ob-opts" role="group" aria-label="Son"><button type="button" class="ob-opt" data-son="1" aria-pressed="' + ob.son + '"><span aria-hidden="true">🔊</span><b>Activer le son</b><small>Lecture à voix haute</small></button>' +
+      '<button type="button" class="ob-opt" data-son="0" aria-pressed="' + !ob.son + '"><span aria-hidden="true">🔇</span><b>Sans son</b><small>Tu pourras l\'activer plus tard</small></button></div>' +
+      '<button class="btn" id="obNext" type="button">Commencer</button>';
+    onb.innerHTML = '<div class="ob-card">' + dots + body + (ob.step > 1 ? '<button class="link" id="obPrev" type="button">‹ Retour</button>' : "") + '<p class="muted center">Modifiable à tout moment dans Réglages.</p></div>';
+    const name = $("obName"); if (name) { name.oninput = () => { ob.prenom = name.value.trim(); }; name.onkeydown = e => { if (e.key === "Enter") $("obNext").click(); }; }
+    onb.querySelectorAll("[data-cl]").forEach(b => b.onclick = () => { ob.classe = b.dataset.cl; onb.querySelectorAll("[data-cl]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
+    onb.querySelectorAll("[data-son]").forEach(b => b.onclick = () => { ob.son = b.dataset.son === "1"; onb.querySelectorAll("[data-son]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
+    $("obNext").onclick = () => { if (ob.step < 3) { ob.step++; paintOnb(); } else finishOnb(); };
+    if ($("obSkip")) $("obSkip").onclick = () => { if (ob.step === 1) ob.prenom = ""; else ob.classe = ""; ob.step++; paintOnb(); };
+    if ($("obPrev")) $("obPrev").onclick = onbBack;
+    const f = onb.querySelector("input, .ob-cl[aria-pressed=true], #obNext"); if (f && ob.step > 1) f.focus({ preventScroll: true });
+  }
+  function finishOnb() {
+    lsSet(PROFIL, Object.assign(profil(), { prenom: ob.prenom, onboarded: true, depuis: profil().depuis || Date.now() }));
+    lsSet(MYCLASS, ob.classe);
+    setRegl({ son: ob.son });
+    onb.hidden = true; goHome();
+  }
+
+  // ----- Démarrage -----
+  (function seedDays() {
+    // Jours actifs déjà connus : dates des réponses enregistrées par la répétition espacée et de la dernière activité
+    if (localStorage.getItem(JOURS) !== null) return;
+    const j = new Set(); Object.values(srs).forEach(s => { if (s.t) j.add(ymd(s.t)); }); const l = lsGet(LAST, null); if (l && l.t) j.add(ymd(l.t));
+    lsSet(JOURS, [...j].sort());
+  })();
+  applyReglages();
+  if (!profil().onboarded) startOnboarding(); else renderHome();
 
   // ===== Menu et installation (PWA) =====
-  $("backLettres").onclick = () => show("menu");
+  $("backLettres").onclick = () => uiBack();
   const manifest = { name: "Application éducative", short_name: "Application éducative", start_url: ".", display: "standalone", background_color: "#f6f7fb", theme_color: "#4f46e5" };
   $("manifestLink").setAttribute("href", URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/json" })));
 })();

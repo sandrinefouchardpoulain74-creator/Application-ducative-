@@ -8,6 +8,7 @@
                           de chaque matière (un fichier par matière, ordre alphabétique)
   src/app.js            : accueil, page matière, fiche de cours, test, bilan
   src/train.js          : moteur commun « Entraînement » et exercices propres à chaque matière
+  src/shell.js          : navigation (pile d'écrans, onglets, retour), premier lancement, Progrès, Réglages
 
 Usage : python3 build.py   ->   écrit index.html (autonome, sans dépendance externe)
 """
@@ -21,5 +22,6 @@ page = page.replace("/*@@THEME@@*/", (src / "theme.css").read_text(encoding="utf
 page = page.replace("/*@@DATA@@*/", data)
 page = page.replace("/*@@APP@@*/", (src / "app.js").read_text(encoding="utf-8"))
 page = page.replace("/*@@TRAIN@@*/", (src / "train.js").read_text(encoding="utf-8"))
+page = page.replace("/*@@SHELL@@*/", (src / "shell.js").read_text(encoding="utf-8"))
 (root / "index.html").write_text(page, encoding="utf-8")
 print("index.html :", len(page.encode("utf-8")) // 1024, "Ko")

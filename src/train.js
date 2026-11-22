@@ -26,7 +26,9 @@
     s.t = Date.now(); srs[id] = s; lsSet(TR_PROG, srs);
   }
   const WEIGHT = [10, 6, 4, 2, 1, 1];
+  let REVIEW = null;   // ensemble d'identifiants à réviser (bouton « Réviser maintenant »)
   function srsPick(pool, key, n) {
+    if (REVIEW) { const f = pool.filter(x => REVIEW.has(key(x))); if (f.length) pool = f; }
     if (!pool.length) return [];
     const items = pool.map(x => { const s = srs[key(x)]; return { x: x, w: s ? WEIGHT[s.b] : 4 }; }), out = [];
     while (out.length < n && items.length) {
@@ -76,8 +78,8 @@
   const trState = {};
   function viewTrain(mid, back) {
     const def = TRAIN[mid], m = MAT(mid);
-    st = null; T = null; TS = null; nav = { view: "trainHome" }; APP_BACK.trainHome = back || goHome;
-    show("cp");
+    st = null; T = null; TS = null; nav = { view: "trainHome" };
+    show("cp"); enter("train:" + mid, () => viewTrain(mid));
     const s = trState[mid] || (trState[mid] = { n: 10 });
     cpTitle.textContent = "Entraînement · " + m.nom; cpSub.textContent = "Choisis un exercice";
     cpBody.innerHTML = '<div class="qcard m-head" style="--c:' + m.couleur + '">' + iconHTML(m, "mh-emoji") + '<div><h2>🎯 Entraînement</h2><p>' + def.intro + '</p></div></div>' +
@@ -94,7 +96,7 @@
     const def = TRAIN[mid], m = MAT(mid), s = trState[mid] || (trState[mid] = { n: 10 });
     const f = s["f_" + md.id] || (s["f_" + md.id] = {});
     md.filtres.forEach(F => { if (f[F.id] === undefined) f[F.id] = typeof F.defaut === "function" ? F.defaut() : (F.defaut !== undefined ? F.defaut : F.options[0][0]); });
-    nav = { view: "trainMode" }; APP_BACK.trainMode = () => viewTrain(mid, APP_BACK.trainHome);
+    nav = { view: "trainMode" }; enter("trainMode:" + mid + ":" + md.id, () => { show("cp"); viewTrainMode(mid, md); });
     cpTitle.textContent = md.emoji + " " + md.nom; cpSub.textContent = "Entraînement · " + m.nom;
     cpBody.innerHTML = '<div class="qcard"><p class="mc-intro">' + md.desc + '</p>' + md.filtres.map(F => '<div class="eyebrow">' + F.label + '</div><div class="chips wrap" role="group" aria-label="' + F.label + '">' +
       F.options.map(o => '<button type="button" class="fchip" data-f="' + F.id + '" data-v="' + o[0] + '" aria-pressed="' + (String(f[F.id]) === String(o[0])) + '">' + o[1] + '</button>').join("") + '</div>').join("") +
@@ -105,16 +107,16 @@
     });
     info();
     $("goTrain").onclick = () => startTrain(mid, md.id);
-    $("backTrain").onclick = () => viewTrain(mid, APP_BACK.trainHome);
+    $("backTrain").onclick = () => { if (!navBack()) viewTrain(mid); };
   }
-  function startTrain(mid, modeId, fromQs) {
+  function startTrain(mid, modeId, fromQs, review) {
     const def = TRAIN[mid], md = def.modes.find(x => x.id === modeId), s = trState[mid] || (trState[mid] = { n: 10 });
-    const f = s["f_" + md.id] || (s["f_" + md.id] = {});
+    const f = review ? Object.assign({}, review.f) : s["f_" + md.id] || (s["f_" + md.id] = {});
     (md.filtres || []).forEach(F => { if (f[F.id] === undefined) f[F.id] = typeof F.defaut === "function" ? F.defaut() : (F.defaut !== undefined ? F.defaut : F.options[0][0]); });
     const n = md.chrono ? 80 : md.n || s.n;
-    const qs = fromQs || md.gen({ n: n, f: f, classe: maClasse() });
+    REVIEW = review ? review.ids : null;
+    let qs; try { qs = fromQs || md.gen({ n: n, f: f, classe: maClasse(), review: !!review }); } finally { REVIEW = null; }
     if (!qs.length) { cpBody.innerHTML = '<p class="lvl-empty">Aucune question pour cette sélection : choisis d\'autres filtres.</p>'; return; }
-    if (!APP_BACK.trainHome) APP_BACK.trainHome = goHome;
     setLast({ kind: "train", mid: mid, mode: md.id, label: md.nom, sub: "Entraînement · " + MAT(mid).nom });
     show("cp");
     TS = { mid: mid, md: md, qs: qs, i: 0, ok: 0, presque: 0, log: [], t0: Date.now(), end: md.chrono ? Date.now() + md.chrono * 1000 : 0, retry: !!fromQs };
@@ -133,7 +135,7 @@
   function renderTrainQ() {
     const t = TS, q = t.qs[t.i], m = MAT(t.mid);
     q.st = null;
-    nav = { view: "trainQ" }; APP_BACK.trainQ = () => { clearTimeout(tickT); TS = null; viewTrain(t.mid, APP_BACK.trainHome); };
+    nav = { view: "trainQ" }; enter("trainQ", null, true);
     cpTitle.textContent = t.md.emoji + " " + t.md.nom; cpSub.textContent = m.nom + " · " + (t.end ? "série chrono" : "question " + (t.i + 1) + " sur " + t.qs.length);
     const opts = q.kind === "qcm" ? '<div class="opts' + (q.options.some(o => String(o).length > 22) ? " long" : "") + '">' + q.options.map((o, k) => '<button class="opt" type="button" data-k="' + k + '"><span class="kbd" aria-hidden="true">' + (k + 1) + '</span>' + esc(o) + '</button>').join("") + '</div>' : "";
     const write = q.kind === "write" ? '<form class="write" id="wForm" autocomplete="off"><label class="sr" for="wIn">Ta réponse</label><input class="search" id="wIn" type="text" inputmode="' + (q.num ? "decimal" : "text") + '" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Écris ta réponse…" lang="' + (q.lang || "fr") + '"><button class="btn sm" type="submit">Valider</button></form>' : "";
@@ -212,7 +214,8 @@
     const t = TS; if (!t) return;
     clearTimeout(tickT);
     const n = t.log.length, pts = t.ok + t.presque / 2, m = MAT(t.mid);
-    nav = { view: "trainEnd" }; APP_BACK.trainEnd = () => { TS = null; viewTrain(t.mid, APP_BACK.trainHome); };
+    nav = { view: "trainEnd" }; enter("trainEnd", null, true);
+    if (!t.counted) { t.counted = 1; bump("series"); }
     let rec = "";
     if (t.end) {
       const R = lsGet(TR_REC, {}), k = t.mid + "|" + t.md.id, best = R[k] || 0;
@@ -234,7 +237,7 @@
     cpBody.querySelectorAll("[data-say]").forEach(b => b.onclick = () => say(t.log[+b.dataset.say].q.sayAns, true));
     if ($("trRetry")) $("trRetry").onclick = () => startTrain(t.mid, t.md.id, sh(miss.map(x => Object.assign({}, x.q, { st: null, options: x.q.options ? sh(x.q.options) : x.q.options, items: x.q.items ? sh(x.q.items) : x.q.items }))));
     $("trAgain").onclick = () => startTrain(t.mid, t.md.id);
-    $("trBack").onclick = () => { TS = null; viewTrain(t.mid, APP_BACK.trainHome); };
+    $("trBack").onclick = () => { TS = null; viewTrain(t.mid); };
     say("Bilan : " + String(pts).replace(".", ",") + " sur " + n + ". " + msg);
     window.scrollTo(0, 0);
   }
@@ -503,7 +506,7 @@
     { id: "conj", nom: "Conjugaison", emoji: "🔤", desc: "Choisis un verbe et un temps, puis écris la forme conjuguée.",
       filtres: [{ id: "t", label: "Temps", options: [["auto", "Selon ma classe"]].concat(Object.keys(TN).map(k => [k, TN[k]])) }, { id: "v", label: "Verbe", options: [["", "Tous"]].concat(Object.keys(CONJ).map(v => [v, v])) }],
       gen: ctx => {
-        const ts = ctx.f.t === "auto" ? tensesFor(ctx.classe) : [ctx.f.t], vs = ctx.f.v ? [ctx.f.v] : Object.keys(CONJ);
+        const ts = ctx.review ? Object.keys(TN) : ctx.f.t === "auto" ? tensesFor(ctx.classe) : [ctx.f.t], vs = ctx.f.v ? [ctx.f.v] : Object.keys(CONJ);
         if (ctx.count) return vs.length * ts.length * 6;
         const pool = []; vs.forEach(v => ts.forEach(t => pool.push([v, t])));
         return srsPick(pool, x => "frconj:" + x[0] + ":" + x[1], ctx.n).map(x => {
@@ -652,9 +655,7 @@
   ];
   function openJeu(j) {
     stopSay();
-    if (j[0] === "lettres") { setLast({ kind: "lettres", label: "Jeu des lettres", sub: "Jeu" }); show("lettres"); return; }
-    APP_BACK.trainHome = goHome;
+    if (j[0] === "lettres") { setLast({ kind: "lettres", label: "Jeu des lettres", sub: "Jeu" }); bump("lettres"); show("lettres"); enter("lettres", () => show("lettres")); return; }
     const md = TRAIN[j[0]].modes.find(x => x.id === j[1]);
     if (md.filtres) { show("cp"); viewTrainMode(j[0], md); } else startTrain(j[0], j[1]);
   }
-  renderHome();

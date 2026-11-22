@@ -9,8 +9,12 @@ Application éducative en **un seul fichier** : `index.html` (autonome, hors lig
   images, frise, séries chrono, répétition espacée. Banques dans `src/data/train-*.js` (format « mot|traduction|… »).
 - Les exercices interactifs, la synthèse vocale, le zoom, le plein écran et le Jeu des lettres sont conservés.
 
-Clés localStorage : `jeux-tests-meilleurs-scores`, `jeux-primaire-progression` (existantes),
-`jeux-entrainement-progression`, `jeux-entrainement-records`, `jeux-derniere-activite`, `jeux-ma-classe` (nouvelles).
+Clés localStorage : `jeux-tests-meilleurs-scores`, `jeux-primaire-progression`, `jeux-entrainement-progression`,
+`jeux-entrainement-records`, `jeux-derniere-activite`, `jeux-ma-classe` ; depuis la 1.3 : `jeux-profil`, `jeux-reglages`,
+`jeux-jours-actifs`, `jeux-compteurs`, `jeux-notions-a-revoir`.
+
+Navigation (1.3, `src/shell.js`) : chaque écran appelle `enter(clé, affichage, transitoire)` ; une pile d'écrans gère
+la flèche retour, le bouton retour du navigateur (entrée d'historique sentinelle) et celui d'Android (`window.__androidBack`).
 
 ## Modifier le contenu
 Les sources sont dans `src/` ; la structure de données unique `PROGRAMME` est décrite en tête de `src/data/00-structure.js`.
