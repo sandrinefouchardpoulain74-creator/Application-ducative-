@@ -1,18 +1,21 @@
-# Application éducative 1.5 — Lot 1 : français et mathématiques du CP au CM2
+# Application éducative 1.6 — Lot 2 : sciences, histoire, géographie et EMC du CP à la 6e
 
 ## Fait
-- **62 chapitres complets** en français et en mathématiques, du CP au CM2, conformes aux programmes 2024-2025 (cycle 2 : BO n° 41 du 31 octobre 2024 ; cycle 3 : BO n° 16 du 17 avril 2025) :
-  - Français : CP 5/5, CE1 6/6, CE2 6/6, CM1 7/7, CM2 7/7.
-  - Mathématiques : CP 5/5, CE1 6/6, CE2 6/6, CM1 7/7, CM2 7/7.
-- Chaque chapitre a une **fiche** (L'essentiel, notions clés, vocabulaire, exemple, À retenir) et un **test de 15 questions** (5 faciles, 6 moyennes, 4 difficiles) : 15 notions différentes, 15 bonnes réponses différentes, un rappel qui aide sans donner la réponse, une explication qui justifie la bonne réponse et le piège principal.
-- Les anciens exercices restent accessibles pour les classes qui ne sont pas encore complètes ; ils laissent la place aux nouveaux chapitres dans les classes terminées.
-- **Doublons** : 34 doublons repérés par le contrôle automatique pendant l'écriture du CE1 au CM2 (même notion, même bonne réponse, questions trop proches), tous remplacés par une question sur une autre notion, ainsi que les doublons du CP. Les rappels et les questions qui laissaient deviner la réponse d'une autre question ont aussi été réécrits. Contrôle final : 0 erreur ; les 17 avertissements restants ont été relus un par un (notions différentes ou faux positifs).
-- **APK** 1.5 (versionCode 6), signé avec la même clé (v1 + v2), aligné sur 4 octets, `resources.arsc` et PNG stockés sans compression.
+- **98 nouveaux chapitres**, chacun avec une fiche (L'essentiel, notions clés, vocabulaire, exemple, À retenir) et un test de 15 questions (5 faciles, 6 moyennes, 4 difficiles), 15 notions et 15 bonnes réponses différentes :
+  - Sciences et technologie : CP 6, CE1 6, CE2 6, CM1 7, CM2 6, 6e 6 (37 chapitres).
+  - Histoire : CP 3, CE1 3, CE2 3, CM1 4, CM2 6, 6e 4 (23 chapitres).
+  - Géographie : CP 2, CE1 2, CE2 3, CM1 4, CM2 3, 6e 5 (19 chapitres).
+  - EMC : CP 4, CE1 3, CE2 2, CM1 3, CM2 4, 6e 3 (19 chapitres).
+- **Programmes les plus récents**, vérifiés sur les textes officiels : sciences et technologie des cycles 2 et 3 (arrêté du 5 juin 2026, BO n° 24 du 11 juin 2026) ; histoire-géographie des cycles 2 et 3 (BO n° 22 du 28 mai 2026) ; EMC (arrêté du 29 mai 2024, BO n° 24 du 13 juin 2024). Les sources et le calendrier d'application (CP et CM1 en 2026, CE1, CE2, CM2 et 6e en 2027) sont notés dans le champ « programme » de chaque matière.
+- **Nouvelle organisation** : ces programmes remplacent « Questionner le monde ». Sciences et technologie, Histoire et Géographie commencent désormais dès le CP. « Questionner le monde » garde ses anciens exercices, toujours accessibles ; aucune clé de sauvegarde n'a changé.
+- **Doublons** : 87 doublons ou questions trop proches repérés par le contrôle automatique pendant l'écriture, tous remplacés par une question sur une autre notion ; les rappels et les questions qui laissaient deviner une autre réponse ont aussi été réécrits. Contrôle final : 0 erreur sur 169 chapitres (2 535 questions) ; les avertissements restants ont été relus un par un.
+- **APK** 1.6 (versionCode 7), signé avec la même clé (v1 + v2), aligné sur 4 octets, `resources.arsc` et PNG stockés sans compression.
 
 ## SUIVI
-- Français et mathématiques : CP → CM2 complets (62/62).
+- Français, mathématiques : CP → CM2 complets.
+- Sciences et technologie, histoire, géographie, EMC : CP → 6e complets.
 - Philosophie (Terminale) : 9/17.
 - Autres matières et classes : à venir.
 
 ## Reste
-- Lot 2 : Questionner le monde (CP-CE2), Sciences et technologie (CM1-6e), Histoire et géographie (CM1-6e), EMC (CP-6e). Puis les lots 3 à 10.
+- Lot 3 : chapitres d'anglais du CP à la Terminale, puis les lots 4 à 10.
