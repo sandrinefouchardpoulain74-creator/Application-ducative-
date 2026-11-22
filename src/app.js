@@ -41,6 +41,8 @@
   }
 
   // ----- Accueil -----
+  // Logo : livre ouvert stylisé (même dessin que l'icône de l'application)
+  const LOGO_SVG = '<svg viewBox="0 0 48 48" focusable="false"><path d="M24 14c-4.5-3-10.5-3.6-16-2.4v23c5.5-1.2 11.5-.6 16 2.4 4.5-3 10.5-3.6 16-2.4v-23c-5.5-1.2-11.5-.6-16 2.4z" fill="#fff"/><path d="M24 14v23" stroke="#4f46e5" stroke-width="2.4" stroke-linecap="round"/><path d="M12 18.5c3.2-.4 6.4 0 9 1.3M12 23.5c3.2-.4 6.4 0 9 1.3M27 19.8c2.6-1.3 5.8-1.7 9-1.3M27 24.8c2.6-1.3 5.8-1.7 9-1.3" stroke="#c7d2fe" stroke-width="2" stroke-linecap="round" fill="none"/></svg>';
   // Icône d'une matière : emoji / drapeau, ou pastille avec le nom de la langue écrit dans la langue elle-même
   const iconHTML = (m, cls) => m.natif
     ? '<span class="' + cls + ' native" lang="' + (m.natifLang || "") + '"' + (m.rtl ? ' dir="rtl"' : "") + '>' + m.natif + '</span>'
@@ -76,7 +78,8 @@
         (rest.length ? '<details class="more"><summary>Autres ' + (title === "Langues" ? "langues" : "matières") + ' (' + rest.length + ')</summary><div class="subj-grid">' + rest.map(m => homeCard(m, true)).join("") + '</div></details>' : "") + '</section>';
     };
     $("homeBody").innerHTML =
-      '<header class="welcome"><h1>' + hello + ' ! <span aria-hidden="true">👋</span></h1><p>Bienvenue dans <b>Jeux du CP à la Terminale</b>. Choisis ta classe, puis un jeu ou une matière : fiches de cours, tests et entraînements t\'attendent.</p></header>' +
+      '<header class="app-head"><div class="brandbar"><span class="logo" aria-hidden="true">' + LOGO_SVG + '</span><span class="brand-txt"><span class="app-name">Application éducative</span><span class="app-tag">Du CP à la Terminale</span></span></div>' +
+      '<h1 class="greet">' + hello + '\u00a0!</h1><p class="greet-sub">Choisis ta classe, puis un jeu ou une matière : fiches de cours, tests et entraînements t\'attendent.</p></header>' +
       '<section class="class-pick" aria-label="Ma classe"><h2 class="eyebrow">Ma classe</h2><div class="chips" role="group" aria-label="Choisir ma classe">' +
       ['<button type="button" class="fchip" data-cl="" aria-pressed="' + !cl + '">Toutes</button>'].concat(PROGRAMME.niveaux.map(n => '<button type="button" class="fchip" data-cl="' + n.id + '" aria-pressed="' + (cl === n.id) + '">' + n.nom + '</button>')).join("") + '</div></section>' +
       (last && (last.kind === "lettres" || MAT(last.mid)) ? '<button class="resume" id="resumeBtn" type="button"><span class="rs-ico" aria-hidden="true">▶</span><span class="rs-txt"><small>Reprendre</small><b>' + esc(last.label) + '</b><small>' + esc(last.sub || "") + '</small></span><span class="chev" aria-hidden="true">›</span></button>' : "") +
@@ -206,7 +209,7 @@
     const msg = good ? P(["Bravo, c'est exact !", "Excellent !", "Bonne réponse !"]) : "Pas tout à fait… mais c'est en se trompant qu'on apprend !";
     $("tFb").textContent = msg;
     const e = $("tExp"); e.hidden = false;
-    e.innerHTML = good ? "<b>Pour aller plus loin :</b> " + x.e : "<b>La bonne réponse est « " + x.ok + " ».</b> " + x.e;
+    e.innerHTML = good ? "<b>Pour aller plus loin :</b> " + x.e : "<b>La bonne réponse est " + (/^«/.test(x.ok) ? x.ok : "« " + x.ok + " »") + ".</b> " + x.e;
     const b = document.createElement("button"); b.className = "btn"; b.id = "nextBtn"; b.type = "button";
     b.textContent = t.i + 1 >= t.qs.length ? "Voir mon score ›" : "Question suivante ›";
     b.onclick = () => { stopSay(); t.i++; t.i >= t.qs.length ? endTest() : renderTQ(); };

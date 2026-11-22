@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Construit l'APK Android « Jeux CP-Terminale » sans Gradle : aapt2 + javac + d8 + zipalign + apksigner.
+# Construit l'APK Android « Application éducative » sans Gradle : aapt2 + javac + d8 + zipalign + apksigner.
 # Prérequis : JDK 17+ et un SDK Android avec platforms;android-34 et build-tools;35.0.0.
 #   ANDROID_HOME=/chemin/vers/sdk ./android/build-apk.sh
 # Signature : par défaut une clé de développement créée dans android/build/ (suffisant pour installer l'APK
@@ -33,9 +33,9 @@ javac -source 8 -target 8 -Xlint:-options -encoding UTF-8 -classpath "$JAR" -d "
 KEYSTORE="${KEYSTORE:-$OUT/debug.keystore}"; KS_PASS="${KS_PASS:-android}"; KEY_ALIAS="${KEY_ALIAS:-jeux}"
 if [ ! -f "$KEYSTORE" ]; then
   keytool -genkeypair -keystore "$KEYSTORE" -storepass "$KS_PASS" -keypass "$KS_PASS" -alias "$KEY_ALIAS" \
-    -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Jeux CP-Terminale, O=Application educative, C=FR" >/dev/null 2>&1
+    -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Application educative, C=FR" >/dev/null 2>&1
 fi
 "$BT/apksigner" sign --ks "$KEYSTORE" --ks-pass "pass:$KS_PASS" --ks-key-alias "$KEY_ALIAS" \
-  --out "$OUT/jeux-cp-terminale.apk" "$OUT/aligned.apk"
-"$BT/apksigner" verify "$OUT/jeux-cp-terminale.apk"
-echo "APK : $(pwd)/$OUT/jeux-cp-terminale.apk ($(du -k "$OUT/jeux-cp-terminale.apk" | cut -f1) Ko)"
+  --out "$OUT/application-educative.apk" "$OUT/aligned.apk"
+"$BT/apksigner" verify --verbose "$OUT/application-educative.apk"
+echo "APK : $(pwd)/$OUT/application-educative.apk ($(du -k "$OUT/application-educative.apk" | cut -f1) Ko)"

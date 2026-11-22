@@ -6,9 +6,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Jeux">
-<meta name="theme-color" content="#f5efdf">
-<title>Jeux du CP à la Terminale</title>
+<meta name="apple-mobile-web-app-title" content="Application éducative">
+<meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1220" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<title>Application éducative</title>
 <link id="manifestLink" rel="manifest">
 <script>
 /* Application Android (APK) : la WebView n'a pas de synthèse vocale web ; on la remplace par le pont natif AndroidTTS.
@@ -163,34 +165,35 @@
   .muted { color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
   .stars.big { font-size: 2.6rem; color: var(--gold); text-shadow: 0 2px 0 var(--ink); }
 /*@@CSS@@*/
+/*@@THEME@@*/
 </style>
 </head>
 <body>
   <main class="screen" id="menuScreen">
     <div class="home-tools">
-      <button class="icon-btn js-zoom" type="button" aria-label="Taille du texte">A+</button>
-      <button class="icon-btn js-fs" type="button" aria-label="Plein écran">⛶</button>
-      <button class="icon-btn js-sound" type="button" aria-label="Son">🔊</button>
+      <button class="icon-btn js-zoom" type="button" aria-label="Taille du texte"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 18L8.5 6h1L14 18M5.6 14h6.8"/><path d="M15.5 18l3-8 3 8M16.6 15.3h3.8"/></svg></button>
+      <button class="icon-btn js-fs" type="button" aria-label="Plein écran"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button class="icon-btn js-sound" type="button" aria-label="Son"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/></svg></button>
     </div>
     <div id="homeBody"></div>
   </main>
 
   <main class="screen" id="cpScreen" hidden>
     <div class="topbar">
-      <button class="icon-btn" id="backCp" type="button" aria-label="Retour">←</button>
+      <button class="icon-btn" id="backCp" type="button" aria-label="Retour"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button>
       <div class="ttl"><h1 id="cpTitle"></h1><div class="sub" id="cpSub"></div></div>
-      <button class="icon-btn js-zoom" type="button" aria-label="Taille du texte">A+</button>
-      <button class="icon-btn js-fs" type="button" aria-label="Plein écran">⛶</button>
-      <button class="icon-btn js-sound" type="button" aria-label="Son">🔊</button>
+      <button class="icon-btn js-zoom" type="button" aria-label="Taille du texte"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 18L8.5 6h1L14 18M5.6 14h6.8"/><path d="M15.5 18l3-8 3 8M16.6 15.3h3.8"/></svg></button>
+      <button class="icon-btn js-fs" type="button" aria-label="Plein écran"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button class="icon-btn js-sound" type="button" aria-label="Son"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/></svg></button>
     </div>
     <div id="cpBody"></div>
   </main>
 
   <main class="screen" id="lettresScreen" hidden>
     <div class="topbar">
-      <button class="icon-btn" id="backLettres" type="button" aria-label="Retour">←</button>
+      <button class="icon-btn" id="backLettres" type="button" aria-label="Retour"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button>
       <div class="ttl"><h1>Jeu des lettres</h1><div class="sub">Pays, prénom, ville, célébrité, cours d'eau, animal</div></div>
-      <button class="icon-btn js-sound" type="button" aria-label="Son">🔊</button>
+      <button class="icon-btn js-sound" type="button" aria-label="Son"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/></svg></button>
     </div>
     <div class="bar" aria-hidden="true"><i id="progressFill"></i></div>
     <div class="card">
@@ -285,10 +288,11 @@
       go();
     }, 80);
   }
+  const SND_ON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/></svg>', SND_OFF = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
   const soundBtns = document.querySelectorAll(".js-sound");
   function setSound(on) {
     soundOn = on;
-    soundBtns.forEach(b => { b.textContent = on ? "🔊" : "🔇"; b.dataset.off = String(!on); b.setAttribute("aria-label", on ? "Couper le son" : "Réactiver le son"); });
+    soundBtns.forEach(b => { b.innerHTML = on ? SND_ON : SND_OFF; b.dataset.off = String(!on); b.setAttribute("aria-label", on ? "Couper le son" : "Réactiver le son"); });
     if (!on) stopSay();
   }
   soundBtns.forEach(b => b.addEventListener("click", () => setSound(!soundOn)));
@@ -1382,7 +1386,7 @@
 /*@@TRAIN@@*/
   // ===== Menu et installation (PWA) =====
   $("backLettres").onclick = () => show("menu");
-  const manifest = { name: "Jeux du CP à la Terminale", short_name: "Jeux", start_url: ".", display: "standalone", background_color: "#f5efdf", theme_color: "#f5efdf" };
+  const manifest = { name: "Application éducative", short_name: "Application éducative", start_url: ".", display: "standalone", background_color: "#f6f7fb", theme_color: "#4f46e5" };
   $("manifestLink").setAttribute("href", URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/json" })));
 })();
 </script>
