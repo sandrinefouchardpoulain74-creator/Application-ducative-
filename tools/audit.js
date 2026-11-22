@@ -19,7 +19,8 @@ const path = require('path');
     const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/<[^>]*>/g, '').replace(/[«»"'’.,;:!?()]/g, ' ').replace(/\s+/g, ' ').trim();
     const STOP = new Set('le la les un une des de du d l a au aux et ou en dans sur par pour avec est sont quel quelle quels quelles qui que quoi dont ce cette ces se sa son ses il elle on ils elles je tu nous vous ne pas plus que t s c n y combien comment pourquoi quand faut il-y'.split(' '));
     const mots = s => new Set(norm(s).split(' ').filter(w => w.length > 2 && !STOP.has(w)));
-    const jacc = (a, b) => { const A1 = mots(a), B1 = mots(b); if (A1.size < 3 || B1.size < 3) return 0; let i = 0; A1.forEach(w => { if (B1.has(w)) i++; }); return i / (A1.size + B1.size - i); };
+    const cites = s => new Set((String(s).match(/«\s*([^»]+?)\s*»/g) || []).map(x => norm(x)));
+    const jacc = (a, b) => { const qa = cites(a), qb = cites(b); if (qa.size && qb.size && ![...qa].some(x => qb.has(x))) return 0; const A1 = mots(a), B1 = mots(b); if (A1.size < 3 || B1.size < 3) return 0; let i = 0; A1.forEach(w => { if (B1.has(w)) i++; }); return i / (A1.size + B1.size - i); };
     const contient = (txt, rep) => { const r = norm(rep); return r.length >= 4 && !/^\d+$/.test(r) && (' ' + norm(txt) + ' ').includes(' ' + r + ' '); };
     // ---- Tests de chapitre ----
     A.PROGRAMME.matieres.forEach(m => Object.keys(m.chapitres).forEach(n => m.chapitres[n].forEach(ch => {

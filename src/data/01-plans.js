@@ -60,6 +60,21 @@
     prevoir("emc", "cm2", ["Citoyenneté et nationalité", "Libertés et droits fondamentaux", "Respecter les droits de tous", "À l'école laïque"]);
     prevoir("emc", "6e", ["Représenter les autres et servir l'intérêt général", "La laïcité à l'École", "Le droit à la vie privée"]);
 
+    // ---------- Lot 3 : anglais ----------
+    set("anglais", "programme", "École (CP au CM2) : programmes de langues vivantes étrangères et régionales du cycle 2 et du cours moyen, arrêté du 26 février 2026, BO n° 12 du 19 mars 2026 (CP et CM1 à la rentrée 2026 ; CE1, CE2 et CM2 à la rentrée 2027). Ces programmes sont organisés par activités langagières (pré-A1 au CP, A1 en fin de CM2) ; les chapitres de l'école regroupent ces attendus par situations de communication. Collège et lycée : programmes d'anglais du BO n° 22 du 29 mai 2025 (6e et 2de à la rentrée 2025, 5e et cycle terminal en 2026, 4e en 2027, 3e en 2028) ; un chapitre par axe culturel, avec les outils linguistiques de l'année (A1/A1+ en 6e, A1+/A2 en 5e, A1+/A2+ en 4e, A2/B1 en 3e, jusqu'à B1+/B2 en terminale pour la LVA).");
+    prevoir("anglais", "cp", ["Saluer et se présenter", "Les couleurs et les nombres", "La famille et les animaux", "Le corps et les émotions", "Fêtes et traditions"]);
+    prevoir("anglais", "ce1", ["Parler de soi et de sa famille", "La classe et la maison", "Les aliments et les goûts", "Les vêtements et la météo", "Fêtes et traditions anglophones"]);
+    prevoir("anglais", "ce2", ["Décrire une personne", "Le temps : jours, mois, heure", "Les animaux et la nature", "Les loisirs et les capacités", "Lire et écrire des mots familiers"]);
+    prevoir("anglais", "cm1", ["Se présenter et présenter les autres", "La journée et les habitudes", "Se repérer en ville", "Les goûts et les activités", "Raconter une histoire simple", "Repères culturels du monde anglophone"]);
+    prevoir("anglais", "cm2", ["Décrire son environnement", "Raconter au passé", "Exprimer ses émotions et ses souhaits", "Comprendre un texte court", "Écrire pour décrire et informer", "Le monde anglophone"]);
+    prevoir("anglais", "6e", ["Personnes et personnages", "Le quotidien : vivre, jouer, apprendre", "Pays et paysages", "Imaginaire, contes et légendes", "Arts et expression des sentiments"]);
+    prevoir("anglais", "5e", ["Portrait, autoportrait", "Le quotidien : lieux, rythmes, saisons", "Le réel et l'imaginaire", "École et loisirs", "Des langues, des lieux, des histoires", "Le Royaume-Uni"]);
+    prevoir("anglais", "4e", ["Sport et société", "Voyages et explorations", "Villes, villages, quartiers", "Inventer, innover, créer", "Langages et messages artistiques", "L'Irlande"]);
+    prevoir("anglais", "3e", ["À la rencontre de l'autre", "Travailler hier, aujourd'hui, demain", "Voyages et migrations", "Langages et médias", "Formes de l'engagement", "Les États-Unis"]);
+    prevoir("anglais", "2nde", ["Représentation de soi et rapport à autrui", "Vivre entre générations", "Le passé dans le présent", "Défis et transitions", "Créer et recréer", "Les pays du Commonwealth"]);
+    prevoir("anglais", "1re", ["Identités et échanges", "Diversité et inclusion", "Art et pouvoir", "Innovations scientifiques et responsabilité", "L'être humain et la nature", "Les aires anglophones américaines"]);
+    prevoir("anglais", "tle", ["Espace privé et espace public", "Territoire et mémoire", "Fictions et réalités", "Enjeux et formes de la communication", "Citoyenneté et mondes virtuels", "Le Royaume-Uni et ses nations"]);
+
     // ---------- Philosophie (Terminale) : les 17 notions du programme de 2019, dans l'ordre du programme ----------
     prevoir("philosophie", "tle", ["L'art", "Le bonheur", "La conscience", "Le devoir", "L'État", "L'inconscient", "La justice", "Le langage", "La liberté",
       "La nature", "La raison", "La religion", "La science", "La technique", "Le temps", "Le travail", "La vérité"]);
