@@ -153,10 +153,7 @@
       <button class="icon-btn js-fs" type="button" aria-label="Plein écran">⛶</button>
       <button class="icon-btn js-sound" type="button" aria-label="Son">🔊</button>
     </div>
-    <header class="brand hero"><h1>Jeux du CP à la Terminale</h1><p>Choisis une matière : fiches de cours et tests, classés du CP à la Terminale.</p></header>
     <div id="homeBody"></div>
-    <div class="eyebrow">Jeux</div>
-    <button class="tile tile-lettres" id="modeLettres" type="button"><span class="tile-title">Jeu des lettres</span><span class="tile-sub">Pays, prénoms, villes, animaux…</span></button>
   </main>
 
   <main class="screen" id="cpScreen" hidden>
@@ -215,6 +212,15 @@
   const TTS = !!window.speechSynthesis;
   const FR_RATE = 0.85, EN_RATE = 0.8, PITCH = 1.05;
   let soundOn = true, frV = null, enV = null, token = 0;
+  const VOICES = {};
+  // Voix par langue (fr, en, es, it, pt, de…) : la meilleure voix installée sur l'appareil
+  function voiceFor(lang) {
+    const k = String(lang).slice(0, 2).toLowerCase();
+    if (k === "fr") return frV;
+    if (k === "en") return enV;
+    if (!(k in VOICES) && TTS) VOICES[k] = bestVoice(speechSynthesis.getVoices(), k);
+    return VOICES[k] || null;
+  }
   function bestVoice(list, lang) {
     const score = x => {
       const l = x.lang.replace("_", "-");
@@ -227,6 +233,7 @@
     if (!TTS) return;
     const v = speechSynthesis.getVoices();
     frV = bestVoice(v, "fr"); enV = bestVoice(v, "en");
+    Object.keys(VOICES).forEach(k => delete VOICES[k]);
   }
   if (TTS) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
   const UNITS = { km: "kilomètres", cm: "centimètres", mm: "millimètres", kg: "kilogrammes", mL: "millilitres", cL: "centilitres", L: "litres", g: "grammes", m: "mètres", h: "heures", min: "minutes", "€": "euros" };
@@ -246,10 +253,10 @@
       let i = 0;
       const go = () => {
         if (my !== token || i >= list.length) return;
-        const x = list[i++], en = x[1].toLowerCase().startsWith("en");
-        const u = new SpeechSynthesisUtterance(x[0]), v = en ? enV : frV;
-        if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = en ? "en-GB" : "fr-FR"; }
-        u.rate = en ? EN_RATE : FR_RATE; u.pitch = PITCH; u.volume = 1;
+        const x = list[i++], fr = x[1].toLowerCase().startsWith("fr");
+        const u = new SpeechSynthesisUtterance(x[0]), v = voiceFor(x[1]);
+        if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = x[1]; }
+        u.rate = fr ? FR_RATE : EN_RATE; u.pitch = PITCH; u.volume = 1;
         let done = false, tm = null;
         const next = () => { if (done) return; done = true; clearTimeout(tm); setTimeout(go, 220); };
         u.onend = next; u.onerror = next;
@@ -1353,8 +1360,8 @@
 
 /*@@DATA@@*/
 /*@@APP@@*/
+/*@@TRAIN@@*/
   // ===== Menu et installation (PWA) =====
-  $("modeLettres").onclick = () => show("lettres");
   $("backLettres").onclick = () => show("menu");
   const manifest = { name: "Jeux du CP à la Terminale", short_name: "Jeux", start_url: ".", display: "standalone", background_color: "#f5efdf", theme_color: "#f5efdf" };
   $("manifestLink").setAttribute("href", URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/json" })));

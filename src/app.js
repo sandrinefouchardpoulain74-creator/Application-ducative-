@@ -36,35 +36,84 @@
   function openLegacy(m, niv, item) {
     lvlKey = NIV(niv).ancien; lvl = LEVELS[lvlKey];
     legacyReturn = () => viewMatiere(m);
+    setLast({ kind: "legacy", mid: m.id, niv: niv, name: item.ch.name, label: item.ch.name, sub: m.nom + " · " + NIV(niv).nom + " · exercices" });
     show("cp"); viewLesson(item.sj, item.ch, () => viewMatiere(m));
   }
 
   // ----- Accueil -----
-  function homeCard(m) {
+  // Icône d'une matière : emoji / drapeau, ou pastille avec le nom de la langue écrit dans la langue elle-même
+  const iconHTML = (m, cls) => m.natif
+    ? '<span class="' + cls + ' native" lang="' + (m.natifLang || "") + '"' + (m.rtl ? ' dir="rtl"' : "") + '>' + m.natif + '</span>'
+    : '<span class="' + cls + '" aria-hidden="true">' + m.emoji + '</span>';
+  const titleIcon = m => m.natif ? "" : m.emoji + " ";
+  function homeCard(m, dim) {
     let ready = 0; Object.values(m.chapitres).forEach(l => l.forEach(c => { if (hasTest(c)) ready++; }));
-    const hasOld = m.niveaux.some(n => legacyFor(m, n).length);
-    const badge = ready ? '<span class="sc-badge">' + ready + ' test' + (ready > 1 ? "s" : "") + '</span>' : hasOld ? '<span class="sc-badge soft">exercices</span>' : "";
-    return '<button class="subj-card" type="button" data-m="' + m.id + '" style="--c:' + m.couleur + '"><span class="sc-emoji">' + m.emoji + '</span>' +
-      '<span class="sc-name">' + m.nom + '</span><span class="sc-range">' + range(m) + '</span>' + badge + '</button>';
+    const badges = (TRAIN[m.id] ? '<span class="sc-badge train" title="Entraînement disponible">🎯</span>' : "") + (ready ? '<span class="sc-badge">' + ready + ' test' + (ready > 1 ? "s" : "") + '</span>' : "");
+    return '<button class="subj-card' + (dim ? " dim" : "") + '" type="button" data-m="' + m.id + '" style="--c:' + m.couleur + '">' + iconHTML(m, "sc-emoji") +
+      '<span class="sc-name">' + m.nom + '</span><span class="sc-range">' + range(m) + '</span>' + (badges ? '<span class="sc-badges">' + badges + '</span>' : "") + '</button>';
+  }
+  function resumeLast() {
+    const a = lsGet(LAST, null); if (!a) return;
+    if (a.kind === "lettres") return show("lettres");
+    const m = MAT(a.mid); if (!m) return;
+    if (a.kind === "train" && TRAIN[a.mid]) {
+      APP_BACK.trainHome = goHome;
+      const md = TRAIN[a.mid].modes.find(x => x.id === a.mode);
+      if (!md) return viewTrain(a.mid);
+      if (md.filtres) { show("cp"); viewTrainMode(a.mid, md); } else startTrain(a.mid, md.id);
+      return;
+    }
+    if (a.kind === "fiche") { const i = (m.chapitres[a.niv] || []).findIndex(c => c.titre === a.titre); if (i >= 0) { show("cp"); viewMatiere(m); viewFiche(m, a.niv, i); } return; }
+    if (a.kind === "legacy") { const it = legacyFor(m, a.niv).find(x => x.ch.name === a.name); if (it) { show("cp"); viewMatiere(m); openLegacy(m, a.niv, it); } }
   }
   function renderHome() {
-    const sec = (t, sub, list) => '<div class="eyebrow">' + t + '</div>' + (sub ? '<p class="sec-sub">' + sub + '</p>' : "") + '<div class="subj-grid">' + list.map(homeCard).join("") + '</div>';
-    $("homeBody").innerHTML = sec("Matières", "", PROGRAMME.matieres.filter(m => m.section === "matieres")) +
+    const cl = maClasse(), h = new Date().getHours(), last = lsGet(LAST, null);
+    const hello = h >= 18 || h < 5 ? "Bonsoir" : "Bonjour";
+    const sec = (title, sub, list) => {
+      const mine = cl ? list.filter(m => m.niveaux.includes(cl)) : list, rest = cl ? list.filter(m => !m.niveaux.includes(cl)) : [];
+      return '<section class="home-sec" aria-label="' + title + '"><h2 class="eyebrow">' + title + (cl && mine.length ? ' · ' + NIV(cl).nom : "") + '</h2>' + (sub ? '<p class="sec-sub">' + sub + '</p>' : "") +
+        '<div class="subj-grid">' + mine.map(m => homeCard(m)).join("") + '</div>' +
+        (rest.length ? '<details class="more"><summary>Autres ' + (title === "Langues" ? "langues" : "matières") + ' (' + rest.length + ')</summary><div class="subj-grid">' + rest.map(m => homeCard(m, true)).join("") + '</div></details>' : "") + '</section>';
+    };
+    $("homeBody").innerHTML =
+      '<header class="welcome"><h1>' + hello + ' ! <span aria-hidden="true">👋</span></h1><p>Bienvenue dans <b>Jeux du CP à la Terminale</b>. Choisis ta classe, puis un jeu ou une matière : fiches de cours, tests et entraînements t\'attendent.</p></header>' +
+      '<section class="class-pick" aria-label="Ma classe"><h2 class="eyebrow">Ma classe</h2><div class="chips" role="group" aria-label="Choisir ma classe">' +
+      ['<button type="button" class="fchip" data-cl="" aria-pressed="' + !cl + '">Toutes</button>'].concat(PROGRAMME.niveaux.map(n => '<button type="button" class="fchip" data-cl="' + n.id + '" aria-pressed="' + (cl === n.id) + '">' + n.nom + '</button>')).join("") + '</div></section>' +
+      (last && (last.kind === "lettres" || MAT(last.mid)) ? '<button class="resume" id="resumeBtn" type="button"><span class="rs-ico" aria-hidden="true">▶</span><span class="rs-txt"><small>Reprendre</small><b>' + esc(last.label) + '</b><small>' + esc(last.sub || "") + '</small></span><span class="chev" aria-hidden="true">›</span></button>' : "") +
+      '<section class="home-sec" aria-label="Jeux et entraînements"><h2 class="eyebrow">Jeux et entraînements</h2><div class="jeux-row">' +
+      JEUX.map((j, i) => '<button class="jeu-card" type="button" data-j="' + i + '"><span class="jc-emoji" aria-hidden="true">' + j[2] + '</span><b>' + j[3] + '</b><small>' + j[4] + '</small></button>').join("") +
+      '<button class="jeu-card all" type="button" id="allTrain"><span class="jc-emoji" aria-hidden="true">🎯</span><b>Tous les entraînements</b><small>' + Object.keys(TRAIN).length + ' matières</small></button></div></section>' +
+      sec("Matières", "", PROGRAMME.matieres.filter(m => m.section === "matieres")) +
       sec("Langues", "Langues vivantes étrangères et régionales, langues anciennes et LSF", PROGRAMME.matieres.filter(m => m.section === "langues"));
-    $("homeBody").querySelectorAll("[data-m]").forEach(b => b.onclick = () => { mstate = { q: "", niv: "" }; show("cp"); viewMatiere(MAT(b.dataset.m)); });
+    const hb = $("homeBody");
+    hb.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { const m = MAT(b.dataset.m); mstate = { q: "", niv: cl && m.niveaux.includes(cl) ? cl : "" }; show("cp"); viewMatiere(m); });
+    hb.querySelectorAll("[data-cl]").forEach(b => b.onclick = () => { lsSet(MYCLASS, b.dataset.cl); renderHome(); const f = $("homeBody").querySelector('[data-cl="' + b.dataset.cl + '"]'); if (f) f.focus({ preventScroll: true }); });
+    hb.querySelectorAll("[data-j]").forEach(b => b.onclick = () => openJeu(JEUX[+b.dataset.j]));
+    $("allTrain").onclick = viewAllTrain;
+    if ($("resumeBtn")) $("resumeBtn").onclick = resumeLast;
   }
-  function goHome() { stopSay(); st = null; T = null; show("menu"); renderHome(); }
+  function viewAllTrain() {
+    st = null; T = null; nav = { view: "allTrain" }; APP_BACK.allTrain = goHome; show("cp");
+    cpTitle.textContent = "🎯 Tous les entraînements"; cpSub.textContent = "Séries rapides, par matière";
+    const list = PROGRAMME.matieres.filter(m => TRAIN[m.id]);
+    cpBody.innerHTML = '<p class="sec-sub">Des séries de 10 ou 20 questions, avec répétition espacée : ce que tu rates revient plus souvent.</p><div class="subj-grid">' + list.map(m => homeCard(m)).join("") + '</div>';
+    cpBody.querySelectorAll("[data-m]").forEach(b => b.onclick = () => viewTrain(b.dataset.m, viewAllTrain));
+    window.scrollTo(0, 0);
+  }
+  function goHome() { stopSay(); st = null; T = null; TS = null; show("menu"); renderHome(); }
 
   // ----- Page d'une matière : tous les chapitres, regroupés par niveau -----
   let mstate = { q: "", niv: "" }, T = null;
   function viewMatiere(m) {
     st = null; T = null; nav = { view: "matiere" }; APP_BACK.matiere = goHome;
     show("cp");
-    cpTitle.textContent = m.emoji + " " + m.nom; cpSub.textContent = range(m) + " · choisis un chapitre";
-    cpBody.innerHTML = '<div class="qcard m-head" style="--c:' + m.couleur + '"><div class="mh-emoji">' + m.emoji + '</div><div><h2>' + m.nom + '</h2><p>' + m.resume + '</p></div></div>' +
+    cpTitle.textContent = titleIcon(m) + m.nom; cpSub.textContent = range(m) + " · choisis un chapitre";
+    cpBody.innerHTML = '<div class="qcard m-head" style="--c:' + m.couleur + '">' + iconHTML(m, "mh-emoji") + '<div><h2>' + m.nom + '</h2><p>' + m.resume + '</p></div></div>' +
+      (TRAIN[m.id] ? '<button class="row feature" id="mTrain" type="button"><span class="ico" style="--tone:var(--red)" aria-hidden="true">🎯</span><span><b>Entraînement</b><small>Séries rapides : ' + TRAIN[m.id].modes.map(x => x.nom.toLowerCase()).slice(0, 3).join(", ") + (TRAIN[m.id].modes.length > 3 ? "…" : "") + '</small></span><span class="chev" aria-hidden="true">›</span></button>' : "") +
       '<div class="filters"><input class="search" id="mSearch" type="search" placeholder="Rechercher un chapitre…" aria-label="Rechercher un chapitre" value="' + esc(mstate.q) + '">' +
       '<div class="chips" role="group" aria-label="Filtrer par niveau">' + ['<button type="button" class="fchip" data-n="">Tous</button>'].concat(m.niveaux.map(n => '<button type="button" class="fchip" data-n="' + n + '">' + NIV(n).nom + '</button>')).join("") + '</div></div>' +
       '<div id="mList"></div>' + (m.programme ? '<p class="refs"><b>Programme officiel</b><br>' + m.programme + '<br>Textes complets : eduscol.education.gouv.fr</p>' : "");
+    if ($("mTrain")) $("mTrain").onclick = () => viewTrain(m.id, () => viewMatiere(m));
     const input = $("mSearch");
     input.oninput = () => { mstate.q = input.value; paintList(m); };
     cpBody.querySelectorAll(".fchip").forEach(b => b.onclick = () => { mstate.niv = b.dataset.n; paintList(m); });
@@ -110,6 +159,7 @@
   function viewFiche(m, niv, idx, fromEnd) {
     const ch = m.chapitres[niv][idx];
     st = null; nav = { view: "fiche" }; APP_BACK.fiche = () => viewMatiere(m);
+    setLast({ kind: "fiche", mid: m.id, niv: niv, titre: ch.titre, label: ch.titre, sub: m.nom + " · " + NIV(niv).nom });
     cpTitle.textContent = ch.titre; cpSub.textContent = m.nom + " · " + NIV(niv).nom + " · fiche de cours";
     cpBody.innerHTML = '<div class="qcard lesson"><div class="tag" style="--tone:' + m.couleur + '">' + m.emoji + ' ' + m.nom + ' · ' + NIV(niv).nom + '</div>' +
       (ch.theme ? '<div class="chap">' + ch.theme + '</div>' : "") + '<h2 class="lesson-title">' + ch.titre + '</h2>' +
@@ -194,4 +244,3 @@
     if (/^[1-9]$/.test(e.key) && !x.done && x.o[+e.key - 1] !== undefined) answer(+e.key - 1);
     else if (x.done && (e.key === "ArrowRight" || (e.key === "Enter" && document.activeElement.tagName !== "BUTTON"))) { e.preventDefault(); const b = $("nextBtn"); if (b) b.click(); }
   });
-  renderHome();

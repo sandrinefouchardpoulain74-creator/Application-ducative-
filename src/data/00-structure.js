@@ -70,14 +70,16 @@
 
   // ---------- Langues (repères CECRL : A1 fin d'école, A2 / B1 fin de 3e, B1 / B2 fin de Terminale) ----------
   const LV_ECOLE = de("cp", "tle"), LV_COLLEGE = de("5e", "tle");
+  // Icône : le drapeau quand la langue correspond clairement à un pays ; sinon une pastille avec le nom de la langue
+  // écrit dans la langue elle-même. [id, nom, drapeau ou "", couleur, niveaux, nom natif, code de langue, 1 = droite à gauche]
   [
     ["anglais", "Anglais", "🇬🇧", "#cfe8ff", LV_ECOLE], ["espagnol", "Espagnol", "🇪🇸", "#ffe9a8", LV_ECOLE], ["allemand", "Allemand", "🇩🇪", "#ffd9cc", LV_ECOLE],
     ["italien", "Italien", "🇮🇹", "#c9f0d2", LV_ECOLE], ["portugais", "Portugais", "🇵🇹", "#c9f0d2", LV_ECOLE], ["chinois", "Chinois", "🇨🇳", "#ffcfe0", LV_ECOLE],
-    ["arabe", "Arabe", "🌙", "#c6f1ee", LV_ECOLE], ["russe", "Russe", "🇷🇺", "#d6e4ff", LV_COLLEGE], ["japonais", "Japonais", "🇯🇵", "#ffe3e3", LV_COLLEGE],
+    ["arabe", "Arabe", "", "#c6f1ee", LV_ECOLE, "العربية", "ar", 1], ["russe", "Russe", "🇷🇺", "#d6e4ff", LV_COLLEGE], ["japonais", "Japonais", "🇯🇵", "#ffe3e3", LV_COLLEGE],
     ["hebreu", "Hébreu", "🇮🇱", "#d6e4ff", LV_COLLEGE], ["neerlandais", "Néerlandais", "🇳🇱", "#ffe3c9", LV_COLLEGE], ["polonais", "Polonais", "🇵🇱", "#ffe3e3", LV_COLLEGE],
     ["turc", "Turc", "🇹🇷", "#ffd9cc", LV_COLLEGE],
-    ["breton", "Breton", "⚫", "#e6e6e6", LV_ECOLE], ["basque", "Basque", "🟥", "#ffd9cc", LV_ECOLE], ["corse", "Corse", "🏝️", "#c6f1ee", LV_ECOLE],
-    ["occitan", "Occitan", "✴️", "#ffe9a8", LV_ECOLE], ["catalan", "Catalan", "🟨", "#ffe9a8", LV_ECOLE], ["creole", "Créole", "🌴", "#c9f0d2", LV_ECOLE],
-    ["latin", "Latin", "🏺", "#f8d9a8", de("5e", "tle")], ["grec", "Grec ancien", "🏛️", "#e3d4ff", de("5e", "tle")], ["lsf", "LSF", "🤟", "#ffcfe0", LV_ECOLE]
-  ].forEach(x => langue({ id: x[0], nom: x[1], emoji: x[2], couleur: x[3], niveaux: x[4],
+    ["breton", "Breton", "", "#e6e6e6", LV_ECOLE, "Brezhoneg", "br"], ["basque", "Basque", "", "#ffd9cc", LV_ECOLE, "Euskara", "eu"], ["corse", "Corse", "", "#c6f1ee", LV_ECOLE, "Corsu", "co"],
+    ["occitan", "Occitan", "", "#ffe9a8", LV_ECOLE, "Occitan", "oc"], ["catalan", "Catalan", "", "#ffe9a8", LV_ECOLE, "Català", "ca"], ["creole", "Créole", "", "#c9f0d2", LV_ECOLE, "Kreyòl", ""],
+    ["latin", "Latin", "", "#f8d9a8", de("5e", "tle"), "Latina", "la"], ["grec", "Grec ancien", "", "#e3d4ff", de("5e", "tle"), "Ἑλληνική", "grc"], ["lsf", "LSF", "", "#ffcfe0", LV_ECOLE, "LSF", "fr"]
+  ].forEach(x => langue({ id: x[0], nom: x[1], emoji: x[2], couleur: x[3], niveaux: x[4], natif: x[5], natifLang: x[6], rtl: !!x[7],
     resume: x[0] === "latin" || x[0] === "grec" ? "Langues et cultures de l'Antiquité" : x[0] === "lsf" ? "Langue des signes française" : "Thèmes, vocabulaire et grammaire selon le CECRL" }));
