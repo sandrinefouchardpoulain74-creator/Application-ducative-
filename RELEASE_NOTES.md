@@ -1,3 +1,36 @@
+# Application éducative 1.14 — Lot 8b : allemand du CP à la Terminale
+
+## Fait
+L'allemand est entièrement rédigé : **68 chapitres**, du CP à la Terminale.
+Chaque chapitre a une fiche de cours et un test de 15 questions (5 faciles, 6 moyennes, 4 difficiles).
+
+- **École (CP → CM2)** : 28 chapitres. Saluer, compter, la famille, l'heure, raconter au passé, les contes de Grimm, les pays germanophones.
+  - Niveau A1.
+- **Collège (6e → 3e)** : 23 chapitres. Ce sont les axes culturels officiels de chaque classe.
+  - Les objets d'étude proposés par le programme sont repris : Ampelmann, Mensch ärgere dich nicht, carnaval, Vereine, Hanse.
+  - Axes propres à l'allemand : « 16 nuances d'Allemagne », « Suisse et Autriche », « Le monde franco-allemand ».
+- **Lycée (2nde → Terminale)** : 18 chapitres, les 6 axes officiels de chaque classe.
+  - Axes propres à l'allemand : « Les pays germanophones au carrefour de l'Europe », « L'Allemagne dans le monde », « Deutsch, Sprache der Dichter, Denker und Künstler ».
+- **Source** : programme d'allemand du BO n° 22 du 29 mai 2025 (annexes 1 et 2). Il a été relu dans le texte ; la source est notée dans la matière.
+- **Contrôle** :
+  - 0 erreur sur 815 chapitres (12 225 questions).
+  - Les rappels de cours ne donnent pas la réponse.
+  - Aucune bonne réponse ni aucune notion n'apparaît deux fois dans un même test.
+- **Rien de cassé** : les tests de navigation, de réinitialisation et des anciens exercices passent sans erreur.
+- **APK 1.14** (versionCode 15) : même clé (v1 + v2), aligné sur 4 octets, `resources.arsc` stocké sans compression.
+
+## SUIVI
+- Toutes les matières déjà livrées restent complètes (voir 1.13).
+- Espagnol : CP → Terminale (68/68).
+- **Allemand : CP → Terminale (68/68).**
+
+## Reste
+- Italien et portugais (même structure).
+- Latin (vérification du programme en vigueur).
+- Autres langues.
+
+---
+
 # Application éducative 1.13 — Lot 8a : espagnol du CP à la Terminale
 
 ## Fait
