@@ -12228,6 +12228,56 @@
   ] }
   ]);
 
+  // ===== MATHÉMATIQUES — spécialité de terminale (programme de 2019), suite =====
+  ajouterChapitres("maths", "tle", [
+  { theme: "Spécialité", titre: "Spé : calcul intégral", fiche: [
+    { h: "L'essentiel", t: "Pour une fonction f continue et positive sur [a ; b], l'intégrale de a à b de f, notée ∫ₐᵇ f(x) dx, est l'aire du domaine compris entre la courbe, l'axe des abscisses et les droites x = a et x = b, en unités d'aire. Si F est une primitive de f, cette intégrale vaut F(b) − F(a). L'intégrale est linéaire, vérifie la relation de Chasles et respecte l'ordre ; elle permet de calculer des aires et des valeurs moyennes." },
+    { h: "Les notions clés", items: ["∫ₐᵇ f(x) dx = F(b) − F(a), où F est une primitive de f.", "Linéarité : ∫(f + g) = ∫f + ∫g ; ∫kf = k∫f.", "Chasles : ∫ₐᶜ f = ∫ₐᵇ f + ∫ᵇᶜ f.", "Positivité : si f ≥ 0 sur [a ; b] (a ≤ b), alors ∫ₐᵇ f ≥ 0.", "Valeur moyenne de f sur [a ; b] : (1/(b − a)) ∫ₐᵇ f(x) dx.", "Intégration par parties : ∫ₐᵇ u v' = [uv]ₐᵇ − ∫ₐᵇ u' v."] },
+    { h: "Le vocabulaire", pairs: [["intégrale", "nombre qui mesure une aire « signée » sous une courbe"], ["unité d'aire", "aire du rectangle construit sur les unités des deux axes"], ["bornes", "les nombres a et b entre lesquels on intègre"], ["valeur moyenne", "hauteur du rectangle de même aire sur [a ; b]"]] },
+    { h: "Un exemple", t: "∫₀² x dx : une primitive de x est x²/2, donc l'intégrale vaut 2²/2 − 0 = 2. C'est bien l'aire du triangle de base 2 et de hauteur 2." },
+    { h: "À retenir", items: ["Intégrale = F(b) − F(a).", "Aire sous la courbe pour une fonction positive."] }
+  ], questions: [
+    [1, "notion", "Interprétation géométrique", "Sous la courbe.", "Pour f continue et positive, que représente ∫ₐᵇ f(x) dx ?", ["l'aire du domaine entre la courbe, l'axe des abscisses et les droites x = a et x = b", "la longueur de la courbe", "la pente de la courbe", "le maximum de f"], "C'est la définition géométrique de l'intégrale, en unités d'aire."],
+    [1, "notion", "Calcul avec une primitive", "Une différence de deux valeurs.", "Comment calcule-t-on ∫ₐᵇ f(x) dx avec une primitive F de f ?", ["F(b) − F(a)", "F(a) − F(b)", "f(b) − f(a)", "F(a) × F(b)"], "C'est le lien fondamental entre primitive et intégrale."],
+    [1, "calcul", "Intégrale d'une constante", "Un rectangle.", "Que vaut ∫₀³ 2 dx ?", ["6", "2", "3", "5"], "C'est l'aire d'un rectangle de largeur 3 et de hauteur 2."],
+    [1, "notion", "Bornes égales", "Domaine sans largeur.", "Que vaut ∫ₐᵃ f(x) dx ?", ["0", "f(a)", "1", "a"], "F(a) − F(a) = 0 : le domaine est réduit à un segment."],
+    [1, "notion", "Positivité de l'intégrale", "Une aire.", "Si f ≥ 0 sur [a ; b] avec a ≤ b, quel est le signe de ∫ₐᵇ f(x) dx ?", ["positif ou nul", "négatif", "toujours nul", "on ne peut pas savoir"], "C'est une aire, donc un nombre positif ou nul."],
+    [2, "calcul", "Intégrale de x", "Primitive x²/2.", "Que vaut ∫₀² x dx ?", ["2", "4", "1", "8"], "[x²/2] de 0 à 2 = 4/2 − 0 = 2."],
+    [2, "calcul", "Intégrale de x²", "Primitive x³/3.", "Que vaut ∫₀³ x² dx ?", ["9", "27", "3", "18"], "[x³/3] de 0 à 3 = 27/3 = 9."],
+    [2, "notion", "Relation de Chasles", "Découper l'intervalle.", "Que vaut ∫₀¹ f + ∫₁³ f ?", ["∫₀³ f", "∫₁³ f − ∫₀¹ f", "∫₀¹ f × ∫₁³ f", "0"], "La relation de Chasles permet d'additionner les intégrales sur des intervalles consécutifs."],
+    [2, "notion", "Linéarité", "Sortir une constante.", "À quoi est égal ∫ₐᵇ 5f(x) dx ?", ["5 ∫ₐᵇ f(x) dx", "∫ₐᵇ f(x) dx + 5", "∫ₐᵇ f(x) dx / 5", "5f(b) − 5f(a)"], "Une constante multiplicative sort de l'intégrale."],
+    [2, "calcul", "Intégrale de l'exponentielle", "Une fonction égale à sa primitive.", "Que vaut ∫₀¹ eˣ dx ?", ["e − 1", "e", "1", "e + 1"], "[eˣ] de 0 à 1 = e¹ − e⁰ = e − 1 ≈ 1,72."],
+    [2, "calcul", "Valeur moyenne", "Diviser par la longueur.", "Quelle est la valeur moyenne de f(x) = 2x sur [0 ; 4] ?", ["4", "8", "16", "2"], "(1/4) × ∫₀⁴ 2x dx = (1/4) × 16 = 4."],
+    [3, "calcul", "Intégrale de 1/x", "Primitive ln x.", "Que vaut ∫₁ᵉ (1/x) dx ?", ["1", "e", "e − 1", "0"], "[ln x] de 1 à e = ln e − ln 1 = 1 − 0 = 1."],
+    [3, "calcul", "Aire entre deux courbes", "Différence des fonctions.", "Quelle est l'aire comprise entre y = x et y = x² sur [0 ; 1] ?", ["1/6", "1/2", "1/3", "5/6"], "Sur [0 ; 1], x ≥ x² : ∫₀¹ (x − x²) dx = 1/2 − 1/3 = 1/6."],
+    [3, "notion", "Fonction négative", "Aire comptée en négatif.", "Si f ≤ 0 sur [a ; b], comment obtient-on l'aire entre la courbe et l'axe des abscisses ?", ["en prenant l'opposé de l'intégrale", "en prenant l'intégrale telle quelle", "en la multipliant par 2", "c'est impossible"], "L'intégrale est alors négative ; l'aire vaut −∫ₐᵇ f(x) dx."],
+    [3, "calcul", "Intégration par parties", "u = x et v' = eˣ.", "Que vaut ∫₀¹ x eˣ dx ?", ["1, car [x eˣ]₀¹ − ∫₀¹ eˣ dx = e − (e − 1)", "e", "e − 1", "1/2"], "Par parties : [x eˣ] de 0 à 1 vaut e, et ∫₀¹ eˣ dx vaut e − 1."]
+  ] },
+  { theme: "Spécialité", titre: "Spé : combinatoire et dénombrement", fiche: [
+    { h: "L'essentiel", t: "Dénombrer, c'est compter les éléments d'un ensemble sans les énumérer un par un. Le principe multiplicatif compte les situations où l'on fait des choix successifs. On distingue les k-uplets (ordre compté, répétitions possibles : nᵏ), les arrangements (ordre compté, sans répétition), les permutations (on range les n éléments : n!) et les combinaisons (on choisit k éléments sans tenir compte de l'ordre : le coefficient binomial « k parmi n »)." },
+    { h: "Les notions clés", items: ["Principe additif (ensembles disjoints) et principe multiplicatif (produit cartésien).", "k-uplets d'un ensemble à n éléments : nᵏ.", "Arrangements de k éléments parmi n : n × (n − 1) × … × (n − k + 1).", "Permutations de n éléments : n! = n × (n − 1) × … × 1.", "Combinaisons : (n k) = n! / (k!(n − k)!).", "Un ensemble à n éléments a 2ⁿ parties ; triangle de Pascal : (n k) + (n k+1) = (n+1 k+1)."] },
+    { h: "Le vocabulaire", pairs: [["factorielle", "produit des entiers de 1 à n, noté n!"], ["permutation", "rangement de tous les éléments dans un ordre"], ["combinaison", "choix d'éléments sans tenir compte de l'ordre"], ["k-uplet", "liste ordonnée de k éléments, répétitions permises"]] },
+    { h: "Un exemple", t: "Pour former un comité de 3 personnes parmi 10, l'ordre ne compte pas : (10 3) = 10 × 9 × 8 / (3 × 2 × 1) = 120 comités." },
+    { h: "À retenir", items: ["Ordre compté : arrangements ; ordre non compté : combinaisons.", "n! pour ranger n objets."] }
+  ], questions: [
+    [1, "calcul", "Factorielle", "Produit des entiers.", "Que vaut 4! ?", ["24", "16", "10", "4"], "4! = 4 × 3 × 2 × 1 = 24."],
+    [1, "notion", "Principe multiplicatif", "Choix successifs.", "Un menu propose 3 entrées et 4 plats. Combien de repas « entrée + plat » différents ?", ["12", "7", "34", "43"], "Pour chaque entrée, 4 plats possibles : 3 × 4 = 12."],
+    [1, "notion", "Combinaison", "L'ordre ne compte pas.", "Comment appelle-t-on un choix de k éléments parmi n sans tenir compte de l'ordre ?", ["une combinaison", "une permutation", "un arrangement", "un k-uplet"], "On la compte avec le coefficient binomial « k parmi n »."],
+    [1, "notion", "Permutation", "Ranger tout le monde.", "Comment appelle-t-on une façon de ranger tous les éléments d'un ensemble dans un ordre ?", ["une permutation", "une combinaison", "une partie", "une intersection"], "Il y a n! permutations de n éléments."],
+    [1, "calcul", "Codes à chiffres", "Répétitions permises.", "Combien de codes à 3 chiffres (de 000 à 999) existe-t-il ?", ["1 000", "720", "999", "30"], "Ce sont des 3-uplets de 10 chiffres : 10³ = 1 000."],
+    [2, "calcul", "Coefficient binomial", "n!/(k!(n−k)!).", "Que vaut « 2 parmi 5 » ?", ["10", "20", "25", "5"], "5! / (2! × 3!) = (5 × 4) / 2 = 10."],
+    [2, "calcul", "Arrangements", "Ordre compté, sans répétition.", "Combien de podiums (or, argent, bronze) possibles avec 8 coureurs ?", ["336", "56", "512", "24"], "8 × 7 × 6 = 336 : l'ordre des trois premiers compte."],
+    [2, "calcul", "Anagrammes", "Lettres toutes différentes.", "Combien d'anagrammes du mot MATHS (lettres distinctes) ?", ["120", "25", "60", "5"], "On permute 5 lettres distinctes : 5! = 120."],
+    [2, "calcul", "Nombre de parties", "Chaque élément : dedans ou dehors.", "Combien de parties (sous-ensembles) possède un ensemble à 4 éléments ?", ["16", "8", "24", "4"], "Chaque élément est pris ou non : 2⁴ = 16."],
+    [2, "calcul", "Poignées de main", "Des paires.", "6 personnes se serrent toutes la main une fois. Combien de poignées de main ?", ["15", "30", "36", "12"], "Une poignée de main = une paire : « 2 parmi 6 » = 15."],
+    [2, "notion", "Symétrie des coefficients", "Choisir ou exclure.", "Pourquoi « k parmi n » est-il égal à « n − k parmi n » ?", ["choisir k éléments revient à choisir les n − k qu'on laisse", "parce que k = n", "parce que l'ordre compte", "ce n'est pas vrai"], "Chaque choix de k éléments correspond à un choix des n − k restants."],
+    [3, "calcul", "Mains de cartes", "Combinaisons.", "Combien de mains de 5 cartes peut-on tirer d'un jeu de 32 cartes ?", ["201 376", "24 165 120", "160", "32⁵"], "« 5 parmi 32 » = 32 × 31 × 30 × 29 × 28 / 120 = 201 376."],
+    [3, "notion", "Triangle de Pascal", "Somme de deux voisins.", "Quelle relation permet de construire le triangle de Pascal ?", ["(n k) + (n k+1) = (n+1 k+1)", "(n k) × (n k+1) = (n+1 k)", "(n k) = n × k", "(n k) = n!"], "Chaque coefficient est la somme des deux coefficients situés au-dessus."],
+    [3, "calcul", "Somme d'une ligne", "Toutes les parties.", "Que vaut la somme de tous les « k parmi 6 », pour k allant de 0 à 6 ?", ["64", "36", "720", "21"], "C'est le nombre de parties d'un ensemble à 6 éléments : 2⁶ = 64."],
+    [3, "calcul", "Tirage avec contrainte", "Principe multiplicatif et combinaisons.", "Une classe a 10 filles et 8 garçons. Combien de délégations de 2 filles et 1 garçon ?", ["360", "45", "816", "80"], "« 2 parmi 10 » × « 1 parmi 8 » = 45 × 8 = 360."]
+  ] }
+  ]);
+
   // ===== PHYSIQUE-CHIMIE — 2nde (programme de 2019, BO spécial n° 1 du 22 janvier 2019) =====
   ajouterChapitres("pc", "2nde", [
   { theme: "Constitution et transformations de la matière", titre: "Corps purs, mélanges et solutions", fiche: [
