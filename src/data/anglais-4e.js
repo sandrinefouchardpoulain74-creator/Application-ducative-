@@ -53,7 +53,7 @@
     { h: "Un exemple", t: "New York is a city which never sleeps. On the one hand, it is exciting; on the other hand, it is noisy and crowded, whereas my village is quiet." },
     { h: "À retenir", items: ["who = personne ; which = chose.", "however / whereas pour opposer."] }
   ], questions: [
-    [1, "vocabulaire", "Gratte-ciel", "Il « gratte » le ciel.", "Que veut dire « skyscraper » ?", ["gratte-ciel", "parachute", "avion", "phare"], "Sky = ciel ; scrape = gratter."],
+    [1, "vocabulaire", "Gratte-ciel", "« Sky » = ciel.", "Que veut dire « skyscraper » ?", ["gratte-ciel", "parachute", "avion", "phare"], "Sky = ciel ; scrape = gratter."],
     [1, "vocabulaire", "Quartier", "Le voisinage où l'on vit.", "Que veut dire « neighbourhood » ?", ["quartier", "voisin", "village", "ville voisine"], "Neighbourhood = quartier ; neighbour = voisin."],
     [1, "vocabulaire", "Bondé", "Il y a trop de monde.", "Que veut dire « crowded » ?", ["bondé", "couronné", "fermé", "désert"], "Crowded = bondé ; crowd = foule."],
     [1, "notion", "Relatif who", "Pour une personne.", "« The man … lives next door is a doctor. » Quel mot convient ?", ["who", "which", "where", "what"], "The man = personne : who."],

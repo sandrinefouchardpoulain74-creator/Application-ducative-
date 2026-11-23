@@ -40,6 +40,10 @@ const path = require('path');
         if (!q[3]) out.erreurs.push(id + ' : rappel manquant');
         if (!q[6] || q[6].length < 20) out.erreurs.push(id + ' : explication manquante ou trop courte');
         if (q[5] && contient(q[3], q[5][0])) out.avert.push(id + ' : le rappel contient la réponse « ' + q[5][0] + ' »');
+        else if (q[5]) { // rappel dont tous les mots importants figurent dans la bonne réponse : il l'annonce
+          const mr = norm(q[3]).split(' ').filter(w => w.length > 3 && !STOP.has(w)), ma = new Set(norm(q[5][0]).split(' '));
+          if (mr.length && mr.every(w => ma.has(w))) out.avert.push(id + ' : le rappel annonce la réponse (« ' + q[3] + ' »)');
+        }
       });
       for (let i = 0; i < Q.length; i++) for (let j = i + 1; j < Q.length; j++) {
         const a = Q[i], c = Q[j], pa = ou + ' Q' + (i + 1) + ' et Q' + (j + 1);

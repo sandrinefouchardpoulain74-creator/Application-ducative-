@@ -7,10 +7,10 @@
     { h: "Un exemple", t: "Une résistance de 100 Ω traversée par un courant de 0,05 A a une tension à ses bornes de U = 100 × 0,05 = 5 V." },
     { h: "À retenir", items: ["Ampèremètre en série ; voltmètre en dérivation.", "U = R × I."] }
   ], questions: [
-    [1, "notion", "Unité de l'intensité", "L'ampère.", "Quelle est l'unité de l'intensité du courant ?", ["l'ampère (A)", "le volt (V)", "l'ohm (Ω)", "le watt (W)"], "Le volt est l'unité de la tension."],
-    [1, "notion", "Unité de la tension", "Le volt.", "Quelle est l'unité de la tension électrique ?", ["le volt (V)", "l'ampère (A)", "le newton (N)", "le joule (J)"], "Une pile plate fournit une tension d'environ 4,5 V."],
+    [1, "notion", "Unité de l'intensité", "Un physicien français a donné son nom à l'unité.", "Quelle est l'unité de l'intensité du courant ?", ["l'ampère (A)", "le volt (V)", "l'ohm (Ω)", "le watt (W)"], "Le volt est l'unité de la tension."],
+    [1, "notion", "Unité de la tension", "Un physicien italien a donné son nom à l'unité.", "Quelle est l'unité de la tension électrique ?", ["le volt (V)", "l'ampère (A)", "le newton (N)", "le joule (J)"], "Une pile plate fournit une tension d'environ 4,5 V."],
     [1, "notion", "Branchement de l'ampèremètre", "Dans la boucle.", "Comment branche-t-on un ampèremètre ?", ["en série", "en dérivation", "aux bornes du générateur seulement", "hors du circuit"], "Le courant doit le traverser."],
-    [1, "notion", "Branchement du voltmètre", "Aux bornes.", "Comment branche-t-on un voltmètre ?", ["en dérivation, aux bornes du dipôle", "en série", "dans une autre pièce", "il ne se branche pas"], "Il mesure la tension entre deux points."],
+    [1, "notion", "Branchement du voltmètre", "À l'inverse de l'ampèremètre.", "Comment branche-t-on un voltmètre ?", ["en dérivation, aux bornes du dipôle", "en série", "dans une autre pièce", "il ne se branche pas"], "Il mesure la tension entre deux points."],
     [1, "notion", "Unité de la résistance", "Une lettre grecque.", "Que désigne le symbole Ω inscrit sur une résistance ?", ["l'ohm, unité de la résistance", "le volt, unité de la tension", "l'ampère, unité de l'intensité", "le watt, unité de la puissance"], "Le symbole Ω est la lettre grecque oméga."],
     [2, "notion", "Loi d'unicité", "Dans une seule boucle.", "Dans un circuit à une seule boucle, comment est l'intensité ?", ["la même en tout point", "différente dans chaque dipôle", "nulle près du générateur", "double près des lampes"], "C'est la loi d'unicité de l'intensité."],
     [2, "calcul", "Additivité des tensions", "Les tensions se répartissent entre les dipôles.", "Dans un circuit à une seule boucle, la tension du générateur est de 6 V et celle aux bornes d'une lampe de 4 V. Quelle est la tension aux bornes de la seconde lampe ?", ["2 V", "10 V", "4 V", "6 V"], "En série, les tensions s'additionnent : 6 = 4 + 2."],
@@ -21,7 +21,7 @@
     [3, "calcul", "Calcul de l'intensité", "I = U ÷ R.", "Une tension de 12 V est appliquée à une résistance de 30 Ω. Quelle est l'intensité ?", ["0,4 A", "360 A", "2,5 A", "42 A"], "I = U ÷ R = 12 ÷ 30 = 0,4 A."],
     [3, "calcul", "Calcul de la résistance", "R = U ÷ I.", "Une résistance a 6 V à ses bornes et est traversée par 0,03 A. Quelle est sa valeur ?", ["200 Ω", "0,18 Ω", "6,03 Ω", "2 Ω"], "R = U ÷ I = 6 ÷ 0,03 = 200 Ω."],
     [3, "calcul", "Conversion milliampères", "1 A = 1 000 mA.", "Combien font 250 mA en ampères ?", ["0,25 A", "250 A", "2,5 A", "25 A"], "On divise par 1 000 : 250 mA = 0,25 A."],
-    [3, "notion", "Caractéristique d'une résistance", "Une droite.", "Comment est la courbe U en fonction de I pour une résistance ?", ["une droite passant par l'origine", "une courbe en cloche", "une droite horizontale", "un cercle"], "U et I sont proportionnels : c'est la loi d'Ohm."]
+    [3, "notion", "Caractéristique d'une résistance", "La loi d'Ohm.", "Comment est la courbe U en fonction de I pour une résistance ?", ["une droite passant par l'origine", "une courbe en cloche", "une droite horizontale", "un cercle"], "U et I sont proportionnels : c'est la loi d'Ohm."]
   ] },
   { theme: "Des signaux pour observer et communiquer", titre: "Le son", fiche: [
     { h: "L'essentiel", t: "Un son est produit par la vibration d'un objet. Il se propage dans un milieu matériel (air, eau, solide) mais pas dans le vide. On caractérise un son par sa fréquence (grave ou aigu) et par son niveau sonore." },

@@ -33,7 +33,7 @@
     [1, "calcul", "Dénominateurs différents", "Cherchez un multiple commun.", "Combien fait 2/3 + 1/4 ?", ["11/12", "3/7", "3/12", "2/12"], "2/3 = 8/12 et 1/4 = 3/12 ; 8/12 + 3/12 = 11/12."],
     [1, "calcul", "Fraction d'un nombre", "Prendre une fraction = multiplier.", "Combien vaut 3/4 de 20 ?", ["15", "5", "60", "80/3"], "3/4 × 20 = 60/4 = 15."],
     [1, "calcul", "Produit de fractions", "Numérateurs entre eux, dénominateurs entre eux.", "Combien fait 2/5 × 3/7 ?", ["6/35", "5/12", "6/12", "14/15"], "2 × 3 = 6 et 5 × 7 = 35."],
-    [1, "calcul", "Rationnel", "Quotient de deux entiers.", "Qu'est-ce qu'un nombre rationnel ?", ["un nombre égal au quotient de deux entiers", "un nombre toujours entier", "un nombre sans signe", "un nombre décimal uniquement"], "3/7, −5 ou 0,25 sont rationnels."],
+    [1, "calcul", "Rationnel", "Il s'écrit comme une fraction.", "Qu'est-ce qu'un nombre rationnel ?", ["un nombre égal au quotient de deux entiers", "un nombre toujours entier", "un nombre sans signe", "un nombre décimal uniquement"], "3/7, −5 ou 0,25 sont rationnels."],
     [1, "calcul", "Fraction négative", "Le signe peut être devant.", "Quelle écriture est égale à −3/4 ?", ["(−3)/4", "3/4", "−4/3", "3/(−(−4))"], "−3/4 = (−3)/4 = 3/(−4)."],
     [2, "calcul", "Soustraction de fractions", "Réduisez au même dénominateur.", "Combien fait 5/6 − 3/4 ?", ["1/12", "2/2", "1/6", "2/12"], "5/6 = 10/12 et 3/4 = 9/12 ; 10/12 − 9/12 = 1/12."],
     [2, "calcul", "Comparer", "Même dénominateur.", "Quel signe convient : 5/8 … 7/12 ?", [">", "<", "=", "on ne peut pas comparer"], "5/8 = 15/24 et 7/12 = 14/24, donc 5/8 > 7/12."],
