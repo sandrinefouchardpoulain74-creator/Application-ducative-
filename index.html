@@ -14713,7 +14713,7 @@
     { h: "Un exemple", t: "Un fossile contient 4 fois moins de carbone 14 qu'un être vivant : il s'est écoulé deux demi-vies, soit environ 11 400 ans." },
     { h: "À retenir", items: ["Conservation de A et Z.", "Après n demi-vies, il reste N₀ / 2ⁿ noyaux."] }
   ], questions: [
-    [1, "notion", "Noyau radioactif", "Instabilité.", "Qu'est-ce qu'un noyau radioactif ?", ["un noyau instable qui se désintègre spontanément", "un noyau qui absorbe la lumière", "un noyau sans neutron", "un noyau qui gagne des électrons"], "La désintégration produit un noyau fils et un rayonnement."],
+    [1, "notion", "Noyau radioactif", "Noyau père, noyau fils.", "Qu'est-ce qu'un noyau radioactif ?", ["un noyau instable qui se désintègre spontanément", "un noyau qui absorbe la lumière", "un noyau sans neutron", "un noyau qui gagne des électrons"], "La désintégration produit un noyau fils et un rayonnement."],
     [1, "notion", "Particule alpha", "2 protons et 2 neutrons.", "Qu'est-ce qu'une particule α ?", ["un noyau d'hélium 4", "un électron", "un photon", "un neutron seul"], "Elle est notée ⁴₂He : c'est un noyau très stable."],
     [1, "notion", "Isotopes", "Même élément.", "Qu'ont en commun deux isotopes ?", ["le même nombre de protons", "le même nombre de neutrons", "le même nombre de nucléons", "la même masse"], "Exemple : carbone 12 et carbone 14 ont 6 protons."],
     [1, "notion", "Unité d'activité", "Désintégrations par seconde.", "En quelle unité mesure-t-on l'activité d'une source radioactive ?", ["en becquerels", "en grays", "en sieverts", "en joules"], "1 Bq = 1 désintégration par seconde."],
@@ -22444,7 +22444,7 @@ léger|adj|desc|ligero||leggero||leve||leicht|||6064|4040|1234|481`;
   //  Nouvelles clés localStorage : jeux-profil, jeux-reglages, jeux-jours-actifs, jeux-compteurs,
   //  jeux-notions-a-revoir (les clés existantes ne changent pas).
   // =====================================================================
-  const APP_VERSION = "1.11";
+  const APP_VERSION = "1.12";
   const PROFIL = "jeux-profil", REGL = "jeux-reglages", JOURS = "jeux-jours-actifs", COMPT = "jeux-compteurs", NOTIONS = "jeux-notions-a-revoir";
   const profil = () => lsGet(PROFIL, {});
   const regl = () => Object.assign({ zoom: 0, son: true, vitesse: 1, theme: "auto" }, lsGet(REGL, {}));
