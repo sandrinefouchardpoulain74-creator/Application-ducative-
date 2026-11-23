@@ -12630,6 +12630,56 @@
   ] }
   ]);
 
+  // ===== NSI — spécialité de 1re (programme de 2019, BO spécial n° 1 du 22 janvier 2019) =====
+  ajouterChapitres("nsi", "1re", [
+  { theme: "Représentation des données", titre: "Représentation des nombres", fiche: [
+    { h: "L'essentiel", t: "Un ordinateur manipule des bits, valant 0 ou 1. Un octet regroupe 8 bits. Les entiers naturels s'écrivent en base 2 (binaire) ou en base 16 (hexadécimal), plus compacte. Sur n bits, on code les entiers de 0 à 2ⁿ − 1. Les entiers relatifs sont représentés en complément à deux : sur 8 bits, de −128 à 127. Les nombres réels sont approchés par des nombres à virgule flottante (norme IEEE 754) : certains décimaux, comme 0,1, ne sont pas représentables exactement, ce qui explique des erreurs d'arrondi." },
+    { h: "Les notions clés", items: ["Bit (0 ou 1), octet (8 bits).", "Binaire : 1011₂ = 8 + 0 + 2 + 1 = 11.", "Hexadécimal : chiffres 0-9 et A-F ; un chiffre hexadécimal = 4 bits.", "Sur n bits : 2ⁿ valeurs, de 0 à 2ⁿ − 1.", "Complément à deux : inverser les bits puis ajouter 1 ; sur 8 bits, de −128 à 127.", "Flottants : représentation approchée ; 0.1 + 0.2 == 0.3 vaut False en Python."] },
+    { h: "Le vocabulaire", pairs: [["bit", "chiffre binaire valant 0 ou 1"], ["octet", "groupe de 8 bits"], ["hexadécimal", "écriture en base 16"], ["complément à deux", "méthode de représentation des entiers négatifs en binaire"]] },
+    { h: "Un exemple", t: "Pour coder −5 sur 8 bits : 5 = 00000101 ; on inverse les bits (11111010) puis on ajoute 1 : 11111011." },
+    { h: "À retenir", items: ["Binaire, hexadécimal, complément à deux.", "Les flottants sont des approximations."] }
+  ], questions: [
+    [1, "notion", "Octet", "Groupe de bits.", "Combien de bits compte un octet ?", ["8", "2", "10", "16"], "Un octet permet de coder 256 valeurs."],
+    [1, "calcul", "Binaire vers décimal", "Puissances de 2.", "Quelle est la valeur décimale de 1011 en binaire ?", ["11", "13", "1 011", "7"], "1×8 + 0×4 + 1×2 + 1×1 = 11."],
+    [1, "notion", "Base hexadécimale", "Seize chiffres.", "Quels symboles utilise la base 16 ?", ["les chiffres de 0 à 9 et les lettres A à F", "seulement 0 et 1", "les chiffres de 0 à 7", "les lettres de A à Z"], "A vaut 10, F vaut 15."],
+    [1, "notion", "Valeurs d'un bit", "Deux états.", "Quelles valeurs peut prendre un bit ?", ["0 ou 1", "de 0 à 9", "de 0 à 255", "A ou B"], "Il correspond à deux états électriques."],
+    [1, "calcul", "Nombre de valeurs", "2ⁿ.", "Combien de valeurs différentes peut-on coder sur 4 bits ?", ["16", "8", "4", "32"], "2⁴ = 16 valeurs, de 0 à 15."],
+    [2, "calcul", "Décimal vers binaire", "Divisions par 2.", "Comment s'écrit 13 en binaire ?", ["1101", "1011", "1110", "1001"], "13 = 8 + 4 + 1, soit 1×8 + 1×4 + 0×2 + 1×1."],
+    [2, "calcul", "Hexadécimal vers décimal", "Base 16.", "Quelle est la valeur décimale de 1F en hexadécimal ?", ["31", "115", "16", "25"], "1 × 16 + 15 = 31, car F vaut 15."],
+    [2, "calcul", "Entier maximal", "2ⁿ − 1.", "Quel est le plus grand entier naturel codable sur 8 bits ?", ["255", "256", "128", "512"], "Sur 8 bits : 2⁸ = 256 valeurs, de 0 à 2⁸ − 1 = 255."],
+    [2, "notion", "Complément à deux", "Nombres négatifs.", "À quoi sert le complément à deux ?", ["à représenter les entiers négatifs en binaire", "à représenter les lettres", "à compresser des images", "à chiffrer des messages"], "On inverse les bits et on ajoute 1."],
+    [2, "notion", "Flottants en Python", "Arrondis.", "Que renvoie l'expression Python 0.1 + 0.2 == 0.3 ?", ["False", "True", "une erreur", "0.3"], "0,1 et 0,2 ne sont pas représentables exactement en binaire."],
+    [2, "calcul", "Hexadécimal et binaire", "4 bits par chiffre.", "Comment s'écrit le nombre binaire 1010 0011 en hexadécimal ?", ["A3", "53", "3A", "A11"], "1010 = A et 0011 = 3."],
+    [3, "calcul", "Coder un négatif", "Inverser puis ajouter 1.", "Comment s'écrit −5 en complément à deux sur 8 bits ?", ["11111011", "10000101", "11111010", "00000101"], "00000101 → 11111010 → + 1 = 11111011."],
+    [3, "notion", "Intervalle en complément à deux", "Sur 8 bits.", "Quel intervalle d'entiers peut-on représenter sur 8 bits en complément à deux ?", ["de −128 à 127", "de −127 à 127", "de 0 à 255", "de −255 à 255"], "Le bit de poids fort indique le signe."],
+    [3, "calcul", "Addition binaire", "Retenues.", "Que vaut 0110 + 0011 en binaire ?", ["1001", "0111", "1011", "1000"], "6 + 3 = 9, qui s'écrit 1001."],
+    [3, "notion", "Comparer des flottants", "Bonne pratique.", "Comment tester correctement l'égalité de deux flottants a et b en Python ?", ["vérifier que abs(a − b) est inférieur à une petite tolérance", "utiliser a == b", "convertir en chaînes de caractères", "c'est impossible"], "On compare à une précision choisie, par exemple 1e-9."]
+  ] },
+  { theme: "Représentation des données", titre: "Texte, booléens et types de base", fiche: [
+    { h: "L'essentiel", t: "Les booléens prennent deux valeurs, vrai ou faux (True et False en Python), et se combinent avec les opérateurs logiques et, ou, non, décrits par des tables de vérité. En Python, les opérateurs and et or sont séquentiels : le second opérande n'est évalué que si nécessaire. Les caractères sont codés par des nombres : la table ASCII code 128 caractères sur 7 bits ; la norme Unicode, encodée en UTF-8, permet de représenter les caractères de toutes les langues. Un mauvais choix d'encodage produit des caractères illisibles." },
+    { h: "Les notions clés", items: ["Booléens : True, False ; opérateurs and, or, not.", "Tables de vérité ; XOR (ou exclusif).", "Évaluation paresseuse : and s'arrête au premier False, or au premier True.", "ASCII : 128 caractères, 7 bits ; 'A' = 65.", "Unicode : un numéro par caractère ; UTF-8 : encodage de 1 à 4 octets.", "Python : ord('A') = 65, chr(97) = 'a'."] },
+    { h: "Le vocabulaire", pairs: [["booléen", "valeur logique vraie ou fausse"], ["table de vérité", "tableau donnant le résultat d'une expression logique pour toutes les entrées"], ["ASCII", "codage historique de 128 caractères"], ["UTF-8", "encodage d'Unicode utilisé majoritairement sur le Web"]] },
+    { h: "Un exemple", t: "Un texte enregistré en UTF-8 mais lu comme du Latin-1 affiche « Ã© » au lieu de « é » : c'est un problème d'encodage." },
+    { h: "À retenir", items: ["and, or, not et tables de vérité.", "ASCII, Unicode, UTF-8."] }
+  ], questions: [
+    [1, "notion", "Valeurs booléennes", "Python.", "Quelles sont les deux valeurs booléennes en Python ?", ["True et False", "0 et 10", "Oui et Non", "Vrai et Faux en français"], "Elles commencent par une majuscule."],
+    [1, "notion", "Opérateur and", "Conjonction logique.", "Dans quel cas l'expression a and b est-elle vraie ?", ["quand a et b sont vrais tous les deux", "quand l'un des deux est vrai", "quand les deux sont faux", "jamais"], "and est vrai seulement si les deux opérandes sont vrais."],
+    [1, "notion", "Opérateur or", "Au moins un.", "Une alarme doit sonner si la porte ou la fenêtre est ouverte. Quel opérateur logique utiliser ?", ["or", "and", "not", "=="], "or est vrai si au moins un des opérandes est vrai."],
+    [1, "notion", "Opérateur not", "Inverser.", "Quelle est la valeur de l'expression not (3 > 5) ?", ["True", "False", "3", "une erreur"], "3 > 5 est faux, et not inverse la valeur logique."],
+    [1, "notion", "ASCII", "Caractères.", "Combien de caractères la table ASCII code-t-elle ?", ["128", "256", "1 000", "un million"], "Elle utilise 7 bits."],
+    [2, "notion", "Code de la lettre A", "ord().", "Que renvoie ord('A') en Python ?", ["65", "1", "97", "0"], "Les majuscules commencent à 65 dans la table ASCII."],
+    [2, "notion", "Unicode", "Un numéro par symbole.", "Quel est l'avantage d'Unicode sur ASCII ?", ["il permet de représenter les caractères de toutes les langues", "il est plus ancien", "il utilise moins de mémoire pour tout texte", "il ne code que les chiffres"], "Il attribue un numéro unique à chaque caractère."],
+    [2, "notion", "UTF-8", "Taille variable.", "Combien d'octets UTF-8 utilise-t-il pour coder un caractère ?", ["de 1 à 4 octets selon le caractère", "toujours 1 octet", "toujours 2 octets", "toujours 8 octets"], "Les caractères ASCII n'occupent qu'un octet."],
+    [2, "notion", "Ou exclusif", "XOR.", "Le ou exclusif (XOR) de deux booléens donne True dans quelle situation ?", ["quand exactement un des deux est vrai", "quand les deux sont vrais", "quand les deux sont faux", "toujours"], "Le ou exclusif exclut le cas où les deux sont vrais."],
+    [2, "notion", "Fonction chr", "Inverse de ord.", "Quel caractère la fonction chr associe-t-elle au code 97 ?", ["'a'", "'A'", "97", "'9'"], "Les minuscules commencent à 97."],
+    [2, "notion", "Problème d'encodage", "Caractères illisibles.", "Pourquoi voit-on parfois « Ã© » à la place de « é » ?", ["le texte est décodé avec un encodage différent de celui utilisé pour l'enregistrer", "le clavier est cassé", "le texte est chiffré", "la police est trop petite"], "Typiquement, de l'UTF-8 lu comme du Latin-1."],
+    [3, "notion", "Évaluation paresseuse", "Court-circuit.", "Que se passe-t-il pour False and f() en Python ?", ["f() n'est pas appelée, car le résultat est déjà False", "f() est appelée puis ignorée", "une erreur se produit", "le résultat dépend de f()"], "and s'arrête au premier opérande faux."],
+    [3, "calcul", "Table de vérité", "Nombre de lignes.", "Combien de lignes compte la table de vérité d'une expression à 3 variables booléennes ?", ["8", "3", "6", "9"], "2³ = 8 combinaisons."],
+    [3, "notion", "Loi de De Morgan", "Négation d'une conjonction.", "À quoi est équivalent not (a and b) ?", ["(not a) or (not b)", "(not a) and (not b)", "a or b", "not a"], "C'est l'une des lois de De Morgan."],
+    [3, "calcul", "Taille d'un texte", "ASCII sur un octet.", "Combien d'octets occupe le mot « NSI » en UTF-8 ?", ["3", "6", "24", "1"], "Chaque lettre ASCII occupe un octet en UTF-8."]
+  ] }
+  ]);
+
   // ===== PHYSIQUE-CHIMIE — spécialité de 1re (programme de 2019, BO spécial n° 1 du 22 janvier 2019) =====
   ajouterChapitres("pc", "1re", [
   { theme: "Constitution et transformations de la matière", titre: "Quantité de matière et avancement", fiche: [
