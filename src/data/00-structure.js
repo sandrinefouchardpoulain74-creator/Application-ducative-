@@ -72,9 +72,6 @@
   matiere({ id: "hlp", nom: "HLP", emoji: "✒️", couleur: "#ffe3c9", niveaux: ["1re", "tle"], resume: "Humanités, littérature et philosophie" });
   matiere({ id: "llcer", nom: "LLCER", emoji: "🌍", couleur: "#ffd9cc", niveaux: ["1re", "tle"], resume: "Langues, littératures et cultures étrangères et régionales" });
   matiere({ id: "dgemc", nom: "Droit et grands enjeux", emoji: "⚖️", couleur: "#ffe9a8", niveaux: ["tle"], resume: "DGEMC : droit et grands enjeux du monde contemporain (option)" });
-  matiere({ id: "arts", nom: "Arts plastiques", emoji: "🎨", couleur: "#ffcfe0", niveaux: de("cp", "tle"), resume: "Couleurs, formes, œuvres, pratiques (option ou spécialité au lycée)" });
-  matiere({ id: "musique", nom: "Éducation musicale", emoji: "🎵", couleur: "#e3d4ff", niveaux: de("cp", "tle"), resume: "Écouter, chanter, créer (option ou spécialité au lycée)" });
-  matiere({ id: "eps", nom: "EPS", emoji: "⚽", couleur: "#c9f0d2", niveaux: de("cp", "tle"), resume: "Éducation physique et sportive : santé, règles, activités" });
 
   // ---------- Langues (repères CECRL : A1 fin d'école, A2 / B1 fin de 3e, B1 / B2 fin de Terminale) ----------
   const LV_ECOLE = de("cp", "tle"), LV_COLLEGE = de("5e", "tle");
