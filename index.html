@@ -8312,6 +8312,106 @@
   ] }
   ]);
 
+  // ===== MATHÉMATIQUES — 2nde (programme de 2026, BO n° 14 du 2 avril 2026) =====
+  ajouterChapitres("maths", "2nde", [
+  { theme: "Nombres et calculs, algèbre", titre: "Nombres réels, intervalles et valeur absolue", fiche: [
+    { h: "L'essentiel", t: "Les nombres réels sont les abscisses des points d'une droite graduée. On distingue les entiers naturels (ℕ), les entiers relatifs (ℤ), les décimaux (𝔻), les rationnels (ℚ) et les réels (ℝ). Un intervalle est l'ensemble des réels compris entre deux bornes. La valeur absolue |a| est la distance de a à 0 ; |x − a| est la distance entre x et a." },
+    { h: "Les notions clés", items: ["ℕ ⊂ ℤ ⊂ 𝔻 ⊂ ℚ ⊂ ℝ.", "1/3 est rationnel mais pas décimal ; √2 et π sont irrationnels.", "[a ; b] : a ≤ x ≤ b (crochets fermés) ; ]a ; b[ : a < x < b ; [a ; +∞[ : x ≥ a.", "|a| = a si a ≥ 0, |a| = −a si a < 0 ; |x − a| ≤ r ⇔ x ∈ [a − r ; a + r].", "Encadrement décimal à 10⁻ⁿ près ; arrondi avec un nombre de chiffres significatifs adapté."] },
+    { h: "Le vocabulaire", pairs: [["rationnel", "quotient de deux entiers (b ≠ 0)"], ["irrationnel", "réel qui n'est pas rationnel"], ["intervalle", "ensemble de réels entre deux bornes"], ["valeur absolue", "distance à zéro"]] },
+    { h: "Un exemple", t: "|x − 3| ≤ 2 signifie que x est à une distance au plus 2 de 3 : x ∈ [1 ; 5]." },
+    { h: "À retenir", items: ["|x − a| = distance entre x et a.", "Crochet tourné vers l'extérieur = borne exclue ; toujours ouvert en ±∞."] }
+  ], questions: [
+    [1, "calcul", "Valeur absolue d'un négatif", "Distance à 0.", "Que vaut |−9| ?", ["9", "−9", "0", "81"], "La distance de −9 à 0 est 9."],
+    [1, "notion", "Ensemble ℤ", "Entiers relatifs.", "À quel plus petit ensemble appartient −4 parmi ceux-ci ?", ["ℤ", "ℕ", "ℚ seulement", "aucun"], "−4 est un entier négatif : il est dans ℤ mais pas dans ℕ."],
+    [1, "notion", "Intervalle fermé", "Bornes incluses.", "Quel intervalle correspond à 2 ≤ x ≤ 5 ?", ["[2 ; 5]", "]2 ; 5[", "[2 ; 5[", "]2 ; 5]"], "Les deux bornes sont incluses : crochets fermés."],
+    [1, "notion", "Irrationnel", "Pas un quotient d'entiers.", "Lequel est un nombre irrationnel ?", ["√2", "1/3", "0,25", "−8"], "√2 ne peut pas s'écrire comme quotient de deux entiers ; 1/3 est rationnel."],
+    [1, "notion", "Appartenance", "Le symbole ∈.", "Le nombre 5 appartient-il à l'intervalle ]2 ; 5[ ?", ["non, car 5 est exclu", "oui", "oui, car 5 > 2", "on ne peut pas savoir"], "Le crochet ouvert en 5 indique que 5 n'est pas dans l'intervalle."],
+    [2, "notion", "Rationnel non décimal", "Écriture illimitée.", "Pourquoi 1/3 n'est-il pas un nombre décimal ?", ["son écriture décimale 0,333… ne s'arrête pas", "c'est un entier", "il est irrationnel", "il est négatif"], "Un décimal a une écriture décimale finie ; 1/3 est rationnel mais pas décimal."],
+    [2, "calcul", "Distance entre deux réels", "|a − b|.", "Quelle est la distance entre −2 et 5 ?", ["7", "3", "−7", "10"], "|5 − (−2)| = |7| = 7."],
+    [2, "notion", "Intervalle infini", "Vers +∞.", "Quel intervalle correspond à x > 3 ?", ["]3 ; +∞[", "[3 ; +∞[", "]3 ; +∞]", "]−∞ ; 3["], "Borne 3 exclue et crochet toujours ouvert en +∞."],
+    [2, "calcul", "Inéquation avec valeur absolue", "Un intervalle centré.", "Quel ensemble de solutions a l'inéquation |x − 4| ≤ 1 ?", ["[3 ; 5]", "[−5 ; −3]", "]3 ; 5[", "[4 ; 5]"], "x est à une distance au plus 1 de 4 : 4 − 1 ≤ x ≤ 4 + 1."],
+    [2, "calcul", "Encadrement décimal", "À 10⁻² près.", "Quel encadrement de √2 ≈ 1,41421 est à 10⁻² près ?", ["1,41 < √2 < 1,42", "1 < √2 < 2", "1,4 < √2 < 1,5", "1,414 < √2 < 1,415"], "L'amplitude de l'encadrement est 0,01 = 10⁻²."],
+    [2, "notion", "Inclusions d'ensembles", "Du plus petit au plus grand.", "Quelle chaîne d'inclusions est correcte ?", ["ℕ ⊂ ℤ ⊂ 𝔻 ⊂ ℚ ⊂ ℝ", "ℝ ⊂ ℚ ⊂ ℤ ⊂ ℕ", "ℤ ⊂ ℕ ⊂ ℚ ⊂ ℝ", "ℚ ⊂ 𝔻 ⊂ ℤ ⊂ ℝ"], "Tout entier naturel est relatif, tout relatif est décimal, etc."],
+    [3, "calcul", "Intersection d'intervalles", "Les deux à la fois.", "Que vaut [1 ; 6] ∩ ]4 ; 9] ?", ["]4 ; 6]", "[1 ; 9]", "[4 ; 6]", "]6 ; 9]"], "Les nombres communs sont strictement supérieurs à 4 et au plus 6."],
+    [3, "calcul", "Équation avec valeur absolue", "Deux solutions.", "Quelles sont les solutions de |x + 1| = 3 ?", ["x = 2 ou x = −4", "x = 2 seulement", "x = −2 ou x = 4", "aucune"], "x est à une distance 3 de −1 : x = −1 + 3 = 2 ou x = −1 − 3 = −4."],
+    [3, "calcul", "Chiffres significatifs", "Adapter la précision.", "Une longueur vaut 0,004 527 m. Quel est son arrondi à 2 chiffres significatifs ?", ["0,0045 m", "0,00 m", "0,005 m", "0,0046 m"], "Les zéros de tête ne comptent pas : 4 et 5 sont significatifs ; le 2 suivant fait arrondir à 0,0045."],
+    [3, "notion", "Racine carrée et valeur absolue", "√(a²).", "Pour tout réel a, que vaut √(a²) ?", ["|a|", "a", "−a", "a²"], "Par exemple √((−3)²) = √9 = 3 = |−3|, et non −3."]
+  ] },
+  { theme: "Nombres et calculs, algèbre", titre: "Multiples, diviseurs et fractions", fiche: [
+    { h: "L'essentiel", t: "Un entier a est multiple d'un entier b s'il existe un entier k tel que a = kb ; on dit aussi que b divise a. Un nombre pair est un multiple de 2, un nombre impair s'écrit 2k + 1. Ces notions permettent de démontrer des propriétés et de rendre des fractions irréductibles." },
+    { h: "Les notions clés", items: ["a multiple de b ⇔ a = kb avec k entier.", "Pair : n = 2k ; impair : n = 2k + 1.", "La somme de deux multiples de a est un multiple de a : ka + k'a = (k + k')a.", "Le carré d'un nombre impair est impair : (2k + 1)² = 2(2k² + 2k) + 1.", "Fraction irréductible : on divise numérateur et dénominateur par leur plus grand diviseur commun."] },
+    { h: "Le vocabulaire", pairs: [["multiple", "a = kb avec k entier"], ["diviseur", "b divise a si a est multiple de b"], ["fraction irréductible", "fraction qu'on ne peut plus simplifier"], ["démonstration", "raisonnement qui établit une propriété pour tous les cas"]] },
+    { h: "Un exemple", t: "84/126 : 84 = 42 × 2 et 126 = 42 × 3, donc 84/126 = 2/3, fraction irréductible." },
+    { h: "À retenir", items: ["Pair = 2k, impair = 2k + 1.", "Un exemple ne suffit pas à démontrer : il faut un calcul littéral."] }
+  ], questions: [
+    [1, "notion", "Définition d'un multiple", "a = kb.", "Pourquoi 35 est-il un multiple de 7 ?", ["car 35 = 5 × 7", "car 35 > 7", "car 35 se termine par 5", "car 7 + 35 = 42"], "Il existe un entier k = 5 tel que 35 = 5 × 7."],
+    [1, "notion", "Nombre pair", "Multiple de 2.", "Comment s'écrit un nombre pair n en général ?", ["n = 2k, avec k entier", "n = 2k + 1", "n = k + 2", "n = k²"], "Un nombre impair s'écrit au contraire 2k + 1."],
+    [1, "calcul", "Diviseurs", "Liste complète.", "Combien 12 a-t-il de diviseurs positifs ?", ["6", "4", "5", "12"], "1, 2, 3, 4, 6 et 12."],
+    [1, "calcul", "Simplifier une fraction", "Diviser en haut et en bas.", "Quelle est la forme irréductible de 18/24 ?", ["3/4", "9/12", "6/8", "2/3"], "On divise par 6, le plus grand diviseur commun de 18 et 24."],
+    [1, "notion", "Notation ℕ", "Entiers naturels.", "Que désigne ℕ ?", ["l'ensemble des entiers naturels 0, 1, 2, 3…", "l'ensemble des nombres négatifs", "l'ensemble des fractions", "l'ensemble des réels"], "ℤ contient en plus les entiers négatifs."],
+    [2, "notion", "Somme de multiples", "Factoriser.", "Si a et b sont des multiples de 5, que peut-on dire de a + b ?", ["c'est un multiple de 5", "c'est un multiple de 10", "c'est impair", "on ne peut rien dire"], "a = 5k et b = 5k' donnent a + b = 5(k + k')."],
+    [2, "notion", "Carré d'un impair", "(2k + 1)².", "Le carré d'un nombre impair est-il pair ou impair ?", ["impair", "pair", "cela dépend", "nul"], "(2k + 1)² = 4k² + 4k + 1 = 2(2k² + 2k) + 1 : c'est impair."],
+    [2, "notion", "Exemple et démonstration", "Tous les cas.", "Vérifier une propriété sur trois exemples suffit-il à la démontrer ?", ["non, il faut un raisonnement valable pour tous les cas", "oui, toujours", "oui, si les exemples sont grands", "oui, avec une calculatrice"], "Un seul contre-exemple suffit en revanche à prouver qu'une propriété est fausse."],
+    [2, "calcul", "Plus grand diviseur commun", "Pour simplifier.", "Quel est le plus grand diviseur commun de 84 et 126 ?", ["42", "14", "21", "6"], "84 = 42 × 2 et 126 = 42 × 3, et 2 et 3 n'ont pas de diviseur commun autre que 1."],
+    [2, "notion", "Somme de deux impairs", "2k + 1 + 2k' + 1.", "La somme de deux nombres impairs est…", ["toujours paire", "toujours impaire", "parfois paire", "toujours multiple de 4"], "(2k + 1) + (2k' + 1) = 2(k + k' + 1)."],
+    [2, "notion", "Multiple ou diviseur", "Vocabulaire.", "Si 6 divise 42, laquelle de ces phrases est vraie ?", ["42 est un multiple de 6", "6 est un multiple de 42", "42 divise 6", "42 et 6 sont premiers entre eux"], "« 6 divise 42 » et « 42 est multiple de 6 » sont équivalents."],
+    [3, "notion", "Produit de deux entiers consécutifs", "n(n + 1).", "Le produit de deux entiers consécutifs n(n + 1) est toujours…", ["divisible par 2", "jamais divisible par 2", "un carré", "multiple de 3"], "L'un des deux entiers consécutifs est forcément pair."],
+    [3, "calcul", "Fraction irréductible complexe", "Diviseur commun.", "Réduis au maximum 150/225.", ["2/3", "10/15", "3/2", "6/9"], "150 = 75 × 2 et 225 = 75 × 3."],
+    [3, "notion", "Algorithme de multiple", "Le reste.", "En Python, quel test détermine si a est un multiple de b ?", ["a % b == 0", "a / b == 0", "a * b == 0", "a - b == 0"], "L'opérateur % donne le reste de la division euclidienne."],
+    [3, "notion", "Contre-exemple", "Une seule exception.", "« Tout nombre qui se termine par 1 est premier » : comment prouver que c'est faux ?", ["donner un contre-exemple comme 21 = 3 × 7", "donner l'exemple de 11", "dire que c'est évident", "calculer 1 + 1"], "Un seul contre-exemple suffit à réfuter une affirmation générale."]
+  ] }
+  ]);
+
+  // ===== MATHÉMATIQUES — 2nde (suite) =====
+  ajouterChapitres("maths", "2nde", [
+  { theme: "Nombres et calculs, algèbre", titre: "Puissances, racines et inégalités", fiche: [
+    { h: "L'essentiel", t: "On consolide les règles de calcul sur les puissances entières relatives et les racines carrées, et l'on apprend à manipuler des inégalités : additionner deux inégalités de même sens, multiplier une inégalité par un nombre (le sens change si le nombre est négatif), comparer deux nombres par leur différence ou par leur quotient." },
+    { h: "Les notions clés", items: ["aⁿ × aᵐ = aⁿ⁺ᵐ ; aⁿ / aᵐ = aⁿ⁻ᵐ ; (aⁿ)ᵐ = aⁿᵐ ; a⁻ⁿ = 1/aⁿ ; a⁰ = 1 (a ≠ 0).", "Pour a, b ≥ 0 : √(ab) = √a × √b ; √(a/b) = √a / √b (b > 0) ; en général √(a + b) ≠ √a + √b.", "Si a < b, alors a + c < b + c ; si c > 0, ac < bc ; si c < 0, ac > bc.", "Comparer : a − b > 0 ⇔ a > b ; pour a, b > 0, a/b > 1 ⇔ a > b.", "Isoler une variable dans une formule : U = RI ⇒ I = U/R."] },
+    { h: "Le vocabulaire", pairs: [["exposant", "nombre de facteurs dans une puissance"], ["inégalité", "comparaison avec <, >, ≤ ou ≥"], ["comparaison additive", "par différence"], ["comparaison multiplicative", "par quotient (ratio)"]] },
+    { h: "Un exemple", t: "√50 = √(25 × 2) = 5√2. Si −2x < 6, on divise par −2 et on change le sens : x > −3." },
+    { h: "À retenir", items: ["Multiplier par un négatif inverse le sens d'une inégalité.", "√(a + b) ≠ √a + √b."] }
+  ], questions: [
+    [1, "calcul", "Produit de puissances", "On ajoute les exposants.", "Que vaut 10³ × 10⁴ ?", ["10⁷", "10¹²", "100⁷", "10¹"], "aⁿ × aᵐ = aⁿ⁺ᵐ : 3 + 4 = 7."],
+    [1, "calcul", "Exposant négatif", "Un inverse.", "Que vaut 2⁻³ ?", ["1/8", "−8", "−6", "8"], "2⁻³ = 1/2³ = 1/8 : un exposant négatif donne un inverse, pas un nombre négatif."],
+    [1, "calcul", "Racine d'un produit", "√(ab) = √a√b.", "Que vaut √(4 × 9) ?", ["6", "13", "36", "√13"], "√4 × √9 = 2 × 3 = 6."],
+    [1, "calcul", "Exposant nul", "Toujours 1.", "Que vaut 5⁰ ?", ["1", "0", "5", "−5"], "Pour tout a ≠ 0, a⁰ = 1."],
+    [1, "notion", "Ajouter à une inégalité", "Le sens est conservé.", "Si a < b, que peut-on dire de a + 3 et b + 3 ?", ["a + 3 < b + 3", "a + 3 > b + 3", "a + 3 = b + 3", "on ne peut rien dire"], "Ajouter un même nombre conserve le sens de l'inégalité."],
+    [2, "notion", "Multiplier par un négatif", "Le sens change.", "Si a < b, que peut-on dire de −2a et −2b ?", ["−2a > −2b", "−2a < −2b", "−2a = −2b", "on ne peut rien dire"], "Multiplier par un nombre négatif inverse le sens."],
+    [2, "calcul", "Simplifier une racine", "Un carré parfait.", "Quelle est l'écriture simplifiée de √50 ?", ["5√2", "25√2", "2√5", "10√5"], "√50 = √(25 × 2) = √25 × √2 = 5√2."],
+    [2, "calcul", "Puissance de puissance", "On multiplie.", "Que vaut (3²)³ ?", ["3⁶", "3⁵", "3⁸", "3⁹"], "(aⁿ)ᵐ = aⁿᵐ : 2 × 3 = 6. On multiplie les exposants, on ne les additionne pas (3⁵)."],
+    [2, "notion", "Racine d'une somme", "Piège classique.", "√(9 + 16) est-il égal à √9 + √16 ?", ["non : √25 = 5 alors que √9 + √16 = 7", "oui, toujours", "oui, si les nombres sont positifs", "oui, car 9 et 16 sont des carrés"], "La racine ne se distribue pas sur une somme."],
+    [2, "calcul", "Résoudre une inégalité", "Diviser par un négatif.", "Quelles sont les solutions de −3x ≥ 12 ?", ["x ≤ −4", "x ≥ −4", "x ≤ 4", "x ≥ 4"], "On divise par −3 < 0 : le sens change."],
+    [2, "calcul", "Isoler une variable", "Formule physique.", "À partir de U = R × I, comment exprimer I ?", ["I = U / R", "I = U × R", "I = R / U", "I = U − R"], "On divise les deux membres par R (R ≠ 0)."],
+    [3, "calcul", "Quotient de puissances", "Exposants soustraits.", "Que vaut (2⁵ × 2⁻²) / 2⁴ ?", ["2⁻¹", "2¹", "2⁷", "2⁻¹¹"], "5 − 2 − 4 = −1, donc 2⁻¹ = 1/2."],
+    [3, "notion", "Comparaison par quotient", "Rapport à 1.", "Deux nombres positifs a et b vérifient a/b = 1,2. Que peut-on dire ?", ["a est 20 % plus grand que b", "a est plus petit que b", "a = b + 1,2", "a = 1,2 − b"], "Le rapport supérieur à 1 indique que a > b ; a = 1,2 × b."],
+    [3, "notion", "Somme d'inégalités", "Même sens.", "Si a < b et c < d, que peut-on dire ?", ["a + c < b + d", "a − c < b − d", "ac < bd", "a/c < b/d"], "On peut additionner membre à membre deux inégalités de même sens, pas les soustraire ni les multiplier sans précaution."],
+    [3, "calcul", "Rendre un dénominateur rationnel", "Multiplier par √2.", "Quelle écriture est égale à 1/√2 ?", ["√2 / 2", "2 / √2 seulement", "√2", "1/2"], "1/√2 = √2 / (√2 × √2) = √2 / 2."]
+  ] },
+  { theme: "Nombres et calculs, algèbre", titre: "Équations, inéquations et tableaux de signes", fiche: [
+    { h: "L'essentiel", t: "On résout des équations et inéquations du premier degré, des équations produit nul et des équations quotient. Pour étudier le signe d'un produit ou d'un quotient de facteurs du premier degré, on construit un tableau de signes." },
+    { h: "Les notions clés", items: ["ax + b = 0 (a ≠ 0) a pour solution x = −b/a.", "Produit nul : A × B = 0 ⇔ A = 0 ou B = 0.", "Quotient : A/B = 0 ⇔ A = 0 et B ≠ 0 ; une valeur qui annule B est « interdite ».", "Signe de ax + b : signe de −a avant la racine −b/a, signe de a après.", "Équation x² = a : deux solutions √a et −√a si a > 0, une seule (0) si a = 0, aucune si a < 0."] },
+    { h: "Le vocabulaire", pairs: [["racine", "valeur qui annule une expression"], ["valeur interdite", "valeur qui annule un dénominateur"], ["tableau de signes", "tableau donnant le signe d'une expression selon x"], ["ensemble des solutions", "noté S"]] },
+    { h: "Un exemple", t: "(x − 2)(x + 3) > 0 : les racines sont 2 et −3. Le produit est positif à l'extérieur des racines : S = ]−∞ ; −3[ ∪ ]2 ; +∞[." },
+    { h: "À retenir", items: ["Produit nul : un des facteurs est nul.", "Tableau de signes : une ligne par facteur, puis la règle des signes."] }
+  ], questions: [
+    [1, "calcul", "Équation du premier degré", "Isoler x.", "Quelle est la solution de 3x − 6 = 0 ?", ["x = 2", "x = −2", "x = 6", "x = 3"], "On ajoute 6 : 3x = 6, puis on divise par 3 : x = 2."],
+    [1, "notion", "Produit nul", "Un facteur nul.", "Que dit la propriété du produit nul ?", ["A × B = 0 équivaut à A = 0 ou B = 0", "A × B = 0 équivaut à A = B", "A + B = 0 équivaut à A = 0", "un produit n'est jamais nul"], "C'est la clé pour résoudre une équation factorisée."],
+    [1, "calcul", "Résoudre un produit nul", "Deux solutions.", "Quelles sont les solutions de (x − 1)(x + 4) = 0 ?", ["x = 1 ou x = −4", "x = −1 ou x = 4", "x = 1 seulement", "x = 4"], "x − 1 = 0 donne 1 ; x + 4 = 0 donne −4."],
+    [1, "calcul", "Inéquation simple", "Ajouter puis diviser.", "Quelles sont les solutions de 2x + 1 < 7 ?", ["x < 3", "x > 3", "x < 4", "x < 8"], "On retire 1 : 2x < 6, puis on divise par 2 > 0 (sens conservé) : x < 3."],
+    [1, "calcul", "Équation x² = a", "Deux solutions opposées.", "Quelles sont les solutions de x² = 25 ?", ["5 et −5", "5 seulement", "12,5", "aucune"], "Si a > 0, x² = a a deux solutions : √a et −√a."],
+    [2, "calcul", "Équation avec x des deux côtés", "Regrouper.", "Quelle est la solution de 5x − 3 = 2x + 9 ?", ["x = 4", "x = 2", "x = −4", "x = 12"], "3x = 12, donc x = 4."],
+    [2, "notion", "Valeur interdite", "Dénominateur nul.", "Quelle est la valeur interdite de l'expression (x + 1)/(x − 3) ?", ["3", "−1", "0", "1"], "On ne peut pas diviser par 0 : x − 3 ≠ 0."],
+    [2, "notion", "Signe d'une fonction affine", "Selon le signe de a.", "Quel est le signe de 2x − 4 pour x > 2 ?", ["positif", "négatif", "nul", "on ne peut pas savoir"], "a = 2 > 0 : l'expression est positive après sa racine x = 2."],
+    [2, "calcul", "Équation quotient", "Numérateur nul.", "Quelle est la solution de (x − 5)/(x + 2) = 0 ?", ["x = 5", "x = −2", "x = 5 ou x = −2", "aucune"], "Le numérateur doit être nul et le dénominateur non nul."],
+    [2, "calcul", "Équation x² = a impossible", "Un carré n'est jamais négatif.", "Combien de solutions a l'équation x² = −9 ?", ["aucune", "une", "deux", "une infinité"], "Un carré est toujours positif ou nul."],
+    [2, "notion", "Ensemble des solutions", "Notation S.", "Comment écrit-on l'ensemble des solutions de x ≥ −1 ?", ["S = [−1 ; +∞[", "S = ]−1 ; +∞[", "S = {−1}", "S = ]−∞ ; −1]"], "−1 est inclus car l'inégalité est large."],
+    [3, "calcul", "Inéquation produit", "Tableau de signes.", "Quelles sont les solutions de (x − 2)(x + 3) < 0 ?", ["]−3 ; 2[", "]−∞ ; −3[ ∪ ]2 ; +∞[", "[−3 ; 2]", "]2 ; +∞["], "Le produit est négatif entre les racines −3 et 2."],
+    [3, "calcul", "Inéquation quotient", "Exclure la valeur interdite.", "Quelles sont les solutions de (x + 1)/(x − 4) ≥ 0 ?", ["]−∞ ; −1] ∪ ]4 ; +∞[", "[−1 ; 4]", "[−1 ; 4[", "]−∞ ; −1[ ∪ [4 ; +∞["], "Le quotient est positif hors de l'intervalle entre les racines ; 4 est interdit, −1 est inclus."],
+    [3, "calcul", "Factoriser pour résoudre", "Facteur commun.", "Quelles sont les solutions de x² − 3x = 0 ?", ["0 et 3", "3 seulement", "−3 et 0", "√3"], "x(x − 3) = 0, donc x = 0 ou x = 3."],
+    [3, "calcul", "Identité remarquable", "a² − b².", "Quelles sont les solutions de x² − 16 = 0 en factorisant ?", ["(x − 4)(x + 4) = 0, donc 4 et −4", "x = 16", "(x − 4)² = 0, donc 4", "aucune"], "x² − 16 = (x − 4)(x + 4), puis produit nul."]
+  ] }
+  ]);
+
   // ===== MATHÉMATIQUES — 3e (programme du cycle 4, arrêté du 18 février 2026, BO n° 10 du 5 mars 2026, en vigueur en 3e à la rentrée 2028) =====
   ajouterChapitres("maths", "3e", [
   { theme: "Nombres et calculs", titre: "Fractions, puissances et diviseurs", fiche: [

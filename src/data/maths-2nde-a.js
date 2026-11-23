@@ -1,0 +1,49 @@
+  // ===== MATHÉMATIQUES — 2nde (programme de 2026, BO n° 14 du 2 avril 2026) =====
+  ajouterChapitres("maths", "2nde", [
+  { theme: "Nombres et calculs, algèbre", titre: "Nombres réels, intervalles et valeur absolue", fiche: [
+    { h: "L'essentiel", t: "Les nombres réels sont les abscisses des points d'une droite graduée. On distingue les entiers naturels (ℕ), les entiers relatifs (ℤ), les décimaux (𝔻), les rationnels (ℚ) et les réels (ℝ). Un intervalle est l'ensemble des réels compris entre deux bornes. La valeur absolue |a| est la distance de a à 0 ; |x − a| est la distance entre x et a." },
+    { h: "Les notions clés", items: ["ℕ ⊂ ℤ ⊂ 𝔻 ⊂ ℚ ⊂ ℝ.", "1/3 est rationnel mais pas décimal ; √2 et π sont irrationnels.", "[a ; b] : a ≤ x ≤ b (crochets fermés) ; ]a ; b[ : a < x < b ; [a ; +∞[ : x ≥ a.", "|a| = a si a ≥ 0, |a| = −a si a < 0 ; |x − a| ≤ r ⇔ x ∈ [a − r ; a + r].", "Encadrement décimal à 10⁻ⁿ près ; arrondi avec un nombre de chiffres significatifs adapté."] },
+    { h: "Le vocabulaire", pairs: [["rationnel", "quotient de deux entiers (b ≠ 0)"], ["irrationnel", "réel qui n'est pas rationnel"], ["intervalle", "ensemble de réels entre deux bornes"], ["valeur absolue", "distance à zéro"]] },
+    { h: "Un exemple", t: "|x − 3| ≤ 2 signifie que x est à une distance au plus 2 de 3 : x ∈ [1 ; 5]." },
+    { h: "À retenir", items: ["|x − a| = distance entre x et a.", "Crochet tourné vers l'extérieur = borne exclue ; toujours ouvert en ±∞."] }
+  ], questions: [
+    [1, "calcul", "Valeur absolue d'un négatif", "Distance à 0.", "Que vaut |−9| ?", ["9", "−9", "0", "81"], "La distance de −9 à 0 est 9."],
+    [1, "notion", "Ensemble ℤ", "Entiers relatifs.", "À quel plus petit ensemble appartient −4 parmi ceux-ci ?", ["ℤ", "ℕ", "ℚ seulement", "aucun"], "−4 est un entier négatif : il est dans ℤ mais pas dans ℕ."],
+    [1, "notion", "Intervalle fermé", "Bornes incluses.", "Quel intervalle correspond à 2 ≤ x ≤ 5 ?", ["[2 ; 5]", "]2 ; 5[", "[2 ; 5[", "]2 ; 5]"], "Les deux bornes sont incluses : crochets fermés."],
+    [1, "notion", "Irrationnel", "Pas un quotient d'entiers.", "Lequel est un nombre irrationnel ?", ["√2", "1/3", "0,25", "−8"], "√2 ne peut pas s'écrire comme quotient de deux entiers ; 1/3 est rationnel."],
+    [1, "notion", "Appartenance", "Le symbole ∈.", "Le nombre 5 appartient-il à l'intervalle ]2 ; 5[ ?", ["non, car 5 est exclu", "oui", "oui, car 5 > 2", "on ne peut pas savoir"], "Le crochet ouvert en 5 indique que 5 n'est pas dans l'intervalle."],
+    [2, "notion", "Rationnel non décimal", "Écriture illimitée.", "Pourquoi 1/3 n'est-il pas un nombre décimal ?", ["son écriture décimale 0,333… ne s'arrête pas", "c'est un entier", "il est irrationnel", "il est négatif"], "Un décimal a une écriture décimale finie ; 1/3 est rationnel mais pas décimal."],
+    [2, "calcul", "Distance entre deux réels", "|a − b|.", "Quelle est la distance entre −2 et 5 ?", ["7", "3", "−7", "10"], "|5 − (−2)| = |7| = 7."],
+    [2, "notion", "Intervalle infini", "Vers +∞.", "Quel intervalle correspond à x > 3 ?", ["]3 ; +∞[", "[3 ; +∞[", "]3 ; +∞]", "]−∞ ; 3["], "Borne 3 exclue et crochet toujours ouvert en +∞."],
+    [2, "calcul", "Inéquation avec valeur absolue", "Un intervalle centré.", "Quel ensemble de solutions a l'inéquation |x − 4| ≤ 1 ?", ["[3 ; 5]", "[−5 ; −3]", "]3 ; 5[", "[4 ; 5]"], "x est à une distance au plus 1 de 4 : 4 − 1 ≤ x ≤ 4 + 1."],
+    [2, "calcul", "Encadrement décimal", "À 10⁻² près.", "Quel encadrement de √2 ≈ 1,41421 est à 10⁻² près ?", ["1,41 < √2 < 1,42", "1 < √2 < 2", "1,4 < √2 < 1,5", "1,414 < √2 < 1,415"], "L'amplitude de l'encadrement est 0,01 = 10⁻²."],
+    [2, "notion", "Inclusions d'ensembles", "Du plus petit au plus grand.", "Quelle chaîne d'inclusions est correcte ?", ["ℕ ⊂ ℤ ⊂ 𝔻 ⊂ ℚ ⊂ ℝ", "ℝ ⊂ ℚ ⊂ ℤ ⊂ ℕ", "ℤ ⊂ ℕ ⊂ ℚ ⊂ ℝ", "ℚ ⊂ 𝔻 ⊂ ℤ ⊂ ℝ"], "Tout entier naturel est relatif, tout relatif est décimal, etc."],
+    [3, "calcul", "Intersection d'intervalles", "Les deux à la fois.", "Que vaut [1 ; 6] ∩ ]4 ; 9] ?", ["]4 ; 6]", "[1 ; 9]", "[4 ; 6]", "]6 ; 9]"], "Les nombres communs sont strictement supérieurs à 4 et au plus 6."],
+    [3, "calcul", "Équation avec valeur absolue", "Deux solutions.", "Quelles sont les solutions de |x + 1| = 3 ?", ["x = 2 ou x = −4", "x = 2 seulement", "x = −2 ou x = 4", "aucune"], "x est à une distance 3 de −1 : x = −1 + 3 = 2 ou x = −1 − 3 = −4."],
+    [3, "calcul", "Chiffres significatifs", "Adapter la précision.", "Une longueur vaut 0,004 527 m. Quel est son arrondi à 2 chiffres significatifs ?", ["0,0045 m", "0,00 m", "0,005 m", "0,0046 m"], "Les zéros de tête ne comptent pas : 4 et 5 sont significatifs ; le 2 suivant fait arrondir à 0,0045."],
+    [3, "notion", "Racine carrée et valeur absolue", "√(a²).", "Pour tout réel a, que vaut √(a²) ?", ["|a|", "a", "−a", "a²"], "Par exemple √((−3)²) = √9 = 3 = |−3|, et non −3."]
+  ] },
+  { theme: "Nombres et calculs, algèbre", titre: "Multiples, diviseurs et fractions", fiche: [
+    { h: "L'essentiel", t: "Un entier a est multiple d'un entier b s'il existe un entier k tel que a = kb ; on dit aussi que b divise a. Un nombre pair est un multiple de 2, un nombre impair s'écrit 2k + 1. Ces notions permettent de démontrer des propriétés et de rendre des fractions irréductibles." },
+    { h: "Les notions clés", items: ["a multiple de b ⇔ a = kb avec k entier.", "Pair : n = 2k ; impair : n = 2k + 1.", "La somme de deux multiples de a est un multiple de a : ka + k'a = (k + k')a.", "Le carré d'un nombre impair est impair : (2k + 1)² = 2(2k² + 2k) + 1.", "Fraction irréductible : on divise numérateur et dénominateur par leur plus grand diviseur commun."] },
+    { h: "Le vocabulaire", pairs: [["multiple", "a = kb avec k entier"], ["diviseur", "b divise a si a est multiple de b"], ["fraction irréductible", "fraction qu'on ne peut plus simplifier"], ["démonstration", "raisonnement qui établit une propriété pour tous les cas"]] },
+    { h: "Un exemple", t: "84/126 : 84 = 42 × 2 et 126 = 42 × 3, donc 84/126 = 2/3, fraction irréductible." },
+    { h: "À retenir", items: ["Pair = 2k, impair = 2k + 1.", "Un exemple ne suffit pas à démontrer : il faut un calcul littéral."] }
+  ], questions: [
+    [1, "notion", "Définition d'un multiple", "a = kb.", "Pourquoi 35 est-il un multiple de 7 ?", ["car 35 = 5 × 7", "car 35 > 7", "car 35 se termine par 5", "car 7 + 35 = 42"], "Il existe un entier k = 5 tel que 35 = 5 × 7."],
+    [1, "notion", "Nombre pair", "Multiple de 2.", "Comment s'écrit un nombre pair n en général ?", ["n = 2k, avec k entier", "n = 2k + 1", "n = k + 2", "n = k²"], "Un nombre impair s'écrit au contraire 2k + 1."],
+    [1, "calcul", "Diviseurs", "Liste complète.", "Combien 12 a-t-il de diviseurs positifs ?", ["6", "4", "5", "12"], "1, 2, 3, 4, 6 et 12."],
+    [1, "calcul", "Simplifier une fraction", "Diviser en haut et en bas.", "Quelle est la forme irréductible de 18/24 ?", ["3/4", "9/12", "6/8", "2/3"], "On divise par 6, le plus grand diviseur commun de 18 et 24."],
+    [1, "notion", "Notation ℕ", "Entiers naturels.", "Que désigne ℕ ?", ["l'ensemble des entiers naturels 0, 1, 2, 3…", "l'ensemble des nombres négatifs", "l'ensemble des fractions", "l'ensemble des réels"], "ℤ contient en plus les entiers négatifs."],
+    [2, "notion", "Somme de multiples", "Factoriser.", "Si a et b sont des multiples de 5, que peut-on dire de a + b ?", ["c'est un multiple de 5", "c'est un multiple de 10", "c'est impair", "on ne peut rien dire"], "a = 5k et b = 5k' donnent a + b = 5(k + k')."],
+    [2, "notion", "Carré d'un impair", "(2k + 1)².", "Le carré d'un nombre impair est-il pair ou impair ?", ["impair", "pair", "cela dépend", "nul"], "(2k + 1)² = 4k² + 4k + 1 = 2(2k² + 2k) + 1 : c'est impair."],
+    [2, "notion", "Exemple et démonstration", "Tous les cas.", "Vérifier une propriété sur trois exemples suffit-il à la démontrer ?", ["non, il faut un raisonnement valable pour tous les cas", "oui, toujours", "oui, si les exemples sont grands", "oui, avec une calculatrice"], "Un seul contre-exemple suffit en revanche à prouver qu'une propriété est fausse."],
+    [2, "calcul", "Plus grand diviseur commun", "Pour simplifier.", "Quel est le plus grand diviseur commun de 84 et 126 ?", ["42", "14", "21", "6"], "84 = 42 × 2 et 126 = 42 × 3, et 2 et 3 n'ont pas de diviseur commun autre que 1."],
+    [2, "notion", "Somme de deux impairs", "2k + 1 + 2k' + 1.", "La somme de deux nombres impairs est…", ["toujours paire", "toujours impaire", "parfois paire", "toujours multiple de 4"], "(2k + 1) + (2k' + 1) = 2(k + k' + 1)."],
+    [2, "notion", "Multiple ou diviseur", "Vocabulaire.", "Si 6 divise 42, laquelle de ces phrases est vraie ?", ["42 est un multiple de 6", "6 est un multiple de 42", "42 divise 6", "42 et 6 sont premiers entre eux"], "« 6 divise 42 » et « 42 est multiple de 6 » sont équivalents."],
+    [3, "notion", "Produit de deux entiers consécutifs", "n(n + 1).", "Le produit de deux entiers consécutifs n(n + 1) est toujours…", ["divisible par 2", "jamais divisible par 2", "un carré", "multiple de 3"], "L'un des deux entiers consécutifs est forcément pair."],
+    [3, "calcul", "Fraction irréductible complexe", "Diviseur commun.", "Réduis au maximum 150/225.", ["2/3", "10/15", "3/2", "6/9"], "150 = 75 × 2 et 225 = 75 × 3."],
+    [3, "notion", "Algorithme de multiple", "Le reste.", "En Python, quel test détermine si a est un multiple de b ?", ["a % b == 0", "a / b == 0", "a * b == 0", "a - b == 0"], "L'opérateur % donne le reste de la division euclidienne."],
+    [3, "notion", "Contre-exemple", "Une seule exception.", "« Tout nombre qui se termine par 1 est premier » : comment prouver que c'est faux ?", ["donner un contre-exemple comme 21 = 3 × 7", "donner l'exemple de 11", "dire que c'est évident", "calculer 1 + 1"], "Un seul contre-exemple suffit à réfuter une affirmation générale."]
+  ] }
+  ]);
