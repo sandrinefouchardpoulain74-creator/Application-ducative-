@@ -207,7 +207,7 @@
     prevoir("italien", "cm1", ["Se présenter et présenter les autres", "La journée et les habitudes", "Se repérer en ville", "Les goûts et les activités", "Raconter une histoire simple", "Repères culturels : l'Italie"]);
     prevoir("italien", "cm2", ["Décrire son environnement", "Raconter au passé", "Exprimer ses émotions et ses souhaits", "Comprendre un texte court", "Écrire pour décrire et informer", "Découvrir l'Italie"]);
     prevoir("italien", "6e", ["Personnes et personnages", "Le quotidien : vivre, jouer, apprendre", "Pays et paysages", "Imaginaire, contes et légendes", "Arts et expression des sentiments"]);
-    prevoir("italien", "5e", ["Portrait, autoportrait", "Le quotidien : lieux, rythmes, saisons", "École et loisirs", "Le réel et l'imaginaire", "Des langues, des lieux, des histoires", "Rome"]);
+    prevoir("italien", "5e", ["Portrait, autoportrait", "Le quotidien : lieux, rythmes et saisons", "École et loisirs", "Le réel et l'imaginaire", "Des langues, des lieux, des histoires", "Rome"]);
     prevoir("italien", "4e", ["Sport et société", "Voyages et exploration", "Villes, villages, quartiers", "Inventer, innover, créer", "Langages et messages artistiques", "Florence"]);
     prevoir("italien", "3e", ["À la rencontre de l'autre", "Travailler hier, aujourd'hui, demain", "Voyages et migrations", "Langages et médias", "Formes de l'engagement", "Milan"]);
     prevoir("italien", "2nde", ["Représentation de soi et rapport à autrui", "Vivre entre générations", "Le passé dans le présent", "Défis et transitions", "Créer et recréer", "La Renaissance"]);
