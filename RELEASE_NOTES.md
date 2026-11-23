@@ -1,3 +1,35 @@
+# Application éducative 1.15 — Lot 8c : italien du CP à la Terminale
+
+## Fait
+L'italien est entièrement rédigé : **68 chapitres**, du CP à la Terminale.
+Chaque chapitre a une fiche de cours et un test de 15 questions (5 faciles, 6 moyennes, 4 difficiles).
+
+- **École (CP → CM2)** : 28 chapitres. Saluer, compter, la famille, l'heure, Pinocchio, la Befana, découvrir l'Italie.
+  - Niveau A1.
+- **Collège (6e → 3e)** : 23 chapitres. Ce sont les axes culturels officiels, avec les objets d'étude du programme d'italien.
+  - Exemples : commedia dell'arte, città ideale, Galilée, Sanremo, Slow Food, Libera.
+  - Axes propres à l'italien : « Rome » (5e), « Florence » (4e), « Milan » (3e).
+- **Lycée (2nde → Terminale)** : 18 chapitres, les 6 axes officiels de chaque classe.
+  - Axes propres à l'italien : « La Renaissance », « Construction de l'Italie et avènement des Italiens », « De la République à l'Europe ».
+- **Source** : programme d'italien du BO n° 22 du 29 mai 2025 (annexes 13 et 14), relu dans le texte.
+  - Le titre de l'axe 2 de 5e a été aligné sur l'annexe d'italien : « Le quotidien : lieux, rythmes et saisons ».
+- **Contrôle** :
+  - 0 erreur sur 883 chapitres (13 245 questions).
+  - Un rappel trop révélateur, vu sur les captures, a été corrigé.
+- **Rien de cassé** : les tests de navigation, de réinitialisation et des anciens exercices passent sans erreur.
+- **APK 1.15** (versionCode 16) : même clé (v1 + v2), aligné sur 4 octets, `resources.arsc` stocké sans compression.
+
+## SUIVI
+- Espagnol, allemand : CP → Terminale (68/68 chacun).
+- **Italien : CP → Terminale (68/68).**
+
+## Reste
+- Portugais (même structure).
+- Latin (vérification du programme en vigueur).
+- Autres langues.
+
+---
+
 # Application éducative 1.14 — Lot 8b : allemand du CP à la Terminale
 
 ## Fait
