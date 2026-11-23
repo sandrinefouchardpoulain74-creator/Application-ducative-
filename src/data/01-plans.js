@@ -136,6 +136,12 @@
     prevoir("ens-sci", "1re", ["Une longue histoire de la matière", "Le Soleil, notre source d'énergie", "La Terre, un astre singulier", "Son et musique, porteurs d'information"]);
     prevoir("ens-sci", "tle", ["L'atmosphère et la complexité du climat", "Le climat du futur et les choix énergétiques", "Deux siècles d'énergie électrique", "Choix énergétiques et impacts sur les sociétés", "Biodiversité et évolution", "Évolution humaine, démographie et intelligence artificielle"]);
 
+    // ---------- Lot 7 : spécialités et DGEMC ----------
+    ajoute("maths", "Spécialité de 1re : programme de 2026 (arrêté du 26 février 2026, BO n° 14 du 2 avril 2026, à la rentrée 2026). Spécialité de terminale : programme de 2019 (BO spécial n° 8 du 25 juillet 2019), en vigueur jusqu'à l'entrée du nouveau programme de terminale à la rentrée 2027.");
+    prevoir("maths", "1re", ["Automatismes : évolutions et calcul", "Statistiques à deux variables", "Probabilités conditionnelles et indépendance", "Suites arithmétiques et croissance linéaire", "Fonctions polynômes de degré 2", "Suites géométriques et fonctions exponentielles",
+      "Spé : suites numériques", "Spé : second degré", "Spé : dérivation", "Spé : variations et courbes", "Spé : fonction exponentielle", "Spé : trigonométrie", "Spé : produit scalaire", "Spé : géométrie repérée", "Spé : probabilités et indépendance", "Spé : variables aléatoires"]);
+    prevoir("maths", "tle", ["Spé : suites et raisonnement par récurrence", "Spé : limites de fonctions", "Spé : continuité et convexité", "Spé : fonction logarithme", "Spé : fonctions trigonométriques", "Spé : primitives et équations différentielles", "Spé : calcul intégral", "Spé : combinatoire et dénombrement", "Spé : loi binomiale et sommes de variables aléatoires", "Spé : géométrie dans l'espace"]);
+
     // ---------- Philosophie (Terminale) : les 17 notions du programme de 2019, dans l'ordre du programme ----------
     prevoir("philosophie", "tle", ["L'art", "Le bonheur", "La conscience", "Le devoir", "L'État", "L'inconscient", "La justice", "Le langage", "La liberté",
       "La nature", "La raison", "La religion", "La science", "La technique", "Le temps", "Le travail", "La vérité"]);
