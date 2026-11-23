@@ -1,47 +1,28 @@
-# Application éducative 1.9 — Lot 5 : le tronc commun du lycée
+# Application éducative 1.10 — Lot 6 : la philosophie complète
 
 ## Fait
-- **126 nouveaux chapitres pour le lycée.** Chaque chapitre a une fiche (L'essentiel, notions clés, vocabulaire, exemple, À retenir) et un test de 15 questions (5 faciles, 6 moyennes, 4 difficiles), avec 15 notions et 15 bonnes réponses différentes.
-
-  | Matière | 2nde | 1re | Terminale |
-  |---|---|---|---|
-  | Français | 7 | 7 | – |
-  | Mathématiques | 11 | 6 (tronc commun) | – |
-  | Histoire | 8 | 11 | 11 |
-  | Géographie | 7 | 7 | 7 |
-  | EMC | 3 | 2 | 2 |
-  | SES | 6 | – | – |
-  | SVT | 6 | – | – |
-  | Physique-chimie | 8 | – | – |
-  | SNT | 7 | – | – |
-  | Enseignement scientifique | – | 4 | 6 |
-
-- **Programmes les plus récents**, vérifiés sur les textes officiels. La source de chaque matière est notée dans son champ « programme ».
-  - Mathématiques : nouveaux programmes de 2026 (arrêté du 26 février 2026, BO n° 14 du 2 avril 2026, à la rentrée 2026).
-    - Seconde : valeur absolue, tableaux croisés et probabilités conditionnelles entrent au programme.
-    - Première : module de mathématiques intégré à l'enseignement scientifique, qui prépare l'épreuve anticipée.
-  - Français : programme de 2019 (BO spécial n° 1 du 22 janvier 2019), avec les objets d'étude et la grammaire propres à chaque classe. Les chapitres ne dépendent pas de la liste d'œuvres, qui change chaque année.
-  - EMC : programme de 2024 (arrêté du 29 mai 2024), avec les thèmes de 2nde, 1re et Terminale.
-  - Histoire-géographie, SES, SVT, physique-chimie et enseignement scientifique : programmes de 2019, toujours en vigueur.
-  - SNT : programme de 2019. Une révision intégrant l'IA est annoncée pour la rentrée 2027 ; c'est indiqué dans l'application.
-- **Contrôle qualité** :
-  - Pendant l'écriture, 64 erreurs repérées par l'audit ont été corrigées : doublons, questions trop proches, notions répétées, explications trop courtes.
-  - 84 questions dont la réponse se devinait dans une autre question ou dans le rappel ont été reformulées.
-  - Faits revérifiés : membres de l'OMC (166), gratuité de la contraception d'urgence, âge du consentement numérique (15 ans), etc.
-  - Rappels de cours : la relecture des captures a montré que certains rappels annonçaient la réponse (par exemple « Industrialiser. » pour les plans quinquennaux). 431 rappels ont été réécrits dans tous les lots (233 au lycée, 198 dans les lots précédents). L'audit signale désormais tout rappel dont les mots importants figurent tous dans la bonne réponse.
-  - Contrôle final : 0 erreur sur 512 chapitres (7 680 questions). Les avertissements restants ont été relus ; ce sont des questions sur des notions différentes.
-- **Rien de cassé** : fiches, tests, entraînements, Jeu des lettres, voix et clés de sauvegarde sont inchangés. Les tests de navigation, d'entraînement et de réinitialisation ont été repassés sans erreur.
-- **APK 1.9** (versionCode 10) : signé avec la même clé (v1 + v2), aligné sur 4 octets, `resources.arsc` stocké sans compression.
+- **Philosophie : 17 notions sur 17.**
+  - Les 8 notions manquantes sont ajoutées : la nature, la raison, la religion, la science, la technique, le temps, le travail, la vérité.
+  - Chaque notion a une fiche (L'essentiel, grandes questions, auteurs et thèses, vocabulaire) et un test de 15 questions (5 faciles, 6 moyennes, 4 difficiles).
+  - Comme pour les 9 premières notions, chaque fiche précise si la notion est au programme des voies générale et technologique (nature, religion, technique, vérité) ou de la voie générale seule (raison, science, temps, travail).
+  - Source : programme de philosophie de Terminale, arrêté du 17 juillet 2019 (BO spécial n° 8 du 25 juillet 2019), toujours en vigueur.
+- **Matières retirées à ta demande** : Arts plastiques, Éducation musicale et EPS n'apparaissent plus dans l'application.
+  - Aucune donnée de progression n'est supprimée.
+  - Le lot qui leur était prévu est abandonné.
+- **Contrôle** :
+  - 0 erreur sur 520 chapitres (7 800 questions).
+  - Les rappels des nouvelles notions ne donnent pas la réponse ; l'audit le vérifie désormais automatiquement.
+  - 3 questions dont la réponse se devinait dans une autre question ont été reformulées.
+- **Rien de cassé** : fiches, tests, entraînements (dont la révision des notions de philosophie), Jeu des lettres, voix et clés de sauvegarde. Les tests de navigation et de réinitialisation ont été repassés sans erreur.
+- **APK 1.10** (versionCode 11) : signé avec la même clé (v1 + v2), aligné sur 4 octets, `resources.arsc` stocké sans compression.
 
 ## SUIVI
-- Français : CP → 1re complet.
-- Mathématiques : CP → 2nde complet ; 1re tronc commun complet. Les spécialités de 1re et de Terminale viendront au lot 7.
-- Histoire, géographie, EMC : CP → Terminale complets.
-- Sciences : CP → 6e ; SVT et physique-chimie 5e → 2nde ; technologie 5e → 3e ; SNT ; enseignement scientifique 1re et Terminale.
-- SES 2nde. Anglais : CP → Terminale.
-- Philosophie (Terminale) : 9/17.
+- Français : CP → 1re. Mathématiques : CP → 2nde, 1re tronc commun.
+- Histoire, géographie, EMC : CP → Terminale.
+- Sciences : CP → 6e ; SVT, physique-chimie 5e → 2nde ; technologie 5e → 3e ; SNT ; enseignement scientifique 1re et Terminale.
+- SES 2nde. Anglais CP → Terminale. **Philosophie : 17/17.**
 
 ## Reste
-- Lot 6 : les 8 notions de philosophie manquantes.
 - Lot 7 : spécialités (maths, SVT, physique-chimie, SES, HGGSP, HLP, NSI, SI, LLCER) et DGEMC.
-- Lots 8 à 10 : espagnol, allemand, italien, portugais, latin ; arts plastiques, musique, EPS ; autres langues.
+- Lot 8 : espagnol, allemand, italien, portugais, latin.
+- Lot 10 : autres langues.
