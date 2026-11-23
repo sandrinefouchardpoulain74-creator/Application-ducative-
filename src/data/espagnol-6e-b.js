@@ -1,0 +1,49 @@
+  // ===== ESPAGNOL — 6e (suite) =====
+  ajouterChapitres("espagnol", "6e", [
+  { theme: "Axe 4", titre: "Imaginaire, contes et légendes", fiche: [
+    { h: "L'essentiel", t: "Transmis oralement de génération en génération, les contes et légendes du monde hispanique font partie de la mémoire collective : créatures et monstres, animaux héros, lieux mystérieux, et Don Quijote, le chevalier qui prend des moulins à vent pour des géants. Pour raconter, on utilise des formules (Érase una vez…) et des verbes d'action." },
+    { h: "Les notions clés", items: ["Ouverture : Érase una vez / Había una vez (il était une fois).", "Clôture : … y colorín colorado, este cuento se ha acabado.", "Personnages : el rey, la reina, el príncipe, la bruja (sorcière), el dragón, el gigante.", "Don Quijote de la Mancha (Cervantes, 1605) : les moulins à vent pris pour des géants.", "Légendes d'Amérique : La Llorona (Mexique), El Dorado (cité d'or légendaire)."] },
+    { h: "Le vocabulaire", pairs: [["la bruja", "la sorcière"], ["el cuento", "le conte"], ["el molino", "le moulin"], ["el gigante", "le géant"]] },
+    { h: "Un exemple", t: "Había una vez un caballero que leía muchos libros. Un día, vio unos molinos y gritó: « ¡Son gigantes! »" },
+    { h: "À retenir", items: ["Había una vez… colorín colorado.", "Don Quijote et les moulins."] }
+  ], questions: [
+    [1, "notion", "Il était une fois", "Début de conte.", "Comment commence traditionnellement un conte en espagnol ?", ["Érase una vez…", "Hasta luego…", "Por favor…", "Buenas noches…"], "On dit aussi « Había una vez »."],
+    [1, "vocabulaire", "Sorcière", "Un balai volant.", "Que veut dire « la bruja » ?", ["la sorcière", "la brume", "la princesse", "la fée"], "La bruja = la sorcière ; el hada = la fée."],
+    [1, "vocabulaire", "Conte", "Une histoire.", "Que veut dire « el cuento » ?", ["le conte", "le compte bancaire", "le coin", "le cousin"], "Un cuento de hadas = un conte de fées."],
+    [1, "vocabulaire", "Géant", "Très grand.", "Comment dit-on « le géant » ?", ["el gigante", "el enano", "el dragón", "el caballero"], "El gigante = le géant ; el enano = le nain."],
+    [1, "notion", "Héros de Cervantes", "La Manche.", "Quel héros de Cervantes est un chevalier rêveur ?", ["Don Quichotte", "Robin des bois", "le Petit Prince", "Zorro"], "Don Quijote de la Mancha paraît en 1605."],
+    [2, "notion", "Les moulins", "Épisode célèbre.", "Contre quoi Don Quichotte se bat-il en croyant affronter des géants ?", ["des moulins à vent", "des taureaux", "des arbres", "des châteaux"], "Il prend les ailes des moulins pour des bras de géants."],
+    [2, "notion", "Fin de conte", "Formule rimée.", "Quelle formule termine traditionnellement un conte ?", ["y colorín colorado, este cuento se ha acabado", "érase una vez", "buenos días a todos", "hasta mañana, señor"], "C'est l'équivalent de « et ils vécurent heureux »."],
+    [2, "notion", "Légende mexicaine", "Une femme qui pleure.", "Quelle légende mexicaine raconte l'histoire d'une femme qui pleure ses enfants la nuit ?", ["La Llorona", "El Dorado", "El Chupacabras", "La Pachamama"], "Llorar = pleurer : la Llorona est « la pleureuse »."],
+    [2, "notion", "Cité d'or", "Légende des conquistadors.", "Que désigne la légende d'El Dorado ?", ["une cité ou un royaume couvert d'or", "un dragon doré", "un fleuve d'Espagne", "un roi espagnol"], "Les conquistadors l'ont cherché en vain."],
+    [2, "vocabulaire", "Moulin", "Il tourne avec le vent.", "Que veut dire « el molino » ?", ["le moulin", "le mouton", "le mulet", "le mollet"], "Los molinos de viento de la Mancha."],
+    [2, "notion", "Récit au passé", "Imparfait.", "Que veut dire « Había un rey que vivía en un castillo » ?", ["Il y avait un roi qui vivait dans un château.", "Le roi va vivre dans un château.", "Le roi a construit un château.", "Un château n'a pas de roi."], "Había et vivía sont à l'imparfait."],
+    [3, "notion", "Monture de Don Quichotte", "Un vieux cheval.", "Comment s'appelle le cheval de Don Quichotte ?", ["Rocinante", "Platero", "Babieca", "Pegaso"], "Platero est l'âne du livre de Juan Ramón Jiménez."],
+    [3, "notion", "Créature imaginaire", "Mythe et réalité.", "Qu'est-ce que le « chupacabras » dans les légendes d'Amérique latine ?", ["une créature qui s'attaquerait aux chèvres", "un oiseau sacré inca", "un dieu de la pluie", "un roi aztèque"], "Chupar = sucer ; cabra = chèvre."],
+    [3, "notion", "Dulcinée", "Amour du héros.", "Qui est Dulcinea dans le roman de Cervantes ?", ["la dame idéale dont rêve Don Quichotte", "la femme de Sancho Panza", "une sorcière", "la reine d'Espagne"], "Elle s'appelle Dulcinée du Toboso."],
+    [3, "notion", "Comprendre un épisode", "Lecture.", "Que veut dire « El caballero atacó a los gigantes, pero eran molinos » ?", ["Le chevalier attaqua les géants, mais c'étaient des moulins.", "Les géants attaquèrent le chevalier.", "Le chevalier construisit des moulins.", "Les moulins étaient des géants pour tout le monde."], "Atacó est au passé ; eran = c'étaient."]
+  ] },
+  { theme: "Axe 5", titre: "Arts et expression des sentiments", fiche: [
+    { h: "L'essentiel", t: "Les œuvres d'art du monde hispanique (peinture, musique, danse) suscitent des émotions : joie, émerveillement, mélancolie. On apprend à décrire une œuvre (en el cuadro hay…, en primer plano, al fondo) et à exprimer son ressenti ou sa préférence (me gusta, me encanta, prefiero, me pone triste)." },
+    { h: "Les notions clés", items: ["Décrire : en el cuadro hay…, en primer plano (au premier plan), al fondo (à l'arrière-plan), a la izquierda / a la derecha.", "Exprimer : me gusta / me encanta (j'adore) / no me gusta nada.", "Préférence : prefiero (préférer, e → ie).", "Émotion : me pone triste / alegre (cela me rend triste / joyeux) ; me da miedo.", "Artistes : Velázquez (Las Meninas), Goya, Picasso, Dalí, Miró, Frida Kahlo."] },
+    { h: "Le vocabulaire", pairs: [["el cuadro", "le tableau"], ["al fondo", "au fond, à l'arrière-plan"], ["me encanta", "j'adore"], ["prefiero", "je préfère"]] },
+    { h: "Un exemple", t: "En este cuadro de Joan Miró hay muchos colores. Me encanta porque me pone alegre." },
+    { h: "À retenir", items: ["Décrire : primer plano, fondo, izquierda, derecha.", "Me encanta, prefiero, me pone + adjectif."] }
+  ], questions: [
+    [1, "vocabulaire", "Tableau", "Une peinture.", "Que veut dire « el cuadro » ?", ["le tableau", "le carré de jardin", "le cadre de vélo", "le cahier"], "El cuadro = la peinture encadrée."],
+    [1, "notion", "J'adore", "Plus fort que gustar.", "Comment dit-on « J'adore ce tableau » ?", ["Me encanta este cuadro.", "Me gusta poco este cuadro.", "Odio este cuadro.", "Encanto este cuadro."], "Encantar se construit comme gustar."],
+    [1, "notion", "Je préfère", "Choix.", "Que veut dire « Prefiero la música » ?", ["Je préfère la musique.", "Je fais de la musique.", "J'écoute la musique.", "Je n'aime pas la musique."], "Preferir diphtongue : prefiero."],
+    [1, "vocabulaire", "À gauche", "Côté.", "Que veut dire « a la izquierda » ?", ["à gauche", "à droite", "en haut", "au centre"], "A la derecha = à droite."],
+    [1, "notion", "Danse andalouse", "Guitare et castagnettes.", "Quel art andalou associe chant, guitare et danse ?", ["le flamenco", "le tango", "la cumbia", "le ballet classique"], "Il est inscrit au patrimoine immatériel de l'UNESCO depuis 2010."],
+    [2, "notion", "Arrière-plan", "Plans d'une image.", "Que veut dire « al fondo » dans une description de tableau ?", ["à l'arrière-plan", "au premier plan", "à gauche", "en bas"], "En primer plano = au premier plan."],
+    [2, "notion", "Rendre triste", "Ponerse.", "Que veut dire « Este cuadro me pone triste » ?", ["Ce tableau me rend triste.", "Je pose ce tableau tristement.", "Ce tableau est triste de moi.", "Je mets ce tableau à la poubelle."], "Me pone + adjectif = me rend…"],
+    [2, "notion", "Las Meninas", "Peintre de cour.", "Qui a peint « Las Meninas » (1656) ?", ["Diego Velázquez", "Francisco de Goya", "Salvador Dalí", "Pablo Picasso"], "Le tableau est exposé au musée du Prado."],
+    [2, "notion", "Faire peur", "Dar.", "Que veut dire « Me da miedo » ?", ["Cela me fait peur.", "Cela me donne faim.", "Cela me fait rire.", "J'ai donné de la peur."], "Dar miedo = faire peur."],
+    [2, "notion", "Pas du tout", "Négation forte.", "Comment dit-on « Je n'aime pas du tout » ?", ["No me gusta nada.", "No me gusta mucho.", "Me gusta nada.", "Nada gusta me."], "No… nada = pas du tout."],
+    [2, "notion", "Grand musée", "Madrid.", "Quel est le grand musée de peinture de Madrid ?", ["le Prado", "le Louvre", "les Offices", "le MoMA"], "Le musée du Prado a ouvert en 1819."],
+    [3, "notion", "Montres molles", "Surréalisme.", "Quel peintre surréaliste espagnol a peint des montres molles ?", ["Salvador Dalí", "Joan Miró", "Diego Velázquez", "El Greco"], "Le tableau s'intitule « La persistance de la mémoire » (1931)."],
+    [3, "notion", "Justifier son goût", "Porque.", "Que veut dire « Me encanta porque los colores son vivos » ?", ["J'adore parce que les couleurs sont vives.", "Je n'aime pas les couleurs vives.", "Les couleurs sont tristes.", "J'adore les couleurs sombres."], "Vivo = vif ; porque introduit la justification."],
+    [3, "notion", "Goya", "Peintre de la guerre.", "Quel tableau de Goya représente les fusillades de 1808 à Madrid ?", ["« Le Trois Mai 1808 »", "« Guernica »", "« Las Meninas »", "« Le Cri »"], "Goya y dénonce la répression napoléonienne."],
+    [3, "notion", "Décrire précisément", "Lecture.", "Que veut dire « En primer plano hay una niña y a la derecha, un perro » ?", ["Au premier plan, il y a une fillette et à droite, un chien.", "Au fond, il y a un chien et une fillette.", "À gauche, une fillette promène un chien.", "Une fillette dessine un chien."], "Primer plano = premier plan ; derecha = droite."]
+  ] }
+  ]);
