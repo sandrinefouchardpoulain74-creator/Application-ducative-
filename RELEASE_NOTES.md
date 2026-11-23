@@ -1,3 +1,48 @@
+# Application éducative 1.13 — Lot 8a : espagnol du CP à la Terminale
+
+## Fait
+L'espagnol est entièrement rédigé : **68 chapitres**, du CP à la Terminale.
+Chaque chapitre a une fiche de cours et un test de 15 questions (5 faciles, 6 moyennes, 4 difficiles).
+
+- **École (CP → CM2)** : 28 chapitres de communication, de lecture-écriture et de repères culturels du monde hispanique.
+  - Niveau A1.
+  - Exemples : saluer, se présenter, la journée, raconter au passé, comprendre un texte court.
+- **Collège (6e → 3e)** : 23 chapitres. Ce sont les axes culturels officiels de chaque classe, avec leur intitulé exact.
+  - 6e : 5 axes.
+  - 5e → 3e : 6 axes, dont l'axe propre à l'espagnol (le Mexique, l'Andalousie, 1492).
+- **Lycée (2nde → Terminale)** : 18 chapitres. Ce sont les 6 axes officiels de chaque classe.
+  - Axes propres à l'espagnol : « L'Espagne au-delà des clichés », « L'espace andin, la colonne vertébrale de l'Amérique du Sud », « La richesse des métissages dans le monde hispanique ».
+- **Source** : programmes de langues vivantes du BO n° 22 du 29 mai 2025 (arrêté du 5 mai 2025).
+  - Les annexes officielles d'espagnol ont été relues dans le texte : axes, objets d'étude proposés et chiffres cités (nombre de locuteurs, 8 500 km pour les Andes, etc.).
+  - La source est notée dans le champ programme de la matière.
+- **Contrôle** :
+  - 0 erreur sur 747 chapitres (11 205 questions).
+  - Les rappels de cours ne donnent pas la réponse.
+  - Aucune bonne réponse ni aucune notion n'apparaît deux fois dans un même test.
+- **Rien de cassé** : fiches, tests, entraînements, Jeu des lettres, voix et clés de sauvegarde. Les tests de navigation et de réinitialisation ont été repassés sans erreur.
+- **APK 1.13** (versionCode 14) : signé avec la même clé (v1 + v2), aligné sur 4 octets, `resources.arsc` stocké sans compression.
+
+## SUIVI
+- Mathématiques : CP → Terminale, spécialités comprises.
+- Français : CP → 1re.
+- Histoire, géographie, EMC : CP → Terminale.
+- Sciences et technologie : CP → 6e. Technologie : 5e → 3e.
+- SVT et physique-chimie : 5e → Terminale.
+- SNT ; enseignement scientifique 1re et Terminale.
+- SES : 2nde → Terminale.
+- Spécialités : HGGSP, NSI, HLP, SI, LLCER anglais (1re et Terminale).
+- Options : DGEMC.
+- Philosophie : 17/17.
+- Anglais : CP → Terminale.
+- **Espagnol : CP → Terminale (68/68).**
+
+## Reste
+- Lot 8b : allemand. Lot 8c : italien. Lot 8d : portugais. Même structure que l'espagnol.
+- Lot 8e : latin, de la 5e à la Terminale. Le programme officiel en vigueur sera vérifié avant rédaction.
+- Lot 10 : autres langues. Les annexes officielles sont déjà téléchargées.
+
+---
+
 # Application éducative 1.12 — Lot 7 : toutes les spécialités et la DGEMC
 
 ## Fait

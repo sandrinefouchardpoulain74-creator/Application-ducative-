@@ -51,7 +51,7 @@
     { h: "Les notions clés", items: ["Espagne : capitale Madrid ; fêtes : las Fallas (Valence), la Feria (Séville).", "Mexique : capitale Mexico ; el Día de Muertos (1er et 2 novembre).", "Argentine : capitale Buenos Aires ; le tango.", "Pérou : le Machu Picchu, cité inca.", "Artistes : Picasso, Frida Kahlo ; auteurs : Cervantes (Don Quichotte)."] },
     { h: "Le vocabulaire", pairs: [["hispanohablante", "hispanophone"], ["la fiesta", "la fête"], ["el país", "le pays"], ["la capital", "la capitale"]] },
     { h: "Un exemple", t: "En México, el Día de Muertos, las familias decoran altares con flores de cempasúchil, velas y calaveras de azúcar." },
-    { h: "À retenir", items: ["Plus de 20 pays ont l'espagnol pour langue officielle.", "Une culture riche et variée."] }
+    { h: "À retenir", items: ["Une vingtaine de pays ont l'espagnol pour langue officielle.", "Une culture riche et variée."] }
   ], questions: [
     [1, "notion", "Capitale de l'Espagne", "Au centre du pays.", "Quelle est la capitale de l'Espagne ?", ["Madrid", "Barcelone", "Séville", "Valence"], "Madrid est au centre de la péninsule Ibérique."],
     [1, "vocabulaire", "Pays", "País.", "Que veut dire « el país » ?", ["le pays", "le paysan", "la paix", "le paysage"], "Los países hispanohablantes = les pays hispanophones."],
