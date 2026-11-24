@@ -271,6 +271,13 @@
     prevoir("hebreu", "2nde", ["Représentation de soi et rapport à autrui", "Vivre entre générations", "Le passé dans le présent", "Défis et transitions", "Créer et recréer", "Nation et État"]);
     prevoir("hebreu", "1re", ["Identités et échanges", "Diversité et inclusion", "Art et pouvoir", "Innovations scientifiques et responsabilité", "L'être humain et la nature", "La Shoah – un passé toujours présent"]);
     prevoir("hebreu", "tle", ["Espace privé et espace public", "Territoire et mémoire", "Fictions et réalités", "Enjeux et formes de la communication", "Citoyenneté et mondes virtuels", "Les défis d'Israël, de 1948 à nos jours"]);
+    set("japonais", "programme", "Collège et lycée : programme de japonais du BO n° 22 du 29 mai 2025, arrêté du 5 mai 2025 (annexes 15 et 16 ; 6e et 2de à la rentrée 2025, 5e et cycle terminal en 2026, 4e en 2027, 3e en 2028). Le japonais est proposé ici à partir de la 5e (LVB) ; un chapitre par axe culturel, cinq axes communs à toutes les langues et un sixième axe propre à l'aire japonaise ; écriture japonaise (hiragana, katakana, kanji) avec lecture en rōmaji.");
+    prevoir("japonais", "5e", ["Portrait, autoportrait", "Le quotidien : lieux, rythmes et saisons", "École et loisirs", "Le réel et l'imaginaire", "Des langues, des lieux, des histoires", "Kantō et Kansai"]);
+    prevoir("japonais", "4e", ["Sport et société", "Voyages et exploration", "Villes, villages, quartier", "Inventer, innover, créer", "Langages et messages artistiques", "Mangas et anime"]);
+    prevoir("japonais", "3e", ["À la rencontre de l'autre", "Travailler hier, aujourd'hui, demain", "Voyages et migrations", "Langages et médias", "Formes de l'engagement", "Les diasporas au Japon"]);
+    prevoir("japonais", "2nde", ["Représentation de soi et rapport à autrui", "Vivre entre les générations", "Le passé dans le présent", "Défis et transitions", "Créer et recréer", "Le Japon des régions"]);
+    prevoir("japonais", "1re", ["Identités et échanges", "Diversité et inclusion", "Art et pouvoir", "Innovations scientifiques et responsabilité", "L'être humain et la nature", "Les Japonais face aux catastrophes"]);
+    prevoir("japonais", "tle", ["Espace privé et espace public", "Territoire et mémoire", "Fictions et réalités", "Enjeux et formes de la communication", "Citoyenneté et mondes virtuels", "D'Edo à Meiji"]);
 
     // ---------- Philosophie (Terminale) : les 17 notions du programme de 2019, dans l'ordre du programme ----------
     prevoir("philosophie", "tle", ["L'art", "Le bonheur", "La conscience", "Le devoir", "L'État", "L'inconscient", "La justice", "Le langage", "La liberté",
