@@ -67,6 +67,6 @@
     [3, "notion", "Mort de Périclès", "429.", "De quoi Périclès est-il mort en 429 av. J.-C. ?", ["de l'épidémie qui frappa Athènes au début de la guerre du Péloponnèse", "au combat contre les Perses", "assassiné au théâtre", "en exil à Sparte"], "Thucydide, lui-même malade, a décrit cette épidémie."],
     [3, "notion", "Stratège réélu", "Pouvoir.", "Sur quelle fonction reposait le pouvoir de Périclès ?", ["il était élu stratège presque chaque année", "il était roi d'Athènes", "il était tyran", "il était grand prêtre"], "Les stratèges étaient élus, non tirés au sort."],
     [3, "notion", "Philosophe", "φιλόσοφος.", "Que signifie « φιλόσοφος » ?", ["celui qui aime la sagesse", "celui qui possède la vérité", "celui qui aime parler", "celui qui écrit des lois"], "φίλος = ami ; σοφία = sagesse."],
-    [3, "notion", "Dates de Démosthène", "Relis l'essentiel de la fiche.", "À quel siècle a vécu Démosthène ?", ["au IVe siècle av. J.-C. (384-322)", "au VIe siècle av. J.-C.", "au Ier siècle ap. J.-C.", "au XIIe siècle"], "Il est mort la même année qu'Aristote."]
+    [3, "notion", "Dates de Démosthène", "Relis l'essentiel de la fiche.", "À quel siècle a vécu Démosthène ?", ["au IVe siècle av. J.-C.", "au VIe siècle av. J.-C.", "au Ier siècle ap. J.-C.", "au XIIe siècle"], "Démosthène (384-322 av. J.-C.) est mort la même année qu'Aristote."]
   ] }
   ]);

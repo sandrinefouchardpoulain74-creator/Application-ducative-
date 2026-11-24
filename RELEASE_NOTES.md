@@ -1,3 +1,17 @@
+# Version 1.26 (versionCode 27)
+
+**Grec ancien : collège complet (5e, 4e, 3e), 18 chapitres** (lot 10).
+
+- Programme d'enseignement de complément de langues et cultures de l'Antiquité, cycle 4 (arrêté du 8 février 2016, BO n° 11 du 17 mars 2016).
+- 5e : l'alphabet grec ; lire le grec (esprits, accents, diphtongues, ponctuation) ; les mots grecs dans le français ; légendes de fondation (Athéna et Poséidon, Thésée, Cadmos, Marseille) ; les dieux grecs et leurs noms romains ; jeux, théâtre et fêtes.
+- 4e : une langue à déclinaison (cinq cas) ; l'article ὁ, ἡ, τό ; le verbe εἰμί et la phrase simple ; l'éducation (la paideia) ; maîtres et esclaves, assemblées et votes ; puissances terrestres et maritimes (hoplites et trières).
+- 3e : les 1re et 2e déclinaisons ; le présent et l'imparfait des verbes en -ω ; Minoens et Mycéniens ; Athènes et Sparte ; des guerres médiques à Alexandre ; Socrate, Périclès, Démosthène.
+- Le plan du lycée (2nde → Terminale) est en place ; ses chapitres arrivent dans les prochaines versions.
+- 15 questions par chapitre, fiche complète, audit : 0 erreur.
+- Rien d'autre n'a changé.
+
+---
+
 # Version 1.25 (versionCode 26)
 
 **Polonais complet : 5e → Terminale, 36 chapitres** (lot 10).
