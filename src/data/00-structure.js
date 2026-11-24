@@ -33,9 +33,16 @@
   const de = (a, b) => NIV_IDS.slice(NIV_IDS.indexOf(a), NIV_IDS.indexOf(b) + 1);
   const matiere = m => PROGRAMME.matieres.push(Object.assign({ section: "matieres", notes: {}, chapitres: {}, plan: {}, programme: "" }, m));
   const langue = m => matiere(Object.assign({ section: "langues" }, m));
+  // Les passages en écriture de droite à gauche (arabe, hébreu) insérés dans une phrase française sont isolés
+  // (caractères Unicode FSI … PDI) pour que la ponctuation et l'ordre des mots s'affichent correctement.
+  const RTL_RUN = /[֐-ࣿיִ-﷿ﹰ-﻿](?:[֐-ࣿיִ-﷿ﹰ-﻿٠-٩ ]*[֐-ࣿיִ-﷿ﹰ-﻿٠-٩])?/g;
+  const isolerRtl = v => typeof v === "string" ? (v.indexOf("⁨") >= 0 ? v : v.replace(RTL_RUN, s => "⁨" + s + "⁩"))
+    : Array.isArray(v) ? v.map(isolerRtl)
+    : v && typeof v === "object" ? Object.keys(v).reduce((o, k) => (o[k] = isolerRtl(v[k]), o), {}) : v;
   function ajouterChapitres(id, niveau, liste) {
     const m = PROGRAMME.matieres.find(x => x.id === id);
     if (!m) throw new Error("Matière inconnue : " + id);
+    liste = isolerRtl(liste);
     m.chapitres[niveau] = (m.chapitres[niveau] || []).concat(liste);
   }
   // Chapitres au programme d'une classe (titres, dans l'ordre du programme) : ceux qui ne sont pas encore écrits

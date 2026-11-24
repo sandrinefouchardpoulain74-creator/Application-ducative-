@@ -1,3 +1,16 @@
+# Version 1.17 (versionCode 18)
+
+**Arabe complet : CP → Terminale, 68 chapitres** (lot 10, première langue).
+
+- École (CP → CM2) : programmes de langues vivantes du BO n° 12 du 19 mars 2026 ; arabe moderne standard avec translittération, alphabet, racines, fêtes et repères culturels.
+- Collège et lycée : programme d'arabe du BO n° 22 du 29 mai 2025 (annexes 5 et 6), un chapitre par axe culturel, avec les sixièmes axes propres à l'arabe : Maghreb (5e), Égypte et Soudan (4e), Liban et Syrie (3e), Péninsule arabique (2nde), trois pays du Maghreb (1re), Égypte et Liban (Terminale).
+- Affichage : les passages en arabe insérés dans une phrase française sont isolés (Unicode) pour garder le bon ordre de lecture.
+- 15 questions par chapitre, fiche complète, audit : 0 erreur.
+- Latin : en attente du texte officiel (le site du ministère refuse le téléchargement automatique).
+- Rien d'autre n'a changé : fiches, tests, entraînements, Jeu des lettres, voix et progression conservés.
+
+---
+
 # Version 1.16 (versionCode 17)
 
 **Portugais complet : CP → Terminale, 68 chapitres** (programmes de langues vivantes, BO n° 22 du 29 mai 2025, annexes 20 et 21).
