@@ -1,3 +1,14 @@
+# Version 1.16 (versionCode 17)
+
+**Portugais complet : CP → Terminale, 68 chapitres** (programmes de langues vivantes, BO n° 22 du 29 mai 2025, annexes 20 et 21).
+
+- Lycée : 2nde, 1re et Terminale suivent les axes officiels du programme de portugais, avec les objets d'étude de l'annexe (Pessoa et ses hétéronymes, quilombos, Macao, Pantanal, anthropophagie, Sousa Mendes, Chico Mendes, Lisbonne 1755, Cais do Valongo, guerre coloniale, Saramago…).
+- Portugais européen, variantes brésiliennes signalées.
+- 15 questions par chapitre (5 faciles, 6 moyennes, 4 difficiles), fiche de cours complète, aucun doublon (audit : 0 erreur).
+- Rien d'autre n'a changé : fiches, tests, entraînements, Jeu des lettres, voix et progression conservés.
+
+---
+
 # Application éducative 1.15 — Lot 8c : italien du CP à la Terminale
 
 ## Fait
