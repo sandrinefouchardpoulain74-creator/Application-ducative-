@@ -1,3 +1,14 @@
+# Version 1.19 (versionCode 20)
+
+**Russe complet : 5e → Terminale, 36 chapitres** (lot 10, troisième langue).
+
+- Programme de russe du BO n° 22 du 29 mai 2025 (annexes 22 et 23), un chapitre par axe, avec les sixièmes axes propres au russe : la Russie, lieu d'échanges (5e), la Russie impériale (4e), le monde soviétique (3e), Russie-Europe (2nde), l'URSS et sa culture commune (1re), la Russie face aux défis du XXIe siècle (Terminale).
+- Alphabet cyrillique avec translittération ; sujets récents (Crimée 2014, guerre en Ukraine depuis 2022, censure) présentés de façon factuelle.
+- 15 questions par chapitre, fiche complète, audit : 0 erreur.
+- Rien d'autre n'a changé.
+
+---
+
 # Version 1.18 (versionCode 19)
 
 **Chinois complet : CP → Terminale, 68 chapitres** (lot 10, deuxième langue).
