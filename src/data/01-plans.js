@@ -255,6 +255,14 @@
     prevoir("chinois", "2nde", ["Représentation de soi et rapport à autrui", "Vivre entre générations", "Le passé dans le présent", "Défis et transitions", "Créer et recréer", "Le monde sinophone"]);
     prevoir("chinois", "1re", ["Identités et échanges", "Diversité et inclusion", "Art et pouvoir", "Innovations scientifiques et responsabilité", "L'être humain et la nature", "Identités taïwanaises"]);
     prevoir("chinois", "tle", ["Espace privé et espace public", "Territoire et mémoire", "Fictions et réalités", "Enjeux et formes de la communication", "Citoyenneté et mondes virtuels", "La Chine et le monde"]);
+    // ---------- Lot 10 : russe ----------
+    set("russe", "programme", "Collège et lycée : programme de russe du BO n° 22 du 29 mai 2025, arrêté du 5 mai 2025 (annexes 22 et 23 ; 6e et 2de à la rentrée 2025, 5e et cycle terminal en 2026, 4e en 2027, 3e en 2028). Le russe est proposé ici à partir de la 5e (LVB) ; un chapitre par axe culturel, cinq axes communs à toutes les langues et un sixième axe propre au monde russe ; alphabet cyrillique avec translittération.");
+    prevoir("russe", "5e", ["Portrait et autoportrait", "Le quotidien : lieux, rythmes et saisons", "École et loisirs", "Le réel et l'imaginaire", "Des langues, des lieux, des histoires", "La Russie, un lieu d'échanges et de rencontres"]);
+    prevoir("russe", "4e", ["Sport et société", "Voyages et explorations", "Villes, villages, quartiers", "Inventer, innover, créer", "Langages et messages artistiques", "La Russie impériale, État et société (XVIIIe-XIXe siècles)"]);
+    prevoir("russe", "3e", ["À la rencontre de l'autre", "Travailler hier, aujourd'hui, demain", "Voyages et migrations", "Langages et médias", "Formes de l'engagement", "Le monde soviétique"]);
+    prevoir("russe", "2nde", ["Représentation de soi et rapport à autrui", "Vivre entre générations", "Le passé dans le présent", "Défis et transitions", "Créer et recréer", "Russie-Europe, entre échanges et confrontations, du Moyen Âge au XIXe siècle"]);
+    prevoir("russe", "1re", ["Identités et échanges", "Diversité et inclusion", "Art et pouvoir", "Innovations scientifiques et responsabilité", "L'être humain et la nature", "L'URSS, les enjeux d'une culture commune"]);
+    prevoir("russe", "tle", ["Espace privé et espace public", "Territoire et mémoire", "Fictions et réalités", "Enjeux et formes de la communication", "Citoyenneté et mondes virtuels", "La Russie face aux défis du XXIe siècle"]);
 
     // ---------- Philosophie (Terminale) : les 17 notions du programme de 2019, dans l'ordre du programme ----------
     prevoir("philosophie", "tle", ["L'art", "Le bonheur", "La conscience", "Le devoir", "L'État", "L'inconscient", "La justice", "Le langage", "La liberté",
