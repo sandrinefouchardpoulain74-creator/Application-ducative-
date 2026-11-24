@@ -88,7 +88,7 @@
     ["anglais", "Anglais", "🇬🇧", "#cfe8ff", LV_ECOLE], ["espagnol", "Espagnol", "🇪🇸", "#ffe9a8", LV_ECOLE], ["allemand", "Allemand", "🇩🇪", "#ffd9cc", LV_ECOLE],
     ["italien", "Italien", "🇮🇹", "#c9f0d2", LV_ECOLE], ["portugais", "Portugais", "🇵🇹", "#c9f0d2", LV_ECOLE], ["chinois", "Chinois", "🇨🇳", "#ffcfe0", LV_ECOLE],
     ["arabe", "Arabe", "", "#c6f1ee", LV_ECOLE, "العربية", "ar", 1], ["russe", "Russe", "🇷🇺", "#d6e4ff", LV_COLLEGE], ["japonais", "Japonais", "🇯🇵", "#ffe3e3", LV_COLLEGE],
-    ["hebreu", "Hébreu", "🇮🇱", "#d6e4ff", LV_COLLEGE], ["neerlandais", "Néerlandais", "🇳🇱", "#ffe3c9", LV_COLLEGE], ["polonais", "Polonais", "🇵🇱", "#ffe3e3", LV_COLLEGE],
+    ["hebreu", "Hébreu", "🇮🇱", "#d6e4ff", LV_COLLEGE], ["neerlandais", "Néerlandais", "🇳🇱", "#ffe3c9", LV_COLLEGE], ["polonais", "Polonais", "🇵🇱", "#ffe3e3", de("2nde", "tle")],
     ["turc", "Turc", "🇹🇷", "#ffd9cc", LV_COLLEGE],
     ["breton", "Breton", "", "#e6e6e6", LV_ECOLE, "Brezhoneg", "br"], ["basque", "Basque", "", "#ffd9cc", LV_ECOLE, "Euskara", "eu"], ["corse", "Corse", "", "#c6f1ee", LV_ECOLE, "Corsu", "co"],
     ["occitan", "Occitan", "", "#ffe9a8", LV_ECOLE, "Occitan", "oc"], ["catalan", "Catalan", "", "#ffe9a8", LV_ECOLE, "Català", "ca"], ["creole", "Créole", "", "#c9f0d2", LV_ECOLE, "Kreyòl", ""],
