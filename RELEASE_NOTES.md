@@ -1,3 +1,15 @@
+# Version 1.28 (versionCode 29)
+
+**Langues régionales : breton, basque, corse et occitan complets de la 5e à la Terminale** (lot 10).
+
+- Programmes de langues vivantes régionales (BO n° 21 du 21 mai 2026) : annexes 5-6 (breton), 3-4 (basque), 9-10 (corse), 22-23 (occitan). Un chapitre par axe culturel, avec le sixième axe propre à chaque langue.
+- Breton, basque, corse, occitan : 36 chapitres chacun (5e → Terminale), soit 144 chapitres ; ces langues sont désormais proposées à partir de la 5e.
+- Occitan (exemples en languedocien, graphie classique) : se présenter, quotidien et fêtes, Calandreta, Joan de l'Ors et le Drac, vidas, espace occitan et langues sœurs ; sports traditionnels, chemins de mémoire, capitales occitanes, canal du Midi, troubadours, langues de France ; fin'amor, métiers, croisade et migrations, médias, résistances et renaissances, variétés ; toponymie et patronymie, monde roman ; diglossie, sirventés, parcs naturels, reconnaissance de la langue ; Oradour, mythes fondateurs, traduction, numérique, diaspora.
+- 15 questions par chapitre, fiche complète, audit : 0 erreur.
+- Rien d'autre n'a changé. Restent à venir : catalan, créole, LSF.
+
+---
+
 # Version 1.27 (versionCode 28)
 
 **Grec ancien : seconde et première, 12 chapitres** (lot 10).
