@@ -5949,6 +5949,152 @@
   ] }
   ]);
 
+  // ===== ARABE — CM2 (suite) =====
+  ajouterChapitres("arabe", "cm2", [
+  { theme: "Lire et comprendre", titre: "Comprendre un texte court", fiche: [
+    { h: "L'essentiel", t: "Pour comprendre un texte (نص, nass) en arabe, on lit d'abord le titre (عنوان, ʿounwân), on repère les mots connus et les mots « transparents » (تلفزيون tilifizyoun, كمبيوتر kombyoutar, إنترنت internet), puis on cherche qui (من؟ man ?), quoi (ماذا؟ mâdhâ ?), où (أين؟ ayna ?), quand (متى؟ matâ ?). Les mots-outils و (wa, et) et ب (bi, avec) s'attachent au mot suivant." },
+    { h: "Les notions clés", items: ["نص (nass) texte, عنوان (ʿounwân) titre, فقرة (faqra) paragraphe, سؤال (souʾâl) question, جواب (jawâb) réponse.", "Questions : من (man) qui, ماذا (mâdhâ) quoi, أين (ayna) où, متى (matâ) quand, كيف (kayfa) comment.", "Mots transparents : تلفزيون, كمبيوتر, راديو, باص (bus).", "و (wa, et), ب (bi, avec, par), ل (li, pour) s'attachent au mot suivant : والقطة (wa l-qitta).", "Ponctuation arabe : la virgule ، et le point d'interrogation ؟ sont inversés."] },
+    { h: "Le vocabulaire", pairs: [["نص (nass)", "texte"], ["عنوان (ʿounwân)", "titre ; adresse"], ["سؤال (souʾâl)", "question"], ["جواب (jawâb)", "réponse"]] },
+    { h: "Un exemple", t: "« يوم في البحر » : ذهب سامي وأخته إلى البحر يوم الأحد. سبحا ولعبا بالكرة. (Yawm fî l-bahr : dhahaba Sâmî wa oukhtouhou ilâ l-bahr yawm al-ahad. Sabahâ wa laʿibâ bi-l-koura.) « Une journée à la mer » : Sami et sa sœur sont allés à la mer dimanche. Ils ont nagé et joué au ballon." },
+    { h: "À retenir", items: ["Man, mâdhâ, ayna, matâ.", "Wa, bi, li s'attachent au mot suivant."] }
+  ], questions: [
+    [1, "notion", "Texte", "Lecture.", "Que veut dire « نص » (nass) ?", ["texte", "titre", "livre", "lettre"], "Iqraʾ an-nass = lis le texte."],
+    [1, "notion", "Qui", "Personne.", "Que veut dire « من؟ » (man ?) ?", ["qui ?", "quoi ?", "où ?", "quand ?"], "Man houwa ? = qui est-ce ?"],
+    [1, "notion", "Quand", "Moment.", "Comment dit-on « quand ? » ?", ["متى؟ (matâ ?)", "أين؟ (ayna ?)", "كيف؟ (kayfa ?)", "لماذا؟ (limâdhâ ?)"], "Matâ ? demande le moment."],
+    [1, "notion", "Titre", "En haut.", "Que veut dire « عنوان » (ʿounwân) ?", ["titre (et adresse)", "paragraphe", "page", "auteur"], "Le ʿounwân aide à deviner le sujet."],
+    [1, "notion", "Question", "Point d'interrogation.", "Comment dit-on « question » ?", ["سؤال (souʾâl)", "جواب (jawâb)", "نص (nass)", "قصة (qissa)"], "Le pluriel est asʾila."],
+    [2, "notion", "Quoi", "Chose.", "Que veut dire « ماذا تأكل؟ » (mâdhâ taʾkoul ?) ?", ["Que manges-tu ?", "Où manges-tu ?", "Qui mange ?", "Quand manges-tu ?"], "Mâdhâ = quoi, que (devant un verbe)."],
+    [2, "notion", "Mot transparent", "Technologie.", "Lequel de ces mots arabes est « transparent » pour un francophone ?", ["كمبيوتر (kombyoutar)", "بيت (bayt)", "قلم (qalam)", "شمس (chams)"], "Il ressemble à « computer »."],
+    [2, "notion", "Et attaché", "Wa.", "Comment s'écrit « et le chat » en arabe ?", ["والقطة (wa l-qitta), en un seul mot", "و القطة, toujours séparé", "القطة و, après le mot", "قطة وال"], "Wa s'attache au mot suivant."],
+    [2, "notion", "Lecture du texte", "Comprendre.", "Dans l'exemple « يوم في البحر », où sont allés Sami et sa sœur ?", ["à la mer", "à la montagne", "à l'école", "au marché"], "Al-bahr = la mer ; le titre l'annonçait déjà."],
+    [2, "notion", "Point d'interrogation", "Ponctuation.", "Comment s'écrit le point d'interrogation en arabe ?", ["؟ (retourné)", "? comme en français", "! seulement", "il n'existe pas"], "La virgule arabe est aussi retournée : ،"],
+    [2, "notion", "Réponse", "Jawâb.", "Que veut dire « جواب » (jawâb) ?", ["réponse", "question", "devoir", "erreur"], "Souʾâl wa jawâb = question et réponse."],
+    [3, "notion", "Jour du texte", "Comprendre.", "Dans l'exemple, quel jour Sami et sa sœur sont-ils allés à la mer ?", ["dimanche (يوم الأحد)", "lundi", "vendredi", "samedi"], "Yawm al-ahad = dimanche."],
+    [3, "notion", "Duel", "Forme du verbe.", "Pourquoi le verbe « سبحا » (sabahâ) se termine-t-il par -â ?", ["parce qu'il y a deux personnes (le duel)", "parce que c'est un ordre", "parce que c'est au futur", "c'est une faute"], "L'arabe a une forme spéciale pour deux : le duel."],
+    [3, "notion", "Paragraphe", "Faqra.", "Que veut dire « فقرة » (faqra) ?", ["paragraphe", "phrase", "ligne", "page"], "Un texte compte plusieurs faqarât."],
+    [3, "notion", "Avec le ballon", "Bi.", "Que veut dire « لعبا بالكرة » (laʿibâ bi-l-koura) ?", ["Ils ont joué au ballon.", "Ils ont acheté un ballon.", "Ils ont perdu le ballon.", "Ils ont vu un ballon."], "Bi = avec ; s'attache au mot suivant."]
+  ] },
+  { theme: "Écrire", titre: "Écrire pour décrire et informer", fiche: [
+    { h: "L'essentiel", t: "On peut écrire une carte postale (بطاقة بريدية, bitâqa barîdiyya), une invitation (دعوة, daʿwa) ou un message (رسالة, risâla). On commence par « عزيزي… » (ʿazîzî…, cher…) ou « عزيزتي… » (ʿazîzatî…, chère…) et on termine par « مع تحياتي » (maʿa tahiyyâtî, amitiés) ou « إلى اللقاء » (ilâ l-liqâʾ, à bientôt). Pour informer, on précise le lieu, la date (التاريخ, at-târîkh) et l'heure." },
+    { h: "Les notions clés", items: ["عزيزي / عزيزتي (ʿazîzî / ʿazîzatî) : cher / chère.", "مع تحياتي (maʿa tahiyyâtî) : amitiés, salutations ; إلى اللقاء (ilâ l-liqâʾ) : à bientôt.", "Invitation : أدعوك إلى… (adʿouka ilâ…) je t'invite à…", "Informer : المكان (al-makân) le lieu, التاريخ (at-târîkh) la date, الساعة (as-sâʿa) l'heure.", "On écrit de droite à gauche ; la date se lit jour / mois / année."] },
+    { h: "Le vocabulaire", pairs: [["رسالة (risâla)", "lettre, message"], ["دعوة (daʿwa)", "invitation"], ["عزيزي (ʿazîzî)", "cher (début de lettre)"], ["التاريخ (at-târîkh)", "la date ; l'histoire"]] },
+    { h: "Un exemple", t: "عزيزي سامي، أدعوك إلى عيد ميلادي يوم السبت في الساعة الثالثة. مع تحياتي، ليلى. (ʿAzîzî Sâmî, adʿouka ilâ ʿîd mîlâdî yawm as-sabt fî s-sâʿa ath-thâlitha. Maʿa tahiyyâtî, Laylâ.)" },
+    { h: "À retenir", items: ["ʿAzîzî… / maʿa tahiyyâtî.", "Lieu, date, heure pour informer."] }
+  ], questions: [
+    [1, "notion", "Lettre", "Courrier.", "Que veut dire « رسالة » (risâla) ?", ["lettre, message", "timbre", "enveloppe", "facteur"], "Risâla nassiyya = un SMS (message texte)."],
+    [1, "notion", "Invitation", "Fête.", "Comment dit-on « invitation » ?", ["دعوة (daʿwa)", "هدية (hadiyya)", "رسالة (risâla)", "بطاقة (bitâqa)"], "Daʿwat ʿîd mîlâd = invitation d'anniversaire."],
+    [1, "notion", "Cher", "Début de lettre.", "Comment commence-t-on une lettre à un ami ?", ["عزيزي… (ʿazîzî…)", "مع السلامة (maʿa s-salâma)", "شكرا (choukran)", "لا (lâ)"], "ʿAzîz = cher, précieux."],
+    [1, "notion", "Amitiés", "Fin de lettre.", "Que veut dire « مع تحياتي » (maʿa tahiyyâtî) ?", ["amitiés, avec mes salutations", "bon appétit", "joyeux anniversaire", "excuse-moi"], "On le met avant de signer."],
+    [1, "notion", "À bientôt", "Liqâʾ.", "Que veut dire « إلى اللقاء » (ilâ l-liqâʾ) ?", ["à bientôt, au revoir", "bonjour", "bonne nuit", "merci beaucoup"], "Liqâʾ = rencontre : jusqu'à la prochaine rencontre."],
+    [2, "notion", "Chère", "Féminin.", "Que veut dire « عزيزتي مريم » (ʿazîzatî Maryam) ?", ["Chère Maryam", "Cher Sami", "Au revoir Maryam", "Merci Maryam"], "Le -at- marque le féminin."],
+    [2, "notion", "Inviter", "Adʿouka.", "Que veut dire « أدعوك إلى عيد ميلادي » ?", ["Je t'invite à mon anniversaire.", "Je vais à ton anniversaire.", "Bon anniversaire !", "Je n'ai pas d'anniversaire."], "Adʿouka = je t'invite (à un garçon)."],
+    [2, "notion", "Date", "Calendrier.", "Que veut dire « التاريخ » (at-târîkh) ?", ["la date (et l'histoire)", "l'heure", "le lieu", "le nom"], "Le même mot désigne la matière histoire."],
+    [2, "notion", "Lieu", "Où.", "Comment dit-on « le lieu » ?", ["المكان (al-makân)", "الزمان (az-zamân)", "الساعة (as-sâʿa)", "اليوم (al-yawm)"], "Az-zamân = le temps, l'époque."],
+    [2, "notion", "Carte postale", "Vacances.", "Que veut dire « بطاقة بريدية » (bitâqa barîdiyya) ?", ["carte postale", "carte d'identité", "billet de train", "carte de géographie"], "Barîd = la poste ; bitâqa = carte."],
+    [2, "notion", "Informer", "Message.", "Quelles informations met-on dans une invitation ?", ["le lieu, la date et l'heure", "seulement son prénom", "une recette", "le prix des cadeaux"], "Al-makân, at-târîkh, as-sâʿa."],
+    [3, "notion", "Comprendre l'invitation", "Exemple.", "Dans l'invitation de Leïla, à quelle heure est la fête ?", ["à trois heures", "à sept heures", "à midi", "le soir à huit heures"], "As-sâʿa ath-thâlitha = trois heures."],
+    [3, "notion", "SMS", "Téléphone.", "Que veut dire « رسالة نصية » (risâla nassiyya) ?", ["un SMS, un message écrit", "une lettre d'amour", "un livre", "un courriel officiel"], "Nass = texte ; nassiyya = textuelle."],
+    [3, "notion", "Poste", "Barîd.", "Que veut dire « بريد » (barîd) ?", ["poste, courrier", "froid", "port", "pont"], "Al-barîd al-iliktrounî = le courriel."],
+    [3, "notion", "Précieux", "ʿAzîz.", "Que veut dire l'adjectif « عزيز » (ʿazîz) ?", ["cher, précieux", "nouveau", "lointain", "rapide"], "ʿAzîz est aussi un prénom."]
+  ] },
+  { theme: "Culture", titre: "Découvrir le monde arabe", fiche: [
+    { h: "L'essentiel", t: "Le monde arabe possède des monuments célèbres : les pyramides de Gizeh (Égypte), la cité de Pétra taillée dans la roche (Jordanie), la Grande Mosquée de Kairouan (Tunisie), la tour Burj Khalifa à Dubaï, la plus haute du monde. Les savants arabes du Moyen Âge ont fait progresser les sciences : al-Khwârizmî (mathématiques, d'où le mot « algorithme »), Ibn Sînâ ou Avicenne (médecine), Ibn al-Haytham (optique). À Fès, Fatima al-Fihriya a fondé al-Quaraouiyine en 859." },
+    { h: "Les notions clés", items: ["Égypte : pyramides de Gizeh ; Jordanie : Pétra ; Tunisie : Kairouan, Carthage.", "Burj Khalifa (Dubaï, Émirats arabes unis) : la plus haute tour du monde (828 m).", "al-Khwârizmî (IXe siècle) : son nom a donné « algorithme ».", "Ibn Sînâ (Avicenne) : « Le Canon de la médecine » ; Ibn al-Haytham : la lumière et la vision.", "Fès : al-Quaraouiyine (859), fondée par une femme, Fatima al-Fihriya ; à Paris, l'Institut du monde arabe (1987)."] },
+    { h: "Le vocabulaire", pairs: [["الأهرامات (al-ahrâmât)", "les pyramides"], ["عالِم (ʿâlim)", "savant"], ["جامعة (jâmiʿa)", "université"], ["برج (bourj)", "tour"]] },
+    { h: "Un exemple", t: "الخوارزمي عالم رياضيات كبير. من اسمه جاءت كلمة « algorithme ». (Al-Khwârizmî ʿâlim riyâdiyyât kabîr. Min ismihi jâʾat kalimat « algorithme ».)" },
+    { h: "À retenir", items: ["Gizeh, Pétra, Kairouan, Burj Khalifa.", "Al-Khwârizmî, Avicenne, al-Quaraouiyine."] }
+  ], questions: [
+    [1, "notion", "Pyramides", "Antiquité.", "Dans quel pays se trouvent les pyramides de Gizeh ?", ["en Égypte", "au Maroc", "au Liban", "en Irak"], "Elles ont été construites il y a plus de 4 500 ans."],
+    [1, "notion", "Tour", "Bourj.", "Que veut dire « برج » (bourj) ?", ["tour", "pont", "palais", "port"], "Burj Khalifa = la tour Khalifa."],
+    [1, "notion", "Savant", "Science.", "Que veut dire « عالِم » (ʿâlim) ?", ["savant", "monde", "élève", "roi"], "Attention : ʿâlam (même écriture) veut dire monde."],
+    [1, "notion", "Plus haute tour", "Dubaï.", "Quelle est la plus haute tour du monde ?", ["Burj Khalifa", "la tour Eiffel", "l'Empire State Building", "la tour de Pise"], "Elle mesure 828 mètres."],
+    [1, "notion", "Université", "Études.", "Comment dit-on « université » ?", ["جامعة (jâmiʿa)", "مدرسة (madrasa)", "مكتبة (maktaba)", "مستشفى (moustachfâ)"], "Maktaba = bibliothèque."],
+    [2, "notion", "Ville de pierre", "Jordanie.", "Quelle cité antique est taillée dans la roche rose en Jordanie ?", ["Pétra", "Carthage", "Palmyre", "Babylone"], "Elle est inscrite au patrimoine mondial de l'UNESCO."],
+    [2, "notion", "Algorithme", "Mathématicien.", "De quel savant vient le mot « algorithme » ?", ["al-Khwârizmî", "Ibn Sînâ", "Ibn Battouta", "Averroès"], "Il vivait à Bagdad au IXe siècle."],
+    [2, "notion", "Médecin", "Canon.", "Sous quel nom Ibn Sînâ est-il connu en Europe ?", ["Avicenne", "Averroès", "Aladin", "Saladin"], "Son « Canon de la médecine » a été étudié pendant des siècles."],
+    [2, "notion", "Fès", "Université ancienne.", "Qui a fondé l'université al-Quaraouiyine à Fès en 859 ?", ["Fatima al-Fihriya", "Shéhérazade", "Ibn Battouta", "al-Khwârizmî"], "Elle est souvent présentée comme la plus ancienne université en activité."],
+    [2, "notion", "Kairouan", "Tunisie.", "Quel monument célèbre se trouve à Kairouan ?", ["la Grande Mosquée", "les pyramides", "la tour Burj Khalifa", "l'Alhambra"], "Kairouan a été fondée au VIIe siècle."],
+    [2, "notion", "Lumière", "Physique.", "Dans quel domaine Ibn al-Haytham a-t-il fait de grandes découvertes ?", ["l'optique : la lumière et la vision", "la cuisine", "la navigation spatiale", "la musique électronique"], "Il a montré que la lumière entre dans l'œil."],
+    [3, "notion", "Monde ou savant", "Lecture.", "Pourquoi « عالم » peut-il se lire ʿâlim ou ʿâlam ?", ["sans voyelles, le contexte dit s'il s'agit du savant ou du monde", "c'est une erreur d'imprimerie", "les deux mots ont le même sens", "on ne le lit jamais"], "Al-ʿâlam al-ʿarabî = le monde arabe."],
+    [3, "notion", "Paris", "Musée et bibliothèque.", "Quel bâtiment parisien de 1987 fait découvrir la culture arabe ?", ["l'Institut du monde arabe", "le Louvre", "le Panthéon", "l'Opéra Garnier"], "Ses moucharabiehs métalliques s'ouvrent selon la lumière."],
+    [3, "notion", "Carthage", "Antiquité.", "Dans quel pays se trouvent les ruines de Carthage ?", ["en Tunisie", "en Égypte", "en Jordanie", "en Syrie"], "Carthage fut la grande rivale de Rome."],
+    [3, "notion", "Pyramides en arabe", "Pluriel.", "Que veut dire « الأهرامات » (al-ahrâmât) ?", ["les pyramides", "les palais", "les tours", "les déserts"], "Al-haram = la pyramide."]
+  ] }
+  ]);
+
+  // ===== ARABE — CM2 (programme de langues vivantes du cours moyen, BO n° 12 du 19 mars 2026 ; niveau A1 / A1+ ; arabe moderne standard) =====
+  ajouterChapitres("arabe", "cm2", [
+  { theme: "Communiquer", titre: "Décrire son environnement", fiche: [
+    { h: "L'essentiel", t: "Pour décrire un lieu, on dit « هناك… » (hounâka…, il y a…) ou on commence par le lieu : « في غرفتي سرير » (fî ghourfatî sarîr, dans ma chambre il y a un lit). Pour situer : على (ʿalâ) sur, تحت (taht) sous, بجانب (bi-jânib) à côté de, بين (bayna) entre. Adjectifs : هادئ (hâdiʾ) calme, مزدحم (mouzdaham) animé, encombré, واسع (wâsiʿ) spacieux, نظيف (nazîf) propre." },
+    { h: "Les notions clés", items: ["هناك (hounâka) : il y a ; في + lieu + nom : « في حيي حديقة » (dans mon quartier, il y a un parc).", "على (ʿalâ) sur, تحت (taht) sous, بجانب (bi-jânib) à côté de, بين (bayna) entre, أمام (amâma) devant.", "قرية (qarya) village, حي (hayy) quartier, عمارة (ʿimâra) immeuble, طابق (tâbiq) étage.", "هادئ (hâdiʾ) calme ≠ مزدحم (mouzdaham) animé ; واسع (wâsiʿ) spacieux ≠ ضيق (dayyiq) étroit.", "سرير (sarîr) lit, خزانة (khizâna) armoire, مكتب (maktab) bureau."] },
+    { h: "Le vocabulaire", pairs: [["قرية (qarya)", "village"], ["حي (hayy)", "quartier"], ["هادئ (hâdiʾ)", "calme"], ["تحت (taht)", "sous"]] },
+    { h: "Un exemple", t: "أسكن في عمارة في حي هادئ. في غرفتي سرير ومكتب. القطة تحت السرير! (Askounou fî ʿimâra fî hayy hâdiʾ. Fî ghourfatî sarîr wa maktab. Al-qitta taht as-sarîr !)" },
+    { h: "À retenir", items: ["Hounâka = il y a.", "ʿAlâ, taht, bi-jânib, bayna."] }
+  ], questions: [
+    [1, "notion", "Il y a", "Hounâka.", "Que veut dire « هناك حديقة » (hounâka hadîqa) ?", ["Il y a un parc.", "Le parc est fermé.", "Je vais au parc.", "Le parc est loin."], "Hounâka = il y a, là-bas."],
+    [1, "notion", "Village", "Campagne.", "Que veut dire « قرية » (qarya) ?", ["village", "ville", "quartier", "ferme"], "Qarya est plus petite que madîna."],
+    [1, "notion", "Sous", "Position.", "Que veut dire « القطة تحت السرير » ?", ["Le chat est sous le lit.", "Le chat est sur le lit.", "Le chat est à côté du lit.", "Le chat dort dehors."], "Taht = sous ; ʿalâ = sur."],
+    [1, "notion", "Calme", "Silence.", "Comment dit-on « calme » ?", ["هادئ (hâdiʾ)", "مزدحم (mouzdaham)", "كبير (kabîr)", "نظيف (nazîf)"], "Hayy hâdiʾ = un quartier calme."],
+    [1, "notion", "Lit", "Chambre.", "Que veut dire « سرير » (sarîr) ?", ["lit", "chaise", "armoire", "tapis"], "On dort dans un sarîr."],
+    [2, "notion", "Quartier", "Hayy.", "Que veut dire « حي » (hayy) ?", ["quartier", "rue", "maison", "pays"], "Hayyî = mon quartier ; hayy veut aussi dire vivant."],
+    [2, "notion", "À côté", "Position.", "Comment dit-on « à côté de » ?", ["بجانب (bi-jânib)", "تحت (taht)", "بين (bayna)", "وراء (warâʾa)"], "Al-maktaba bi-jânib al-madrasa = la bibliothèque est à côté de l'école."],
+    [2, "notion", "Entre", "Bayna.", "Que veut dire « بين » (bayna) ?", ["entre", "sur", "loin de", "dans"], "Bayna l-bayt wa l-madrasa = entre la maison et l'école."],
+    [2, "notion", "Animé", "Foule.", "Que veut dire « مزدحم » (mouzdaham) ?", ["animé, encombré", "calme", "vide", "propre"], "As-soûq mouzdaham = le marché est bondé."],
+    [2, "notion", "Immeuble", "Étages.", "Comment dit-on « immeuble » ?", ["عمارة (ʿimâra)", "قرية (qarya)", "خيمة (khayma)", "قصر (qasr)"], "Khayma = tente ; qasr = palais."],
+    [2, "notion", "Spacieux", "Grand.", "Que veut dire « واسع » (wâsiʿ) ?", ["spacieux, large", "étroit", "sombre", "bruyant"], "Dayyiq = étroit, son contraire."],
+    [3, "notion", "Étage", "Tâbiq.", "Que veut dire « أسكن في الطابق الثالث » ?", ["J'habite au troisième étage.", "J'habite dans la troisième rue.", "J'ai trois chambres.", "J'habite à trois minutes."], "Tâbiq = étage ; ath-thâlith = le troisième."],
+    [3, "notion", "Propre", "Ménage.", "Comment dit-on « propre » ?", ["نظيف (nazîf)", "وسخ (wasikh)", "ضيق (dayyiq)", "قديم (qadîm)"], "Wasikh = sale, son contraire."],
+    [3, "notion", "Dans ma chambre", "Phrase nominale.", "Que veut dire « في غرفتي مكتب » ?", ["Dans ma chambre, il y a un bureau.", "Mon bureau est dans le salon.", "Je travaille dans ma chambre.", "Ma chambre est un bureau."], "On peut dire « il y a » sans verbe en commençant par le lieu."],
+    [3, "notion", "Étroit", "Ruelle.", "Que veut dire « ضيق » (dayyiq) ?", ["étroit", "large", "long", "haut"], "Les ruelles des médinas sont souvent dayyiqa."]
+  ] },
+  { theme: "Communiquer", titre: "Raconter au passé", fiche: [
+    { h: "L'essentiel", t: "Au passé (accompli), on ajoute une terminaison au verbe : -تُ (-tou) pour « je » : ذهبتُ (dhahabtou, je suis allé), لعبتُ (laʿibtou, j'ai joué), أكلتُ (akaltou, j'ai mangé) ; -نا (-nâ) pour « nous » : ذهبنا (dhahabnâ, nous sommes allés). Mots du passé : أمس (ams) hier, الأسبوع الماضي (al-ousbouʿ al-mâdî) la semaine dernière, في العطلة (fî l-ʿoutla) pendant les vacances." },
+    { h: "Les notions clés", items: ["Je : ذهبتُ (dhahabtou), زرتُ (zourtou) j'ai visité, رأيتُ (raʾaytou) j'ai vu, سافرتُ (sâfartou) j'ai voyagé.", "Nous : ذهبنا (dhahabnâ), لعبنا (laʿibnâ).", "Il / elle : ذهب (dhahaba) / ذهبت (dhahabat).", "أمس (ams) hier, الأسبوع الماضي (al-ousbouʿ al-mâdî) la semaine dernière, في العطلة (fî l-ʿoutla) pendant les vacances.", "Négation au passé : لم + verbe : لم أذهب (lam adhhab) je ne suis pas allé."] },
+    { h: "Le vocabulaire", pairs: [["عطلة (ʿoutla)", "vacances"], ["سافرتُ (sâfartou)", "j'ai voyagé"], ["الماضي (al-mâdî)", "dernier, passé"], ["رحلة (rihla)", "voyage, sortie"]] },
+    { h: "Un exemple", t: "في العطلة سافرنا إلى تونس. زرتُ المدينة العتيقة وأكلتُ الكسكس. (Fî l-ʿoutla sâfarnâ ilâ Tounis. Zourtou l-madîna l-ʿatîqa wa akaltou l-kouskous.)" },
+    { h: "À retenir", items: ["-tou = je ; -nâ = nous.", "Lam + verbe = ne… pas (passé)."] }
+  ], questions: [
+    [1, "notion", "Je suis allé", "Passé.", "Que veut dire « ذهبتُ » (dhahabtou) ?", ["je suis allé", "il est allé", "je vais", "nous allons"], "-tou à la fin du verbe = je (au passé)."],
+    [1, "notion", "Vacances", "Pas d'école.", "Que veut dire « عطلة » (ʿoutla) ?", ["vacances", "école", "devoir", "voyage en avion"], "ʿOutla saʿîda = bonnes vacances."],
+    [1, "notion", "J'ai mangé", "Repas.", "Comment dit-on « j'ai mangé » ?", ["أكلتُ (akaltou)", "آكل (âkoulou)", "أكل (akala)", "كلنا (koullounâ)"], "Âkoulou = je mange (présent)."],
+    [1, "notion", "Hier", "Ams.", "Que veut dire « لعبتُ أمس » (laʿibtou ams) ?", ["J'ai joué hier.", "Je joue demain.", "Je joue maintenant.", "Il a joué hier."], "Laʿibtou = j'ai joué ; ams = hier."],
+    [1, "notion", "Nous", "Suffixe.", "Que veut dire « ذهبنا » (dhahabnâ) ?", ["nous sommes allés", "je suis allé", "ils sont allés", "vous êtes allés"], "-nâ à la fin du verbe = nous."],
+    [2, "notion", "J'ai visité", "Tourisme.", "Que veut dire « زرتُ المتحف » (zourtou l-mathaf) ?", ["J'ai visité le musée.", "J'ai vu un film.", "Je vais au musée.", "Le musée est fermé."], "Mathaf = musée ; zourtou = j'ai visité."],
+    [2, "notion", "Voyager", "Partir loin.", "Que veut dire « سافرتُ » (sâfartou) ?", ["j'ai voyagé", "je voyage", "il a voyagé", "j'ai dormi"], "Safar = voyage ; mousâfir = voyageur."],
+    [2, "notion", "Semaine dernière", "Passé.", "Comment dit-on « la semaine dernière » ?", ["الأسبوع الماضي (al-ousbouʿ al-mâdî)", "الأسبوع القادم (al-ousbouʿ al-qâdim)", "هذا الأسبوع (hâdhâ l-ousbouʿ)", "كل أسبوع (koulla ousbouʿ)"], "Al-qâdim = prochain ; al-mâdî = dernier."],
+    [2, "notion", "Elle est allée", "Féminin.", "Que veut dire « ذهبت مريم » (dhahabat Maryam) ?", ["Maryam est allée.", "Maryam va aller.", "Je suis allée avec Maryam.", "Maryam est restée."], "-at à la fin = elle (au passé)."],
+    [2, "notion", "J'ai vu", "Regarder.", "Que veut dire « رأيتُ » (raʾaytou) ?", ["j'ai vu", "j'ai lu", "j'ai dit", "j'ai écrit"], "Raʾaytou l-bahr = j'ai vu la mer."],
+    [2, "notion", "Sortie", "Classe.", "Que veut dire « رحلة » (rihla) ?", ["voyage, sortie", "récréation", "cours", "fête"], "Le récit d'Ibn Battouta s'appelle la Rihla."],
+    [3, "notion", "Négation passée", "Lam.", "Que veut dire « لم أذهب إلى المدرسة » ?", ["Je ne suis pas allé à l'école.", "Je vais à l'école.", "Je n'irai pas à l'école.", "Je suis allé à l'école."], "Lam + verbe (forme courte) = négation du passé."],
+    [3, "notion", "Vieille ville", "Tunis.", "Que veut dire « المدينة العتيقة » (al-madîna al-ʿatîqa) ?", ["la vieille ville", "la ville nouvelle", "la capitale", "le port"], "ʿAtîq = ancien ; c'est la médina de Tunis."],
+    [3, "notion", "Récit", "Comprendre.", "Que veut dire « سافرنا إلى تونس وأكلنا الكسكس » ?", ["Nous sommes allés en Tunisie et nous avons mangé du couscous.", "Je vais en Tunisie.", "Ils ont mangé du couscous en France.", "Nous voulons aller en Tunisie."], "-nâ = nous, pour les deux verbes."],
+    [3, "notion", "Il a écrit", "K-T-B.", "Que veut dire « كتب » (kataba) ?", ["il a écrit", "le livre", "le bureau", "il lit"], "Racine k-t-b : kitâb, maktab, kâtib…"]
+  ] },
+  { theme: "Communiquer", titre: "Exprimer ses émotions et ses souhaits", fiche: [
+    { h: "L'essentiel", t: "Pour exprimer un souhait : أريد (ourîdou) je veux, أتمنى (atamannâ) je souhaite. Pour le futur, on ajoute سـ (sa-) devant le présent : سأسافر (sa-ousâfirou, je voyagerai). Les expressions « إن شاء الله » (in châʾa llâh, si Dieu le veut) pour un projet, « الحمد لله » (al-hamdou lillâh, Dieu merci) et « مبروك » (mabrouk, félicitations) sont employées par tous, croyants ou non. Émotions : فرحان (farhân) joyeux, قلق (qaliq) inquiet, متعب (mouteʿab) fatigué." },
+    { h: "Les notions clés", items: ["أريد (ourîdou) je veux ; أتمنى (atamannâ) je souhaite.", "Futur : سـ + présent : سأزور (sa-azourou) je visiterai.", "Émotions : فرحان (farhân) joyeux, قلق (qaliq) inquiet, متعب (mouteʿab) fatigué, مندهش (moundahich) surpris.", "Expressions : إن شاء الله (projet), مبروك (félicitations), الحمد لله (soulagement, ça va).", "أشعر بـ… (achʿourou bi…) : je ressens…"] },
+    { h: "Le vocabulaire", pairs: [["أريد (ourîdou)", "je veux"], ["أتمنى (atamannâ)", "je souhaite"], ["مبروك (mabrouk)", "félicitations"], ["قلق (qaliq)", "inquiet"]] },
+    { h: "Un exemple", t: "أتمنى أن أزور مصر. سأرى الأهرامات إن شاء الله! (Atamannâ an azoura Misr. Sa-arâ l-ahrâmât in châʾa llâh !) Je souhaite visiter l'Égypte. Je verrai les pyramides, si Dieu le veut !" },
+    { h: "À retenir", items: ["Ourîdou / atamannâ.", "Sa- + présent = futur."] }
+  ], questions: [
+    [1, "notion", "Vouloir", "Désir.", "Que veut dire « أريد » (ourîdou) ?", ["je veux", "je peux", "je dois", "je sais"], "Ourîdou mâʾan = je veux de l'eau."],
+    [1, "notion", "Félicitations", "Réussite.", "Que dit-on pour féliciter quelqu'un ?", ["مبروك (mabrouk)", "مع السلامة (maʿa s-salâma)", "عفوا (ʿafwan)", "لا (lâ)"], "On répond Allâh youbârik fîk."],
+    [1, "notion", "Joyeux", "Fête.", "Que veut dire « فرحان » (farhân) ?", ["joyeux", "fâché", "fatigué", "malade"], "Farah = la joie, et aussi le mariage."],
+    [1, "notion", "Fatigué", "Sommeil.", "Comment dit-on « fatigué » ?", ["متعب (mouteʿab)", "فرحان (farhân)", "قوي (qawî)", "سريع (sarîʿ)"], "Anâ mouteʿab = je suis fatigué."],
+    [1, "notion", "Souhaiter", "Rêve.", "Que veut dire « أتمنى » (atamannâ) ?", ["je souhaite", "je regrette", "je refuse", "j'oublie"], "Atamannâ lak al-najâh = je te souhaite la réussite."],
+    [2, "notion", "Futur", "Préfixe sa-.", "Que veut dire « سأسافر » (sa-ousâfirou) ?", ["je voyagerai", "j'ai voyagé", "je voyage", "voyage !"], "Sa- devant le présent indique le futur."],
+    [2, "notion", "Inquiet", "Souci.", "Que veut dire « قلق » (qaliq) ?", ["inquiet", "calme", "content", "pressé"], "Lâ taqlaq = ne t'inquiète pas."],
+    [2, "notion", "Si Dieu le veut", "Expression courante.", "Quand emploie-t-on souvent l'expression « إن شاء الله » ?", ["en parlant d'un projet, de l'avenir", "pour dire bonjour", "pour s'excuser", "pour remercier"], "Elle est utilisée par tous dans le monde arabe."],
+    [2, "notion", "Surpris", "Étonnement.", "Que veut dire « مندهش » (moundahich) ?", ["surpris, étonné", "triste", "fâché", "endormi"], "Au féminin : moundahicha."],
+    [2, "notion", "Dieu merci", "Ça va.", "Que répond-on souvent à « كيف حالك؟ » ?", ["الحمد لله (al-hamdou lillâh)", "مبروك (mabrouk)", "عيد مبارك (ʿîd moubârak)", "اسمي…"], "Al-hamdou lillâh = Dieu merci, ça va bien."],
+    [2, "notion", "Ressentir", "Émotion.", "Que veut dire « أشعر بالخوف » (achʿourou bi-l-khawf) ?", ["J'ai peur.", "J'ai froid.", "J'ai chaud.", "J'ai faim."], "Achʿourou bi… = je ressens…"],
+    [3, "notion", "Souhait de voyage", "Comprendre.", "Que veut dire « أتمنى أن أزور مصر » ?", ["Je souhaite visiter l'Égypte.", "J'ai visité l'Égypte.", "Je n'aime pas l'Égypte.", "Je vis en Égypte."], "Atamannâ an + verbe = je souhaite + infinitif."],
+    [3, "notion", "Ne t'inquiète pas", "Rassurer.", "Que veut dire « لا تقلق » (lâ taqlaq) ?", ["Ne t'inquiète pas.", "Ne pars pas.", "Ne parle pas.", "Ne mange pas."], "Lâ + verbe en ta- = défense (ne… pas !)."],
+    [3, "notion", "Je verrai", "Futur.", "Que veut dire « سأرى الأهرامات » (sa-arâ l-ahrâmât) ?", ["Je verrai les pyramides.", "J'ai vu les pyramides.", "Je vois les pyramides.", "Les pyramides sont belles."], "Sa- + arâ (je vois) = je verrai."],
+    [3, "notion", "Joie", "Farah.", "Quel double sens a le mot « فرح » (farah) ?", ["la joie et la fête de mariage", "la peur et la nuit", "le jeu et l'école", "la pluie et le vent"], "On fête le farah en musique."]
+  ] }
+  ]);
+
   // ===== ARABE — CP (programme de langues vivantes du cycle 2, BO n° 12 du 19 mars 2026 ; niveau pré-A1 ; arabe moderne standard) =====
   ajouterChapitres("arabe", "cp", [
   { theme: "Communiquer", titre: "Saluer et se présenter", fiche: [
