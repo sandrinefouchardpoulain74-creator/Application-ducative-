@@ -317,6 +317,7 @@
     prevoir("breton", "5e", ["Portrait : se présenter et se décrire", "Le quotidien : jours, saisons et nombres", "École et loisirs : l'article et le verbe bezañ", "Le réel et l'imaginaire : légendes de Bretagne", "Des langues, des lieux : le breton dans l'espace public", "Les langues celtiques"]);
     prevoir("breton", "4e", ["Sport et société : gouren, voile et football", "Voyages et exploration : prendre la mer", "Bourgs, villages et villes de Bretagne", "Inventer, innover, créer en Bretagne", "Musiques, chants et images de Bretagne", "Le breton, une des langues de France"]);
     prevoir("breton", "3e", ["À la rencontre de l'autre : amour et amitié", "Travailler : métiers d'hier et emplois du breton", "Voyages et migrations : partir et accueillir", "Langages et médias : le breton à la radio, à la télé et en ligne", "S'engager : associations, fest-noz et environnement", "Kant bro, kant giz : variation et diversité"]);
+    prevoir("breton", "2nde", ["Représentations des Bretons", "Transmettre la langue entre générations", "Le roi Arthur et les symboles celtiques", "Défis et transitions : l'écologie et le défi du breton", "Créer et recréer : des Seiz Breur aux bagadoù", "Le Pays de Galles"]);
 
     // ---------- Philosophie (Terminale) : les 17 notions du programme de 2019, dans l'ordre du programme ----------
     prevoir("philosophie", "tle", ["L'art", "Le bonheur", "La conscience", "Le devoir", "L'État", "L'inconscient", "La justice", "Le langage", "La liberté",
