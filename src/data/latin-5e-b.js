@@ -20,7 +20,7 @@
     [2, "notion", "Voir", "Video.", "Que veut dire « video, es, ere » ?", ["voir", "vivre", "vaincre", "venir"], "Il a donné vidéo, visible, vision."],
     [3, "notion", "Cinq conjugaisons", "Modèles.", "Quels sont les cinq modèles de conjugaison latine ?", ["amo, moneo, lego, audio, capio", "sum, es, est, sumus, sunt", "rosa, dominus, templum, consul, res", "amo, amas, amat, amamus, amant"], "On les repère grâce à l'énoncé du verbe dans le dictionnaire."],
     [3, "notion", "Conjugaison mixte", "Capio.", "Quelle est la 3e personne du pluriel de « capio » (prendre) ?", ["capiunt", "capunt", "capiant", "capent"], "capio se conjugue comme audio à certaines formes."],
-    [3, "notion", "Énoncé du verbe", "Dictionnaire.", "Que donne l'énoncé « amo, as, are, avi, atum » ?", ["les formes de base (temps primitifs) qui permettent de conjuguer le verbe", "cinq verbes différents", "cinq déclinaisons", "les cinq cas"], "amo : 1re pers. ; amare : infinitif ; amavi : parfait."],
+    [3, "notion", "Énoncé du verbe", "Relis l'essentiel de la fiche.", "Que donne l'énoncé « amo, as, are, avi, atum » ?", ["les formes de base (temps primitifs) qui permettent de conjuguer le verbe", "cinq verbes différents", "cinq déclinaisons", "les cinq cas"], "amo : 1re pers. ; amare : infinitif ; amavi : parfait."],
     [3, "notion", "Les Romains aiment", "Amant.", "Comment traduire « Romani templa amant » ?", ["les Romains aiment les temples", "le Romain aime le temple", "les temples aiment les Romains", "les Romains construisent des temples"], "templa : accusatif pluriel neutre (COD)."]
   ] },
   { theme: "Culture", titre: "De la légende à l'histoire : les origines de Rome", fiche: [

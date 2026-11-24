@@ -504,12 +504,13 @@
   function declForms(D, nomin, stem) {
     const sg = D.sg.split(" "), pl = D.pl.split(" ");
     if (!stem) return { sg: sg, pl: pl };
-    const ms = commonStem(sg.slice(2).concat(pl)), third = D.decl.startsWith("3");
-    const mk = (f, k, isSg) => isSg && k < 2 && third ? nomin : stem + f.slice(ms.length);
+    const third = D.decl.startsWith("3"), n3 = third && D.genre === "n", ms = commonStem(sg.slice(n3 ? 3 : 2).concat(pl));
+    // 3e déclinaison : nominatif et vocatif propres au mot (et accusatif singulier pour les neutres, identique au nominatif)
+    const mk = (f, k, isSg) => isSg && third && (k < 2 || (n3 && k === 2)) ? nomin : stem + f.slice(ms.length);
     return { sg: sg.map((f, k) => mk(f, k, true)), pl: pl.map((f, k) => mk(f, k, false)) };
   }
   function commonStem(arr) { let s = arr[0]; arr.forEach(a => { while (!a.startsWith(s)) s = s.slice(0, -1); }); return s; }
-  entrainement("latin", { intro: "Vocabulaire de base et déclinaisons (rosa, dominus, templum, consul, corpus, manus, res).", modes: [
+  entrainement("latin", { intro: "Vocabulaire du collège au lycée (près de 250 mots) et déclinaisons (rosa, dominus, templum, consul, corpus, manus, res, avec d'autres noms sur chaque modèle).", modes: [
     { id: "voc", nom: "Vocabulaire", emoji: "📚", desc: "Du latin au français et du français au latin.", filtres: [{ id: "dir", label: "Sens", options: [["mix", "🎲 Mélange"], ["la", "latin → français"], ["fr", "français → latin"]] }, { id: "cat", label: "Catégorie", options: [["", "Toutes"], ["n", "noms"], ["v", "verbes"], ["adj", "adjectifs"]] }],
       gen: ctx => { const pool = LAW.filter(x => !ctx.f.cat || x.cat === ctx.f.cat); if (ctx.count) return pool.length;
         return srsPick(pool, x => "la:" + x.head, ctx.n).map(x => { const dir = ctx.f.dir === "mix" ? P(["la", "fr"]) : ctx.f.dir, same = LAW.filter(y => y !== x && y.cat === x.cat);
@@ -523,7 +524,7 @@
         return Array.from({ length: ctx.n }, () => {
           const p = P(pool), F = declForms(p.D, p.nom, p.stem), sgpl = R(0, 1), c = R(0, 5), form = (sgpl ? F.pl : F.sg)[c];
           const cas = LA_CAS[c], nb = sgpl ? "pluriel" : "singulier", tbl = LA_CAS.map((k, i) => k + " : " + F.sg[i] + " / " + F.pl[i]).join(" ; ");
-          return { id: "decl:" + p.nom + ":" + c + sgpl, kind: "write", lang: "la", tag: "✍️ " + p.D.decl, prompt: "<b lang=\"la\">" + (p.enonce || p.D.nom) + "</b>" + (p.stem ? "" : " (" + p.D.sens + ")") + "<br>Écris le <b>" + cas + " " + nb + "</b>.", answer: form, accept: [form], note: "<b>" + cas + "</b> : " + LA_ROLE[cas] + ".<br><small>" + tbl + "</small>" };
+          return { id: "decl:" + p.nom + ":" + c + sgpl, kind: "write", lang: "la", tag: "✍️ " + p.D.decl, prompt: "<b lang=\"la\">" + (p.enonce || p.D.nom) + "</b>" + (p.stem ? "" : " (" + p.D.sens + ")") + "<br>Écris " + (/^[aeiou]/.test(cas) ? "l'" : "le ") + "<b>" + cas + " " + nb + "</b>.", answer: form, accept: [form], note: "<b>" + cas + "</b> : " + LA_ROLE[cas] + ".<br><small>" + tbl + "</small>" };
         });
       } },
     { id: "cas", nom: "À quoi sert chaque cas ?", emoji: "❓", desc: "Associe chaque cas à sa fonction dans la phrase.", n: 10,

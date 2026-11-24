@@ -156,17 +156,110 @@ quattuor|quatre|num
 quinque|cinq|num
 decem|dix|num
 centum|cent|num
-mille|mille|num`;
+mille|mille|num
+femina, feminae, f.|femme|n
+uxor, uxoris, f.|épouse|n
+hostis, hostis, m.|ennemi (public)|n
+navis, navis, f.|navire|n
+hospes, hospitis, m.|hôte, étranger reçu|n
+umbra, umbrae, f.|ombre|n
+anima, animae, f.|souffle de vie, âme|n
+avis, avis, f.|oiseau|n
+arma, armorum, n. pl.|armes|n
+gladius, gladii, m.|épée|n
+castra, castrorum, n. pl.|camp militaire|n
+victoria, victoriae, f.|victoire|n
+ira, irae, f.|colère|n
+cena, cenae, f.|dîner|n
+porta, portae, f.|porte|n
+mensa, mensae, f.|table|n
+agricola, agricolae, m.|paysan, agriculteur|n
+pecunia, pecuniae, f.|argent (monnaie)|n
+sapientia, sapientiae, f.|sagesse|n
+natura, naturae, f.|nature|n
+mundus, mundi, m.|monde, univers|n
+ars, artis, f.|art, technique|n
+faber, fabri, m.|artisan|n
+lingua, linguae, f.|langue|n
+fides, fidei, f.|confiance, bonne foi|n
+mos, moris, m.|coutume, usage|n
+os, oris, n.|bouche|n
+sanguis, sanguinis, m.|sang|n
+canis, canis, m.|chien|n
+arbor, arboris, f.|arbre|n
+lux, lucis, f.|lumière|n
+ventus, venti, m.|vent|n
+unda, undae, f.|vague, onde|n
+litus, litoris, n.|rivage|n
+imperium, imperii, n.|pouvoir de commander, empire|n
+imperator, imperatoris, m.|général en chef, empereur|n
+senex, senis, m.|vieillard|n
+liberi, liberorum, m. pl.|enfants (d'une famille)|n
+loquor, loqueris, loqui, locutus sum|parler|v
+sequor, sequeris, sequi, secutus sum|suivre|v
+morior, moreris, mori, mortuus sum|mourir|v
+nascor, nasceris, nasci, natus sum|naître|v
+hortor, hortaris, hortari, hortatus sum|exhorter, encourager|v
+utor, uteris, uti, usus sum|se servir de (+ abl.)|v
+proficiscor, proficisceris, proficisci, profectus sum|partir|v
+muto, as, are, avi, atum|changer, transformer|v
+deleo, es, ere, delevi, deletum|détruire|v
+disco, is, ere, didici|apprendre|v
+quaero, is, ere, quaesivi, quaesitum|chercher, demander|v
+pono, is, ere, posui, positum|poser, placer|v
+relinquo, is, ere, reliqui, relictum|abandonner, laisser|v
+cognosco, is, ere, cognovi, cognitum|connaître, reconnaître|v
+servo, as, are, avi, atum|sauver, conserver|v
+canto, as, are, avi, atum|chanter|v
+ambulo, as, are, avi, atum|se promener|v
+respondeo, es, ere, respondi, responsum|répondre|v
+iubeo, es, ere, iussi, iussum|ordonner|v
+credo, is, ere, credidi, creditum|croire|v
+vivo, is, ere, vixi, victum|vivre|v
+fugio, is, ere, fugi, fugitum|fuir|v
+cado, is, ere, cecidi, casum|tomber|v
+sacer, sacra, sacrum|sacré|adj
+alienus, aliena, alienum|étranger, qui appartient à autrui|adj
+sapiens, sapientis|sage|adj
+humanus, humana, humanum|humain|adj
+divinus, divina, divinum|divin|adj
+mortalis, mortale|mortel|adj
+immortalis, immortale|immortel|adj
+clarus, clara, clarum|célèbre, illustre|adj
+niger, nigra, nigrum|noir|adj
+albus, alba, album|blanc|adj
+iratus, irata, iratum|en colère|adj
+iam|déjà|adv
+diu|longtemps|adv
+heri|hier|adv
+cras|demain|adv
+hodie|aujourd'hui|adv
+nam|car|conj
+quod|parce que|conj
+per|à travers, par (+ acc.)|prep
+sine|sans (+ abl.)|prep
+post|après (+ acc.)|prep
+ante|avant, devant (+ acc.)|prep
+contra|contre (+ acc.)|prep
+ego|je, moi|pron
+tu|tu, toi|pron
+nemo|personne (aucun homme)|pron
+nihil|rien|pron
+sex|six|num
+septem|sept|num
+octo|huit|num
+novem|neuf|num
+viginti|vingt|num`;
 
   // --- Latin : modèles de déclinaison (nominatif sg|vocatif|accusatif|génitif|datif|ablatif, puis pluriel) ---
   const LA_DECL = [
-    { decl: "1re déclinaison", genre: "f", nom: "rosa", sens: "la rose", sg: "rosa rosa rosam rosae rosae rosa", pl: "rosae rosae rosas rosarum rosis rosis", aussi: [["puella", "puell"], ["silva", "silv"], ["insula", "insul"], ["via", "vi"]] },
-    { decl: "2e déclinaison (masculin en -us)", genre: "m", nom: "dominus", sens: "le maître", sg: "dominus domine dominum domini domino domino", pl: "domini domini dominos dominorum dominis dominis", aussi: [["servus", "serv"], ["amicus", "amic"], ["equus", "equ"], ["lupus", "lup"]] },
-    { decl: "2e déclinaison (neutre en -um)", genre: "n", nom: "templum", sens: "le temple", sg: "templum templum templum templi templo templo", pl: "templa templa templa templorum templis templis", aussi: [["bellum", "bell"], ["donum", "don"], ["verbum", "verb"], ["regnum", "regn"]] },
-    { decl: "3e déclinaison (masculin-féminin)", genre: "m", nom: "consul", sens: "le consul", sg: "consul consul consulem consulis consuli consule", pl: "consules consules consules consulum consulibus consulibus", aussi: [["rex, regis", "reg"], ["miles, militis", "milit"], ["pater, patris", "patr"], ["soror, sororis", "soror"]] },
-    { decl: "3e déclinaison (neutre)", genre: "n", nom: "corpus", sens: "le corps", sg: "corpus corpus corpus corporis corpori corpore", pl: "corpora corpora corpora corporum corporibus corporibus", aussi: [] },
-    { decl: "4e déclinaison", genre: "f", nom: "manus", sens: "la main", sg: "manus manus manum manus manui manu", pl: "manus manus manus manuum manibus manibus", aussi: [] },
-    { decl: "5e déclinaison", genre: "f", nom: "res", sens: "la chose", sg: "res res rem rei rei re", pl: "res res res rerum rebus rebus", aussi: [] }
+    { decl: "1re déclinaison", genre: "f", nom: "rosa", sens: "la rose", sg: "rosa rosa rosam rosae rosae rosa", pl: "rosae rosae rosas rosarum rosis rosis", aussi: [["puella", "puell"], ["silva", "silv"], ["insula", "insul"], ["via", "vi"], ["aqua", "aqu"], ["patria", "patri"], ["fabula", "fabul"], ["regina", "regin"], ["victoria", "victori"], ["porta", "port"]] },
+    { decl: "2e déclinaison (masculin en -us)", genre: "m", nom: "dominus", sens: "le maître", sg: "dominus domine dominum domini domino domino", pl: "domini domini dominos dominorum dominis dominis", aussi: [["servus", "serv"], ["amicus", "amic"], ["equus", "equ"], ["lupus", "lup"], ["populus", "popul"], ["annus", "ann"], ["hortus", "hort"], ["murus", "mur"], ["oculus", "ocul"], ["ventus", "vent"]] },
+    { decl: "2e déclinaison (neutre en -um)", genre: "n", nom: "templum", sens: "le temple", sg: "templum templum templum templi templo templo", pl: "templa templa templa templorum templis templis", aussi: [["bellum", "bell"], ["donum", "don"], ["verbum", "verb"], ["regnum", "regn"], ["oppidum", "oppid"], ["periculum", "pericul"], ["forum", "for"]] },
+    { decl: "3e déclinaison (masculin-féminin)", genre: "m", nom: "consul", sens: "le consul", sg: "consul consul consulem consulis consuli consule", pl: "consules consules consules consulum consulibus consulibus", aussi: [["rex, regis", "reg"], ["miles, militis", "milit"], ["pater, patris", "patr"], ["soror, sororis", "soror"], ["mater, matris", "matr"], ["frater, fratris", "fratr"], ["homo, hominis", "homin"], ["dux, ducis", "duc"], ["lex, legis", "leg"], ["vox, vocis", "voc"], ["labor, laboris", "labor"]] },
+    { decl: "3e déclinaison (neutre)", genre: "n", nom: "corpus", sens: "le corps", sg: "corpus corpus corpus corporis corpori corpore", pl: "corpora corpora corpora corporum corporibus corporibus", aussi: [["tempus, temporis", "tempor"], ["nomen, nominis", "nomin"], ["flumen, fluminis", "flumin"], ["caput, capitis", "capit"], ["litus, litoris", "litor"]] },
+    { decl: "4e déclinaison", genre: "f", nom: "manus", sens: "la main", sg: "manus manus manum manus manui manu", pl: "manus manus manus manuum manibus manibus", aussi: [["exercitus", "exercit"], ["fructus", "fruct"]] },
+    { decl: "5e déclinaison", genre: "f", nom: "res", sens: "la chose", sg: "res res rem rei rei re", pl: "res res res rerum rebus rebus", aussi: [["dies", "die"]] }
   ];
   const LA_CAS = ["nominatif", "vocatif", "accusatif", "génitif", "datif", "ablatif"];
   const LA_ROLE = { nominatif: "sujet ou attribut du sujet", vocatif: "personne à qui l'on s'adresse", accusatif: "complément d'objet direct", génitif: "complément du nom", datif: "complément d'attribution (à qui ?)", ablatif: "compléments circonstanciels (avec quoi ? par quoi ?)" };
