@@ -10,7 +10,7 @@
     [1, "notion", "Première lettre", "Relis l'essentiel de la fiche.", "Comment s'appelle la première lettre de l'alphabet grec ?", ["alpha", "oméga", "bêta", "delta"], "alpha (Α α) ; la dernière est oméga (Ω ω)."],
     [1, "notion", "Dernière lettre", "Relis l'essentiel de la fiche.", "Dans l'expression « l'alpha et l'oméga » (le début et la fin), quelle place l'oméga occupe-t-il dans l'alphabet ?", ["la dernière", "la première", "la deuxième", "la douzième"], "« L'alpha et l'oméga » = le début et la fin."],
     [1, "notion", "Nombre de lettres", "Vingt-quatre.", "Combien de lettres compte l'alphabet grec ?", ["24", "26", "22", "32"], "Le français en compte 26."],
-    [1, "notion", "Lettre π", "Pi.", "Comment s'appelle la lettre π ?", ["pi", "rhô", "nu", "tau"], "Elle sert en mathématiques pour le nombre π (3,14…)."],
+    [1, "notion", "Lettre π", "Relis l'essentiel de la fiche.", "Comment s'appelle la lettre π ?", ["pi", "rhô", "nu", "tau"], "Elle sert en mathématiques pour le nombre π (3,14…)."],
     [1, "notion", "Lire un nom", "Comprendre.", "Quel nom est écrit « ΑΘΗΝΑ » ?", ["Athéna", "Athènes uniquement", "Apollon", "Hermès"], "Α alpha, Θ thêta, Η êta, Ν nu, Α alpha."],
     [2, "notion", "Origine de l'alphabet", "Relis l'essentiel de la fiche.", "À quel peuple les Grecs ont-ils emprunté leur alphabet ?", ["aux Phéniciens", "aux Égyptiens", "aux Romains", "aux Gaulois"], "Les Grecs y ont ajouté des lettres pour les voyelles."],
     [2, "notion", "Mot alphabet", "Relis l'essentiel de la fiche.", "D'où vient le mot « alphabet » ?", ["des deux premières lettres grecques, alpha et bêta", "du nom d'un roi", "du latin alba (blanc)", "d'une ville de Grèce"], "En latin aussi on disait alphabetum."],
@@ -20,7 +20,7 @@
     [2, "notion", "Lettre ξ", "Xi.", "Quel son note la lettre ξ (xi) ?", ["[ks]", "[ps]", "[z]", "[s]"], "Exemple : ξένος, l'étranger, d'où xénophobe."],
     [3, "notion", "Deux e", "Epsilon et êta.", "Quelle lettre note un e long (è) ?", ["η (êta)", "ε (epsilon)", "ι (iota)", "υ (upsilon)"], "ε note le e bref : é-psilon, « e simple »."],
     [3, "notion", "Gamma nasal", "ἄγγελος.", "Comment se prononce γγ dans « ἄγγελος » ?", ["[ng] : [anguélos]", "[gg] : [aggélos]", "[j] : [ajélos]", "il est muet"], "Ce mot a donné « ange » : le messager des dieux."],
-    [3, "notion", "Lettre ρ", "Rhô.", "Quelle lettre grecque ressemble à notre p mais se lit [r] ?", ["ρ (rhô)", "π (pi)", "φ (phi)", "β (bêta)"], "Attention aux « faux amis » : ρ = r, ν = n, η = è."],
+    [3, "notion", "Lettre ρ", "Relis l'essentiel de la fiche.", "Quelle lettre grecque ressemble à notre p mais se lit [r] ?", ["ρ (rhô)", "π (pi)", "φ (phi)", "β (bêta)"], "Attention aux « faux amis » : ρ = r, ν = n, η = è."],
     [3, "notion", "Majuscules et minuscules", "Histoire.", "Comment étaient écrites les inscriptions grecques de l'Antiquité ?", ["en lettres majuscules", "uniquement en minuscules", "en hiéroglyphes", "en alphabet latin"], "Les minuscules sont apparues au Moyen Âge."]
   ] },
   { theme: "Langue", titre: "Lire le grec : esprits, accents et diphtongues", fiche: [
@@ -30,13 +30,13 @@
     { h: "Un exemple", t: "τί ἐστιν; → qu'est-ce que c'est ? (le « ; » grec est un point d'interrogation)." },
     { h: "À retenir", items: ["Repérer l'esprit rude : un [h].", "Lire les diphtongues et la ponctuation."] }
   ], questions: [
-    [1, "notion", "Esprit rude", "[h].", "Comment se prononce l'esprit rude (῾) ?", ["comme un [h] aspiré", "il ne se prononce pas", "comme un [r]", "comme un [s]"], "ἵππος se lit [hippos]."],
+    [1, "notion", "Esprit rude", "Relis l'essentiel de la fiche.", "Comment se prononce l'esprit rude (῾) ?", ["comme un [h] aspiré", "il ne se prononce pas", "comme un [r]", "comme un [s]"], "ἵππος se lit [hippos]."],
     [1, "notion", "Esprit doux", "Muet.", "Dans ἄνθρωπος, quel est l'effet du petit signe ᾿ posé sur le alpha ?", ["aucun : l'esprit doux ne se prononce pas", "il ajoute un [h]", "il ajoute un [v]", "il ajoute un [n]"], "ἄνθρωπος se lit [anthrôpos]."],
     [1, "notion", "Cheval", "ἵππος.", "Que veut dire « ἵππος » ?", ["le cheval", "le chien", "le fleuve", "le bateau"], "D'où hippodrome (la course de chevaux), hippopotame (le cheval du fleuve)."],
     [1, "notion", "Point d'interrogation", "Ponctuation.", "Que signifie le signe « ; » à la fin d'une phrase grecque ?", ["c'est un point d'interrogation", "c'est un point-virgule", "c'est un point final", "c'est une virgule"], "Exemple : τί ἐστιν; = qu'est-ce que c'est ?"],
     [1, "notion", "Ciel", "οὐρανός.", "Que veut dire « οὐρανός » ?", ["le ciel", "la mer", "la montagne", "le soleil"], "Ouranos est aussi le dieu du Ciel ; d'où Uranus."],
     [2, "notion", "Diphtongue ου", "Relis l'essentiel de la fiche.", "Comment se lit la diphtongue « ου » ?", ["[ou]", "[o-u]", "[u]", "[eu]"], "οὐρανός se lit [ouranos]."],
-    [2, "notion", "Rhô initial", "Rh.", "Pourquoi écrit-on « rh » dans rhinocéros ?", ["parce que le rhô initial grec porte un esprit rude", "par erreur", "parce que le mot est latin", "pour faire joli"], "ῥίς = le nez ; κέρας = la corne."],
+    [2, "notion", "Rhô initial", "Relis l'essentiel de la fiche.", "Pourquoi écrit-on « rh » dans rhinocéros ?", ["parce que le rhô initial grec porte un esprit rude", "par erreur", "parce que le mot est latin", "pour faire joli"], "ῥίς = le nez ; κέρας = la corne."],
     [2, "notion", "Être humain", "ἄνθρωπος.", "Que veut dire « ἄνθρωπος » ?", ["l'être humain", "la fleur", "l'ennemi", "le dieu"], "D'où anthropologie, philanthrope."],
     [2, "notion", "Iota souscrit", "Relis l'essentiel de la fiche.", "Qu'est-ce que le iota souscrit (ᾳ, ῃ, ῳ) ?", ["un petit iota écrit sous une voyelle longue", "un accent", "un esprit", "une majuscule"], "Il ne se prononce pas en lecture scolaire."],
     [2, "notion", "Accents", "Trois.", "Quels sont les trois accents du grec ancien ?", ["aigu, grave, circonflexe", "rude, doux, aigu", "tréma, cédille, aigu", "long, bref, moyen"], "Ils indiquaient à l'origine la hauteur de la voix."],
@@ -54,7 +54,7 @@
     { h: "À retenir", items: ["Repérer les racines grecques.", "Transcrire le grec en lettres latines."] }
   ], questions: [
     [1, "notion", "Vie", "βίος.", "Que veut dire « βίος » ?", ["la vie", "la terre", "le livre", "la force"], "D'où biologie, biographie."],
-    [1, "notion", "Terre", "γῆ.", "Quel mot grec signifie « la terre » ?", ["γῆ", "βίος", "χρόνος", "ὕδωρ"], "D'où géographie, géologie."],
+    [1, "notion", "Terre", "Relis l'essentiel de la fiche.", "Quel mot grec signifie « la terre » ?", ["γῆ", "βίος", "χρόνος", "ὕδωρ"], "D'où géographie, géologie."],
     [1, "notion", "Temps", "χρόνος.", "Que veut dire « χρόνος » ?", ["le temps", "la couleur", "la couronne", "le chœur"], "D'où chronomètre, chronologie."],
     [1, "notion", "Peuple", "δῆμος.", "Que veut dire « δῆμος » ?", ["le peuple", "le démon", "la maison", "la loi"], "D'où démocratie, démographie."],
     [1, "notion", "Téléphone", "Comprendre.", "Que signifie littéralement « téléphone » ?", ["la voix qui vient de loin", "l'appareil électrique", "l'écriture rapide", "la lumière lointaine"], "τῆλε = loin ; φωνή = la voix."],
@@ -64,9 +64,9 @@
     [2, "notion", "Pédagogue", "Relis l'essentiel de la fiche.", "Qui était le παιδαγωγός (pédagogue) dans la Grèce antique ?", ["l'esclave qui accompagnait l'enfant à l'école", "le directeur de l'école", "le père de famille", "le maître de gymnastique"], "παῖς = l'enfant ; ἄγω = conduire."],
     [2, "notion", "Peur", "φόβος.", "Que signifie l'élément « -phobie » ?", ["la peur", "l'amour", "la science", "la parole"], "claustrophobie = la peur des lieux fermés."],
     [2, "notion", "Psychologie", "ψυχή.", "Que veut dire ψυχή, d'où vient psychologie ?", ["l'âme, l'esprit", "le corps", "la poitrine", "le cœur"], "Psyché est aussi une héroïne aimée d'Éros."],
-    [3, "notion", "Transcription", "φ → ph.", "Comment transcrit-on φ en français ?", ["ph", "f uniquement", "p", "th"], "φιλοσοφία → philosophie ; θ → th ; χ → ch."],
+    [3, "notion", "Transcription", "Relis l'essentiel de la fiche.", "Comment transcrit-on φ en français ?", ["ph", "f uniquement", "p", "th"], "φιλοσοφία → philosophie ; θ → th ; χ → ch."],
     [3, "notion", "Microscope", "Relis l'essentiel de la fiche.", "Que signifie l'élément « micro- » ?", ["petit", "grand", "loin", "nouveau"], "μικρός = petit ; σκοπέω = observer."],
     [3, "notion", "-logie", "Relis l'essentiel de la fiche.", "Que signifie l'élément « -logie » dans biologie ?", ["la science, l'étude (de λόγος, la parole)", "la maison", "la mesure", "la peur"], "biologie = la science de la vie."],
-    [3, "notion", "Mégalithe", "Grand.", "Que signifie « mégalithe » ?", ["une grande pierre", "un petit caillou", "une pierre précieuse", "une statue de dieu"], "μέγας = grand ; λίθος = la pierre."]
+    [3, "notion", "Mégalithe", "Relis l'essentiel de la fiche.", "Que signifie « mégalithe » ?", ["une grande pierre", "un petit caillou", "une pierre précieuse", "une statue de dieu"], "μέγας = grand ; λίθος = la pierre."]
   ] }
   ]);
