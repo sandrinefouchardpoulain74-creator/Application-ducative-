@@ -1,3 +1,15 @@
+# Version 1.22 (versionCode 23)
+
+**Néerlandais complet (5e → Terminale, 36 chapitres) et polonais complet (2de → Terminale, 18 chapitres)** (lot 10, sixième et septième langues).
+
+- Néerlandais : programme du BO n° 22 du 29 mai 2025 (annexes 17 et 18), un chapitre par axe, avec les sixièmes axes propres au néerlandais : le rapport au corps et à la santé (5e), chez soi ailleurs (4e), le réel imaginaire (3e), symboles et sentiments nationaux (2nde), la création de richesses (1re), les choix de vie (Terminale). Pays-Bas, Flandre et Suriname.
+- Polonais : programme du BO n° 22 du 29 mai 2025 (annexe 19). Ce BO ne publie un programme de polonais que pour le lycée : le polonais est donc proposé de la 2de à la Terminale. Sixièmes axes : société polonaise et engagement(s) individuel(s) (2nde), passé polonais et formes de commémoration (1re), nature et art (Terminale).
+- Sujets sensibles (colonisation et esclavage, Shoah, relations polono-juives, Katyń, débats de société) présentés de façon factuelle.
+- 15 questions par chapitre, fiche complète, audit : 0 erreur.
+- Rien d'autre n'a changé.
+
+---
+
 # Version 1.21 (versionCode 22)
 
 **Japonais complet : 5e → Terminale, 36 chapitres** (lot 10, cinquième langue).
