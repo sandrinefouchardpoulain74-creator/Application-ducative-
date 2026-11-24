@@ -324,6 +324,7 @@
     prevoir("basque", "5e", ["Portrait : se présenter et se décrire", "Le quotidien : jours, saisons et fêtes", "École et loisirs : ikastola et pelote", "Le réel et l'imaginaire : carnaval, sorcières et légendes", "Des lieux, des histoires : pierres, Orreaga et premier livre", "La langue basque dans le monde"]);
     prevoir("basque", "4e", ["Sport et société : force basque et montagne", "Voyages et exploration : Elkano, Erauso et les romantiques", "Villes et villages : de la maison basque à Bilbao", "Inventer et créer : sciences, mode et cuisine", "Danse, chant et bertsolarisme", "Les langues régionales dans le système français"]);
     prevoir("basque", "3e", ["À la rencontre de l'autre : amitié, amour et respect", "Travailler : mer, montagne et industrie", "Voyages et migrations : partir, fuir, accueillir", "Langages et médias : presse, radio et télévision en basque", "S'engager : chant, Korrika et coopératives", "Les variantes de la langue basque"]);
+    prevoir("basque", "2nde", ["Représenter l'identité basque", "Vivre entre générations : la maison et la fête", "Le passé dans le présent : fêtes, musées et Gernika", "Défis du XXIe siècle : ville, langue, terre et tourisme", "Créer et recréer : Durango, Basajaun et danse", "Le bertsolarisme"]);
 
     // ---------- Philosophie (Terminale) : les 17 notions du programme de 2019, dans l'ordre du programme ----------
     prevoir("philosophie", "tle", ["L'art", "Le bonheur", "La conscience", "Le devoir", "L'État", "L'inconscient", "La justice", "Le langage", "La liberté",
