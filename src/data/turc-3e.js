@@ -1,0 +1,72 @@
+  // ===== TURC — 3e (cadre commun des langues à faible diffusion, BO n° 22 du 29 mai 2025, annexe 24, et CECRL ; niveau A2) =====
+  ajouterChapitres("turc", "3e", [
+  { theme: "Axe 1 · À la rencontre de l'autre", titre: "Rencontrer l'autre : poser des questions", fiche: [
+    { h: "L'essentiel", t: "L'hospitalité (misafirperverlik) est une valeur forte en Turquie : on offre volontiers un thé à un visiteur, même inconnu. Pour faire connaissance, on pose des questions avec des mots interrogatifs : ne (quoi), kim (qui), nerede (où), ne zaman (quand), nasıl (comment), neden ou niçin (pourquoi), kaç (combien), hangi (quel). « Nerelisin? » veut dire « d'où es-tu ? » : on répond avec le suffixe -li / -lı / -lu / -lü, qui indique l'origine : « İstanbulluyum » (je suis d'Istanbul), « Ankaralıyım » (je suis d'Ankara). Pour une question au présent, la particule mi se place après -iyor : « Geliyor musun? » (est-ce que tu viens ?)." },
+    { h: "Les notions clés", items: ["Misafirperverlik : hospitalité ; misafir = invité.", "Mots interrogatifs : ne, kim, nerede, ne zaman, nasıl, neden, kaç, hangi.", "Nerelisin? → -li/-lı/-lu/-lü : İstanbullu, Ankaralı.", "Question au présent : geliyor musun?", "Nationalités : Türk, Fransız, Alman."] },
+    { h: "Le vocabulaire", pairs: [["misafir", "l'invité"], ["arkadaş", "l'ami"], ["nerede", "où"], ["neden", "pourquoi"]] },
+    { h: "Un exemple", t: "— Merhaba, nerelisin? — Lyonluyum, ama annem İzmirli. Sen ne zaman Türkiye'ye geliyorsun? (— Bonjour, d'où es-tu ? — Je suis de Lyon, mais ma mère est d'Izmir. Et toi, quand viens-tu en Turquie ?)" },
+    { h: "À retenir", items: ["Hospitalité turque.", "Mots interrogatifs ; -li d'origine ; mi après -iyor."] }
+  ], questions: [
+    [1, "notion", "Invité", "Misafir.", "Que veut dire « misafir » ?", ["l'invité", "l'ami d'enfance", "le voisin", "le voyageur pressé"], "Misafirperverlik = hospitalité."],
+    [1, "notion", "Ami", "Vocabulaire du chapitre.", "Comment dit-on « l'ami » ?", ["arkadaş", "kardeş", "komşu", "misafir"], "En iyi arkadaşım = mon meilleur ami."],
+    [1, "notion", "Où", "Nerede.", "Que veut dire « nerede » ?", ["où", "quand", "qui", "comment"], "Okul nerede? = où est l'école ?"],
+    [1, "notion", "Qui", "Kim.", "Comment dit-on « qui ? » ?", ["kim", "ne", "kaç", "hangi"], "Bu kim? = qui est-ce ?"],
+    [1, "notion", "D'où es-tu", "Comprendre.", "Que veut dire « Nerelisin? » ?", ["d'où es-tu ?", "où vas-tu ?", "qui es-tu ?", "quel âge as-tu ?"], "Réponse : İstanbulluyum, Ankaralıyım…"],
+    [2, "notion", "Quand", "Ne zaman.", "Que veut dire « ne zaman » ?", ["quand", "pourquoi", "combien", "comment"], "zaman = le temps ; ne zaman = « quel temps »."],
+    [2, "notion", "Pourquoi", "Vocabulaire du chapitre.", "Comment dit-on « pourquoi ? » ?", ["neden (ou niçin)", "nasıl", "nerede", "hangi"], "Réponse avec « çünkü » (parce que)."],
+    [2, "notion", "Suffixe -li", "Origine.", "Que veut dire « İstanbulluyum » ?", ["je suis d'Istanbul", "je vais à Istanbul", "j'aime Istanbul", "je quitte Istanbul"], "-lu indique l'origine (harmonie avec u)."],
+    [2, "notion", "Est-ce que tu viens", "Vocabulaire du chapitre.", "Comment dit-on « Est-ce que tu viens ? » ?", ["Geliyor musun?", "Geliyorsun mu?", "Mi geliyorsun?", "Gelmiyor musun mı?"], "Après -iyor, la particule devient mu + personne : musun."],
+    [2, "notion", "Hospitalité", "Thé.", "Que fait-on souvent en Turquie pour accueillir un visiteur ?", ["on lui offre un thé", "on lui demande de repartir", "on ferme la porte", "on lui fait payer l'entrée"], "L'hospitalité est une valeur très importante."],
+    [2, "notion", "Comment", "Nasıl.", "Que veut dire « nasıl » ?", ["comment", "combien", "quand", "lequel"], "Nasılsın? = comment vas-tu ?"],
+    [3, "notion", "Quel", "Hangi.", "Que veut dire « Hangi okula gidiyorsun? » ?", ["dans quelle école vas-tu ?", "pourquoi vas-tu à l'école ?", "quand vas-tu à l'école ?", "qui va à l'école ?"], "hangi = quel, lequel."],
+    [3, "notion", "Ankaralı", "Origine.", "Comment dit-on « je suis d'Ankara » ?", ["Ankaralıyım", "Ankaradayım", "Ankara'ya gidiyorum", "Ankaralar"], "Dernière voyelle « a » → -lı."],
+    [3, "notion", "Nationalités", "Fransız.", "Comment dit-on « je suis français(e) » ?", ["Fransızım", "Fransızcayım", "Fransa'dayım", "Fransız değil"], "Fransız = Français (personne) ; Fransızca = la langue."],
+    [3, "notion", "Combien", "Kaç.", "Que veut dire « Kaç kardeşin var? » ?", ["combien de frères et sœurs as-tu ?", "où sont tes frères ?", "qui est ton frère ?", "as-tu un frère ?"], "kaç = combien ; var = il y a, avoir."]
+  ] },
+  { theme: "Axe 2 · Travailler hier, aujourd'hui, demain", titre: "Les métiers et le travail", fiche: [
+    { h: "L'essentiel", t: "Pour parler du travail (iş) : « Ne iş yapıyorsun? » (quel est ton métier ?) – « Ben mühendisim » (je suis ingénieur). Métiers courants : doktor (médecin), öğretmen (professeur), mühendis (ingénieur), aşçı (cuisinier), şoför (chauffeur), avukat (avocat), hemşire (infirmier, infirmière). Le suffixe -ci / -cı / -cu / -cü (ou -çi après une consonne sourde) forme souvent des noms de métiers : kitap → kitapçı (libraire), balık → balıkçı (poissonnier, pêcheur), süt → sütçü (laitier). Les métiers changent : agriculture et artisanat (tapis, cuivre) hier, industrie, tourisme et numérique aujourd'hui. Sur les pentes de Rize, au bord de la mer Noire, on récolte le thé consommé dans tout le pays." },
+    { h: "Les notions clés", items: ["iş (travail, emploi) ; Ne iş yapıyorsun?", "doktor, öğretmen, mühendis, aşçı, şoför, avukat, hemşire.", "-ci/-cı/-cu/-cü (-çi…) : kitapçı, balıkçı, sütçü.", "Hier : agriculture, artisanat ; aujourd'hui : industrie, tourisme, numérique.", "Rize : culture du thé (mer Noire)."] },
+    { h: "Le vocabulaire", pairs: [["iş", "le travail, l'emploi"], ["çalışmak", "travailler"], ["meslek", "le métier"], ["para", "l'argent"]] },
+    { h: "Un exemple", t: "Annem hemşire, hastanede çalışıyor. Ben ileride mühendis olmak istiyorum. (Ma mère est infirmière, elle travaille à l'hôpital. Plus tard, je veux devenir ingénieur.)" },
+    { h: "À retenir", items: ["Noms de métiers ; suffixe -ci.", "Le travail d'hier et d'aujourd'hui."] }
+  ], questions: [
+    [1, "notion", "Travail", "İş.", "Que veut dire « iş » ?", ["le travail, l'emploi", "la boisson", "la maison", "l'intérieur"], "İşe gidiyorum = je vais au travail."],
+    [1, "notion", "Travailler", "Vocabulaire du chapitre.", "Comment dit-on « travailler » ?", ["çalışmak", "oynamak", "yemek", "gitmek"], "çalışmak veut aussi dire « étudier, réviser »."],
+    [1, "notion", "Médecin", "Doktor.", "Que veut dire « doktor » ?", ["le médecin", "le professeur", "l'avocat", "le chauffeur"], "Hastane = l'hôpital."],
+    [1, "notion", "Cuisinier", "Aşçı.", "Que veut dire « aşçı » ?", ["le cuisinier", "le chauffeur", "le serveur", "le boulanger"], "aş = le plat, la nourriture ; -çı = métier."],
+    [1, "notion", "Quel métier", "Comprendre.", "Que veut dire « Ne iş yapıyorsun? » ?", ["quel est ton métier ?", "que manges-tu ?", "où travailles-tu ?", "tu ne travailles pas ?"], "Réponse : Ben öğretmenim (je suis professeur)."],
+    [2, "notion", "Ingénieur", "Mühendis.", "Comment dit-on « je suis ingénieur » ?", ["Ben mühendisim.", "Ben mühendis değilim.", "Ben mühendiste.", "Ben mühendisler."], "Le suffixe -im signifie « je suis » après un nom."],
+    [2, "notion", "Libraire", "Kitapçı.", "Que veut dire « kitapçı » ?", ["le libraire (ou la librairie)", "le lecteur", "l'écrivain", "le cartable"], "kitap (livre) + -çı (métier)."],
+    [2, "notion", "Pêcheur", "Balıkçı.", "Que veut dire « balıkçı » ?", ["le pêcheur, le poissonnier", "le poisson", "le bateau", "la mer"], "balık = poisson ; balıkçı = pêcheur."],
+    [2, "notion", "Suffixe -ci", "Relis l'essentiel de la fiche.", "À quoi sert le suffixe -ci / -cı / -cu / -cü ?", ["à former des noms de métiers ou d'activités", "à former le pluriel", "à poser une question", "à former la négation"], "süt (lait) → sütçü (laitier)."],
+    [2, "notion", "Rize", "Thé.", "Pour quelle production la région de Rize, au bord de la mer Noire, est-elle célèbre ?", ["le thé", "le coton", "les oranges", "le pétrole"], "Le thé turc est surtout cultivé sur ces pentes humides."],
+    [2, "notion", "Hôpital", "Hastane.", "Que veut dire « hastanede çalışıyor » ?", ["il (elle) travaille à l'hôpital", "il est malade", "il va à l'hôpital demain", "il ne travaille pas"], "hasta = malade ; hastane = hôpital."],
+    [3, "notion", "Devenir", "Olmak istiyorum.", "Que veut dire « Mühendis olmak istiyorum » ?", ["je veux devenir ingénieur", "je suis ingénieur", "je ne veux pas être ingénieur", "mon père est ingénieur"], "olmak = être, devenir ; istemek = vouloir."],
+    [3, "notion", "Métier", "Meslek.", "Que veut dire « meslek » ?", ["le métier, la profession", "le mélange", "le message", "le marché"], "Mesleğin ne? = quel est ton métier ?"],
+    [3, "notion", "Argent", "Vocabulaire du chapitre.", "Comment dit-on « l'argent » ?", ["para", "pazar", "pasta", "parti"], "La monnaie turque est la livre turque (Türk lirası)."],
+    [3, "notion", "Artisanat d'hier", "Relis l'essentiel de la fiche.", "Quel artisanat traditionnel turc est célèbre dans le monde ?", ["le tissage des tapis et des kilims", "l'horlogerie suisse", "la porcelaine de Limoges", "la dentelle de Bruges"], "Chaque région a ses motifs et ses couleurs."]
+  ] },
+  { theme: "Axe 3 · Voyages et migrations", titre: "Voyages et migrations", fiche: [
+    { h: "L'essentiel", t: "La Turquie est un carrefour entre l'Europe et l'Asie : autrefois, les caravanes de la route de la soie faisaient étape dans des caravansérails (kervansaray). Au XXe siècle, beaucoup de Turcs ont émigré pour travailler en Europe : l'Allemagne signe un accord de recrutement avec la Turquie en 1961, la France en 1965. Ces travailleurs, appelés « gurbetçi » (ceux qui vivent loin du pays), ont fondé des familles, et des centaines de milliers de personnes d'origine turque vivent aujourd'hui en France. Le mot « gurbet » exprime la tristesse d'être loin de chez soi ; il apparaît dans beaucoup de chansons. Pour parler des nationalités et des langues : Türk / Türkçe, Fransız / Fransızca, Alman / Almanca." },
+    { h: "Les notions clés", items: ["Carrefour Europe-Asie ; caravansérails de la route de la soie.", "Accords de main-d'œuvre : Allemagne (1961), France (1965).", "Gurbet : la vie loin de chez soi ; gurbetçi : émigré.", "Communauté d'origine turque en France.", "Nationalités et langues : Türk/Türkçe, Alman/Almanca."] },
+    { h: "Le vocabulaire", pairs: [["yolculuk", "le voyage"], ["göç", "la migration"], ["ülke", "le pays"], ["yabancı", "l'étranger"]] },
+    { h: "Un exemple", t: "Dedem 1970'te Almanya'ya göç etti. Şimdi bütün ailemiz Avrupa'da yaşıyor. (Mon grand-père a émigré en Allemagne en 1970. Aujourd'hui, toute notre famille vit en Europe.)" },
+    { h: "À retenir", items: ["Carrefour ; route de la soie.", "Émigration vers l'Europe ; gurbet."] }
+  ], questions: [
+    [1, "notion", "Voyage", "Yolculuk.", "Que veut dire « yolculuk » ?", ["le voyage", "la route", "la valise", "le guide"], "yol = la route ; yolcu = le voyageur."],
+    [1, "notion", "Migration", "Göç.", "Comment dit-on « la migration » ?", ["göç", "göz", "gök", "gün"], "göç etmek = émigrer."],
+    [1, "notion", "Pays", "Ülke.", "Que veut dire « ülke » ?", ["le pays", "la ville", "l'île", "la région"], "Hangi ülkeden geliyorsun? = de quel pays viens-tu ?"],
+    [1, "notion", "Étranger", "Yabancı.", "Que veut dire « yabancı » ?", ["étranger (personne ou chose)", "voyageur", "voisin", "touriste"], "Yabancı dil = langue étrangère."],
+    [1, "notion", "Allemand", "Almanca.", "Que veut dire « Almanca » ?", ["la langue allemande", "l'Allemagne", "un Allemand", "Berlin"], "Almanya = l'Allemagne ; Alman = un Allemand."],
+    [2, "notion", "Accord de 1961", "Relis l'essentiel de la fiche.", "Avec quel pays la Turquie signe-t-elle un accord de recrutement de travailleurs en 1961 ?", ["l'Allemagne", "le Japon", "le Brésil", "l'Égypte"], "La France signe un accord semblable en 1965."],
+    [2, "notion", "Gurbet", "Loin de chez soi.", "Qu'exprime le mot turc « gurbet » ?", ["la vie loin de son pays et la nostalgie qu'elle provoque", "la joie du retour", "un plat de fête", "une danse"], "Gurbetçi = personne qui vit et travaille à l'étranger."],
+    [2, "notion", "Caravansérail", "Route de la soie.", "Qu'est-ce qu'un « kervansaray » ?", ["une auberge fortifiée où s'arrêtaient les caravanes", "un palais de sultan", "un bateau", "un marché couvert moderne"], "Beaucoup ont été construits en Anatolie au XIIIe siècle."],
+    [2, "notion", "Émigrer", "Comprendre.", "Que veut dire « Dedem 1970'te Almanya'ya göç etti » ?", ["mon grand-père a émigré en Allemagne en 1970", "mon grand-père est né en Allemagne", "mon grand-père visite l'Allemagne", "mon grand-père parle allemand"], "göç etti = il a émigré (passé)."],
+    [2, "notion", "Carrefour", "Europe-Asie.", "Pourquoi dit-on que la Turquie est un carrefour ?", ["elle se trouve entre l'Europe et l'Asie, sur d'anciennes routes de commerce", "elle est au centre de l'Afrique", "elle est une île", "elle n'a pas de frontières"], "Istanbul s'étend même sur les deux continents."],
+    [2, "notion", "Vivre en Europe", "Yaşıyor.", "Que veut dire « Bütün ailemiz Avrupa'da yaşıyor » ?", ["toute notre famille vit en Europe", "notre famille visite l'Europe", "notre famille quitte l'Europe", "notre famille est petite"], "yaşamak = vivre ; Avrupa = l'Europe."],
+    [3, "notion", "Accord de 1965", "France.", "En quelle année la France signe-t-elle un accord de main-d'œuvre avec la Turquie ?", ["en 1965", "en 1923", "en 1990", "en 2005"], "Les premiers travailleurs viennent surtout dans l'industrie et le bâtiment."],
+    [3, "notion", "Voyageur", "Yolcu.", "Que veut dire « yolcu » ?", ["le voyageur, le passager", "le chauffeur", "le guide", "la route"], "yol = route : İyi yolculuklar! = bon voyage !"],
+    [3, "notion", "Langue étrangère", "Yabancı dil.", "Que veut dire « yabancı dil » ?", ["langue étrangère", "pays étranger", "étrangère au pays", "dictionnaire"], "Okulda iki yabancı dil öğreniyorum."],
+    [3, "notion", "Bon voyage", "Relis l'essentiel de la fiche.", "Que dit-on à quelqu'un qui part en voyage ?", ["İyi yolculuklar!", "Afiyet olsun!", "Geçmiş olsun!", "Kolay gelsin!"], "Geçmiş olsun = bon rétablissement ; Kolay gelsin = bon courage (au travail)."]
+  ] }
+  ]);
