@@ -498,6 +498,32 @@
   TR_VOC.filtres[1] = Object.assign({}, TR_VOC.filtres[1], { label: "Palier (ordre du cours)" });
   entrainement("turc", { intro: TR.length + " mots courants (niveau A1-A2) et un exercice sur les suffixes et l'harmonie vocalique.", modes: [TR_VOC, TR_SUF] });
 
+  // ===== GREC ANCIEN =====
+  const GRL = lines(GR_ALPHA).map(f => ({ maj: f[0], min: f[1], nom: f[2], son: f[3], disp: f[0] + " " + f[1].split(" ")[0] }));
+  const GRW = lines(GR_WORDS).map(f => ({ w: f[0], fr: f[1], cat: f[2], head: f[0].split(",")[0] }));
+  const GR_ART_ALL = [];
+  Object.keys(GR_ART).forEach(g => ["sg", "pl"].forEach(nb => GR_ART[g][nb].split(" ").forEach((f, c) => GR_ART_ALL.push({ g: g, nb: nb, c: c, f: f }))));
+  entrainement("grec", { intro: "L'alphabet grec, " + GRW.length + " mots vus dans les chapitres (de la 5e à la Terminale) et l'article ὁ, ἡ, τό.", modes: [
+    { id: "alpha", nom: "L'alphabet", emoji: "🔤", desc: "Reconnaître les 24 lettres : leur nom et le son qu'elles notent.", filtres: [{ id: "dir", label: "Exercice", options: [["mix", "🎲 Mélange"], ["nom", "lettre → nom"], ["lettre", "nom → lettre"], ["son", "lettre → son"]] }],
+      gen: ctx => { if (ctx.count) return GRL.length * 3;
+        return srsPick(GRL, x => "gral:" + x.nom, ctx.n).map(x => { const d = ctx.f.dir === "mix" ? P(["nom", "lettre", "son"]) : ctx.f.dir, note = "<b lang=\"grc\">" + x.maj + " " + x.min + "</b> : " + x.nom + ", " + x.son + ".";
+          if (d === "lettre") return { id: "gral:" + x.nom, kind: "qcm", tag: "QCM · nom → lettre", prompt: "Quelle lettre s'appelle « <b>" + x.nom + "</b> » ?", options: mkOpts(x.disp, GRL.map(y => y.disp)), answer: x.disp, note: note };
+          if (d === "son") return { id: "gral:" + x.nom, kind: "qcm", tag: "QCM · lettre → son", prompt: "Quel son note la lettre <b lang=\"grc\">" + x.disp + "</b> ?", options: mkOpts(x.son, GRL.map(y => y.son)), answer: x.son, note: note };
+          return { id: "gral:" + x.nom, kind: "qcm", tag: "QCM · lettre → nom", prompt: "Comment s'appelle la lettre <b lang=\"grc\">" + x.disp + "</b> ?", options: mkOpts(x.nom, GRL.map(y => y.nom)), answer: x.nom, note: note };
+        }); } },
+    { id: "voc", nom: "Vocabulaire", emoji: "📚", desc: "Du grec au français et du français au grec.", filtres: [{ id: "dir", label: "Sens", options: [["mix", "🎲 Mélange"], ["gr", "grec → français"], ["fr", "français → grec"]] }, { id: "cat", label: "Catégorie", options: [["", "Toutes"], ["n", "noms"], ["v", "verbes"], ["adj", "adjectifs"], ["mot", "petits mots et pronoms"]] }],
+      gen: ctx => { const pool = GRW.filter(x => !ctx.f.cat || x.cat === ctx.f.cat); if (ctx.count) return pool.length;
+        return srsPick(pool, x => "gr:" + x.head, ctx.n).map(x => { const dir = ctx.f.dir === "mix" ? P(["gr", "fr"]) : ctx.f.dir, same = GRW.filter(y => y !== x && y.cat === x.cat);
+          return dir === "gr" ? { id: "gr:" + x.head, kind: "qcm", tag: "QCM · grec → français", prompt: "Que veut dire « <b lang=\"grc\">" + x.w + "</b> » ?", options: mkOpts(x.fr, same.map(y => y.fr)), answer: x.fr }
+            : { id: "gr:" + x.head, kind: "qcm", tag: "QCM · français → grec", prompt: "Comment dit-on « <b>" + x.fr + "</b> » en grec ancien ?", options: mkOpts(x.w, same.map(y => y.w)), answer: x.w }; }); } },
+    { id: "art", nom: "L'article ὁ, ἡ, τό", emoji: "🏛️", desc: "Retrouve la forme de l'article selon le genre, le nombre et le cas.", filtres: [{ id: "g", label: "Genre", options: [["", "Tous"], ["masculin", "masculin"], ["féminin", "féminin"], ["neutre", "neutre"]] }],
+      gen: ctx => { const pool = GR_ART_ALL.filter(a => !ctx.f.g || a.g === ctx.f.g); if (ctx.count) return pool.length;
+        const forms = Array.from(new Set(GR_ART_ALL.map(a => a.f)));
+        return srsPick(pool, a => "grart:" + a.g + ":" + a.nb + a.c, ctx.n).map(a => { const T = GR_ART[a.g], lab = GR_ART_CAS[a.c] + " " + (a.nb === "sg" ? "singulier" : "pluriel") + " " + a.g;
+          return { id: "grart:" + a.g + ":" + a.nb + a.c, kind: "qcm", tag: "QCM · l'article", prompt: "Quelle est la forme de l'article " + (/^[aeiou]/.test(lab) ? "à l'" : "au ") + "<b>" + lab + "</b> ?", options: mkOpts(a.f, forms), answer: a.f,
+            note: "Article " + a.g + " : " + GR_ART_CAS.map((k, i) => k + " <b lang=\"grc\">" + T.sg.split(" ")[i] + " / " + T.pl.split(" ")[i] + "</b>").join(" ; ") + "." }; }); } }
+  ] });
+
   // ===== LATIN =====
   const LAW = lines(LA_WORDS).map(f => ({ w: f[0], fr: f[1], cat: f[2], head: f[0].split(",")[0] }));
   // Formes d'un nom sur le modèle D : on remplace le radical du modèle par celui du nom (nominatif/vocatif propres à la 3e déclinaison)
