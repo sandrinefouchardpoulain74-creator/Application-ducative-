@@ -319,6 +319,7 @@
     prevoir("breton", "3e", ["À la rencontre de l'autre : amour et amitié", "Travailler : métiers d'hier et emplois du breton", "Voyages et migrations : partir et accueillir", "Langages et médias : le breton à la radio, à la télé et en ligne", "S'engager : associations, fest-noz et environnement", "Kant bro, kant giz : variation et diversité"]);
     prevoir("breton", "2nde", ["Représentations des Bretons", "Transmettre la langue entre générations", "Le roi Arthur et les symboles celtiques", "Défis et transitions : l'écologie et le défi du breton", "Créer et recréer : des Seiz Breur aux bagadoù", "Le Pays de Galles"]);
     prevoir("breton", "1re", ["Identités et échanges : la culture bretonne dans le monde", "Diversité et inclusion : visibilité et métissages", "Art et pouvoir : châteaux, luttes et chansons engagées", "Innovations et responsabilité : mer, agriculture et environnement", "L'être humain et la nature : nommer le paysage", "L'Écosse"]);
+    prevoir("breton", "tle", ["Espace privé et espace public", "Territoire et mémoire", "Fictions et réalités : légendes et héros bretons", "Communiquer en breton : tourisme et nouveaux terrains", "Citoyenneté et mondes virtuels", "L'Irlande"]);
 
     // ---------- Philosophie (Terminale) : les 17 notions du programme de 2019, dans l'ordre du programme ----------
     prevoir("philosophie", "tle", ["L'art", "Le bonheur", "La conscience", "Le devoir", "L'État", "L'inconscient", "La justice", "Le langage", "La liberté",
