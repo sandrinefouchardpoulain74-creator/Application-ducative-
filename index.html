@@ -35491,6 +35491,310 @@ dur|adj|desc|duro||duro||duro||hart|||1330|2288|3055|1097
 lourd|adj|desc|pesado||pesante||pesado||schwer|||4723|2776|3492|436
 léger|adj|desc|ligero||leggero||leve||leicht|||6064|4040|1234|481`;
 
+  // ===== Banque de l'entraînement : turc =====
+  // 300 mots courants du niveau A1-A2 (CECRL), regroupés par thème : mot|traduction(s)|catégorie|thème|emoji
+  // L'ordre suit la progression du cours (mots de base d'abord), sans prétendre à un classement de fréquence.
+  const TR_WORDS = `merhaba|bonjour|int|comm|👋
+teşekkür ederim|merci|int|comm|🙏
+lütfen|s'il te plaît/s'il vous plaît|int|comm|
+evet|oui|int|mots|
+hayır|non|int|mots|
+günaydın|bonjour (le matin)|int|comm|🌅
+iyi akşamlar|bonsoir|int|comm|
+iyi geceler|bonne nuit|int|comm|🌙
+hoşça kal|au revoir (dit par celui qui part)|int|comm|
+güle güle|au revoir (dit par celui qui reste)|int|comm|
+özür dilerim|pardon/excusez-moi|int|comm|
+tamam|d'accord|int|comm|👌
+ben|je/moi|pron|mots|
+sen|tu/toi|pron|mots|
+o|il/elle/cela|pron|mots|
+biz|nous|pron|mots|
+siz|vous|pron|mots|
+onlar|ils/elles|pron|mots|
+bu|ce/ceci|det|mots|
+ve|et|conj|mots|
+ama|mais|conj|mots|
+çünkü|parce que|conj|mots|
+var|il y a|adv|mots|
+yok|il n'y a pas|adv|mots|
+çok|très/beaucoup|adv|mots|
+daha|plus/encore|adv|mots|
+ne|quoi|pron|mots|❓
+kim|qui|pron|mots|
+nerede|où|adv|espace|
+nasıl|comment|adv|mots|
+neden|pourquoi|adv|mots|
+kaç|combien|adv|nb|
+bir|un (1)|num|nb|1️⃣
+iki|deux (2)|num|nb|2️⃣
+üç|trois (3)|num|nb|3️⃣
+dört|quatre (4)|num|nb|4️⃣
+beş|cinq (5)|num|nb|5️⃣
+altı|six (6)|num|nb|6️⃣
+yedi|sept (7)|num|nb|7️⃣
+sekiz|huit (8)|num|nb|8️⃣
+dokuz|neuf (9)|num|nb|9️⃣
+on|dix (10)|num|nb|🔟
+yirmi|vingt (20)|num|nb|
+otuz|trente (30)|num|nb|
+kırk|quarante (40)|num|nb|
+elli|cinquante (50)|num|nb|
+yüz|cent (100)|num|nb|💯
+bin|mille (1 000)|num|nb|
+gün|jour|n|temps|
+hafta|semaine|n|temps|
+ay|mois/lune|n|temps|🌙
+yıl|année|n|temps|
+saat|heure/montre|n|temps|⌚
+sabah|matin|n|temps|
+akşam|soir|n|temps|
+gece|nuit|n|temps|
+şimdi|maintenant|adv|temps|
+bugün|aujourd'hui|adv|temps|
+yarın|demain|adv|temps|
+dün|hier|adv|temps|
+her zaman|toujours|adv|temps|
+bazen|parfois|adv|temps|
+hiç|jamais/pas du tout|adv|temps|
+Pazartesi|lundi|n|temps|
+Salı|mardi|n|temps|
+Çarşamba|mercredi|n|temps|
+Perşembe|jeudi|n|temps|
+Cuma|vendredi|n|temps|
+Cumartesi|samedi|n|temps|
+Pazar|dimanche|n|temps|
+ilkbahar|printemps|n|temps|🌸
+yaz|été|n|temps|☀️
+sonbahar|automne|n|temps|🍂
+kış|hiver|n|temps|❄️
+aile|famille|n|pers|👪
+anne|mère|n|pers|
+baba|père|n|pers|
+kardeş|frère/sœur|n|pers|
+abla|grande sœur|n|pers|
+ağabey|grand frère|n|pers|
+dede|grand-père|n|pers|👴
+büyükanne|grand-mère|n|pers|👵
+çocuk|enfant|n|pers|🧒
+kız|fille|n|pers|👧
+erkek|garçon/homme|n|pers|👦
+kadın|femme|n|pers|👩
+arkadaş|ami|n|pers|
+komşu|voisin|n|pers|
+öğretmen|professeur|n|ecole|🧑‍🏫
+öğrenci|élève/étudiant|n|ecole|🧑‍🎓
+doktor|médecin|n|trav|🧑‍⚕️
+baş|tête|n|corps|
+göz|œil|n|corps|👁️
+kulak|oreille|n|corps|👂
+burun|nez|n|corps|👃
+ağız|bouche|n|corps|👄
+el|main|n|corps|✋
+ayak|pied|n|corps|🦶
+kol|bras|n|corps|💪
+saç|cheveux|n|corps|
+diş|dent|n|corps|🦷
+kalp|cœur|n|corps|❤️
+hasta|malade|adj|corps|🤒
+kırmızı|rouge|adj|coul|🔴
+mavi|bleu|adj|coul|🔵
+yeşil|vert|adj|coul|🟢
+sarı|jaune|adj|coul|🟡
+beyaz|blanc|adj|coul|⚪
+siyah|noir|adj|coul|⚫
+turuncu|orange (couleur)|adj|coul|🟠
+mor|violet|adj|coul|🟣
+pembe|rose (couleur)|adj|coul|
+ekmek|pain|n|nour|🍞
+su|eau|n|nour|💧
+çay|thé|n|nour|🍵
+kahve|café|n|nour|☕
+süt|lait|n|nour|🥛
+peynir|fromage|n|nour|🧀
+zeytin|olive|n|nour|🫒
+yumurta|œuf|n|nour|🥚
+et|viande|n|nour|🥩
+tavuk|poulet|n|nour|🍗
+balık|poisson|n|nour|🐟
+pirinç|riz|n|nour|🍚
+meyve|fruit|n|nour|
+elma|pomme|n|nour|🍎
+portakal|orange (fruit)|n|nour|🍊
+muz|banane|n|nour|🍌
+domates|tomate|n|nour|🍅
+patates|pomme de terre|n|nour|🥔
+şeker|sucre/bonbon|n|nour|🍬
+tuz|sel|n|nour|🧂
+kahvaltı|petit déjeuner|n|nour|
+ev|maison|n|maison|🏠
+oda|pièce/chambre|n|maison|
+mutfak|cuisine (pièce)|n|maison|
+banyo|salle de bains|n|maison|🛁
+kapı|porte|n|maison|🚪
+pencere|fenêtre|n|maison|🪟
+masa|table|n|maison|
+yatak|lit|n|maison|🛏️
+bahçe|jardin|n|maison|
+anahtar|clé|n|maison|🔑
+telefon|téléphone|n|maison|📱
+bilgisayar|ordinateur|n|maison|💻
+televizyon|télévision|n|maison|📺
+elbise|robe|n|maison|👗
+ayakkabı|chaussure|n|maison|👟
+okul|école|n|ecole|🏫
+sınıf|classe|n|ecole|
+ders|cours/leçon|n|ecole|
+kitap|livre|n|ecole|📖
+kalem|stylo/crayon|n|ecole|✏️
+çanta|sac/cartable|n|ecole|🎒
+sınav|examen|n|ecole|
+ödev|devoir|n|ecole|
+soru|question|n|ecole|
+cevap|réponse|n|ecole|
+kelime|mot|n|ecole|
+dil|langue|n|ecole|
+şehir|ville|n|ville|🏙️
+köy|village|n|ville|
+sokak|rue|n|ville|
+yol|route/chemin|n|ville|
+araba|voiture|n|ville|🚗
+otobüs|bus|n|ville|🚌
+tren|train|n|ville|🚆
+uçak|avion|n|ville|✈️
+gemi|bateau|n|ville|🚢
+bisiklet|vélo|n|ville|🚲
+istasyon|gare/station|n|ville|
+havalimanı|aéroport|n|ville|
+hastane|hôpital|n|ville|🏥
+çarşı|marché/bazar|n|ville|
+cami|mosquée|n|ville|🕌
+köprü|pont|n|ville|🌉
+deniz|mer|n|nat|🌊
+dağ|montagne|n|nat|⛰️
+göl|lac|n|nat|
+nehir|rivière/fleuve|n|nat|
+orman|forêt|n|nat|🌲
+ağaç|arbre|n|nat|🌳
+çiçek|fleur|n|nat|🌷
+güneş|soleil|n|nat|☀️
+yıldız|étoile|n|nat|⭐
+yağmur|pluie|n|nat|🌧️
+kar|neige|n|nat|🌨️
+hava|temps (météo)/air|n|nat|
+kedi|chat|n|anim|🐱
+köpek|chien|n|anim|🐶
+kuş|oiseau|n|anim|🐦
+at|cheval|n|anim|🐴
+inek|vache|n|anim|🐄
+koyun|mouton|n|anim|🐑
+aslan|lion|n|anim|🦁
+ayı|ours|n|anim|🐻
+olmak|être/devenir|v|act|
+yapmak|faire|v|act|
+gitmek|aller|v|act|
+gelmek|venir|v|act|
+görmek|voir|v|act|
+bakmak|regarder|v|act|👀
+izlemek|regarder (un film, un match)|v|loisir|
+dinlemek|écouter|v|act|🎧
+konuşmak|parler|v|comm|
+söylemek|dire|v|comm|
+okumak|lire|v|act|
+yazmak|écrire|v|act|✍️
+öğrenmek|apprendre|v|ecole|
+öğretmek|enseigner|v|ecole|
+bilmek|savoir/connaître|v|pens|
+anlamak|comprendre|v|pens|
+düşünmek|penser|v|pens|🤔
+unutmak|oublier|v|pens|
+sevmek|aimer|v|sent|
+istemek|vouloir|v|act|
+almak|prendre/acheter|v|act|
+vermek|donner|v|act|
+yemek|manger/repas|v|nour|🍽️
+içmek|boire|v|nour|
+uyumak|dormir|v|act|😴
+kalkmak|se lever|v|act|
+oturmak|s'asseoir/habiter|v|act|
+yaşamak|vivre|v|act|
+çalışmak|travailler/étudier|v|trav|
+oynamak|jouer|v|loisir|
+koşmak|courir|v|loisir|🏃
+yürümek|marcher|v|act|🚶
+yüzmek|nager|v|loisir|🏊
+açmak|ouvrir|v|act|
+kapatmak|fermer/éteindre|v|act|
+beklemek|attendre|v|act|
+bulmak|trouver|v|act|
+aramak|chercher/appeler|v|act|
+sormak|demander|v|comm|
+başlamak|commencer|v|act|
+bitirmek|finir|v|act|
+yardım etmek|aider|v|soc|
+gülmek|rire|v|sent|😂
+ağlamak|pleurer|v|sent|😢
+giymek|porter (un vêtement)/mettre|v|maison|
+satmak|vendre|v|trav|
+ödemek|payer|v|trav|
+büyük|grand|adj|desc|
+küçük|petit|adj|desc|
+yeni|nouveau|adj|desc|
+eski|vieux/ancien|adj|desc|
+güzel|beau/joli|adj|desc|
+iyi|bon/bien|adj|desc|👍
+kötü|mauvais|adj|desc|👎
+uzun|long/grand (taille)|adj|desc|
+kısa|court|adj|desc|
+genç|jeune|adj|desc|
+yaşlı|âgé|adj|desc|
+kolay|facile|adj|desc|
+zor|difficile|adj|desc|
+hızlı|rapide|adj|desc|
+yavaş|lent|adj|desc|🐌
+pahalı|cher|adj|trav|
+ucuz|bon marché|adj|trav|
+temiz|propre|adj|desc|
+kirli|sale|adj|desc|
+sıcak|chaud|adj|nat|🔥
+soğuk|froid|adj|nat|🥶
+mutlu|heureux|adj|sent|😊
+üzgün|triste|adj|sent|😞
+yorgun|fatigué|adj|sent|
+aç|affamé (qui a faim)|adj|sent|
+açık|ouvert|adj|desc|
+kapalı|fermé|adj|desc|
+doğru|vrai/juste|adj|pens|✔️
+yanlış|faux|adj|pens|❌
+önemli|important|adj|pens|
+iş|travail/emploi|n|trav|
+para|argent|n|trav|💰
+meslek|métier|n|trav|
+ülke|pays|n|soc|
+dünya|monde/Terre|n|soc|🌍
+hayat|vie|n|soc|
+zaman|temps (durée)|n|temps|
+haber|nouvelle/information|n|comm|
+müzik|musique|n|loisir|🎵
+spor|sport|n|loisir|
+futbol|football|n|loisir|⚽
+oyun|jeu|n|loisir|🎲
+film|film|n|loisir|🎬
+tatil|vacances|n|loisir|🏖️
+bilet|billet|n|ville|🎫
+fiyat|prix|n|trav|
+hediye|cadeau|n|soc|🎁
+bayram|fête|n|soc|🎉
+doğum günü|anniversaire|n|soc|🎂
+sağ|droite|n|espace|➡️
+sol|gauche|n|espace|⬅️
+ön|devant|n|espace|
+arka|derrière|n|espace|
+yakın|proche|adj|espace|
+uzak|loin/lointain|adj|espace|
+burada|ici|adv|espace|
+orada|là-bas|adv|espace|`;
+
   // ===== TURC — Première (suite) =====
   ajouterChapitres("turc", "1re", [
   { theme: "Axe 4 · Innovations scientifiques et responsabilité", titre: "Sciences et responsabilité : le passé en -miş", fiche: [
@@ -36714,7 +37018,7 @@ léger|adj|desc|ligero||leggero||leve||leicht|||6064|4040|1234|481`;
     for (const x of sh(pool)) { const key = normAns(x); if (!seen.has(key)) { seen.add(key); out.push(x); } if (out.length >= (k || 4)) break; }
     return sh(out);
   }
-  const VOX = { en: "en-GB", es: "es-ES", it: "it-IT", pt: "pt-PT", de: "de-DE", fr: "fr-FR" };
+  const VOX = { en: "en-GB", es: "es-ES", it: "it-IT", pt: "pt-PT", de: "de-DE", fr: "fr-FR", tr: "tr-TR" };
 
   // ----- Séance -----
   let TS = null;
@@ -37102,6 +37406,45 @@ léger|adj|desc|ligero||leggero||leve||leicht|||6064|4040|1234|481`;
     entrainement(id, { intro: LV[c[0]].length + " mots courants classés par fréquence, et les exercices propres à l'" + c[1] + ".", modes: [vocabMode(c[0], c[1], LV[c[0]], lvVoc(c[0]))].concat(c[2]) });
   });
 
+  // ===== TURC : 300 mots courants et suffixes (harmonie vocalique) =====
+  const TR = lines(TR_WORDS).map((f, i) => ({ w: f[0], fr: f[1], cat: f[2], th: f[3], em: f[4] || "", r: i + 1 }));
+  const trVoc = { disp: x => x.w, say: x => x.w, accept: x => [x.w], note: x => "<small>" + (CATS[x.cat] || "") + " · " + (THEMES[x.th] || "") + "</small>" };
+  const TR_VOY = "aeıioöuü";
+  const trLastV = w => { for (let i = w.length - 1; i >= 0; i--) if (TR_VOY.includes(w[i])) return w[i]; return "e"; };
+  const tr2 = w => "eiöü".includes(trLastV(w)) ? "e" : "a";
+  const tr4 = w => ({ a: "ı", ı: "ı", e: "i", i: "i", o: "u", u: "u", ö: "ü", ü: "ü" })[trLastV(w)];
+  const trVoyFin = w => TR_VOY.includes(w[w.length - 1]);
+  const trSourde = w => "fstkçşhp".includes(w[w.length - 1]);
+  // Écartés : harmonie irrégulière (saat, kalp), voyelle qui tombe (ağız, burun, şehir, nehir), forme irrégulière (su → suyum)
+  const TR_EXC = new Set(["saat", "kalp", "ağız", "burun", "şehir", "nehir"]);
+  // Devant un suffixe à voyelle, p, ç, t, k finaux s'adoucissent souvent (kitap → kitabım) : ces mots sont écartés de ces exercices
+  const trAdoucit = w => "pçtk".includes(w[w.length - 1]);
+  const TRS_N = { pl: "pluriel", loc: "locatif", abl: "ablatif", dat: "datif", mi: "question", pos: "possessif « mon »" };
+  const TR_SUF = { id: "suf", nom: "Les suffixes", emoji: "🧩", desc: "L'harmonie vocalique : pluriel, locatif, ablatif, datif, particule mi et possessif « mon ». Choisis la bonne forme.",
+    filtres: [{ id: "s", label: "Suffixe", options: [["mix", "🎲 Mélange"], ["pl", "Pluriel -ler / -lar"], ["loc", "Locatif -de / -da (dans, à)"], ["abl", "Ablatif -den / -dan (de, depuis)"], ["dat", "Datif -e / -a (vers, à)"], ["mi", "Question mi / mı / mu / mü"], ["pos", "Possessif « mon » -(ı)m"]] }],
+    gen: ctx => {
+      const noms = TR.filter(x => x.cat === "n" && !/[\sA-ZÇİÖŞÜ]/.test(x.w) && !TR_EXC.has(x.w));
+      const ok = (k, x) => (k === "dat" || k === "pos") ? !(!trVoyFin(x.w) && trAdoucit(x.w)) && !(k === "pos" && (x.w === "su" || x.w === "kar")) : true;
+      const kinds = ctx.f.s === "mix" || !ctx.f.s ? Object.keys(TRS_N) : [ctx.f.s];
+      const pool = []; kinds.forEach(k => noms.forEach(x => { if (ok(k, x)) pool.push({ k: k, x: x, key: "trsuf:" + k + ":" + x.w }); }));
+      if (ctx.count) return pool.length;
+      return srsPick(pool, p => p.key, ctx.n).map(p => {
+        const w = p.x.w, k = p.k, v = trLastV(w), fr = p.x.fr.split("/")[0], h2 = tr2(w), h4 = tr4(w), d = trSourde(w) ? "t" : "d";
+        let ans, opts, prompt, note;
+        if (k === "pl") { ans = w + "l" + h2 + "r"; opts = [w + "ler", w + "lar"]; prompt = "Quel est le pluriel de « <b lang=\"tr\">" + w + "</b> » (" + fr + ") ?"; note = "Dernière voyelle « " + v + " » → <b>-l" + h2 + "r</b>."; }
+        else if (k === "loc") { ans = w + d + h2; opts = ["de", "da", "te", "ta"].map(s => w + s); prompt = "Mets « <b lang=\"tr\">" + w + "</b> » (" + fr + ") au locatif (dans, à, sur)."; note = "Dernière voyelle « " + v + " » → " + h2 + (trSourde(w) ? " ; après une consonne sourde (f, s, t, k, ç, ş, h, p), d devient t" : "") + " : <b>-" + d + h2 + "</b>."; }
+        else if (k === "abl") { ans = w + d + h2 + "n"; opts = ["den", "dan", "ten", "tan"].map(s => w + s); prompt = "Mets « <b lang=\"tr\">" + w + "</b> » (" + fr + ") à l'ablatif (de, depuis)."; note = "Dernière voyelle « " + v + " » → " + h2 + (trSourde(w) ? " ; après une consonne sourde, d devient t" : "") + " : <b>-" + d + h2 + "n</b>."; }
+        else if (k === "dat") { ans = w + (trVoyFin(w) ? "y" : "") + h2; opts = ["e", "a", "ye", "ya"].map(s => w + s); prompt = "Mets « <b lang=\"tr\">" + w + "</b> » (" + fr + ") au datif (vers, à)."; note = "Dernière voyelle « " + v + " » → " + h2 + (trVoyFin(w) ? " ; après une voyelle, on ajoute un -y-" : "") + " : <b>-" + (trVoyFin(w) ? "y" : "") + h2 + "</b>."; }
+        else if (k === "mi") { ans = "m" + h4; opts = ["mi", "mı", "mu", "mü"]; prompt = "« <b lang=\"tr\">Bu bir " + w + " ___?</b> » (" + fr + ") : quelle particule de question ?"; note = "Dernière voyelle « " + v + " » → <b>m" + h4 + "</b> : Bu bir " + w + " m" + h4 + "?"; }
+        else { ans = w + (trVoyFin(w) ? "" : h4) + "m"; opts = [w + "m", w + "ım", w + "im", w + "um", w + "üm"]; prompt = "Ajoute « mon / ma » à « <b lang=\"tr\">" + w + "</b> » (" + fr + ")."; note = trVoyFin(w) ? "Le mot finit par une voyelle → simplement <b>-m</b>." : "Dernière voyelle « " + v + " » → <b>-" + h4 + "m</b>."; }
+        return { id: p.key, kind: "qcm", lang: "tr", tag: "🧩 " + TRS_N[k], visual: p.x.em, prompt: prompt, options: mkOpts(ans, opts), answer: ans, sayAns: [[k === "mi" ? "Bu bir " + w + " " + ans : ans, VOX.tr]], note: note };
+      });
+    } };
+  const TR_VOC = vocabMode("tr", "turc", TR, trVoc);
+  TR_VOC.desc = "300 mots courants (niveau A1-A2), dans l'ordre du cours : QCM dans les deux sens, écriture, écoute, dictée et images. Les mots ratés reviennent plus souvent.";
+  TR_VOC.filtres[1] = Object.assign({}, TR_VOC.filtres[1], { label: "Palier (ordre du cours)" });
+  entrainement("turc", { intro: TR.length + " mots courants (niveau A1-A2) et un exercice sur les suffixes et l'harmonie vocalique.", modes: [TR_VOC, TR_SUF] });
+
   // ===== LATIN =====
   const LAW = lines(LA_WORDS).map(f => ({ w: f[0], fr: f[1], cat: f[2], head: f[0].split(",")[0] }));
   // Formes d'un nom sur le modèle D : on remplace le radical du modèle par celui du nom (nominatif/vocatif propres à la 3e déclinaison)
@@ -37465,6 +37808,8 @@ léger|adj|desc|ligero||leggero||leve||leicht|||6064|4040|1234|481`;
     [/^(es|it|pt)conj$/, null, "conj", { set: "all", kind: "mix" }, v => v + " au présent"],
     [/^(it|pt|de)art$/, null, "art", { pal: "0" }, v => "article : " + v],
     [/^deplur$/, "allemand", "plur", { pal: "0" }, v => "pluriel de « " + v + " »"],
+    [/^tr$/, "turc", "voc", { type: "mix", pal: "0", th: "", cat: "" }, v => { const x = TR.find(y => y.w === v); return v + (x ? " — " + x.fr.split("/")[0] : ""); }],
+    [/^trsuf$/, "turc", "suf", { s: "mix" }, v => { const p = v.split(":"); return p[1] + " (" + (TRS_N[p[0]] || p[0]) + ")"; }],
     [/^la$/, "latin", "voc", { dir: "mix", cat: "" }, v => v],
     [/^decl$/, "latin", "decl", { d: "", mots: "aussi" }, v => v.split(":")[0] + " (déclinaison)"],
     [/^frconj$/, "francais", "conj", { t: "auto", v: "" }, v => { const [vb, t] = v.split(":"); return vb + " (" + (TN[t] || t) + ")"; }],

@@ -71,7 +71,7 @@
     for (const x of sh(pool)) { const key = normAns(x); if (!seen.has(key)) { seen.add(key); out.push(x); } if (out.length >= (k || 4)) break; }
     return sh(out);
   }
-  const VOX = { en: "en-GB", es: "es-ES", it: "it-IT", pt: "pt-PT", de: "de-DE", fr: "fr-FR" };
+  const VOX = { en: "en-GB", es: "es-ES", it: "it-IT", pt: "pt-PT", de: "de-DE", fr: "fr-FR", tr: "tr-TR" };
 
   // ----- Séance -----
   let TS = null;
@@ -458,6 +458,45 @@
     const id = { es: "espagnol", it: "italien", pt: "portugais", de: "allemand" }[c[0]];
     entrainement(id, { intro: LV[c[0]].length + " mots courants classés par fréquence, et les exercices propres à l'" + c[1] + ".", modes: [vocabMode(c[0], c[1], LV[c[0]], lvVoc(c[0]))].concat(c[2]) });
   });
+
+  // ===== TURC : 300 mots courants et suffixes (harmonie vocalique) =====
+  const TR = lines(TR_WORDS).map((f, i) => ({ w: f[0], fr: f[1], cat: f[2], th: f[3], em: f[4] || "", r: i + 1 }));
+  const trVoc = { disp: x => x.w, say: x => x.w, accept: x => [x.w], note: x => "<small>" + (CATS[x.cat] || "") + " · " + (THEMES[x.th] || "") + "</small>" };
+  const TR_VOY = "aeıioöuü";
+  const trLastV = w => { for (let i = w.length - 1; i >= 0; i--) if (TR_VOY.includes(w[i])) return w[i]; return "e"; };
+  const tr2 = w => "eiöü".includes(trLastV(w)) ? "e" : "a";
+  const tr4 = w => ({ a: "ı", ı: "ı", e: "i", i: "i", o: "u", u: "u", ö: "ü", ü: "ü" })[trLastV(w)];
+  const trVoyFin = w => TR_VOY.includes(w[w.length - 1]);
+  const trSourde = w => "fstkçşhp".includes(w[w.length - 1]);
+  // Écartés : harmonie irrégulière (saat, kalp), voyelle qui tombe (ağız, burun, şehir, nehir), forme irrégulière (su → suyum)
+  const TR_EXC = new Set(["saat", "kalp", "ağız", "burun", "şehir", "nehir"]);
+  // Devant un suffixe à voyelle, p, ç, t, k finaux s'adoucissent souvent (kitap → kitabım) : ces mots sont écartés de ces exercices
+  const trAdoucit = w => "pçtk".includes(w[w.length - 1]);
+  const TRS_N = { pl: "pluriel", loc: "locatif", abl: "ablatif", dat: "datif", mi: "question", pos: "possessif « mon »" };
+  const TR_SUF = { id: "suf", nom: "Les suffixes", emoji: "🧩", desc: "L'harmonie vocalique : pluriel, locatif, ablatif, datif, particule mi et possessif « mon ». Choisis la bonne forme.",
+    filtres: [{ id: "s", label: "Suffixe", options: [["mix", "🎲 Mélange"], ["pl", "Pluriel -ler / -lar"], ["loc", "Locatif -de / -da (dans, à)"], ["abl", "Ablatif -den / -dan (de, depuis)"], ["dat", "Datif -e / -a (vers, à)"], ["mi", "Question mi / mı / mu / mü"], ["pos", "Possessif « mon » -(ı)m"]] }],
+    gen: ctx => {
+      const noms = TR.filter(x => x.cat === "n" && !/[\sA-ZÇİÖŞÜ]/.test(x.w) && !TR_EXC.has(x.w));
+      const ok = (k, x) => (k === "dat" || k === "pos") ? !(!trVoyFin(x.w) && trAdoucit(x.w)) && !(k === "pos" && (x.w === "su" || x.w === "kar")) : true;
+      const kinds = ctx.f.s === "mix" || !ctx.f.s ? Object.keys(TRS_N) : [ctx.f.s];
+      const pool = []; kinds.forEach(k => noms.forEach(x => { if (ok(k, x)) pool.push({ k: k, x: x, key: "trsuf:" + k + ":" + x.w }); }));
+      if (ctx.count) return pool.length;
+      return srsPick(pool, p => p.key, ctx.n).map(p => {
+        const w = p.x.w, k = p.k, v = trLastV(w), fr = p.x.fr.split("/")[0], h2 = tr2(w), h4 = tr4(w), d = trSourde(w) ? "t" : "d";
+        let ans, opts, prompt, note;
+        if (k === "pl") { ans = w + "l" + h2 + "r"; opts = [w + "ler", w + "lar"]; prompt = "Quel est le pluriel de « <b lang=\"tr\">" + w + "</b> » (" + fr + ") ?"; note = "Dernière voyelle « " + v + " » → <b>-l" + h2 + "r</b>."; }
+        else if (k === "loc") { ans = w + d + h2; opts = ["de", "da", "te", "ta"].map(s => w + s); prompt = "Mets « <b lang=\"tr\">" + w + "</b> » (" + fr + ") au locatif (dans, à, sur)."; note = "Dernière voyelle « " + v + " » → " + h2 + (trSourde(w) ? " ; après une consonne sourde (f, s, t, k, ç, ş, h, p), d devient t" : "") + " : <b>-" + d + h2 + "</b>."; }
+        else if (k === "abl") { ans = w + d + h2 + "n"; opts = ["den", "dan", "ten", "tan"].map(s => w + s); prompt = "Mets « <b lang=\"tr\">" + w + "</b> » (" + fr + ") à l'ablatif (de, depuis)."; note = "Dernière voyelle « " + v + " » → " + h2 + (trSourde(w) ? " ; après une consonne sourde, d devient t" : "") + " : <b>-" + d + h2 + "n</b>."; }
+        else if (k === "dat") { ans = w + (trVoyFin(w) ? "y" : "") + h2; opts = ["e", "a", "ye", "ya"].map(s => w + s); prompt = "Mets « <b lang=\"tr\">" + w + "</b> » (" + fr + ") au datif (vers, à)."; note = "Dernière voyelle « " + v + " » → " + h2 + (trVoyFin(w) ? " ; après une voyelle, on ajoute un -y-" : "") + " : <b>-" + (trVoyFin(w) ? "y" : "") + h2 + "</b>."; }
+        else if (k === "mi") { ans = "m" + h4; opts = ["mi", "mı", "mu", "mü"]; prompt = "« <b lang=\"tr\">Bu bir " + w + " ___?</b> » (" + fr + ") : quelle particule de question ?"; note = "Dernière voyelle « " + v + " » → <b>m" + h4 + "</b> : Bu bir " + w + " m" + h4 + "?"; }
+        else { ans = w + (trVoyFin(w) ? "" : h4) + "m"; opts = [w + "m", w + "ım", w + "im", w + "um", w + "üm"]; prompt = "Ajoute « mon / ma » à « <b lang=\"tr\">" + w + "</b> » (" + fr + ")."; note = trVoyFin(w) ? "Le mot finit par une voyelle → simplement <b>-m</b>." : "Dernière voyelle « " + v + " » → <b>-" + h4 + "m</b>."; }
+        return { id: p.key, kind: "qcm", lang: "tr", tag: "🧩 " + TRS_N[k], visual: p.x.em, prompt: prompt, options: mkOpts(ans, opts), answer: ans, sayAns: [[k === "mi" ? "Bu bir " + w + " " + ans : ans, VOX.tr]], note: note };
+      });
+    } };
+  const TR_VOC = vocabMode("tr", "turc", TR, trVoc);
+  TR_VOC.desc = "300 mots courants (niveau A1-A2), dans l'ordre du cours : QCM dans les deux sens, écriture, écoute, dictée et images. Les mots ratés reviennent plus souvent.";
+  TR_VOC.filtres[1] = Object.assign({}, TR_VOC.filtres[1], { label: "Palier (ordre du cours)" });
+  entrainement("turc", { intro: TR.length + " mots courants (niveau A1-A2) et un exercice sur les suffixes et l'harmonie vocalique.", modes: [TR_VOC, TR_SUF] });
 
   // ===== LATIN =====
   const LAW = lines(LA_WORDS).map(f => ({ w: f[0], fr: f[1], cat: f[2], head: f[0].split(",")[0] }));

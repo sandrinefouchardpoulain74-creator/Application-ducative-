@@ -150,6 +150,8 @@
     [/^(es|it|pt)conj$/, null, "conj", { set: "all", kind: "mix" }, v => v + " au présent"],
     [/^(it|pt|de)art$/, null, "art", { pal: "0" }, v => "article : " + v],
     [/^deplur$/, "allemand", "plur", { pal: "0" }, v => "pluriel de « " + v + " »"],
+    [/^tr$/, "turc", "voc", { type: "mix", pal: "0", th: "", cat: "" }, v => { const x = TR.find(y => y.w === v); return v + (x ? " — " + x.fr.split("/")[0] : ""); }],
+    [/^trsuf$/, "turc", "suf", { s: "mix" }, v => { const p = v.split(":"); return p[1] + " (" + (TRS_N[p[0]] || p[0]) + ")"; }],
     [/^la$/, "latin", "voc", { dir: "mix", cat: "" }, v => v],
     [/^decl$/, "latin", "decl", { d: "", mots: "aussi" }, v => v.split(":")[0] + " (déclinaison)"],
     [/^frconj$/, "francais", "conj", { t: "auto", v: "" }, v => { const [vb, t] = v.split(":"); return vb + " (" + (TN[t] || t) + ")"; }],
