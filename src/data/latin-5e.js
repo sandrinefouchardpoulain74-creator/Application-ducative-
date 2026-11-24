@@ -8,8 +8,8 @@
     { h: "À retenir", items: ["Prononcer : tout se lit, c = [k].", "Six cas, six fonctions."] }
   ], questions: [
     [1, "notion", "Lettre c", "Prononciation.", "Comment se prononce le « c » latin, par exemple dans « Cicero » ?", ["toujours [k]", "toujours [s]", "[ch]", "il ne se prononce pas"], "Cicero se dit « Kikéro » dans la prononciation restituée."],
-    [1, "notion", "Lettre u", "Ou.", "Comment se prononce le « u » de « lupus » (le loup) ?", ["[ou] : « loupous »", "[u] comme dans « lune »", "[eu]", "il ne se prononce pas"], "Le u latin se prononce toujours [ou]."],
-    [1, "notion", "Nombre de cas", "Six.", "Combien de cas compte la déclinaison latine ?", ["six", "deux", "quatre", "dix"], "Nominatif, vocatif, accusatif, génitif, datif, ablatif."],
+    [1, "notion", "Lettre u", "Relis l'essentiel de la fiche.", "Comment se prononce le « u » de « lupus » (le loup) ?", ["[ou] : « loupous »", "[u] comme dans « lune »", "[eu]", "il ne se prononce pas"], "Le u latin se prononce toujours [ou]."],
+    [1, "notion", "Nombre de cas", "Relis l'essentiel de la fiche.", "Combien de cas compte la déclinaison latine ?", ["six", "deux", "quatre", "dix"], "Nominatif, vocatif, accusatif, génitif, datif, ablatif."],
     [1, "notion", "Nominatif", "Relis l'essentiel de la fiche.", "Le sujet d'un verbe latin se met à quel cas ?", ["au nominatif", "à l'accusatif", "au génitif", "au datif"], "Puella amat : puella est sujet, au nominatif."],
     [1, "notion", "Pas d'article", "Article.", "Comment traduire « puella » ?", ["« la jeune fille » ou « une jeune fille », selon le contexte", "toujours « la jeune fille »", "toujours « une jeune fille »", "« les jeunes filles »"], "Le latin n'a pas d'article : on le choisit en traduisant."],
     [2, "notion", "Accusatif", "COD.", "Quel cas porte le complément d'objet direct ?", ["l'accusatif", "le nominatif", "le datif", "le vocatif"], "Rosam amat : rosam est COD, à l'accusatif."],
@@ -19,7 +19,7 @@
     [2, "notion", "Vocatif", "Apostrophe.", "À quoi sert le vocatif ?", ["à interpeller quelqu'un, à l'appeler", "à exprimer le COD", "à indiquer le lieu", "à former le pluriel"], "Domine ! = Maître ! (vocatif de dominus)."],
     [2, "notion", "Ordre libre", "Phrase.", "Pourquoi « Puella rosam amat » et « Rosam puella amat » ont-elles le même sens ?", ["parce que ce sont les terminaisons, et non l'ordre des mots, qui indiquent les fonctions", "parce que l'ordre est toujours sujet-verbe-COD", "parce que c'est une erreur", "parce que rosa est toujours sujet"], "En latin, l'ordre des mots est libre ; le verbe est souvent à la fin."],
     [3, "notion", "V consonne", "W.", "Comment se prononce le « v » de « vinum » (le vin) dans la prononciation restituée ?", ["[w] : « winoum »", "[v] comme en français", "[b]", "il ne se prononce pas"], "Les Romains écrivaient d'ailleurs VINVM avec la même lettre V."],
-    [3, "notion", "Diphtongue ae", "Aï.", "Comment se prononce la diphtongue « ae », par exemple dans « puellae » ?", ["[aï]", "[é]", "[a] puis [e] séparés en deux syllabes", "[o]"], "Caesar se dit donc « Kaïsar »."],
+    [3, "notion", "Diphtongue ae", "Relis l'essentiel de la fiche.", "Comment se prononce la diphtongue « ae », par exemple dans « puellae » ?", ["[aï]", "[é]", "[a] puis [e] séparés en deux syllabes", "[o]"], "Caesar se dit donc « Kaïsar »."],
     [3, "notion", "Langue à déclinaison", "Principe.", "Que signifie « le latin est une langue à déclinaison » ?", ["la terminaison des noms change selon leur fonction dans la phrase", "les mots sont toujours placés au même endroit", "les verbes ne se conjuguent pas", "les noms n'ont pas de pluriel"], "L'allemand et le grec ancien ont aussi des cas."],
     [3, "notion", "Analyser", "Comprendre.", "Dans « Puella rosam amat », quel mot est à l'accusatif ?", ["rosam", "puella", "amat", "aucun"], "rosam (COD) ; puella (sujet, nominatif) ; amat (verbe)."]
   ] },
@@ -65,7 +65,7 @@
     [2, "notion", "Masculins en -er", "Puer.", "Que veut dire « puer, pueri » ?", ["l'enfant, le garçon", "le père", "la pureté", "le porc"], "Il a donné puéril, puériculture."],
     [2, "notion", "Craindre le maître", "Comprendre.", "Comment traduire « Servi dominum timent » ?", ["les esclaves craignent le maître", "le maître craint les esclaves", "l'esclave craint les maîtres", "les maîtres aiment l'esclave"], "servi : sujet pluriel ; dominum : COD."],
     [3, "notion", "Ager", "Champ.", "Quel est le génitif de « ager » (le champ) ?", ["agri (le e disparaît)", "ageri", "agrae", "agris"], "D'où agriculture, agricole."],
-    [3, "notion", "Datif-ablatif pluriel", "-is.", "Quelle terminaison a le datif et l'ablatif pluriels de la 2e déclinaison ?", ["-is (dominis, templis)", "-orum", "-os", "-ibus"], "Comme à la 1re déclinaison (rosis)."],
+    [3, "notion", "Datif-ablatif pluriel", "Relis l'essentiel de la fiche.", "Quelle terminaison a le datif et l'ablatif pluriels de la 2e déclinaison ?", ["-is (dominis, templis)", "-orum", "-os", "-ibus"], "Comme à la 1re déclinaison (rosis)."],
     [3, "notion", "Temple", "Templum.", "Que veut dire « templum, i » ?", ["le temple", "le temps", "la tempête", "la tempe"], "Le temple était la maison du dieu, abritant sa statue."],
     [3, "notion", "Domini ambigu", "Formes.", "Quels cas peut représenter la forme « domini » ?", ["génitif singulier ou nominatif-vocatif pluriel", "seulement le nominatif singulier", "seulement l'accusatif pluriel", "seulement le datif"], "Le contexte permet de choisir."]
   ] }

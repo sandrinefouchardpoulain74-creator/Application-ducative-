@@ -1,3 +1,16 @@
+# Version 1.25 (versionCode 26)
+
+**Polonais complet : 5e → Terminale, 36 chapitres** (lot 10).
+
+- Collège (5e-3e), 18 nouveaux chapitres : le BO n° 22 du 29 mai 2025 ne publie pas de programme de polonais pour le collège ; les contenus sont construits à partir du cadre commun des langues à faible diffusion (même BO, annexe 24 : axes culturels du cycle 4) et du CECRL (A1 → A2), et rien n'est présenté comme un programme officiel propre au polonais.
+- Langue : alphabet et prononciation (ą, ę, ł, ó, ż, sz, cz, rz), być et mieć, genre des noms, accord de l'adjectif, verbes en -ać, iść / jechać, locatif, instrumental (transports, métiers), accusatif et génitif après la négation, passé accordé au genre, futur avec będę, vocatif dans les lettres, impératif.
+- Culture, sans reprendre les thèmes déjà traités au lycée : légendes (Lech, Czech et Rus, Pan Twardowski, Wars et Sawa, les chevreaux de Poznań), symboles de la Pologne, sportifs, Strzelecki et Joseph Conrad, Cracovie et le hejnał, inventeurs (Łukasiewicz, Funk, Rejewski et Enigma), arts (wycinanki, Matejko, Moniuszko, Szymborska), Gdańsk et la Baltique, Łódź, Mazurie et Wieliczka, Kościuszko, Janusz Korczak, le scoutisme, Copernic et Toruń.
+- Correction : 36 rappels de cours (latin et polonais) qui laissaient deviner la réponse ont été remplacés.
+- 15 questions par chapitre, fiche complète, audit : 0 erreur.
+- Rien d'autre n'a changé.
+
+---
+
 # Version 1.24 (versionCode 25)
 
 **Latin complet : 5e → Terminale, 36 chapitres, et un entraînement latin enrichi** (lot 10).

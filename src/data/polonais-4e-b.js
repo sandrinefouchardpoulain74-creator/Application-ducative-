@@ -32,7 +32,7 @@
   ], questions: [
     [1, "notion", "Tableau", "Obraz.", "Que veut dire « obraz » ?", ["le tableau", "le livre", "le film", "la statue"], "malarz = le peintre ; obraz = le tableau."],
     [1, "notion", "Poème", "Wiersz.", "Que veut dire « wiersz » ?", ["le poème", "la chanson", "le roman", "la pièce de théâtre"], "poeta / poetka = le poète, la poétesse."],
-    [1, "notion", "Wycinanki", "Papier.", "Que sont les « wycinanki » ?", ["des papiers découpés colorés, un art populaire", "des poupées de bois", "des œufs peints", "des chants de Noël"], "On les fabrique surtout dans les régions de Łowicz et des Kurpie."],
+    [1, "notion", "Wycinanki", "Relis l'essentiel de la fiche.", "Que sont les « wycinanki » ?", ["des papiers découpés colorés, un art populaire", "des poupées de bois", "des œufs peints", "des chants de Noël"], "On les fabrique surtout dans les régions de Łowicz et des Kurpie."],
     [1, "notion", "Ça me plaît", "Podoba mi się.", "Que veut dire « Podoba mi się » ?", ["ça me plaît", "je ne comprends pas", "c'est trop cher", "je suis fatigué"], "Nie podoba mi się = ça ne me plaît pas."],
     [1, "notion", "Beau tableau", "Comprendre.", "Que veut dire « Ten obraz jest piękny » ?", ["ce tableau est beau", "ce film est long", "ce tableau est vieux", "ce peintre est connu"], "piękny = beau ; ten = ce (masculin)."],
     [2, "notion", "Matejko", "Peintre d'histoire.", "Quel peintre a réalisé « La Bataille de Grunwald » (1878) ?", ["Jan Matejko", "Pablo Picasso", "Claude Monet", "Léonard de Vinci"], "Ses tableaux immenses racontent l'histoire de la Pologne."],

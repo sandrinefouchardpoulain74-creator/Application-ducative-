@@ -15,7 +15,7 @@
     [2, "notion", "Génitif -us", "4e déclinaison.", "Comment reconnaît-on un nom de la 4e déclinaison dans le dictionnaire ?", ["par son génitif singulier en -us (manus, us)", "par son génitif en -ei", "par son génitif en -i", "par son génitif en -ae"], "Le nominatif et le génitif singuliers sont identiques."],
     [2, "notion", "Génitif -ei", "5e déclinaison.", "Dans « dies, diei », quelle terminaison du génitif signale la 5e déclinaison ?", ["-ei", "-us", "-is", "-orum"], "dies, diei ; spes, spei."],
     [2, "notion", "Ablatif de manus", "Relis l'essentiel de la fiche.", "Quel est l'ablatif singulier de « manus » ?", ["manu", "manui", "manum", "manibus"], "Manu = à la main, avec la main (d'où « manuscrit » : écrit à la main)."],
-    [2, "notion", "Accusatif de res", "Rem.", "Quel est l'accusatif singulier de « res » ?", ["rem", "rei", "re", "res"], "Il a donné « rien » en français (de rem, « une chose »)."],
+    [2, "notion", "Accusatif de res", "Relis l'essentiel de la fiche.", "Quel est l'accusatif singulier de « res » ?", ["rem", "rei", "re", "res"], "Il a donné « rien » en français (de rem, « une chose »)."],
     [2, "notion", "Espoir", "Spes.", "Que veut dire « spes, spei » ?", ["l'espoir", "l'espèce", "l'esprit", "l'épée"], "Il a donné espérer, désespoir."],
     [2, "notion", "Res gestae", "Vocabulaire du chapitre.", "Que veut dire l'expression « res gestae » ?", ["les exploits, les actions accomplies", "les gestes de la main", "les choses à faire", "les objets perdus"], "Les Res gestae divi Augusti racontent les actions d'Auguste."],
     [3, "notion", "Génitif pluriel", "Relis l'essentiel de la fiche.", "Quel est le génitif pluriel de « manus » ?", ["manuum", "manorum", "manium", "manibus"], "Génitif pluriel de la 5e déclinaison : rerum."],
@@ -41,7 +41,7 @@
     [2, "notion", "Tu peux", "Vocabulaire du chapitre.", "Comment dit-on « tu peux » ?", ["potes", "possum", "potest", "posses"], "pot- devant une voyelle, pos- devant s."],
     [2, "notion", "Être utile", "Prosum.", "Que veut dire « prosum, prodes, prodesse » ?", ["être utile", "être présent", "produire", "prouver"], "Un d apparaît devant une voyelle : prodes, prodest."],
     [2, "notion", "Manquer", "Desum.", "Que veut dire « desum » ?", ["manquer, faire défaut", "descendre", "désirer", "dormir"], "Pecunia mihi deest = l'argent me manque."],
-    [3, "notion", "Système du perfectum", "Fu-.", "Quel radical sert à former le parfait, le plus-que-parfait et le futur antérieur de sum ?", ["fu-", "er-", "es-", "pot-"], "fui (parfait), fueram (plus-que-parfait), fuero (futur antérieur)."],
+    [3, "notion", "Système du perfectum", "Relis l'essentiel de la fiche.", "Quel radical sert à former le parfait, le plus-que-parfait et le futur antérieur de sum ?", ["fu-", "er-", "es-", "pot-"], "fui (parfait), fueram (plus-que-parfait), fuero (futur antérieur)."],
     [3, "notion", "Ils peuvent", "Vocabulaire du chapitre.", "Comment dit-on « ils peuvent » ?", ["possunt", "potestis", "potuerunt", "potest"], "possum, potes, potest, possumus, potestis, possunt."],
     [3, "notion", "Construction datif", "Adesse.", "Dans « Amicis adsum », à quel cas est « amicis » ?", ["au datif : je suis là pour mes amis", "à l'accusatif", "au génitif", "au nominatif"], "Les composés de sum se construisent souvent avec le datif."],
     [3, "notion", "Prendre part", "Intersum.", "Que veut dire « intersum » ?", ["prendre part à, assister à", "interdire", "interroger", "intéresser seulement"], "Il a donné « intérêt » (interest : il importe)."]
@@ -53,7 +53,7 @@
     { h: "Un exemple", t: "Gallia est omnis divisa in partes tres. → La Gaule, dans son ensemble, est divisée en trois parties. (Première phrase de La Guerre des Gaules de César.)" },
     { h: "À retenir", items: ["César : Gaule, Rubicon, ides de mars.", "Auguste : Actium, 27 av. J.-C., principat."] }
   ], questions: [
-    [1, "notion", "Ides de mars", "44 av. J.-C.", "Quand Jules César est-il assassiné ?", ["aux ides de mars, le 15 mars 44 av. J.-C.", "en 753 av. J.-C.", "en 476 ap. J.-C.", "en 27 av. J.-C."], "Il est tué en pleine séance du Sénat."],
+    [1, "notion", "Ides de mars", "Relis l'essentiel de la fiche.", "Quand Jules César est-il assassiné ?", ["aux ides de mars, le 15 mars 44 av. J.-C.", "en 753 av. J.-C.", "en 476 ap. J.-C.", "en 27 av. J.-C."], "Il est tué en pleine séance du Sénat."],
     [1, "notion", "Alésia", "Relis l'essentiel de la fiche.", "Quel chef gaulois se rend à César à Alésia, en 52 av. J.-C. ?", ["Vercingétorix", "Astérix", "Brennus", "Ambiorix"], "La victoire d'Alésia décide de la conquête de la Gaule."],
     [1, "notion", "Le sort est jeté", "Alea.", "Que veut dire « Alea iacta est » ?", ["le sort en est jeté", "la guerre est finie", "César est grand", "le dé est perdu"], "César l'aurait dit en franchissant le Rubicon, en 49 av. J.-C."],
     [1, "notion", "Premier empereur", "Relis l'essentiel de la fiche.", "Qui est considéré comme le premier empereur romain ?", ["Auguste (Octave)", "Jules César", "Romulus", "Néron"], "Il reçoit le titre d'Augustus en 27 av. J.-C."],

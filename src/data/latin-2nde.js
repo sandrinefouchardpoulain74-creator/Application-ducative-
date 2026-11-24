@@ -43,7 +43,7 @@
     [2, "notion", "Divin", "Divus.", "Que veut dire « divus, a, um » ?", ["divin, divinisé", "diverse", "riche", "double"], "Il a donné divin, divinité."],
     [3, "notion", "Didon", "Rencontre.", "Quelle reine Énée rencontre-t-il, silencieuse, aux Enfers ?", ["Didon, reine de Carthage qu'il avait abandonnée", "Cléopâtre", "Hélène", "Junon"], "Elle s'était donné la mort après son départ."],
     [3, "notion", "Monde peuplé de dieux", "Nymphes.", "Qui sont les nymphes ?", ["des divinités de la nature (sources, bois, montagnes)", "des esclaves du temple", "des reines mortes", "des soldats divins"], "Les Romains voyaient du divin partout dans la nature."],
-    [3, "notion", "Ordres non cloisonnés", "Passage.", "Que signifie que l'humain et le divin sont « distincts mais non cloisonnés » ?", ["ils sont différents, mais des passages existent : dieux parmi les hommes, hommes divinisés", "ils sont identiques", "aucun contact n'est possible", "seuls les animaux font le lien"], "C'est l'idée centrale de cet objet d'étude."],
+    [3, "notion", "Ordres non cloisonnés", "Relis l'essentiel de la fiche.", "Que signifie que l'humain et le divin sont « distincts mais non cloisonnés » ?", ["ils sont différents, mais des passages existent : dieux parmi les hommes, hommes divinisés", "ils sont identiques", "aucun contact n'est possible", "seuls les animaux font le lien"], "C'est l'idée centrale de cet objet d'étude."],
     [3, "notion", "Dates de Virgile", "70-19.", "Quand Virgile a-t-il vécu ?", ["de 70 à 19 av. J.-C.", "de 43 av. J.-C. à 17 ap. J.-C.", "au Ve siècle av. J.-C.", "au IIe siècle ap. J.-C."], "Ovide, lui, vit de 43 av. J.-C. à 17 ou 18 ap. J.-C."]
   ] },
   { theme: "Objet d'étude", titre: "Soi-même et l'autre", fiche: [

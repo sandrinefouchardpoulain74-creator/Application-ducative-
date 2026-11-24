@@ -13,7 +13,7 @@
     [1, "notion", "Pas de pronom", "Sujet.", "Pourquoi n'écrit-on pas de pronom sujet en latin (amo = j'aime) ?", ["la terminaison du verbe suffit à indiquer la personne", "parce que le latin n'a pas de pronoms", "parce que le sujet est toujours au génitif", "c'est une erreur"], "Les pronoms (ego, tu…) servent seulement à insister."],
     [1, "notion", "Rome est grande", "Comprendre.", "Comment traduire « Roma magna est » ?", ["Rome est grande", "Rome est petite", "les Romains sont grands", "Rome était grande"], "est = il / elle est ; magna = grande (attribut)."],
     [2, "notion", "Nous sommes", "Vocabulaire du chapitre.", "Comment dit-on « nous sommes » ?", ["sumus", "estis", "sunt", "sum"], "-mus : 1re personne du pluriel."],
-    [2, "notion", "Terminaison -tis", "Vous.", "Quelle personne indique la terminaison « -tis » (amatis) ?", ["vous (2e personne du pluriel)", "nous", "ils", "tu"], "amatis = vous aimez."],
+    [2, "notion", "Terminaison -tis", "Relis l'essentiel de la fiche.", "Quelle personne indique la terminaison « -tis » (amatis) ?", ["vous (2e personne du pluriel)", "nous", "ils", "tu"], "amatis = vous aimez."],
     [2, "notion", "Ils lisent", "Relis l'essentiel de la fiche.", "Quelle est la 3e personne du pluriel de « lego » (lire) ?", ["legunt", "legant", "legent", "legiunt"], "3e conjugaison : lego, legis, legit, legimus, legitis, legunt."],
     [2, "notion", "Ils entendent", "Relis l'essentiel de la fiche.", "Quelle est la 3e personne du pluriel de « audio » (entendre) ?", ["audiunt", "audunt", "audiant", "audint"], "4e conjugaison : audio, audis, audit, audimus, auditis, audiunt."],
     [2, "notion", "Tu avertis", "Vocabulaire du chapitre.", "Comment dit-on « tu avertis » (moneo, es, ere) ?", ["mones", "monet", "monemus", "monent"], "2e conjugaison : moneo, mones, monet…"],
@@ -32,7 +32,7 @@
   ], questions: [
     [1, "notion", "Fondateur", "Relis l'essentiel de la fiche.", "Qui, selon la légende, fonde Rome ?", ["Romulus", "Énée", "Jules César", "Auguste"], "Il lui donne son nom : Roma."],
     [1, "notion", "Louve", "Lupa.", "Quel animal, selon la légende, nourrit Romulus et Rémus ?", ["une louve", "une ourse", "une biche", "une chèvre"], "La statue de la Louve capitoline est devenue un symbole de Rome."],
-    [1, "notion", "Date légendaire", "753.", "Quelle est la date traditionnelle de la fondation de Rome ?", ["753 avant J.-C.", "476 après J.-C.", "44 avant J.-C.", "1000 avant J.-C."], "Les Romains comptaient les années à partir de la fondation (ab Urbe condita)."],
+    [1, "notion", "Date légendaire", "Relis l'essentiel de la fiche.", "Quelle est la date traditionnelle de la fondation de Rome ?", ["753 avant J.-C.", "476 après J.-C.", "44 avant J.-C.", "1000 avant J.-C."], "Les Romains comptaient les années à partir de la fondation (ab Urbe condita)."],
     [1, "notion", "Roi", "Rex.", "Que veut dire « rex, regis » ?", ["le roi", "la reine", "le royaume", "la règle"], "Il a donné régner, régime, royal."],
     [1, "notion", "Ville", "Urbs.", "Que veut dire « urbs, urbis » ?", ["la ville (et souvent Rome elle-même)", "le monde", "la colline", "la campagne"], "Il a donné urbain, urbanisme."],
     [2, "notion", "Énée", "Relis l'essentiel de la fiche.", "Qui est Énée dans la légende des origines de Rome ?", ["un héros troyen qui, après la chute de Troie, gagne le Latium", "le premier roi étrusque", "le père de Jules César", "le dieu de la guerre"], "Virgile raconte son voyage dans l'Énéide."],

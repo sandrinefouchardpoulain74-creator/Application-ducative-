@@ -30,7 +30,7 @@
     { h: "Un exemple", t: "Milites fortes urbem magnam defendunt. → Les soldats courageux défendent la grande ville. (fortes s'accorde avec milites ; magnam avec urbem.)" },
     { h: "À retenir", items: ["L'adjectif suit le nom en genre, nombre, cas.", "bonus, a, um ; fortis, e ; -ior, -issimus."] }
   ], questions: [
-    [1, "notion", "Bon", "Bonus.", "Que veut dire « bonus, a, um » ?", ["bon", "beau", "grand", "nouveau"], "Il a donné bonté, bonifier."],
+    [1, "notion", "Bon", "Relis l'essentiel de la fiche.", "Que veut dire « bonus, a, um » ?", ["bon", "beau", "grand", "nouveau"], "Il a donné bonté, bonifier."],
     [1, "notion", "Grand", "Magnus.", "Que veut dire « magnus, a, um » ?", ["grand", "magique", "maigre", "mauvais"], "Carolus Magnus = Charlemagne."],
     [1, "notion", "Petit", "Parvus.", "Que veut dire « parvus, a, um » ?", ["petit", "pauvre", "pareil", "parfait"], "Le contraire de magnus."],
     [1, "notion", "Accord", "Règle.", "Avec quoi s'accorde l'adjectif latin ?", ["avec le nom, en genre, en nombre et en cas", "seulement en genre", "avec le verbe", "il ne s'accorde jamais"], "puella bona, dominus bonus, templum magnum."],

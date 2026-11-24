@@ -55,7 +55,7 @@
   ], questions: [
     [1, "notion", "Artisan", "Faber.", "Que veut dire « faber, fabri » ?", ["l'artisan", "la fable", "la fève", "la fabrique seulement"], "Il a donné fabriquer, orfèvre."],
     [1, "notion", "Œuvre", "Opus.", "Que veut dire « opus, operis » ?", ["l'œuvre, l'ouvrage", "l'opinion", "l'œil", "l'or"], "Il a donné opéra, œuvre, opérer."],
-    [1, "notion", "Prométhée", "Feu.", "Qu'a volé Prométhée aux dieux pour le donner aux hommes ?", ["le feu", "l'or", "le vin", "la foudre de Jupiter"], "Il fut puni, enchaîné sur le Caucase."],
+    [1, "notion", "Prométhée", "Relis l'essentiel de la fiche.", "Qu'a volé Prométhée aux dieux pour le donner aux hommes ?", ["le feu", "l'or", "le vin", "la foudre de Jupiter"], "Il fut puni, enchaîné sur le Caucase."],
     [1, "notion", "Construire", "Aedifico.", "Que veut dire « aedifico, as, are » ?", ["construire", "aider", "éditer", "écouter"], "Il a donné édifice, édifier."],
     [1, "notion", "Ailes de Dédale", "Comprendre.", "Comment traduire « Daedalus alas fecit » ?", ["Dédale fabriqua des ailes", "Dédale vola avec Icare", "les ailes portent Dédale", "Dédale perdit ses ailes"], "fecit : parfait de facio."],
     [2, "notion", "Icare", "Chute.", "Pourquoi Icare tombe-t-il dans la mer ?", ["il s'approche trop du soleil, qui fait fondre la cire de ses ailes", "il est frappé par la foudre", "Dédale le pousse", "un aigle l'attaque"], "Ovide raconte l'épisode au livre VIII des Métamorphoses."],
