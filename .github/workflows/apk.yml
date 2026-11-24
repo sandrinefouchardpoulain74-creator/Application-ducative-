@@ -66,13 +66,17 @@ jobs:
           KEYSTORE="$RUNNER_TEMP/app.keystore" ./android/build-apk.sh
           echo "signed=true" >> "$GITHUB_OUTPUT"
 
-      - name: Vérifier la signature (v1 + v2), le stockage et l'alignement
+      - name: Vérifier la signature (v1 + v2 + v3, même clé que les versions précédentes), le stockage et l'alignement
         if: steps.apk.outputs.signed == 'true'
         run: |
           BT="$ANDROID_HOME/build-tools/35.0.0"; A=android/build/application-educative.apk
-          "$BT/apksigner" verify --verbose "$A" | tee verif.txt
+          "$BT/apksigner" verify --verbose --print-certs "$A" | tee verif.txt
           grep -q "v1 scheme (JAR signing): true" verif.txt
           grep -q "v2 scheme (APK Signature Scheme v2): true" verif.txt
+          grep -q "v3 scheme (APK Signature Scheme v3): true" verif.txt
+          # Empreinte publique du certificat de la clé « appeducative » (ce n'est pas un secret) :
+          # un APK signé avec une autre clé ne pourrait pas mettre à jour l'appli déjà installée.
+          grep -q "certificate SHA-256 digest: 973c2f8862e25399a2d05f4dd323d6c011f0516244c7ed194714ec97e6ba7c38" verif.txt
           "$BT/zipalign" -c 4 "$A"
           unzip -v "$A" | grep resources.arsc | grep -q Stored
 
