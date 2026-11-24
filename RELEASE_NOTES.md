@@ -1,3 +1,16 @@
+# Version 1.24 (versionCode 25)
+
+**Latin complet : 5e → Terminale, 36 chapitres, et un entraînement latin enrichi** (lot 10).
+
+- Collège : programme d'enseignement de complément de langues et cultures de l'Antiquité (arrêté du 8 février 2016, BO n° 11 du 17 mars 2016). Prononciation, les cas et leurs fonctions, les cinq déclinaisons, les adjectifs, présent, imparfait et parfait, sum et ses composés ; civilisation : origines de Rome, famille, République, religion, César et Auguste, Empire et Gaule, vie quotidienne, étymologie.
+- Lycée : programme de l'enseignement optionnel de langues et cultures de l'Antiquité (BO spécial n° 1 du 22 janvier 2019) : les quatre objets d'étude de chaque année (2nde : L'homme et l'animal, L'Homme et le divin, Soi-même et l'autre, Méditerranée : voyager, explorer, découvrir ; 1re : Vivre dans la cité, Les dieux dans la cité, Masculin, féminin, Méditerranée : conflits, influences et échanges ; Terminale : Leçons de sagesse antique, Comprendre le monde, Inventer, créer, fabriquer, produire, Méditerranée : présence des mondes antiques).
+- Langue au lycée : subjonctif et impératif, proposition infinitive, relative et ablatif absolu (2nde) ; passif et verbes déponents, participe, gérondif et adjectif verbal (1re) ; en Terminale, deux chapitres de méthode (traduire une phrase latine ; César, Cicéron, Virgile, Ovide présentés avec nos mots).
+- Entraînement latin : 93 mots de plus (près de 250 au total) ; d'autres noms sur chaque modèle de déclinaison, y compris la 3e neutre (tempus, nomen, flumen, caput, litus), la 4e (exercitus, fructus) et la 5e (dies). Correction : l'accusatif singulier des neutres de la 3e déclinaison est bien identique au nominatif, et la consigne écrit « l'ablatif », « l'accusatif ».
+- 15 questions par chapitre, fiche complète, audit : 0 erreur.
+- Rien d'autre n'a changé.
+
+---
+
 # Version 1.23 (versionCode 24)
 
 **Turc complet : 5e → Terminale, 36 chapitres, et un entraînement turc** (lot 10).
