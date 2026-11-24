@@ -1,3 +1,14 @@
+# Version 1.21 (versionCode 22)
+
+**Japonais complet : 5e → Terminale, 36 chapitres** (lot 10, cinquième langue).
+
+- Programme de japonais du BO n° 22 du 29 mai 2025 (annexes 15 et 16), un chapitre par axe, avec les sixièmes axes propres au japonais : Kantō et Kansai (5e), mangas et anime (4e), les diasporas au Japon (3e), le Japon des régions (2nde), les Japonais face aux catastrophes (1re), d'Edo à Meiji (Terminale).
+- Écriture japonaise (hiragana, katakana, kanji) avec lecture en rōmaji ; sujets historiques et sensibles (bombardements atomiques, colonisation de la Corée, frontières contestées, Fukushima) présentés de façon factuelle.
+- 15 questions par chapitre, fiche complète, audit : 0 erreur.
+- Rien d'autre n'a changé.
+
+---
+
 # Version 1.20 (versionCode 21)
 
 **Hébreu complet : 5e → Terminale, 36 chapitres** (lot 10, quatrième langue).
