@@ -1,3 +1,14 @@
+# Version 1.18 (versionCode 19)
+
+**Chinois complet : CP → Terminale, 68 chapitres** (lot 10, deuxième langue).
+
+- École (CP → CM2) : programmes de langues vivantes du BO n° 12 du 19 mars 2026 ; caractères simplifiés avec pinyin et tons, premiers caractères, fêtes et repères culturels.
+- Collège et lycée : programme de chinois du BO n° 22 du 29 mai 2025 (annexes 7 et 8), un chapitre par axe, avec les sixièmes axes propres au chinois : les quartiers chinois dans le monde (5e), Singapour (4e), Taïwan (3e), le monde sinophone (2nde), identités taïwanaises (1re), la Chine et le monde (Terminale). Les sujets sensibles sont présentés de façon factuelle.
+- 15 questions par chapitre, fiche complète, audit : 0 erreur.
+- Rien d'autre n'a changé : fiches, tests, entraînements, Jeu des lettres, voix et progression conservés.
+
+---
+
 # Version 1.17 (versionCode 18)
 
 **Arabe complet : CP → Terminale, 68 chapitres** (lot 10, première langue).
