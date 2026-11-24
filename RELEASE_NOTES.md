@@ -1,3 +1,16 @@
+# Version 1.23 (versionCode 24)
+
+**Turc complet : 5e → Terminale, 36 chapitres, et un entraînement turc** (lot 10).
+
+- Contenus construits à partir du cadre commun des langues à faible diffusion (BO n° 22 du 29 mai 2025, annexes 24 et 25) et du CECRL : il n'existe pas de programme officiel propre au turc, et rien n'est présenté comme tel.
+- Collège (A1 → A2) : alphabet et prononciation (ç, ğ, ı, ö, ş, ü), salutations, se présenter, nombres, date et heure, couleurs, famille, école, maison, nourriture ; harmonie vocalique, pluriel -ler/-lar, possessifs, présent en -iyor, négation, questions avec mi.
+- Lycée (A2 → B1) : cas (accusatif, datif, locatif, ablatif), passé en -di et en -miş, futur en -ecek, aoriste, comparaison, phrases plus longues ; voyages, loisirs, environnement, médias, Istanbul et la Turquie, littérature et chansons (présentées avec nos mots, sans paroles recopiées).
+- Entraînement : 300 mots courants (QCM dans les deux sens, écriture, écoute, dictée, images) et un mode « Les suffixes » (pluriel, locatif, ablatif, datif, particule mi, possessif « mon »), avec les formes calculées par l'harmonie vocalique ; les mots à exception sont écartés.
+- 15 questions par chapitre, fiche complète, audit : 0 erreur.
+- Rien d'autre n'a changé.
+
+---
+
 # Version 1.22 (versionCode 23)
 
 **Néerlandais complet (5e → Terminale, 36 chapitres) et polonais complet (2de → Terminale, 18 chapitres)** (lot 10, sixième et septième langues).
