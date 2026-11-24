@@ -1,3 +1,17 @@
+# Version 1.27 (versionCode 28)
+
+**Grec ancien : seconde et première, 12 chapitres** (lot 10).
+
+- Programme de l'enseignement optionnel de langues et cultures de l'Antiquité (BO spécial n° 1 du 22 janvier 2019) : les objets d'étude, communs au latin et au grec, sont traités ici avec des contenus grecs, sans reprendre les exemples du latin.
+- 2nde : L'homme et l'animal (Épiméthée et Prométhée, Aristote, Circé, Argos, Ésope) ; L'Homme et le divin (Delphes, la Pythie, Héraclès, l'hubris, Niobé, Charon) ; Soi-même et l'autre (le barbare, Hérodote, la xenia, Polyphème, Médée, Diogène) ; Méditerranée : voyager, explorer, découvrir (Odyssée, Argonautes, colonies grecques, Pythéas).
+- 2nde, langue (liste officielle) : 3e déclinaison (κόραξ, δαίμων, σῶμα), adjectifs de 2e classe, πᾶς, μέγας, πολύς, comparatif et superlatif, pronoms personnels ; futur et aoriste sigmatiques, aoriste thématique, aoristes usuels, présent moyen-passif, participe présent.
+- 1re : Vivre dans la cité (agora, Héliée, misthos, liturgies) ; Les dieux dans la cité (Panathénées, sacrifice, Éleusis, Asclépios) ; Masculin, féminin (Antigone, Lysistrata, Sappho, Andromaque) ; Méditerranée : conflits, influences et échanges (Troie, koinè, Alexandrie, Septante, pierre de Rosette).
+- 1re, langue (liste officielle) : parfait, οἶδα, φημί ; τεῖχος, πόλις, βασιλεύς, ἀληθής ; négations οὐ et μή, complément d'agent, participe apposé, participe aoriste, substantivation, τίς / τις, relatif ὅς.
+- 15 questions par chapitre, fiche complète, audit : 0 erreur.
+- Rien d'autre n'a changé.
+
+---
+
 # Version 1.26 (versionCode 27)
 
 **Grec ancien : collège complet (5e, 4e, 3e), 18 chapitres** (lot 10).
