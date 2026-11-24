@@ -1,3 +1,14 @@
+# Version 1.20 (versionCode 21)
+
+**Hébreu complet : 5e → Terminale, 36 chapitres** (lot 10, quatrième langue).
+
+- Programme d'hébreu du BO n° 22 du 29 mai 2025 (annexes 11 et 12), un chapitre par axe, avec les sixièmes axes propres à l'hébreu : Tel Aviv-Jaffa et la plaine côtière (5e), Haïfa et le Nord (4e), Jérusalem (3e), Nation et État (2nde), la Shoah – un passé toujours présent (1re), les défis d'Israël de 1948 à nos jours (Terminale).
+- Écriture hébraïque (de droite à gauche, bien isolée dans les phrases en français) avec translittération ; sujets sensibles (conflit israélo-arabe, 7 octobre 2023, guerre à Gaza, réforme judiciaire) présentés de façon factuelle.
+- 15 questions par chapitre, fiche complète, audit : 0 erreur.
+- Rien d'autre n'a changé.
+
+---
+
 # Version 1.19 (versionCode 20)
 
 **Russe complet : 5e → Terminale, 36 chapitres** (lot 10, troisième langue).
