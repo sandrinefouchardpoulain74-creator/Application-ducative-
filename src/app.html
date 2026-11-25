@@ -1223,7 +1223,7 @@
     const secs = lessonFor(ch, lvlKey);
     nav = { view: "lesson", sj: sj, back: back };
     cpTitle.textContent = ch.name; cpSub.textContent = lvl.name + " · " + sj.name + " · leçon";
-    cpBody.innerHTML = '<div class="qcard lesson"><div class="tag" style="--tone:' + TONES[lvl.subjects.indexOf(sj) % TONES.length] + '">' + sj.icon + ' Chapitre ' + (sj.chapters.indexOf(ch) + 1) + '</div>' +
+    cpBody.innerHTML = '<div class="qcard lesson"><div class="tag" style="--tone:' + TONES[Math.max(0, lvl.subjects.findIndex(x => x.k === sj.k)) % TONES.length] + '">' + sj.icon + ' Chapitre ' + (sj.chapters.indexOf(ch) + 1) + '</div>' +
       '<h2 class="lesson-title">' + ch.name + '</h2>' + (TTS ? '<button class="listen" id="listenLesson" type="button">🔊 Écouter la leçon</button>' : "") + lessonHTML(secs) + '</div>' +
       '<button class="btn" id="goBtn" type="button">' + goLabel + '</button><button class="link" id="backBtn" type="button">' + backLabel + '</button>';
     if (TTS) $("listenLesson").onclick = () => say(lessonParts(ch, secs), true);
@@ -1270,7 +1270,7 @@
     cpSub.textContent = lvl.name + " · question " + (st.i + 1) + " sur " + st.total;
     cpBody.innerHTML = '<div class="bar"><i style="width:' + (st.i / st.total * 100) + '%"></i></div>' +
       '<div class="stats"><span>★ ' + st.stars + ' du premier coup</span><span>☆ ' + st.helped + ' avec de l\'aide</span></div>' +
-      '<div class="qcard"><div class="tag" style="--tone:' + TONES[lvl.subjects.indexOf(sj) % TONES.length] + '">' + sj.icon + ' ' + sj.name + '</div>' +
+      '<div class="qcard"><div class="tag" style="--tone:' + TONES[Math.max(0, lvl.subjects.findIndex(x => x.k === sj.k)) % TONES.length] + '">' + sj.icon + ' ' + sj.name + '</div>' +
       '<div class="chap">Chapitre : ' + slot.ch.name + '</div><div class="q">' + q.t + '</div>' +
       (q.v ? '<div class="visual' + (q.big ? " big" : "") + '">' + q.v + '</div>' : "") +
       '<div class="tools">' + (TTS ? '<button class="listen" id="listenBtn" type="button">🔊 Écouter</button>' : "") + '<button class="listen" id="hintBtn" type="button">💡 Indice</button><button class="listen" id="lessonBtn" type="button">📖 Leçon</button></div>' +

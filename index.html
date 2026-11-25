@@ -1896,7 +1896,7 @@
     const secs = lessonFor(ch, lvlKey);
     nav = { view: "lesson", sj: sj, back: back };
     cpTitle.textContent = ch.name; cpSub.textContent = lvl.name + " · " + sj.name + " · leçon";
-    cpBody.innerHTML = '<div class="qcard lesson"><div class="tag" style="--tone:' + TONES[lvl.subjects.indexOf(sj) % TONES.length] + '">' + sj.icon + ' Chapitre ' + (sj.chapters.indexOf(ch) + 1) + '</div>' +
+    cpBody.innerHTML = '<div class="qcard lesson"><div class="tag" style="--tone:' + TONES[Math.max(0, lvl.subjects.findIndex(x => x.k === sj.k)) % TONES.length] + '">' + sj.icon + ' Chapitre ' + (sj.chapters.indexOf(ch) + 1) + '</div>' +
       '<h2 class="lesson-title">' + ch.name + '</h2>' + (TTS ? '<button class="listen" id="listenLesson" type="button">🔊 Écouter la leçon</button>' : "") + lessonHTML(secs) + '</div>' +
       '<button class="btn" id="goBtn" type="button">' + goLabel + '</button><button class="link" id="backBtn" type="button">' + backLabel + '</button>';
     if (TTS) $("listenLesson").onclick = () => say(lessonParts(ch, secs), true);
@@ -1943,7 +1943,7 @@
     cpSub.textContent = lvl.name + " · question " + (st.i + 1) + " sur " + st.total;
     cpBody.innerHTML = '<div class="bar"><i style="width:' + (st.i / st.total * 100) + '%"></i></div>' +
       '<div class="stats"><span>★ ' + st.stars + ' du premier coup</span><span>☆ ' + st.helped + ' avec de l\'aide</span></div>' +
-      '<div class="qcard"><div class="tag" style="--tone:' + TONES[lvl.subjects.indexOf(sj) % TONES.length] + '">' + sj.icon + ' ' + sj.name + '</div>' +
+      '<div class="qcard"><div class="tag" style="--tone:' + TONES[Math.max(0, lvl.subjects.findIndex(x => x.k === sj.k)) % TONES.length] + '">' + sj.icon + ' ' + sj.name + '</div>' +
       '<div class="chap">Chapitre : ' + slot.ch.name + '</div><div class="q">' + q.t + '</div>' +
       (q.v ? '<div class="visual' + (q.big ? " big" : "") + '">' + q.v + '</div>' : "") +
       '<div class="tools">' + (TTS ? '<button class="listen" id="listenBtn" type="button">🔊 Écouter</button>' : "") + '<button class="listen" id="hintBtn" type="button">💡 Indice</button><button class="listen" id="lessonBtn" type="button">📖 Leçon</button></div>' +
@@ -2205,8 +2205,6 @@
   matiere({ id: "francais", nom: "Français", emoji: "📖", couleur: "#ffd9cc", niveaux: de("cp", "1re"), resume: "Lecture, écriture, grammaire, orthographe, littérature",
     programme: "Cycles 2 et 3 : programmes 2024-2025. Lycée : épreuve anticipée en 1re." });
   matiere({ id: "maths", nom: "Mathématiques", emoji: "🔢", couleur: "#cfe8ff", niveaux: de("cp", "tle"), resume: "Nombres, calcul, géométrie, grandeurs, données" });
-  matiere({ id: "qlm", nom: "Questionner le monde", emoji: "🔎", couleur: "#c9f0d2", niveaux: de("cp", "ce2"), resume: "Anciens exercices : le vivant, la matière, l'espace et le temps",
-    programme: "Enseignement du programme de 2015-2020, remplacé par les programmes de 2026 : sciences et technologie du cycle 2 (BO n° 24 du 11 juin 2026) et histoire-géographie du cycle 2 (BO n° 22 du 28 mai 2026). Les nouveaux chapitres sont dans les matières Sciences et technologie, Histoire et Géographie ; les anciens exercices restent disponibles ici." });
   matiere({ id: "histoire", nom: "Histoire", emoji: "🏛️", couleur: "#f8d9a8", niveaux: de("cp", "tle"), resume: "Se repérer dans le temps, de la Préhistoire au monde d'aujourd'hui",
     programme: "" });
   matiere({ id: "geographie", nom: "Géographie", emoji: "🗺️", couleur: "#c6f1ee", niveaux: de("cp", "tle"), resume: "Se repérer dans l'espace, habiter, territoires et mondialisation" });
@@ -2268,7 +2266,7 @@
     prevoir("maths", "cm2", ["Les grands nombres", "Fractions et nombres décimaux", "Calculer", "Problèmes et proportionnalité", "Grandeurs et mesures", "Espace et géométrie", "Données et probabilités"]);
 
     // ---------- Lot 2 : sources ----------
-    set("sciences", "programme", "Programmes de sciences et technologie des cycles 2 et 3, arrêté du 5 juin 2026, BO n° 24 du 11 juin 2026 (CP et CM1 à la rentrée 2026 ; CE1, CE2, CM2 et 6e à la rentrée 2027). Il remplace la partie « Questionner le monde du vivant, de la matière et des objets » du cycle 2 et l'ancien programme de sciences et technologie du cycle 3. Domaines : la matière, les mesures, l'électricité (cycle 2) ou la matière, les mouvements et les signaux (cycle 3) ; les êtres vivants dans leur environnement ; le corps humain et la santé ; les objets techniques au cœur de la société.");
+    set("sciences", "programme", "Programmes de sciences et technologie des cycles 2 et 3, arrêté du 5 juin 2026, BO n° 24 du 11 juin 2026 (CP et CM1 à la rentrée 2026 ; CE1, CE2, CM2 et 6e à la rentrée 2027). Il remplace la partie « Questionner le monde du vivant, de la matière et des objets » du cycle 2 et l'ancien programme de sciences et technologie du cycle 3. Du CP au CE2, l'ancienne matière « Questionner le monde » a été fusionnée : ses thèmes sont traités par les chapitres de Sciences et technologie, d'Histoire (le temps) et de Géographie (l'espace, les paysages). Domaines : la matière, les mesures, l'électricité (cycle 2) ou la matière, les mouvements et les signaux (cycle 3) ; les êtres vivants dans leur environnement ; le corps humain et la santé ; les objets techniques au cœur de la société.");
     set("histoire", "programme", "Cycles 2 et 3 : programmes d'histoire-géographie, BO n° 22 du 28 mai 2026 (CP et CM1 à la rentrée 2026 ; CE1, CE2, CM2 et 6e à la rentrée 2027 ; en 2026-2027, les classes de CE1, CE2, CM2 et 6e suivent encore les anciens programmes, dont les exercices restent disponibles). 5e, 4e, 3e : programme du cycle 4 de 2015 modifié en 2020. Lycée : programmes de 2019 (BO spécial n° 1 du 22 janvier 2019).");
     set("geographie", "programme", "Cycles 2 et 3 : programmes d'histoire-géographie, BO n° 22 du 28 mai 2026 (CP et CM1 à la rentrée 2026 ; CE1, CE2, CM2 et 6e à la rentrée 2027). 5e, 4e, 3e : programme du cycle 4 de 2015 modifié en 2020. Lycée : programmes de 2019 (BO spécial n° 1 du 22 janvier 2019).");
     set("emc", "programme", "Programme d'enseignement moral et civique du CP à la terminale, arrêté du 29 mai 2024, BO n° 24 du 13 juin 2024 (mise en œuvre progressive, tous les niveaux à la rentrée 2026). Chaque classe a un thème annuel : CP « Se reconnaître comme individu et élève », CE1 « Respecter les autres », CE2 « Apprendre ensemble et vivre ensemble », CM1 « Faire société », CM2 « Vivre en République », 6e « Apprendre à vivre dans une société démocratique ».");
@@ -45966,11 +45964,15 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
 
   // ----- Pont avec les exercices interactifs existants (moteur par classe) -----
   const GEO = /repérer dans le monde|nourrir et se déplacer|métropole|développement durable|mondialisation|union européenne et le monde/i;
-  const OLD = { fr: "francais", ma: "maths", monde: "qlm", en: "anglais", emc: "emc", arts: "arts", mus: "musique", eps: "eps", svt: "svt", pc: "pc", tech: "techno", es: "ens-sci", philo: "philosophie" };
+  const OLD = { fr: "francais", ma: "maths", en: "anglais", emc: "emc", arts: "arts", mus: "musique", eps: "eps", svt: "svt", pc: "pc", tech: "techno", es: "ens-sci", philo: "philosophie" };
+  // CP-CE2 : les anciens exercices de « Questionner le monde » sont rattachés à Sciences et technologie, Histoire ou Géographie,
+  // qui portent les chapitres des programmes 2026 sur les mêmes thèmes (le temps → histoire ; l'espace, les paysages → géographie).
+  const QLM_GEO = /espace|paysage/i, QLM_HIST = /temps|histoire/i;
   function mapOld(niv, k, name) {
     if (niv === "6e" && (k === "svt" || k === "pc" || k === "tech")) return "sciences";
-    if (k === "sci") return niv === "cp" ? "qlm" : "sciences";
-    if (k === "hg") return niv === "cp" ? "qlm" : GEO.test(name) ? "geographie" : "histoire";
+    if (k === "monde" || (niv === "cp" && (k === "sci" || k === "hg"))) return QLM_GEO.test(name) ? "geographie" : QLM_HIST.test(name) ? "histoire" : "sciences";
+    if (k === "sci") return "sciences";
+    if (k === "hg") return GEO.test(name) ? "geographie" : "histoire";
     return OLD[k];
   }
   function legacyFor(m, niv) {
@@ -45985,7 +45987,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     lvlKey = NIV(niv).ancien; lvl = LEVELS[lvlKey];
     legacyReturn = () => viewMatiere(m);
     setLast({ kind: "legacy", mid: m.id, niv: niv, name: item.ch.name, label: item.ch.name, sub: m.nom + " · " + NIV(niv).nom + " · exercices" });
-    show("cp"); viewLesson(item.sj, item.ch, () => viewMatiere(m));
+    show("cp"); viewLesson(Object.assign({}, item.sj, { name: m.nom }), item.ch, () => viewMatiere(m));   // le nom affiché est celui de la matière actuelle
   }
 
   // ----- Accueil -----
@@ -46027,6 +46029,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     const a = lsGet(LAST, null); if (!a) return;
     if (a.kind === "lettres") return openJeu(JEUX[0]);
     if (a.kind === "carte") return CARTE(a.carte) ? viewCarte(a.carte) : viewCartes();
+    if (a.mid === "qlm" && a.kind === "legacy") a.mid = ["sciences", "histoire", "geographie"].find(id => legacyFor(MAT(id), a.niv).some(x => x.ch.name === a.name)) || "sciences";   // ancienne matière fusionnée
     const m = MAT(a.mid); if (!m) return;
     if (a.kind === "train" && TRAIN[a.mid]) {
       const md = TRAIN[a.mid].modes.find(x => x.id === a.mode);
@@ -47958,6 +47961,11 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       srs = {}; confirmBox.hidden = true; $("resetDone").hidden = false;
     };
   }
+
+  // ----- Migration : « Questionner le monde » a été fusionné dans Sciences, Histoire et Géographie -----
+  (() => { const l = lsGet(LAST, null); if (!l || l.mid !== "qlm") return;
+    const id = l.kind === "legacy" && ["sciences", "histoire", "geographie"].find(x => legacyFor(MAT(x), l.niv).some(it => it.ch.name === l.name));
+    if (id) lsSet(LAST, Object.assign(l, { mid: id, sub: MAT(id).nom + " · " + NIV(l.niv).nom + " · exercices" })); else { try { localStorage.removeItem(LAST); } catch (e) {} } })();
 
   // ----- Premier lancement : prénom, classe, son -----
   const onb = document.createElement("main");

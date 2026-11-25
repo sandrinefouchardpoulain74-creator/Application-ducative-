@@ -18,11 +18,15 @@
 
   // ----- Pont avec les exercices interactifs existants (moteur par classe) -----
   const GEO = /repérer dans le monde|nourrir et se déplacer|métropole|développement durable|mondialisation|union européenne et le monde/i;
-  const OLD = { fr: "francais", ma: "maths", monde: "qlm", en: "anglais", emc: "emc", arts: "arts", mus: "musique", eps: "eps", svt: "svt", pc: "pc", tech: "techno", es: "ens-sci", philo: "philosophie" };
+  const OLD = { fr: "francais", ma: "maths", en: "anglais", emc: "emc", arts: "arts", mus: "musique", eps: "eps", svt: "svt", pc: "pc", tech: "techno", es: "ens-sci", philo: "philosophie" };
+  // CP-CE2 : les anciens exercices de « Questionner le monde » sont rattachés à Sciences et technologie, Histoire ou Géographie,
+  // qui portent les chapitres des programmes 2026 sur les mêmes thèmes (le temps → histoire ; l'espace, les paysages → géographie).
+  const QLM_GEO = /espace|paysage/i, QLM_HIST = /temps|histoire/i;
   function mapOld(niv, k, name) {
     if (niv === "6e" && (k === "svt" || k === "pc" || k === "tech")) return "sciences";
-    if (k === "sci") return niv === "cp" ? "qlm" : "sciences";
-    if (k === "hg") return niv === "cp" ? "qlm" : GEO.test(name) ? "geographie" : "histoire";
+    if (k === "monde" || (niv === "cp" && (k === "sci" || k === "hg"))) return QLM_GEO.test(name) ? "geographie" : QLM_HIST.test(name) ? "histoire" : "sciences";
+    if (k === "sci") return "sciences";
+    if (k === "hg") return GEO.test(name) ? "geographie" : "histoire";
     return OLD[k];
   }
   function legacyFor(m, niv) {
@@ -37,7 +41,7 @@
     lvlKey = NIV(niv).ancien; lvl = LEVELS[lvlKey];
     legacyReturn = () => viewMatiere(m);
     setLast({ kind: "legacy", mid: m.id, niv: niv, name: item.ch.name, label: item.ch.name, sub: m.nom + " · " + NIV(niv).nom + " · exercices" });
-    show("cp"); viewLesson(item.sj, item.ch, () => viewMatiere(m));
+    show("cp"); viewLesson(Object.assign({}, item.sj, { name: m.nom }), item.ch, () => viewMatiere(m));   // le nom affiché est celui de la matière actuelle
   }
 
   // ----- Accueil -----
@@ -79,6 +83,7 @@
     const a = lsGet(LAST, null); if (!a) return;
     if (a.kind === "lettres") return openJeu(JEUX[0]);
     if (a.kind === "carte") return CARTE(a.carte) ? viewCarte(a.carte) : viewCartes();
+    if (a.mid === "qlm" && a.kind === "legacy") a.mid = ["sciences", "histoire", "geographie"].find(id => legacyFor(MAT(id), a.niv).some(x => x.ch.name === a.name)) || "sciences";   // ancienne matière fusionnée
     const m = MAT(a.mid); if (!m) return;
     if (a.kind === "train" && TRAIN[a.mid]) {
       const md = TRAIN[a.mid].modes.find(x => x.id === a.mode);

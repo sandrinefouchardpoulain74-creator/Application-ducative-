@@ -58,8 +58,6 @@
   matiere({ id: "francais", nom: "Français", emoji: "📖", couleur: "#ffd9cc", niveaux: de("cp", "1re"), resume: "Lecture, écriture, grammaire, orthographe, littérature",
     programme: "Cycles 2 et 3 : programmes 2024-2025. Lycée : épreuve anticipée en 1re." });
   matiere({ id: "maths", nom: "Mathématiques", emoji: "🔢", couleur: "#cfe8ff", niveaux: de("cp", "tle"), resume: "Nombres, calcul, géométrie, grandeurs, données" });
-  matiere({ id: "qlm", nom: "Questionner le monde", emoji: "🔎", couleur: "#c9f0d2", niveaux: de("cp", "ce2"), resume: "Anciens exercices : le vivant, la matière, l'espace et le temps",
-    programme: "Enseignement du programme de 2015-2020, remplacé par les programmes de 2026 : sciences et technologie du cycle 2 (BO n° 24 du 11 juin 2026) et histoire-géographie du cycle 2 (BO n° 22 du 28 mai 2026). Les nouveaux chapitres sont dans les matières Sciences et technologie, Histoire et Géographie ; les anciens exercices restent disponibles ici." });
   matiere({ id: "histoire", nom: "Histoire", emoji: "🏛️", couleur: "#f8d9a8", niveaux: de("cp", "tle"), resume: "Se repérer dans le temps, de la Préhistoire au monde d'aujourd'hui",
     programme: "" });
   matiere({ id: "geographie", nom: "Géographie", emoji: "🗺️", couleur: "#c6f1ee", niveaux: de("cp", "tle"), resume: "Se repérer dans l'espace, habiter, territoires et mondialisation" });

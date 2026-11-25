@@ -407,6 +407,11 @@
     };
   }
 
+  // ----- Migration : « Questionner le monde » a été fusionné dans Sciences, Histoire et Géographie -----
+  (() => { const l = lsGet(LAST, null); if (!l || l.mid !== "qlm") return;
+    const id = l.kind === "legacy" && ["sciences", "histoire", "geographie"].find(x => legacyFor(MAT(x), l.niv).some(it => it.ch.name === l.name));
+    if (id) lsSet(LAST, Object.assign(l, { mid: id, sub: MAT(id).nom + " · " + NIV(l.niv).nom + " · exercices" })); else { try { localStorage.removeItem(LAST); } catch (e) {} } })();
+
   // ----- Premier lancement : prénom, classe, son -----
   const onb = document.createElement("main");
   onb.className = "screen onb"; onb.id = "onbScreen"; onb.hidden = true;
