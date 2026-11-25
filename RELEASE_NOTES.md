@@ -1,3 +1,16 @@
+# Version 1.29 (versionCode 30)
+
+**Toutes les langues sont terminées : catalan, créole et LSF complets de la 5e à la Terminale** (fin du lot 10).
+
+- Catalan, 36 chapitres : programme de catalan (BO n° 21 du 21 mai 2026, annexes 7 et 8). Sixième axe propre : le catalan parmi les langues du monde (5e), parmi les langues de France (4e), variations de la langue (3e), langue vivante contemporaine (2nde), parmi les langues romanes (1re), langue écrite depuis le Moyen Âge (Terminale).
+- Créole, 36 chapitres : programme de créole guadeloupéen (même BO, annexes 11 et 12), exemples en créole guadeloupéen. Sixième axe : présence du créole dans le monde, langues régionales enseignées, créoles d'outre-mer, Louisiane, Mascareignes, Haïti.
+- LSF, 36 chapitres : programme de LSF au collège (BO n° 29 du 16 juillet 2009 : description, information, argumentation, grammaire spatiale, culture sourde) et programme de LSF langue seconde au lycée (BO n° 32 du 27 août 2020, annexe 2 : « L'art de vivre ensemble », « Gestes fondateurs et mondes en mouvement », étude de la langue). Les signes sont notés en gloses (majuscules) ; les fiches expliquent la langue et sa culture, elles ne remplacent pas la pratique signée.
+- Ces trois langues sont désormais proposées à partir de la 5e.
+- 15 questions par chapitre, fiche complète, audit : 0 erreur.
+- Rien d'autre n'a changé.
+
+---
+
 # Version 1.28 (versionCode 29)
 
 **Langues régionales : breton, basque, corse et occitan complets de la 5e à la Terminale** (lot 10).
