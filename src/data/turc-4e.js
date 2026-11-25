@@ -58,14 +58,14 @@
     [1, "notion", "Cuisine", "Mutfak.", "Que veut dire « mutfak » ?", ["la cuisine (pièce)", "la salle de bains", "le salon", "le garage"], "mutfakta = dans la cuisine."],
     [1, "notion", "Il y a", "Var.", "Que veut dire « var » ?", ["il y a", "il n'y a pas", "non", "où"], "Bahçe var = il y a un jardin."],
     [1, "notion", "Voisin", "Komşu.", "Que veut dire « komşu » ?", ["le voisin", "le cousin", "le facteur", "le commerçant"], "Les voisins s'entraident beaucoup dans les quartiers turcs."],
-    [2, "notion", "Y a-t-il", "Var mı.", "Que veut dire « Evinizde bahçe var mı? » ?", ["y a-t-il un jardin chez vous ?", "votre jardin est grand", "il n'y a pas de jardin", "allez-vous au jardin ?"], "var mı? = y a-t-il ? (avec la particule mı)."],
+    [2, "notion", "Porte", "Relis le vocabulaire de la fiche.", "Que veut dire « kapı » ?", ["la porte", "la fenêtre", "le toit", "l'escalier"], "kapı, la porte ; pencere, la fenêtre."],
     [2, "notion", "À la maison", "Vocabulaire du chapitre.", "Comment dit-on « à la maison » ?", ["evde", "evler", "evden", "eve"], "ev + -de (dernière voyelle e)."],
     [2, "notion", "Dans la cuisine", "Mutfakta.", "Pourquoi dit-on « mutfakta » et non « mutfakda » ?", ["après k (consonne sourde), -da devient -ta", "c'est une exception", "parce que c'est un nom propre", "c'est une faute d'orthographe"], "Même règle : sınıfta (dans la classe)."],
     [2, "notion", "Mahalle", "Relis l'essentiel de la fiche.", "Que désigne le « mahalle » ?", ["le quartier, lieu de vie où l'on connaît ses voisins", "la mairie", "le marché couvert", "la mosquée"], "La vie de quartier reste importante en Turquie."],
     [2, "notion", "Bakkal", "Relis l'essentiel de la fiche.", "Qu'est-ce qu'un « bakkal » ?", ["la petite épicerie de quartier", "une banque", "un boulanger industriel", "un restaurant"], "On y achète pain, lait, journaux…"],
     [2, "notion", "Chaussures", "Coutume.", "Que fait-on en entrant chez quelqu'un en Turquie ?", ["on enlève ses chaussures", "on garde son manteau et ses chaussures", "on apporte toujours un bouquet de roses", "on frappe trois fois au sol"], "L'hôte propose souvent des chaussons (terlik)."],
     [3, "notion", "À Istanbul", "Apostrophe.", "Comment écrit-on « à Istanbul » ?", ["İstanbul'da", "İstanbulda", "İstanbul-da", "İstanbul da"], "Avec un nom propre, on sépare le suffixe par une apostrophe."],
-    [3, "notion", "Mais il y a", "Ama.", "Que veut dire « bahçe yok ama balkon var » ?", ["il n'y a pas de jardin mais il y a un balcon", "il y a un jardin et un balcon", "il n'y a ni jardin ni balcon", "le balcon est dans le jardin"], "yok = il n'y a pas ; ama = mais ; var = il y a."],
+    [3, "notion", "Il n'y a pas", "Relis le vocabulaire de la fiche.", "Comment dit-on « il n'y a pas » ?", ["yok", "var", "değil", "evet"], "var, il y a ; yok, il n'y a pas ; değil sert à nier un nom ou un adjectif."],
     [3, "notion", "Jardin", "Bahçe.", "Que veut dire « bahçe » ?", ["le jardin", "le balcon", "la cour d'école", "le bain"], "Çocuklar bahçede oynuyor = les enfants jouent dans le jardin."],
     [3, "notion", "Dans la classe", "Vocabulaire du chapitre.", "Comment dit-on « dans la classe » (sınıf) ?", ["sınıfta", "sınıfda", "sınıfte", "sınıfde"], "Après f (sourde) et voyelle ı → -ta."]
   ] }

@@ -20,7 +20,7 @@
     [2, "notion", "Le week-end", "Fine settimana.", "Que veut dire « il fine settimana » ?", ["le week-end", "la fin du mois", "le soir", "les vacances"], "La settimana = la semaine ; il fine = la fin."],
     [3, "notion", "Jouer ou jouer de", "Bon verbe.", "Quelle phrase est correcte ?", ["Gioco a tennis e suono il pianoforte.", "Suono a tennis e gioco il pianoforte.", "Gioco il pianoforte e a tennis.", "Suono tennis e pianoforte gioco."], "Giocare a pour un sport, suonare pour un instrument."],
     [3, "notion", "Et toi ?", "Question.", "Que veut dire « Che cosa ti piace fare? » ?", ["Qu'aimes-tu faire ?", "Que fais-tu maintenant ?", "Qu'as-tu fait ?", "Où vas-tu ?"], "Fare = faire ; ti piace = tu aimes."],
-    [3, "notion", "Comprendre", "Lecture.", "Que veut dire « Mi piace molto leggere, ma non mi piace ballare » ?", ["J'aime beaucoup lire, mais je n'aime pas danser.", "J'aime lire et danser.", "Je ne sais pas lire.", "Je danse en lisant."], "Molto = beaucoup ; ma = mais."],
+    [3, "notion", "Jouer avec ses amis", "Relis le vocabulaire de la fiche.", "Comment dit-on « Je joue avec mes amis » ?", ["Gioco con i miei amici.", "Gioco per i miei amici.", "Giochi con i tuoi amici.", "Gioca con mio amico."], "Gioco (je joue) con (avec) i miei amici (mes amis)."],
     [3, "vocabulaire", "Vélo", "Deux roues.", "Que veut dire « andare in bicicletta » ?", ["faire du vélo", "faire de la moto", "aller en bus", "aller à pied"], "La bicicletta = le vélo ; on dit aussi la bici."]
   ] },
   { theme: "Lire et écrire", titre: "Lire et écrire des mots familiers", fiche: [

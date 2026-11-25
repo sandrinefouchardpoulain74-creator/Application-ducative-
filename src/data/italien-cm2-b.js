@@ -44,7 +44,7 @@
     [3, "notion", "Description", "Écrire juste.", "Quelle phrase décrit correctement une amie ?", ["La mia amica è alta e ha i capelli ricci.", "La mia amica ha alta e è i capelli ricci.", "Il mia amica è alto e capelli ricci.", "La mia amica è i capelli ricci."], "Essere pour la taille, avere pour les cheveux."],
     [3, "notion", "Consonnes doubles", "Orthographe.", "Quel mot est bien orthographié ?", ["mamma", "mama", "mammma", "mamà"], "Mamma s'écrit avec deux m."],
     [3, "notion", "Courriel", "Vocabulaire numérique.", "Comment dit-on « le courriel » en italien ?", ["l'e-mail (la posta elettronica)", "la lettera di carta", "il telegramma", "il francobollo"], "Il francobollo = le timbre."],
-    [3, "notion", "Réponds-moi", "Impératif.", "Que veut dire « Scrivimi presto! » ?", ["Écris-moi vite !", "Je t'écris bientôt.", "Ne m'écris pas.", "Lis ma lettre."], "Scrivi + mi = écris-moi."]
+    [3, "notion", "Hier", "Relis le vocabulaire de la fiche.", "Comment écrit-on « hier » en italien ?", ["ieri", "oggi", "domani", "dopo"], "ieri, hier ; oggi, aujourd'hui ; domani, demain."]
   ] },
   { theme: "Repères culturels", titre: "Découvrir l'Italie", fiche: [
     { h: "L'essentiel", t: "L'Italie est riche d'un immense patrimoine : Rome antique (le Colisée), Florence de la Renaissance (le Dôme, le David de Michel-Ange), Venise et ses canaux, Pompéi. C'est le pays qui compte le plus de sites inscrits au patrimoine mondial de l'UNESCO. Sa cuisine (pizza, pâtes, glaces) est connue dans le monde entier, tout comme ses inventeurs (Galilée, Marconi) et ses artistes (Léonard de Vinci, Michel-Ange)." },

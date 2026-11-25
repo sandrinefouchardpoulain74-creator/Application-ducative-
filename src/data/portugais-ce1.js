@@ -43,7 +43,7 @@
     [2, "notion", "Où est… ?", "Question.", "Que veut dire « Onde está o meu caderno? » ?", ["Où est mon cahier ?", "Voici mon cahier.", "J'ai un cahier.", "Mon cahier est rouge."], "Onde está…? = où est… ?"],
     [3, "notion", "Il y a", "Haver.", "Comment dit-on « Il y a un livre » ?", ["Há um livro.", "É um livro há.", "Tem um livro está.", "Está um livro."], "Há = il y a (au Brésil, on dit aussi tem)."],
     [3, "vocabulaire", "Salle de bain", "Portugal.", "Comment dit-on « la salle de bain » au Portugal ?", ["a casa de banho", "o quarto", "a varanda", "a garagem"], "Au Brésil : o banheiro."],
-    [3, "notion", "Comprendre", "Lecture.", "Que veut dire « Em casa, como na cozinha » ?", ["À la maison, je mange dans la cuisine.", "Je cuisine un gâteau.", "Je dors dans la cuisine.", "La cuisine est grande."], "Comer = manger ; como = je mange."],
+    [3, "notion", "Fenêtre", "Relis le vocabulaire de la fiche.", "Comment dit-on « la fenêtre » ?", ["a janela", "a porta", "a mesa", "a cadeira"], "a janela, la fenêtre ; a porta, la porte ; a mesa, la table ; a cadeira, la chaise."],
     [3, "notion", "Regardez", "Consigne.", "Comment dit le maître « Regardez ! » ?", ["Olhem!", "Ouçam!", "Sentem-se!", "Escrevam!"], "Olhar = regarder ; escrever = écrire."]
   ] },
   { theme: "Communiquer", titre: "Les aliments et les goûts", fiche: [
@@ -67,6 +67,6 @@
     [3, "notion", "Glace", "Variantes.", "Comment dit-on « la glace » (dessert) au Portugal ?", ["o gelado", "o gelo", "o sorvete seulement", "a geleia"], "Au Brésil, on dit o sorvete ; o gelo = la glace (eau gelée)."],
     [3, "notion", "Friandise brésilienne", "Fêtes d'enfants.", "Qu'est-ce qu'un « brigadeiro » au Brésil ?", ["une petite boule de chocolat sucrée", "un soldat", "un pain", "une soupe"], "On le sert dans toutes les fêtes d'anniversaire."],
     [3, "notion", "Mais", "Opposition.", "Que veut dire « Gosto de fruta, mas não gosto de legumes » ?", ["J'aime les fruits, mais pas les légumes.", "J'aime les fruits et les légumes.", "Je n'aime rien.", "Je préfère les légumes."], "Mas = mais ; os legumes = les légumes."],
-    [3, "notion", "Tu aimes ?", "Question.", "Que veut dire « Gostas de queijo? » ?", ["Aimes-tu le fromage ?", "As-tu du fromage ?", "Manges-tu du fromage ?", "Où est le fromage ?"], "Gostas = tu aimes (verbe gostar)."]
+    [3, "notion", "Eau", "Relis le vocabulaire de la fiche.", "Comment dit-on « l'eau » ?", ["a água", "o azeite", "o sumo", "o vinagre"], "a água, l'eau ; o sumo (Portugal), le jus ; o azeite, l'huile d'olive."]
   ] }
   ]);

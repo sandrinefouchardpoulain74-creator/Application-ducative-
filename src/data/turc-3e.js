@@ -66,7 +66,7 @@
     [2, "notion", "Vivre en Europe", "Yaşıyor.", "Que veut dire « Bütün ailemiz Avrupa'da yaşıyor » ?", ["toute notre famille vit en Europe", "notre famille visite l'Europe", "notre famille quitte l'Europe", "notre famille est petite"], "yaşamak = vivre ; Avrupa = l'Europe."],
     [3, "notion", "Accord de 1965", "France.", "En quelle année la France signe-t-elle un accord de main-d'œuvre avec la Turquie ?", ["en 1965", "en 1923", "en 1990", "en 2005"], "Les premiers travailleurs viennent surtout dans l'industrie et le bâtiment."],
     [3, "notion", "Voyageur", "Yolcu.", "Que veut dire « yolcu » ?", ["le voyageur, le passager", "le chauffeur", "le guide", "la route"], "yol = route : İyi yolculuklar! = bon voyage !"],
-    [3, "notion", "Langue étrangère", "Yabancı dil.", "Que veut dire « yabancı dil » ?", ["langue étrangère", "pays étranger", "étrangère au pays", "dictionnaire"], "Okulda iki yabancı dil öğreniyorum."],
+    [3, "notion", "Patrie", "Relis le vocabulaire de la fiche.", "Que veut dire « vatan » ?", ["la patrie", "la ville", "la frontière", "le passeport"], "vatan, la patrie ; ceux qui vivent loin d'elle parlent de gurbet."],
     [3, "notion", "Bon voyage", "Relis l'essentiel de la fiche.", "Que dit-on à quelqu'un qui part en voyage ?", ["İyi yolculuklar!", "Afiyet olsun!", "Geçmiş olsun!", "Kolay gelsin!"], "Geçmiş olsun = bon rétablissement ; Kolay gelsin = bon courage (au travail)."]
   ] }
   ]);

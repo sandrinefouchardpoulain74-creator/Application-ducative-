@@ -20,7 +20,7 @@
     [2, "notion", "Fête calendaire", "6 janvier.", "Quelle figure de vieille femme sur un balai est fêtée le 6 janvier ?", ["la Befana", "la Fata Turchina", "la Lupa", "la Madonna"], "Elle remplit les chaussettes des enfants."],
     [3, "notion", "Statue de la louve", "Musées capitolins.", "Où se trouve la célèbre statue en bronze de la louve allaitant les jumeaux ?", ["aux musées du Capitole à Rome", "au Louvre", "à Florence", "à Venise"], "C'est le symbole de la ville de Rome."],
     [3, "notion", "Canard", "Donald.", "Comment s'appelle Donald Duck en italien ?", ["Paperino", "Topolino", "Pippo", "Pluto"], "Papera = oie, cane ; Paperino = Donald."],
-    [3, "notion", "Comprendre", "Lecture.", "Que veut dire « I gemelli furono allattati da una lupa » ?", ["Les jumeaux furent allaités par une louve.", "Les jumeaux chassèrent une louve.", "Une louve mangea les jumeaux.", "Les jumeaux ont adopté un loup."], "Allattare = allaiter."],
+    [3, "notion", "Il était une fois", "La formule des contes.", "Comment commence un conte en italien ?", ["C'era una volta…", "Ci vediamo…", "Una volta per tutte…", "Tanti auguri…"], "« C'era una volta… » : il était une fois."],
     [3, "notion", "Héros", "Pluriel.", "Quel est le pluriel de « l'eroe » ?", ["gli eroi", "i eroe", "le eroe", "gli eroes"], "L'eroe (masculin) → gli eroi."]
   ] },
   { theme: "Axe 5", titre: "Arts et expression des sentiments", fiche: [
@@ -32,7 +32,7 @@
   ], questions: [
     [1, "vocabulaire", "Tableau", "Peinture.", "Que veut dire « il quadro » ?", ["le tableau", "le carré seulement", "le cadre de vélo", "le cahier"], "Il quadro = le tableau, la peinture."],
     [1, "vocabulaire", "Sentiment", "Émotion.", "Comment dit-on « le sentiment » ?", ["il sentimento", "il sentiero", "il senso unico", "il seme"], "Il sentiero = le sentier."],
-    [1, "notion", "Émouvoir", "Emozionare.", "Que veut dire « Questo quadro mi emoziona » ?", ["Ce tableau m'émeut.", "Ce tableau m'ennuie.", "Je peins ce tableau.", "Ce tableau est cher."], "Emozionare = émouvoir."],
+    [1, "notion", "Sculpture", "Relis le vocabulaire de la fiche.", "Que veut dire « la scultura » ?", ["la sculpture", "la culture", "la peinture", "l'écriture"], "la scultura, la sculpture ; lo scultore, le sculpteur."],
     [1, "notion", "Naissance de Vénus", "Florence.", "Quel peintre a réalisé « La Naissance de Vénus » ?", ["Botticelli", "Caravage", "Léonard de Vinci", "Raphaël"], "Le tableau est exposé aux Offices de Florence."],
     [1, "notion", "Rendre triste", "Rendere.", "Que veut dire « Questa canzone mi rende triste » ?", ["Cette chanson me rend triste.", "Je rends la chanson.", "Cette chanson est joyeuse.", "Je chante tristement."], "Rendere + adjectif = rendre…"],
     [2, "vocabulaire", "Arrière-plan", "Plans d'un tableau.", "Que veut dire « sullo sfondo » ?", ["à l'arrière-plan", "au premier plan", "à gauche", "en bas"], "In primo piano = au premier plan."],

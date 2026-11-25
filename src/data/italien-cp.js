@@ -65,7 +65,7 @@
     [2, "notion", "J'ai une sœur", "Avere.", "Comment dit-on « J'ai une sœur » ?", ["Ho una sorella.", "Sono una sorella.", "Ho un sorella.", "Mi chiamo sorella."], "Ho = j'ai ; una devant un nom féminin."],
     [2, "vocabulaire", "Oiseau", "Il vole.", "Que veut dire « l'uccello » ?", ["l'oiseau", "l'œil", "l'oncle", "l'ours"], "L'uccello = l'oiseau."],
     [3, "vocabulaire", "Lapin", "Grandes oreilles.", "Comment dit-on « le lapin » ?", ["il coniglio", "il coniglia nera", "il cane", "il criceto"], "Il coniglio = le lapin ; il criceto = le hamster."],
-    [3, "notion", "Comprendre", "Lecture.", "Que veut dire « Abbiamo un gatto » ?", ["Nous avons un chat.", "Nous sommes un chat.", "Le chat est à moi.", "Nous voulons un chat."], "Abbiamo = nous avons."],
+    [3, "notion", "Maman", "Relis le vocabulaire de la fiche.", "Comment dit-on « la maman » ?", ["la mamma", "la nonna", "la zia", "la sorella"], "la mamma, la maman ; la nonna, la grand-mère ; la zia, la tante."],
     [3, "vocabulaire", "Famille", "Tous ensemble.", "Comment dit-on « la famille » ?", ["la famiglia", "la fame", "la fata", "la figlia"], "La famiglia = la famille ; la figlia = la fille."],
     [3, "notion", "Grands-parents", "Pluriel.", "Que veut dire « i nonni » ?", ["les grands-parents", "les parents", "les enfants", "les cousins"], "Il pluriel de il nonno : i nonni."]
   ] },
@@ -90,7 +90,7 @@
     [3, "notion", "Avoir mal", "Far male.", "Que veut dire « Mi fa male la testa » ?", ["J'ai mal à la tête.", "Ma tête est grande.", "Je lève la tête.", "Je tourne la tête."], "Far male = faire mal."],
     [3, "vocabulaire", "Jambe", "Entre le pied et le corps.", "Que veut dire « la gamba » ?", ["la jambe", "la gamme", "la crevette", "le genou"], "La gamba = la jambe ; il ginocchio = le genou."],
     [3, "vocabulaire", "Oreilles", "Pour entendre.", "Comment dit-on « les oreilles » ?", ["le orecchie", "gli occhi", "le ossa", "le unghie"], "L'orecchio = l'oreille."],
-    [3, "notion", "Comprendre", "Lecture.", "Que veut dire « Oggi sono felice, ma Luca è stanco » ?", ["Aujourd'hui je suis heureux, mais Luca est fatigué.", "Luca est heureux aujourd'hui.", "Nous sommes fatigués.", "Je suis fatigué, Luca aussi."], "Oggi = aujourd'hui ; ma = mais."]
+    [3, "notion", "Bras", "Relis le vocabulaire de la fiche.", "Comment dit-on « le bras » ?", ["il braccio", "il piede", "la bocca", "il collo"], "il braccio, le bras (au pluriel : le braccia) ; il collo, le cou."]
   ] },
   { theme: "Découvrir la culture", titre: "Fêtes et traditions", fiche: [
     { h: "L'essentiel", t: "En Italie, on fête Noël (Natale) avec la crèche (il presepe) et le panettone, gâteau milanais. Le 6 janvier, la Befana, une gentille sorcière sur un balai, apporte des bonbons aux enfants sages et du charbon aux autres. Le carnaval (Carnevale) est célèbre à Venise, avec ses masques. À Pâques (Pasqua), on offre de grands œufs en chocolat avec une surprise." },

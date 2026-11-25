@@ -43,7 +43,7 @@
     [2, "notion", "Semaine", "Hafta.", "Que veut dire « hafta » ?", ["la semaine", "le mois", "l'année", "le jour"], "Hafta sonu = le week-end (« fin de semaine »)."],
     [3, "notion", "Cent et mille", "Yüz, bin.", "Que veulent dire « yüz » et « bin » ?", ["cent et mille", "dix et cent", "mille et un million", "deux et vingt"], "Bin = mille ; on dit simplement « bin », pas « bir bin »."],
     [3, "notion", "Automne", "Sonbahar.", "Que veut dire « sonbahar » ?", ["l'automne", "le printemps", "l'hiver", "l'été"], "son = fin ; bahar = printemps : « fin du printemps »… pour l'automne !"],
-    [3, "notion", "Mois et lune", "Ay.", "Quel mot turc veut dire à la fois « mois » et « lune » ?", ["ay", "gün", "yıl", "saat"], "gün = jour (et soleil, dans günaydın)."],
+    [3, "notion", "Cinquante", "Relis le vocabulaire de la fiche.", "Comment dit-on « cinquante » ?", ["elli", "kırk", "altmış", "beş"], "elli, cinquante ; kırk, quarante ; altmış, soixante ; beş, cinq."],
     [3, "notion", "Quarante", "Vocabulaire du chapitre.", "Comment dit-on « quarante » ?", ["kırk", "elli", "otuz", "dört"], "dört = quatre ; elli = cinquante."]
   ] },
   { theme: "Axe 3 · École et loisirs", titre: "L'école, les couleurs et le pluriel", fiche: [

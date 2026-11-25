@@ -20,7 +20,7 @@
     [2, "notion", "Faire du vélo", "Bicicleta.", "Que veut dire « andar de bicicleta » ?", ["faire du vélo", "faire de la moto", "aller en bus", "marcher"], "Andar = marcher, aller ; a bicicleta = le vélo."],
     [3, "notion", "Bon verbe", "Sport ou instrument.", "Quelle phrase est correcte ?", ["Jogo ténis e toco piano.", "Toco ténis e jogo piano.", "Jogo piano e ténis toco.", "Toco ténis e piano jogo."], "Jogar pour un sport, tocar pour un instrument."],
     [3, "notion", "Et toi ?", "Question.", "Que veut dire « O que gostas de fazer? » ?", ["Qu'aimes-tu faire ?", "Que fais-tu maintenant ?", "Qu'as-tu fait ?", "Où vas-tu ?"], "Fazer = faire ; gostas = tu aimes."],
-    [3, "notion", "Comprendre", "Lecture.", "Que veut dire « Gosto muito de ler, mas não gosto de dançar » ?", ["J'aime beaucoup lire, mais je n'aime pas danser.", "J'aime lire et danser.", "Je ne sais pas lire.", "Je danse en lisant."], "Muito = beaucoup ; mas = mais."],
+    [3, "notion", "Jouer avec ses amis", "Relis le vocabulaire de la fiche.", "Comment dit-on « Je joue avec mes amis » ?", ["Brinco com os meus amigos.", "Brinco para os meus amigos.", "Brincas com os teus amigos.", "Brinca com o meu amigo."], "Brinco (je joue) com (avec) os meus amigos (mes amis)."],
     [3, "notion", "Capoeira", "Brésil.", "Qu'est-ce que la capoeira, née au Brésil ?", ["un art martial mêlé de danse et de musique", "un plat de haricots", "une chanson de Noël", "un instrument à vent"], "Elle est inscrite au patrimoine immatériel de l'UNESCO (2014)."]
   ] },
   { theme: "Lire et écrire", titre: "Lire et écrire des mots familiers", fiche: [

@@ -20,7 +20,7 @@
     [2, "notion", "Ville", "Mobilité.", "Que veut dire « Cada vez mais pessoas andam de bicicleta na cidade » ?", ["De plus en plus de gens se déplacent à vélo en ville.", "Personne ne prend le vélo.", "Les vélos sont interdits.", "La ville n'a pas de pistes."], "Cada vez mais = de plus en plus."],
     [3, "notion", "Désaccord", "Deux intérêts.", "Quel conflit d'intérêts touche souvent les espaces naturels lusophones ?", ["préserver la biodiversité ou exploiter les ressources", "construire des stades ou des écoles", "choisir la mer ou la montagne", "aucun conflit"], "Mines, agriculture et élevage menacent les forêts."],
     [3, "notion", "Savane brésilienne", "Centre.", "Comment s'appelle la grande savane du centre du Brésil ?", ["le cerrado", "le Pantanal", "la pampa", "la Mata Atlântica"], "On l'appelle aussi la « forêt renversée » pour ses racines profondes."],
-    [3, "notion", "Érosion", "Côtes portugaises.", "Que veut dire « O mar avança sobre o litoral » ?", ["La mer avance sur le littoral.", "La mer recule.", "Le littoral grandit.", "La mer est calme."], "Avançar = avancer ; o mar = la mer."],
+    [3, "notion", "Recyclage", "Relis le vocabulaire de la fiche.", "Que veut dire « a reciclagem » ?", ["le recyclage", "la récolte", "le réchauffement", "la réclame"], "a reciclagem, le recyclage ; reciclar, recycler."],
     [3, "notion", "Subjonctif", "Il faut que.", "Que veut dire « É preciso que todos mudem de hábitos » ?", ["Il faut que tout le monde change d'habitudes.", "Personne ne change.", "Tout le monde a changé.", "Il ne faut rien changer."], "É preciso que + subjonctif (mudem)."]
   ] },
   { theme: "Axe 5", titre: "Créer et recréer", fiche: [

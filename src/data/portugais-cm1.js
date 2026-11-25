@@ -21,7 +21,7 @@
     [3, "notion", "Ville universitaire", "Centre du Portugal.", "Quelle ville portugaise abrite l'une des plus anciennes universités d'Europe ?", ["Coimbra", "Faro", "Braga", "Évora"], "L'université de Coimbra a été fondée en 1290."],
     [3, "notion", "Ils parlent", "Pluriel.", "Comment dit-on « ils parlent portugais » ?", ["Falam português.", "Falamos português.", "Fala portugueses.", "Falas português."], "Eles : terminaison -am."],
     [3, "notion", "Comprendre", "Lecture.", "Dans « O Duarte é de Braga e fala um pouco de inglês », que sait faire Duarte ?", ["parler un peu anglais", "parler très bien anglais", "parler seulement français", "ne parler aucune langue"], "Um pouco de = un peu de."],
-    [3, "notion", "Langues", "Minuscule.", "Que veut dire « Falo francês, inglês e português » ?", ["Je parle français, anglais et portugais.", "Je suis français, anglais et portugais.", "J'apprends trois langues étrangères.", "Je ne parle que français."], "Les noms de langues s'écrivent sans majuscule."]
+    [3, "notion", "Se nommer", "Relis le vocabulaire de la fiche.", "Comment dit-on « Je m'appelle Ana » au Portugal ?", ["Chamo-me Ana.", "Chamas-te Ana.", "Chama-se Ana.", "Gosto da Ana."], "Chamo-me… : je m'appelle… (au Brésil, on dit souvent « Eu me chamo… »)."]
   ] },
   { theme: "Communiquer", titre: "La journée et les habitudes", fiche: [
     { h: "L'essentiel", t: "On raconte sa journée avec les heures et des verbes pronominaux : « Acordo às sete » (je me réveille à 7 h), « Levanto-me » (je me lève), « Tomo o pequeno-almoço » (je prends le petit déjeuner ; au Brésil : o café da manhã), « Vou para a escola ». Au Portugal, on déjeune (almoçar) vers 13 h et on dîne (jantar) vers 20 h." },
@@ -61,10 +61,10 @@
     [2, "vocabulaire", "Église", "Monument religieux.", "Que veut dire « a igreja » ?", ["l'église", "l'igloo", "l'herbe", "l'île"], "A igreja = l'église."],
     [2, "vocabulaire", "Droite", "Direction.", "Que veut dire « à direita » ?", ["à droite", "à gauche", "tout droit", "en bas"], "Vire à direita = tournez à droite."],
     [2, "notion", "Pardon", "Politesse.", "Comment interpelle-t-on poliment un passant ?", ["Desculpe!", "Olá, pá!", "Adeus!", "Boa noite!"], "Desculpe = excusez-moi."],
-    [2, "notion", "À côté de", "Ao lado.", "Que veut dire « ao lado da igreja » ?", ["à côté de l'église", "dans l'église", "loin de l'église", "derrière l'église"], "Ao lado de = à côté de."],
+    [2, "notion", "Rue", "Relis le vocabulaire de la fiche.", "Comment dit-on « la rue » ?", ["a rua", "a roda", "a sala", "a ponte"], "a rua, la rue ; a ponte, le pont."],
     [2, "vocabulaire", "Mairie", "Le maire y travaille.", "Comment dit-on « la mairie » au Portugal ?", ["a câmara municipal", "o mercado", "o museu", "a câmara fotográfica"], "Au Brésil : a prefeitura."],
     [2, "notion", "Près de", "Perto.", "Que veut dire « perto da praça » ?", ["près de la place", "loin de la place", "sur la place", "sous la place"], "Perto = près ; longe = loin."],
-    [3, "notion", "Comprendre un itinéraire", "Lecture.", "Que veut dire « Siga em frente e depois vire à esquerda » ?", ["Allez tout droit, puis tournez à gauche.", "Tournez à droite, puis à gauche.", "Tournez à gauche tout de suite.", "Revenez en arrière."], "Virar = tourner ; seguir = continuer."],
+    [3, "notion", "Hôpital", "Relis le vocabulaire de la fiche.", "Comment dit-on « l'hôpital » ?", ["o hospital", "o hotel", "a escola", "o mercado"], "o hospital, l'hôpital ; o hotel, l'hôtel."],
     [3, "notion", "Loin", "Distance.", "Que veut dire « Fica longe? » ?", ["C'est loin ?", "C'est long ?", "C'est lent ?", "C'est ouvert ?"], "Longe = loin ; perto = près."],
     [3, "notion", "Tramway jaune", "Lisbonne.", "Quel moyen de transport jaune est un symbole de Lisbonne ?", ["le tramway (o elétrico)", "le téléphérique", "le métro aérien", "la gondole"], "La ligne 28 traverse les vieux quartiers."],
     [3, "vocabulaire", "Marché", "Fruits et légumes.", "Comment dit-on « le marché » ?", ["o mercado", "o mar", "o martelo", "a marca"], "O Mercado do Bolhão est célèbre à Porto."]

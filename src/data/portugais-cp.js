@@ -61,11 +61,11 @@
     [2, "vocabulaire", "Poisson", "Dans l'eau.", "Comment dit-on « le poisson » ?", ["o peixe", "o pêssego", "o pato", "o pé"], "O peixe = le poisson ; o pato = le canard."],
     [2, "vocabulaire", "Cheval", "On le monte.", "Que veut dire « o cavalo » ?", ["le cheval", "la cave", "le chevalier", "la vache"], "O cavalo = le cheval."],
     [2, "vocabulaire", "Grand-mère", "Avó.", "Que veut dire « a avó » ?", ["la grand-mère", "la tante", "la sœur", "la cousine"], "A avó = la grand-mère ; o avô = le grand-père."],
-    [2, "notion", "Présenter", "Este / esta.", "Que veut dire « Este é o meu pai » ?", ["Voici mon père.", "Mon père est grand.", "J'aime mon père.", "Où est mon père ?"], "Este é = voici, c'est."],
+    [2, "notion", "Tante", "Relis le vocabulaire de la fiche.", "Comment dit-on « la tante » ?", ["a tia", "a avó", "a irmã", "a mãe"], "a tia, la tante ; o tio, l'oncle."],
     [2, "notion", "J'ai une sœur", "Ter.", "Comment dit-on « J'ai une sœur » ?", ["Tenho uma irmã.", "Sou uma irmã.", "Tenho um irmã.", "Chamo-me irmã."], "Tenho = j'ai ; uma devant un nom féminin."],
     [2, "vocabulaire", "Oiseau", "Il vole.", "Que veut dire « o pássaro » ?", ["l'oiseau", "le passage", "le pas", "le pâté"], "O pássaro = l'oiseau."],
     [3, "vocabulaire", "Lapin", "Grandes oreilles.", "Comment dit-on « le lapin » ?", ["o coelho", "o cão", "o cavalo", "o colher"], "O coelho = le lapin."],
-    [3, "notion", "Comprendre", "Lecture.", "Que veut dire « Temos um gato » ?", ["Nous avons un chat.", "Nous sommes un chat.", "Le chat est à moi.", "Nous voulons un chat."], "Temos = nous avons (verbe ter)."],
+    [3, "notion", "Maison", "Relis le vocabulaire de la fiche.", "Comment dit-on « la maison » ?", ["a casa", "a cama", "a caixa", "a cozinha"], "a casa, la maison ; a cama, le lit ; a cozinha, la cuisine."],
     [3, "notion", "Chien au Brésil", "Variante.", "Comment dit-on souvent « le chien » au Brésil ?", ["o cachorro", "o gato", "o peixe", "o rato"], "Au Portugal, on dit plutôt o cão."],
     [3, "notion", "Grands-parents", "Pluriel.", "Que veut dire « os avós » ?", ["les grands-parents", "les parents", "les enfants", "les cousins"], "Os avós = les grands-parents."]
   ] },
@@ -90,7 +90,7 @@
     [3, "notion", "Avoir mal", "Doer.", "Que veut dire « Dói-me a cabeça » ?", ["J'ai mal à la tête.", "Ma tête est grande.", "Je lève la tête.", "Je tourne la tête."], "Doer = faire mal ; dói-me = j'ai mal."],
     [3, "vocabulaire", "Jambe", "Entre le pied et le corps.", "Que veut dire « a perna » ?", ["la jambe", "la perle", "la pêche", "le genou"], "A perna = la jambe ; o joelho = le genou."],
     [3, "vocabulaire", "Oreilles", "Pour entendre.", "Comment dit-on « les oreilles » ?", ["as orelhas", "os olhos", "os ossos", "as unhas"], "A orelha = l'oreille."],
-    [3, "notion", "Comprendre", "Lecture.", "Que veut dire « Hoje estou feliz, mas o Rui está cansado » ?", ["Aujourd'hui je suis heureux, mais Rui est fatigué.", "Rui est heureux aujourd'hui.", "Nous sommes fatigués.", "Je suis fatigué, Rui aussi."], "Hoje = aujourd'hui ; mas = mais."]
+    [3, "notion", "Bras", "Relis le vocabulaire de la fiche.", "Comment dit-on « le bras » ?", ["o braço", "o pé", "a boca", "o pescoço"], "o braço, le bras ; o pescoço, le cou."]
   ] },
   { theme: "Découvrir la culture", titre: "Fêtes et traditions", fiche: [
     { h: "L'essentiel", t: "Dans les pays lusophones, on fête Noël (o Natal), avec la morue (o bacalhau) au repas du réveillon au Portugal, et Pâques (a Páscoa) avec les amêndoas (dragées). En juin, les fêtes des saints populaires animent Lisbonne (Santo António) et Porto (São João). Au Brésil, le Carnaval de Rio est célèbre dans le monde entier." },

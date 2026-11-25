@@ -21,7 +21,7 @@
     [3, "notion", "Pays d'origine", "Svizzera.", "Que veut dire « Il mio amico viene dalla Svizzera » ?", ["Mon ami vient de Suisse.", "Mon ami vient de Suède.", "Mon ami va en Suisse.", "Mon ami habite au sud."], "La Svizzera = la Suisse ; on y parle aussi italien."],
     [3, "notion", "Ils parlent", "Pluriel.", "Comment dit-on « ils parlent italien » ?", ["Parlano italiano.", "Parlate italiano.", "Parliamo italiano.", "Parla italiani."], "Loro : terminaison -ano."],
     [3, "notion", "Comprendre", "Lecture.", "Dans « Matteo viene da Torino e parla un po' di francese », que sait faire Matteo ?", ["parler un peu français", "parler très bien français", "parler seulement anglais", "ne parler aucune langue"], "Un po' di = un peu de."],
-    [3, "notion", "Langues", "Inglese.", "Que veut dire « Parlo francese, inglese e italiano » ?", ["Je parle français, anglais et italien.", "Je suis français, anglais et italien.", "J'apprends trois langues étrangères.", "Je ne parle que français."], "Les noms de langues s'écrivent sans majuscule en italien."]
+    [3, "notion", "Se nommer", "Relis le vocabulaire de la fiche.", "Comment dit-on « Je m'appelle Paul » ?", ["Mi chiamo Paul.", "Ti chiami Paul.", "Si chiama Paul.", "Mi piace Paul."], "Mi chiamo… : je m'appelle… ; Come ti chiami? : comment t'appelles-tu ?"]
   ] },
   { theme: "Communiquer", titre: "La journée et les habitudes", fiche: [
     { h: "L'essentiel", t: "On raconte sa journée avec les heures et des verbes pronominaux : « Mi sveglio alle sette » (je me réveille à 7 h), « Mi alzo » (je me lève), « Faccio colazione » (je prends le petit déjeuner), « Vado a scuola ». En Italie, beaucoup d'élèves vont à l'école le matin et rentrent déjeuner ; on dîne (la cena) vers 20 h." },
@@ -61,10 +61,10 @@
     [2, "vocabulaire", "Église", "Monument religieux.", "Que veut dire « la chiesa » ?", ["l'église", "la chaise", "la clé", "la chienne"], "La chiesa = l'église ; on prononce « kiéza »."],
     [2, "vocabulaire", "Droite", "Direction.", "Que veut dire « a destra » ?", ["à droite", "à gauche", "tout droit", "en bas"], "Giri a destra = tournez à droite."],
     [2, "notion", "Pardon", "Politesse.", "Comment interpelle-t-on poliment un passant ?", ["Scusi!", "Ciao!", "Buonanotte!", "Prego!"], "Scusi = excusez-moi (forme de politesse)."],
-    [2, "notion", "À côté de", "Accanto.", "Que veut dire « accanto alla chiesa » ?", ["à côté de l'église", "dans l'église", "loin de l'église", "derrière l'église"], "Accanto a = à côté de."],
+    [2, "notion", "Rue", "Relis le vocabulaire de la fiche.", "Comment dit-on « la rue » ?", ["la strada", "la stanza", "la scuola", "la sedia"], "la strada, la rue (on dit aussi la via devant un nom : via Roma)."],
     [2, "vocabulaire", "Mairie", "Le maire y travaille.", "Comment dit-on « la mairie » ?", ["il municipio", "il museo", "il mercato", "il monumento"], "Il municipio = la mairie ; il sindaco = le maire."],
     [2, "notion", "En face", "Di fronte.", "Que veut dire « di fronte alla banca » ?", ["en face de la banque", "derrière la banque", "dans la banque", "loin de la banque"], "Di fronte a = en face de."],
-    [3, "notion", "Comprendre un itinéraire", "Lecture.", "Que veut dire « Vada dritto e poi giri a destra » ?", ["Allez tout droit, puis tournez à droite.", "Tournez à gauche, puis à droite.", "Tournez à gauche tout de suite.", "Revenez en arrière."], "Vada et giri sont des formes de politesse (Lei)."],
+    [3, "notion", "Hôpital", "Relis le vocabulaire de la fiche.", "Comment dit-on « l'hôpital » ?", ["l'ospedale", "l'ostello", "l'osteria", "l'orologio"], "l'ospedale, l'hôpital ; l'ostello, l'auberge de jeunesse ; l'osteria, un petit restaurant."],
     [3, "notion", "Loin", "Distance.", "Que veut dire « È lontano? » ?", ["C'est loin ?", "C'est long ?", "C'est lent ?", "C'est ouvert ?"], "Lontano = loin ; vicino = près."],
     [3, "notion", "Y a-t-il… ?", "C'è.", "Que veut dire « C'è una farmacia qui vicino? » ?", ["Y a-t-il une pharmacie près d'ici ?", "La pharmacie est fermée ?", "Où est la ferme ?", "Je cherche un médecin."], "C'è = il y a ; qui vicino = près d'ici."],
     [3, "vocabulaire", "Marché", "Fruits et légumes.", "Comment dit-on « le marché » ?", ["il mercato", "il mercoledì", "il municipio", "il mare"], "Il mercato = le marché ; mercoledì = mercredi."]

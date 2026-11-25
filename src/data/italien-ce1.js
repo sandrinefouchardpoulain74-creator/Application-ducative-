@@ -43,7 +43,7 @@
     [2, "notion", "Où est… ?", "Question.", "Que veut dire « Dov'è il mio quaderno? » ?", ["Où est mon cahier ?", "Voici mon cahier.", "J'ai un cahier.", "Mon cahier est rouge."], "Dov'è = dove è = où est."],
     [3, "notion", "Il y a", "Pluriel.", "Comment dit-on « Il y a des livres » ?", ["Ci sono dei libri.", "C'è dei libri.", "Ha dei libri.", "Sono libri ci."], "C'è (singulier) / ci sono (pluriel)."],
     [3, "vocabulaire", "Salle de bain", "On s'y lave.", "Comment dit-on « la salle de bain » ?", ["il bagno", "il letto", "il balcone", "la bacinella"], "Il bagno = la salle de bain."],
-    [3, "notion", "Comprendre", "Lecture.", "Que veut dire « A casa mangio in cucina » ?", ["À la maison, je mange dans la cuisine.", "Je cuisine un gâteau.", "Je dors dans la cuisine.", "La cuisine est grande."], "Mangiare = manger ; a casa = à la maison."],
+    [3, "notion", "Fenêtre", "Relis le vocabulaire de la fiche.", "Comment dit-on « la fenêtre » ?", ["la finestra", "la porta", "il tavolo", "la sedia"], "la finestra, la fenêtre ; la porta, la porte ; il tavolo, la table ; la sedia, la chaise."],
     [3, "notion", "Regardez", "Consigne.", "Comment dit le maître « Regardez ! » ?", ["Guardate!", "Ascoltate!", "Sedetevi!", "Scrivete!"], "Guardare = regarder ; scrivere = écrire."]
   ] },
   { theme: "Communiquer", titre: "Les aliments et les goûts", fiche: [
@@ -65,7 +65,7 @@
     [2, "notion", "Faim", "Avere.", "Que veut dire « Ho fame » ?", ["J'ai faim.", "J'ai soif.", "J'ai froid.", "J'ai sommeil."], "La fame = la faim ; la sete = la soif."],
     [2, "notion", "Soif", "Avere.", "Comment dit-on « J'ai soif » ?", ["Ho sete.", "Ho fame.", "Sono sete.", "Ho seta."], "La sete = la soif ; la seta = la soie."],
     [3, "notion", "Mais", "Opposition.", "Que veut dire « Mi piace la pasta, ma non mi piace il pesce » ?", ["J'aime les pâtes, mais je n'aime pas le poisson.", "J'aime les pâtes et le poisson.", "Je n'aime rien.", "Je préfère le poisson."], "Ma = mais ; il pesce = le poisson."],
-    [3, "notion", "Tu aimes ?", "Question.", "Que veut dire « Ti piace il gelato? » ?", ["Aimes-tu la glace ?", "As-tu une glace ?", "Manges-tu une glace ?", "Où est la glace ?"], "Ti piace = te plaît-il, aimes-tu."],
+    [3, "notion", "Eau", "Relis le vocabulaire de la fiche.", "Comment dit-on « l'eau » ?", ["l'acqua", "l'aceto", "l'olio", "il succo"], "l'acqua, l'eau ; l'olio, l'huile ; il succo, le jus."],
     [3, "vocabulaire", "Orange", "Fruit de Sicile.", "Comment dit-on « l'orange » (le fruit) ?", ["l'arancia", "l'arancione seulement", "l'anguria", "l'ananas"], "L'arancia = l'orange ; arancione = orange (couleur)."],
     [3, "notion", "Bon appétit", "À table.", "Que dit-on en italien avant de manger ?", ["Buon appetito!", "Buona notte!", "Buon viaggio!", "Buon compleanno!"], "Buon appetito = bon appétit."]
   ] }

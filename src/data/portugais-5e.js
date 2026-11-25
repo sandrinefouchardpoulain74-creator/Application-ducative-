@@ -54,7 +54,7 @@
     { h: "À retenir", items: ["disciplina, nota, férias.", "Notes sur 5, 20 ou 10 selon le niveau et le pays."] }
   ], questions: [
     [1, "vocabulaire", "Matière", "Maths, histoire…", "Que veut dire « a disciplina » à l'école ?", ["la matière scolaire", "la punition", "la discipline sportive seule", "la classe"], "A minha disciplina preferida = ma matière préférée."],
-    [1, "vocabulaire", "Vacances", "Pluriel.", "Que veut dire « as férias » ?", ["les vacances", "les fêtes foraines", "les fers", "les fermes"], "Boas férias! = bonnes vacances !"],
+    [1, "vocabulaire", "Cahier", "Relis le vocabulaire de la fiche.", "Que veut dire « o caderno » ?", ["le cahier", "le cadre", "le cadeau", "le carnet de notes"], "o caderno, le cahier ; o livro, le livre."],
     [1, "vocabulaire", "Note", "Évaluation.", "Comment dit-on « la note » ?", ["a nota", "a noite", "a notícia", "o nome"], "Tive uma boa nota = j'ai eu une bonne note."],
     [1, "notion", "Grandes vacances", "Férias grandes.", "Que veut dire « as férias grandes » ?", ["les grandes vacances d'été", "les vacances de Noël", "un grand voyage", "un jour férié"], "Au Portugal, elles durent environ trois mois."],
     [1, "notion", "Uniforme", "Brésil.", "Que portent les élèves de nombreuses écoles brésiliennes ?", ["un uniforme scolaire", "un costume de carnaval", "une robe de soirée", "rien de particulier jamais"], "Souvent un tee-shirt aux couleurs de l'école."],

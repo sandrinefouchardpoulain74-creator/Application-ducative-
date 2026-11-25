@@ -20,7 +20,7 @@
     [2, "vocabulaire", "Chaussures", "Aux pieds.", "Que veut dire « le scarpe » ?", ["les chaussures", "les écharpes", "les gants", "les chaussettes"], "La scarpa = la chaussure ; i calzini = les chaussettes."],
     [3, "vocabulaire", "Été", "Saison chaude.", "Que veut dire « l'estate » ?", ["l'été", "l'automne", "l'est", "l'état"], "Primavera, estate, autunno, inverno."],
     [3, "vocabulaire", "Écharpe", "Autour du cou.", "Comment dit-on « l'écharpe » ?", ["la sciarpa", "la scarpa", "la sedia", "la scatola"], "Ne pas confondre sciarpa (écharpe) et scarpa (chaussure)."],
-    [3, "notion", "Comprendre", "Lecture.", "Que veut dire « Fa caldo, porto una maglietta » ?", ["Il fait chaud, je porte un tee-shirt.", "Il fait froid, je porte un pull.", "Il pleut, je porte un imperméable.", "J'achète un tee-shirt."], "Caldo = chaud ; la maglietta = le tee-shirt."],
+    [3, "notion", "Vent", "Relis le vocabulaire de la fiche.", "Comment dit-on « Il y a du vent » ?", ["C'è vento.", "C'è sole.", "Piove.", "Nevica."], "C'è vento : il y a du vent ; on dit aussi « Tira vento »."],
     [3, "vocabulaire", "Printemps", "Les fleurs.", "Comment dit-on « le printemps » ?", ["la primavera", "l'autunno", "l'estate", "il prato"], "Prima = première : la première saison de l'année."]
   ] },
   { theme: "Découvrir la culture", titre: "Fêtes et traditions italiennes", fiche: [

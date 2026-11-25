@@ -43,7 +43,7 @@
     [2, "notion", "Valoriser la langue", "Le patrimoine en ligne.", "Que peut-on valoriser grâce à internet, selon le programme ?", ["le patrimoine local et la langue créole", "uniquement les produits importés", "rien de local", "les langues mortes seulement"], "Les mondes virtuels peuvent servir l'identité culturelle."],
     [3, "notion", "Contexte insulaire", "Une idée du programme.", "Qu'est-ce qui marque le contexte guadeloupéen, selon le programme ?", ["une forte utilisation des réseaux sociaux et un accès inégal au numérique", "l'absence totale de réseaux sociaux", "un accès parfait pour tous", "l'interdiction des téléphones"], "D'où l'importance de former les jeunes."],
     [3, "notion", "Dépendance", "Les dangers.", "Quel risque personnel les écrans peuvent-ils entraîner ?", ["la dépendance", "la fin du sommeil des poissons", "la pluie", "la croissance des arbres"], "Il faut apprendre à maîtriser son temps d'écran."],
-    [3, "notion", "Avant de", "La grammaire.", "Que veut dire « avan ou pataje » ?", ["avant que tu partages", "après avoir partagé", "parce que tu partages", "si tu ne partages pas"], "avan = avant ; ou = tu."],
+    [3, "notion", "Avant", "Relis la phrase d'exemple de la fiche.", "Que veut dire « avan » ?", ["avant", "après", "pendant", "devant"], "avan, avant : avan ou pataje, avant que tu partages."],
     [3, "notion", "Comprendre une phrase", "Comprendre.", "Que veut dire « Verifyé si i vré » ?", ["vérifie si c'est vrai", "c'est sûrement faux", "partage vite", "ne lis pas"], "si i vré = si c'est vrai."]
   ]},
   { theme: "Axe 6 · Haïti : Toma, Quisqueya, Bohio, Hispaniola, Saint-Domingue, la Perle des Antilles", titre: "Haïti, la Perle des Antilles", fiche: [
