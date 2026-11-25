@@ -204,3 +204,14 @@
 .lg { display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-right: 8px; vertical-align: -2px; }
 .lg.ok1 { background: var(--map-ok); } .lg.ok2 { background: var(--map-mid); } .lg.rate { background: var(--map-ko); }
 .carte-svg .faux { fill: var(--map-ko) !important; fill-opacity: .6; }
+
+.carte-svg .deco .encadre { fill: none; stroke: var(--map-line); stroke-width: var(--trait, .6); stroke-dasharray: 4 3; opacity: .7; }
+.carte-svg path.t.fond { fill: var(--map-terr); }
+.carte-svg path.t.fond[data-id="fond-FRA"] { fill: var(--map-land); }
+.carte-svg path.l { fill: none !important; stroke: #2b7bd0; stroke-width: calc(var(--trait, .6) * 3.4); stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.carte-svg path.lh { fill: none; stroke: transparent; stroke-width: calc(var(--trait, .6) * 30); stroke-linecap: round; pointer-events: stroke; }
+.carte-svg path.l.ok1 { stroke: var(--map-ok); } .carte-svg path.l.ok2 { stroke: var(--map-mid); }
+.carte-svg path.l.rate, .carte-svg path.l.faux { stroke: var(--map-ko); }
+.carte-svg path.l.hl, .carte-svg path.l.sel { stroke: var(--map-sel); stroke-width: calc(var(--trait, .6) * 6); }
+.carte-svg path.l.clign { animation: clignL .45s steps(2, start) 6; }
+@keyframes clignL { to { stroke: var(--map-ko); } }

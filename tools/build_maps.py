@@ -137,6 +137,158 @@ def build_monde(src):
     return {"w": W, "h": H, "items": items}
 
 
+LAMBERT93 = "+proj=lcc +lat_1=49 +lat_2=44 +lat_0=46.5 +lon_0=3 +x_0=700000 +y_0=6600000 +ellps=GRS80 +units=m"
+DROM = {"FR-GP": "971", "FR-MQ": "972", "FR-GF": "973", "FR-RE": "974", "FR-YT": "976"}
+REGION_ID = {"Auvergne-Rhône-Alpes": "ARA", "Bourgogne-Franche-Comté": "BFC", "Bretagne": "BRE", "Centre-Val de Loire": "CVL",
+             "Corse": "COR", "Grand Est": "GES", "Hauts-de-France": "HDF", "Île-de-France": "IDF", "Normandie": "NOR",
+             "Nouvelle-Aquitaine": "NAQ", "Occitanie": "OCC", "Pays de la Loire": "PDL", "Provence-Alpes-Côte-d'Azur": "PAC",
+             "Guadeloupe": "971", "Martinique": "972", "Guyane française": "973", "Réunion": "974", "Mayotte": "976"}
+RIVIERES = {"Seine": "SEINE", "Loire": "LOIRE", "Garonne": "GARONNE", "Rhône": "RHONE", "Rhone": "RHONE", "Rhin": "RHIN", "Rhine": "RHIN"}
+MASSIFS = {"Vosges": "VOSGES", "Jura": "JURA", "Massif Central": "MCENTRAL", "PYRENEES": "PYRENEES", "ALPS": "ALPES", "Ardennes": "ARDENNES"}
+
+
+def projeter(features, proj, simp, extra=""):
+    tmp = pathlib.Path(tempfile.mkdtemp())
+    json.dump({"type": "FeatureCollection", "features": features}, open(tmp / "in.json", "w"))
+    sh(f"mapshaper {tmp/'in.json'} {extra} -proj {proj} " + (f"-simplify {simp} weighted keep-shapes " if simp else "") +
+       f"-o {tmp/'out.json'} format=geojson precision=1")
+    return json.load(open(tmp / "out.json"))["features"]
+
+
+def anneaux(f):
+    g = f["geometry"]
+    if not g:
+        return []
+    if g["type"] in ("LineString", "MultiLineString"):
+        return [g["coordinates"]] if g["type"] == "LineString" else g["coordinates"]
+    polys = g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]
+    return [r for p in polys for r in p]
+
+
+def bbox_feats(feats):
+    xs = [x for f in feats for r in anneaux(f) for x, _ in r]
+    ys = [y for f in feats for r in anneaux(f) for _, y in r]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def transformer(f, fx):
+    g = f["geometry"]
+    def rec(c):
+        return fx(c) if isinstance(c[0], (int, float)) else [rec(x) for x in c]
+    g["coordinates"] = rec(g["coordinates"])
+    return f
+
+
+def lignes_svg(features, scale, ox, oy):
+    items = []
+    for f in features:
+        d, pts = [], []
+        for ligne in anneaux(f):
+            q = [(round((x - ox) * scale, 1), round((oy - y) * scale, 1)) for x, y in ligne]
+            if len(q) < 2:
+                continue
+            s = "M" + num(q[0][0]) + " " + num(q[0][1])
+            for (x0, y0), (x1, y1) in zip(q, q[1:]):
+                s += "l" + num(x1 - x0) + " " + num(y1 - y0)
+            d.append(s.replace(" -", "-")); pts += q
+        if not d:
+            continue
+        xs, ys = [x for x, _ in pts], [y for _, y in pts]
+        m = pts[len(pts) // 2]
+        items.append({"id": f["properties"]["id"], "d": "".join(d), "c": [m[0], m[1]],
+                      "b": [round(min(xs)), round(min(ys)), round(max(xs)), round(max(ys))], "a": 0, "l": 1})
+    return items
+
+
+def build_france(src, niveau):
+    """Régions ou départements de France, l'outre-mer en encadrés sous la métropole."""
+    adm1 = json.load(open(src / "ne_10m_admin_1_states_provinces.geojson"))
+    metro, outre = [], {}
+    for f in adm1["features"]:
+        p = f["properties"]
+        if p["adm0_a3"] != "FRA":
+            continue
+        iso = p["iso_3166_2"]
+        code = DROM.get(iso) or iso.split("-")[1]
+        feat = {"type": "Feature", "properties": {"id": code if niveau == "dep" else REGION_ID[p["region"]], "reg": REGION_ID[p["region"]]}, "geometry": f["geometry"]}
+        if iso in DROM:
+            outre[code] = feat
+        else:
+            metro.append(feat)
+    diss = "-dissolve id copy-fields=reg" if niveau == "reg" else ""
+    m = projeter(metro, LAMBERT93, "7%" if niveau == "dep" else "5%", diss)
+    x0, y0, x1, y1 = bbox_feats(m)
+    W = 1000
+    scale = W / (x1 - x0)
+    # encadrés : 5 cases sous la métropole (en mètres, repère Lambert-93)
+    case = (x1 - x0) / 5
+    marge = case * 0.08
+    items_dec, feats = [], list(m)
+    for k, code in enumerate(["971", "972", "973", "974", "976"]):
+        f = outre[code]
+        lon = sum(x for r in anneaux(f) for x, _ in r) / max(1, sum(1 for r in anneaux(f) for _ in r))
+        g = projeter([f], f"+proj=merc +lon_0={lon:.3f} +ellps=GRS80", "12%")[0]
+        bx0, by0, bx1, by1 = bbox_feats([g])
+        k_ = (case - 2 * marge) / max(bx1 - bx0, by1 - by0)
+        cx0 = x0 + k * case + marge + ((case - 2 * marge) - (bx1 - bx0) * k_) / 2
+        cy1 = y0 - marge * 1.5 - ((case - 2 * marge) - (by1 - by0) * k_) / 2
+        transformer(g, lambda c, bx0=bx0, by1=by1, k_=k_, cx0=cx0, cy1=cy1: [cx0 + (c[0] - bx0) * k_, cy1 - (by1 - c[1]) * k_])
+        g["properties"] = {"id": code if niveau == "dep" else REGION_ID[{"971": "Guadeloupe", "972": "Martinique", "973": "Guyane française", "974": "Réunion", "976": "Mayotte"}[code]], "reg": code}
+        feats.append(g)
+        rx = (x0 + k * case + marge * 0.4 - x0) * scale
+        ry = (y1 - (y0 - marge * 0.6)) * scale
+        items_dec.append('<rect class="encadre" x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="6"/>' % (rx, ry, (case - marge * 0.8) * scale, (case - marge * 0.8) * scale))
+    H = round((y1 - (y0 - case)) * scale)
+    items = to_svg(feats, scale, x0, y1, min_ring=0.3)
+    return {"w": W, "h": H, "items": items, "deco": "".join(items_dec)}
+
+
+def build_france_relief(src, quoi):
+    """Fleuves ou massifs : la France et ses voisins en fond, les éléments jouables par-dessus."""
+    BB = (-5.6, 41.2, 10.6, 51.4)
+    fra = json.load(open(src / "ne_10m_admin_0_countries_fra.geojson"))
+    fond = [{"type": "Feature", "properties": {"id": "fond-" + f["properties"]["ADM0_A3"]}, "geometry": f["geometry"]}
+            for f in fra["features"] if f["properties"]["ADM0_A3"] in ("FRA", "ESP", "AND", "PRT", "ITA", "CHE", "DEU", "BEL", "LUX", "NLD", "GBR", "MCO", "LIE", "AUT")]
+    # cadre : la France métropolitaine en Lambert-93, avec une marge ; la découpe se fait plus loin, hors de vue
+    x0, y0, x1, y1 = 60000, 6020000, 1260000, 7130000
+    big = (x0 - 400000, y0 - 400000, x1 + 400000, y1 + 400000)
+    clip = f"-clip bbox={BB[0] - 4},{BB[1] - 3},{BB[2] + 4},{BB[3] + 3}"
+    base = projeter(fond, LAMBERT93, "3%", clip)
+    tmp = pathlib.Path(tempfile.mkdtemp())
+    json.dump({"type": "FeatureCollection", "features": base}, open(tmp / "b.json", "w"))
+    sh(f"mapshaper {tmp/'b.json'} -clip bbox={big[0]},{big[1]},{big[2]},{big[3]} -o {tmp/'c.json'} format=geojson precision=1")
+    base = json.load(open(tmp / "c.json"))["features"]
+    W = 1000
+    scale = W / (x1 - x0)
+    if quoi == "fleuves":
+        riv = json.load(open(src / "ne_10m_rivers_lake_centerlines.geojson"))
+        groupes = {}
+        for f in riv["features"]:
+            n = f["properties"].get("name")
+            if n in RIVIERES:
+                g = f["geometry"]
+                ls = [g["coordinates"]] if g["type"] == "LineString" else g["coordinates"]
+                groupes.setdefault(RIVIERES[n], []).extend(ls)
+        feats = [{"type": "Feature", "properties": {"id": k}, "geometry": {"type": "MultiLineString", "coordinates": v}} for k, v in groupes.items()]
+        jou = projeter(feats, LAMBERT93, "", f"-clip bbox={BB[0]},{BB[1]},{BB[2]},{BB[3]}")
+        items = to_svg(base, scale, x0, y1, min_ring=2) + lignes_svg(jou, scale, x0, y1)
+    else:
+        geo = json.load(open(src / "ne_10m_geography_regions_polys.geojson"))
+        feats = []
+        for f in geo["features"]:
+            n = f["properties"].get("NAME") or f["properties"].get("name")
+            if n in MASSIFS and (f["properties"].get("FEATURECLA") or f["properties"].get("featurecla")) in ("Range/mtn", "Plateau"):
+                feats.append({"type": "Feature", "properties": {"id": MASSIFS[n]}, "geometry": f["geometry"]})
+        tmp = pathlib.Path(tempfile.mkdtemp())
+        json.dump({"type": "FeatureCollection", "features": [f for f in fond if f["properties"]["id"] == "fond-FRA"]}, open(tmp / "fr.json", "w"))
+        jou = projeter(feats, LAMBERT93, "20%", f"-clip {tmp/'fr.json'}")
+        items = to_svg(base, scale, x0, y1, min_ring=2) + to_svg(jou, scale, x0, y1, min_ring=2)
+    H = round((y1 - y0) * scale)
+    # les éléments hors cadre (outre-mer du fond) sont retirés
+    items = [it for it in items if it["b"][2] > -50 and it["b"][0] < W + 50 and it["b"][3] > -50 and it["b"][1] < H + 50]
+    return {"w": W, "h": H, "items": items}
+
+
 def write(mid, data):
     OUT.mkdir(exist_ok=True)
     js = "CARTE_CHARGEE(" + json.dumps(mid) + "," + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ");\n"
@@ -146,4 +298,14 @@ def write(mid, data):
 
 if __name__ == "__main__":
     src = pathlib.Path(sys.argv[1])
-    write("monde", build_monde(src))
+    cible = sys.argv[2:] or ["monde", "france-regions", "france-departements", "france-fleuves", "france-massifs"]
+    if "monde" in cible:
+        write("monde", build_monde(src))
+    if "france-regions" in cible:
+        write("france-regions", build_france(src, "reg"))
+    if "france-departements" in cible:
+        write("france-departements", build_france(src, "dep"))
+    if "france-fleuves" in cible:
+        write("france-fleuves", build_france_relief(src, "fleuves"))
+    if "france-massifs" in cible:
+        write("france-massifs", build_france_relief(src, "massifs"))

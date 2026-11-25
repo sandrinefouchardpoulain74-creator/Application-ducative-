@@ -4,9 +4,22 @@
   // Clés localStorage : jeux-cartes-scores (meilleurs scores, étape suivante).
 
   // ----- Catalogue des cartes -----
+  const infoDep = id => { const d = CARTES_DEPS[id] || {}; return { nom: d.nom || id, num: id, cap: d.cap || "", capLabel: "Préfecture", drapeau: "", note: "Département n° " + id, pays: false }; };
+  const infoReg = id => { const r = CARTES_REGIONS[id] || {}; return { nom: r.nom || id, cap: r.cap || "", capLabel: "Chef-lieu", drapeau: "", note: "", pays: false }; };
+  const infoListe = T => id => { const x = T[id] || {}; return { nom: x.nom || id, cap: "", drapeau: "", note: x.note || "", pays: false }; };
   const CARTES = [
     { id: "monde", titre: "Monde", sous: "Tous les pays", ico: "🌍", classes: "Collège (5e – 3e) et lycée", fichier: "monde", depart: [1080, 330],
-      jouables: () => Object.keys(CARTES_PAYS) }
+      jouables: () => Object.keys(CARTES_PAYS), mot: "pays" },
+    { id: "fr-regions", titre: "France : régions", sous: "Les 18 régions et leurs chefs-lieux", ico: "🇫🇷", classes: "CM1 – 6e", fichier: "france-regions",
+      jouables: () => Object.keys(CARTES_REGIONS), info: infoReg, mot: "région", motF: true, capNom: "Chefs-lieux", modes: ["trouve", "quel", "cap", "libre"] },
+    { id: "fr-departements", titre: "France : départements", sous: "Nom et numéro des 101 départements", ico: "🔢", classes: "CM2 – 3e", fichier: "france-departements",
+      jouables: () => Object.keys(CARTES_DEPS), info: infoDep, mot: "département", modes: ["trouve", "num", "quel", "libre"] },
+    { id: "fr-prefectures", titre: "France : préfectures", sous: "La préfecture de chaque département", ico: "🏛️", classes: "CM2 – 3e", fichier: "france-departements",
+      jouables: () => Object.keys(CARTES_DEPS), info: infoDep, mot: "département", capNom: "Préfectures", modes: ["cap", "libre"] },
+    { id: "fr-fleuves", titre: "France : fleuves", sous: "Seine, Loire, Garonne, Rhône, Rhin", ico: "🌊", classes: "CM1 – 6e", fichier: "france-fleuves",
+      jouables: () => Object.keys(CARTES_FLEUVES), info: infoListe(CARTES_FLEUVES), mot: "fleuve", modes: ["trouve", "quel", "libre"] },
+    { id: "fr-massifs", titre: "France : massifs montagneux", sous: "Alpes, Pyrénées, Massif central, Jura, Vosges, Ardennes", ico: "⛰️", classes: "CM1 – 6e", fichier: "france-massifs",
+      jouables: () => Object.keys(CARTES_MASSIFS), info: infoListe(CARTES_MASSIFS), mot: "massif", modes: ["trouve", "quel", "libre"] }
   ];
   const CARTE = id => CARTES.find(c => c.id === id);
 
@@ -31,6 +44,7 @@
 
   // ----- Infos d'un territoire -----
   function carteInfo(id) {
+    if (/^fond-/.test(id)) { const f = CARTES_PAYS[id.slice(5)]; return { nom: f ? f.nom : "", cap: "", drapeau: "", note: "", pays: false, fond: true }; }
     const p = CARTES_PAYS[id];
     if (p) return { nom: p.nom, cap: p.cap, drapeau: carteDrapeau(p.iso2), note: CARTES_NOTE[id] || "", pays: true };
     const t = CARTES_TERR[id];
@@ -49,21 +63,24 @@
     svg.setAttribute("viewBox", "0 0 " + data.w + " " + data.h);
     svg.setAttribute("class", "carte-svg"); svg.setAttribute("role", "application");
     svg.setAttribute("aria-label", opt.label || "Carte"); svg.setAttribute("tabindex", "0");
-    svg.innerHTML = '<rect class="mer" x="-5000" y="-5000" width="' + (data.w + 10000) + '" height="' + (data.h + 10000) + '"/><g class="vp"><g class="terres"></g><g class="cercles"></g><g class="points"></g><g class="curseur"></g></g>';
+    svg.innerHTML = '<rect class="mer" x="-5000" y="-5000" width="' + (data.w + 10000) + '" height="' + (data.h + 10000) + '"/><g class="vp"><g class="deco">' + (data.deco || "") + '</g><g class="terres"></g><g class="cercles"></g><g class="points"></g><g class="curseur"></g></g>';
     const vp = svg.querySelector(".vp"), gT = svg.querySelector(".terres"), gC = svg.querySelector(".cercles"), gK = svg.querySelector(".curseur"), gP = svg.querySelector(".points");
     const EL = {};   // id -> { path, circ, item }
     let html = "", chtml = "", phtml = "";
     data.items.forEach(it => {
-      const cls = jouable.has(it.id) ? "t j" : "t n";
+      const cls = (jouable.has(it.id) ? "t j" : "t n") + (/^fond-/.test(it.id) ? " fond" : "");
+      if (it.l) { html += '<path class="t l ' + (jouable.has(it.id) ? "j" : "n") + '" data-id="' + it.id + '" d="' + it.d + '"/><path class="lh" data-id="' + it.id + '" d="' + it.d + '"/>'; return; }
       if (it.d) html += '<path class="' + cls + '" data-id="' + it.id + '" d="' + it.d + '"/>';
       chtml += '<circle class="hit ' + (jouable.has(it.id) ? "j" : "n") + '" data-id="' + it.id + '" cx="' + it.c[0] + '" cy="' + it.c[1] + '" r="0"/>';
       // petit point visible : repère des petits territoires jouables (îles, micro-États)
       if (jouable.has(it.id)) phtml += '<circle class="pt" data-id="' + it.id + '" cx="' + it.c[0] + '" cy="' + it.c[1] + '" r="0"/>';
     });
     gT.innerHTML = html; gC.innerHTML = chtml; gP.innerHTML = phtml;
-    gT.querySelectorAll("path").forEach(p => { (EL[p.dataset.id] = EL[p.dataset.id] || {}).path = p; });
+    gT.querySelectorAll("path:not(.lh)").forEach(p => { (EL[p.dataset.id] = EL[p.dataset.id] || {}).path = p; });
     gC.querySelectorAll("circle").forEach(c => { (EL[c.dataset.id] = EL[c.dataset.id] || {}).circ = c; });
     gP.querySelectorAll("circle").forEach(c => { EL[c.dataset.id].pt = c; });
+    // les lignes (fleuves) n'ont pas de cercle : leur zone de clic est un trait large invisible
+    data.items.forEach(it => { if (it.l && EL[it.id].circ) { EL[it.id].circ.remove(); delete EL[it.id].circ; } });
     data.items.forEach(it => { EL[it.id].item = it; });
     box.innerHTML = ""; box.appendChild(svg);
 
@@ -276,9 +293,21 @@
     { id: "quel", ico: "❓", nom: "Quel est ce pays ?", desc: "Un territoire est surligné : choisis ou écris son nom." },
     { id: "cap", ico: "🏙️", nom: "Capitales", desc: "Une capitale : trouve le pays, ou l'inverse." },
     { id: "drap", ico: "🚩", nom: "Drapeaux", desc: "Un drapeau s'affiche : touche le bon pays." },
+    { id: "num", ico: "🔢", nom: "Numéros", desc: "Un numéro s'affiche : touche le bon département." },
     { id: "libre", ico: "🧭", nom: "Entraînement libre", desc: "Touche un territoire : nom, capitale, drapeau et voix." }
   ];
   const cartePrefs = { n: 10, quel: "qcm", cap: "cap2pays" };
+  // Intitulés adaptés à la carte (pays, région, département, fleuve, massif)
+  function modeLib(c, m) {
+    const mot = c.mot || "pays", ce = c.motF ? "cette " : /^[aeiouéèh]/i.test(mot) ? "cet " : "ce ", le = c.motF ? "la bonne " : "le bon ";
+    if (m.id === "quel") return { nom: "Quel" + (c.motF ? "le" : "") + " est " + ce + mot + " ?", desc: "Un" + (c.motF ? "e" : "") + " " + mot + " est surligné" + (c.motF ? "e" : "") + " : choisis ou écris son nom." };
+    if (m.id === "trouve") return { nom: m.nom, desc: "Un nom s'affiche : touche " + le + mot + "." };
+    if (m.id === "cap" && c.capNom) {
+      const cl = c.capNom === "Préfectures" ? "préfecture" : "chef-lieu";
+      return { nom: c.capNom, desc: "Un" + (cl === "préfecture" ? "e " : " ") + cl + " : trouve " + le + mot + ", ou l'inverse." };
+    }
+    return { nom: m.nom, desc: m.desc };
+  }
   const melange = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
   const fmtTemps = ms => { const s = Math.round(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
   function poolMode(c, mode, sub) {
@@ -302,11 +331,11 @@
     const modes = CARTES_MODES.filter(m => !c.modes || c.modes.includes(m.id));
     const chip = (k, v, l) => '<button type="button" class="fchip" data-pk="' + k + '" data-pv="' + v + '" aria-pressed="' + (String(cartePrefs[k]) === String(v)) + '">' + l + '</button>';
     cpBody.innerHTML = '<section class="home-sec first"><h2 class="eyebrow">Choisis un mode</h2><div class="cartes-grid">' +
-      modes.map(m => '<button class="carte-card" type="button" data-mode="' + m.id + '"><span class="cc-ico" aria-hidden="true">' + m.ico + '</span><span class="cc-txt"><b>' + m.nom + '</b><small>' + m.desc + '</small></span></button>').join("") + '</div></section>' +
+      modes.map(m => { const L = modeLib(c, m); return '<button class="carte-card" type="button" data-mode="' + m.id + '"><span class="cc-ico" aria-hidden="true">' + m.ico + '</span><span class="cc-txt"><b>' + L.nom + '</b><small>' + L.desc + '</small></span></button>'; }).join("") + '</div></section>' +
       '<section class="home-sec"><h2 class="eyebrow">Réglages de la partie</h2><div class="qcard set-card">' +
       '<div class="set-row col"><span>Nombre de questions</span><div class="chips" role="group" aria-label="Nombre de questions">' + chip("n", 10, "10") + chip("n", 20, "20") + chip("n", 0, "Tous") + '</div></div>' +
-      (modes.some(m => m.id === "quel" || m.id === "cap") ? '<div class="set-row col"><span>« Quel est ce pays ? » et capitales à trouver</span><div class="chips" role="group" aria-label="Difficulté">' + chip("quel", "qcm", "4 réponses") + chip("quel", "saisie", "Difficile : j'écris") + '</div></div>' : "") +
-      (modes.some(m => m.id === "cap") ? '<div class="set-row col"><span>Capitales</span><div class="chips" role="group" aria-label="Sens">' + chip("cap", "cap2pays", "Capitale → pays") + chip("cap", "pays2cap", "Pays → capitale") + '</div></div>' : "") +
+      (modes.some(m => m.id === "quel" || m.id === "cap") ? '<div class="set-row col"><span>Réponses à donner</span><div class="chips" role="group" aria-label="Difficulté">' + chip("quel", "qcm", "4 réponses") + chip("quel", "saisie", "Difficile : j'écris") + '</div></div>' : "") +
+      (modes.some(m => m.id === "cap") ? (() => { const cn = c.capNom === "Préfectures" ? ["Préfecture", "Département"] : c.capNom === "Chefs-lieux" ? ["Chef-lieu", "Région"] : ["Capitale", "Pays"]; return '<div class="set-row col"><span>' + (c.capNom || "Capitales") + '</span><div class="chips" role="group" aria-label="Sens">' + chip("cap", "cap2pays", cn[0] + " → " + cn[1].toLowerCase()) + chip("cap", "pays2cap", cn[1] + " → " + cn[0].toLowerCase()) + '</div></div>'; })() : "") +
       '</div></section>';
     cpBody.querySelectorAll("[data-pk]").forEach(b => b.onclick = () => {
       const k = b.dataset.pk, v = b.dataset.pv; cartePrefs[k] = k === "n" ? +v : v;
@@ -369,14 +398,14 @@
     CJ = { cid: cid, c: c, info: info, mode: mode, sub: sub, saisie: cartePrefs.quel === "saisie", q: pool, i: 0, err: 0, res: {}, t0: 0, fini: false, tick: 0, verrou: false };
     stopSay(); show("cp"); enter("cartes:" + cid + ":jeu", () => lancerPartie(cid, mode, pool));
     const m = CARTES_MODES.find(x => x.id === mode);
-    gabarit(c, m.nom + (mode === "cap" ? (sub === "cap2pays" ? " : capitale → pays" : " : pays → capitale") : ""));
+    gabarit(c, modeLib(c, m).nom);
     const g = CJ;
     ouvrirVisionneuse(c, { onChoix: id => clicCarte(id), clavierJouables: true }).then(v => {
       if (!v || CJ !== g) return;
       CJ.t0 = Date.now(); CJ.tick = setInterval(majStats, 1000); question();
     });
   }
-  const carteSurClic = () => CJ && (CJ.mode === "trouve" || CJ.mode === "drap" || (CJ.mode === "cap" && CJ.sub === "cap2pays"));
+  const carteSurClic = () => CJ && (CJ.mode === "trouve" || CJ.mode === "drap" || CJ.mode === "num" || (CJ.mode === "cap" && CJ.sub === "cap2pays"));
   function majStats() {
     if (!CJ || !$("carteStats")) { if (CJ) clearInterval(CJ.tick); return; }
     const faits = Object.keys(CJ.res).length, bons = Object.values(CJ.res).filter(x => x > 0).length;
@@ -389,33 +418,37 @@
     const id = CJ.q[CJ.i], i = CJ.info(id), box = $("carteInfo"), cons = $("carteConsigne");
     majStats();
     if (CJ.mode === "trouve") { cons.textContent = "Trouve : " + i.nom; box.innerHTML = '<p class="ci-vide">Touche ' + esc(i.nom) + ' sur la carte.</p>'; say(i.nom); }
+    else if (CJ.mode === "num") { cons.textContent = "Trouve le n° " + id; box.innerHTML = '<p class="ci-vide">Touche le département qui porte le numéro ' + esc(id) + '.</p>'; say("Numéro " + id.replace(/^0/, "")); }
     else if (CJ.mode === "drap") { cons.innerHTML = 'Trouve ce pays : <span class="cons-drap" role="img" aria-label="drapeau à identifier">' + i.drapeau + '</span>'; box.innerHTML = '<p class="ci-vide">Touche le pays de ce drapeau sur la carte.</p>'; }
-    else if (CJ.mode === "cap" && CJ.sub === "cap2pays") { cons.textContent = "Capitale : " + i.cap; box.innerHTML = '<p class="ci-vide">Touche le pays qui a pour capitale ' + esc(i.cap) + '.</p>'; say("Quel pays a pour capitale " + i.cap + " ?"); }
+    else if (CJ.mode === "cap" && CJ.sub === "cap2pays") { const cl = i.capLabel || "Capitale"; cons.textContent = cl + " : " + i.cap; box.innerHTML = '<p class="ci-vide">Touche ' + (CJ.c.motF ? "la " : "le ") + (CJ.c.mot || "pays") + ' qui a pour ' + cl.toLowerCase() + ' ' + esc(i.cap) + '.</p>'; say(cl + " : " + i.cap); }
     else {   // un territoire est surligné : on répond par choix ou par écrit
       VIS.etat(id, "hl"); VIS.montrer(id);
       const capQ = CJ.mode === "cap";
-      cons.textContent = capQ ? "Quelle est sa capitale ? (" + i.nom + ")" : "Quel est ce territoire ?";
-      if (capQ) say("Quelle est la capitale ? " + i.nom);
+      const cl = (i.capLabel || "capitale").toLowerCase();
+      cons.textContent = capQ ? "Quel" + (cl === "chef-lieu" ? " est son " : "le est sa ") + cl + " ? (" + i.nom + ")" : modeLib(CJ.c, { id: "quel" }).nom;
+      if (capQ) say(cl + " ? " + i.nom);
       if (CJ.saisie) {
         box.innerHTML = '<form class="ci-form" id="repForm"><input class="search" id="repIn" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ta réponse" placeholder="' + (capQ ? "Nom de la capitale" : "Nom du territoire") + '"><button class="btn" type="submit">Valider</button></form><p class="ci-retour" id="ciRetour"></p>';
-        $("repForm").onsubmit = e => { e.preventDefault(); repondre(reponseOk($("repIn").value, capQ ? [i.cap].concat(CARTES_ALIAS["c:" + id] || []) : [i.nom].concat(CARTES_ALIAS[id] || [])) , $("repIn").value); };
+        $("repForm").onsubmit = e => { e.preventDefault(); repondre(reponseOk($("repIn").value, capQ ? [i.cap].concat(CARTES_ALIAS["c:" + id] || []) : [i.nom].concat(CARTES_ALIAS[id] || [], i.num ? [i.num, i.num.replace(/^0/, "")] : [])), $("repIn").value); };
         setTimeout(() => { const x = $("repIn"); if (x) x.focus({ preventScroll: true }); }, 60);
       } else {
         const choix = melange([id].concat(leurres(id, capQ)));
-        box.innerHTML = '<div class="ci-choix" role="group" aria-label="Réponses">' + choix.map(x => '<button class="btn alt" type="button" data-rep="' + x + '">' + esc(capQ ? CJ.info(x).cap : CJ.info(x).nom) + '</button>').join("") + '</div><p class="ci-retour" id="ciRetour"></p>';
+        box.innerHTML = '<div class="ci-choix" role="group" aria-label="Réponses">' + choix.map(x => '<button class="btn alt" type="button" data-rep="' + x + '">' + esc(capQ ? CJ.info(x).cap : (CJ.info(x).num ? CJ.info(x).num + " · " : "") + CJ.info(x).nom) + '</button>').join("") + '</div><p class="ci-retour" id="ciRetour"></p>';
         box.querySelectorAll("[data-rep]").forEach(b => b.onclick = () => { if (CJ.verrou || b.disabled) return; const ok = b.dataset.rep === id; if (!ok) { b.disabled = true; b.classList.add("faux"); } else b.classList.add("bon"); repondre(ok, b.textContent); });
       }
     }
   }
   // Trois mauvaises réponses proches : même continent si possible
+  // Trois mauvaises réponses choisies parmi les voisins sur la carte (plus difficiles qu'au hasard)
   function leurres(id, capQ) {
-    const co = (CARTES_PAYS[id] || {}).co || [], pool = poolMode(CJ.c, CJ.mode).filter(x => x !== id && (!capQ || CJ.info(x).cap));
-    const proches = pool.filter(x => co.some(k => ((CARTES_PAYS[x] || {}).co || []).includes(k)));
-    const src = proches.length >= 3 ? proches : pool;
-    return melange(src).slice(0, 3);
+    const pool = poolMode(CJ.c, CJ.mode).filter(x => x !== id && (!capQ || CJ.info(x).cap));
+    const o = VIS && VIS.el[id] && VIS.el[id].item.c;
+    if (!o || pool.length < 8) return melange(pool).slice(0, 3);
+    const proches = pool.filter(x => VIS.el[x]).sort((a, b) => { const p = VIS.el[a].item.c, q = VIS.el[b].item.c; return Math.hypot(p[0] - o[0], p[1] - o[1]) - Math.hypot(q[0] - o[0], q[1] - o[1]); }).slice(0, 8);
+    return melange(proches).slice(0, 3);
   }
   function clicCarte(id) {
-    if (!CJ || CJ.fini || CJ.verrou || !carteSurClic()) return;
+    if (!CJ || CJ.fini || CJ.verrou || !carteSurClic() || /^fond-/.test(id)) return;
     const cible = CJ.q[CJ.i];
     if (id === cible) return repondre(true);
     const i = CJ.info(id);
