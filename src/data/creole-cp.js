@@ -42,7 +42,7 @@
     [2, "notion", "Huit", "Relis le vocabulaire de la fiche.", "Comment dit-on « huit » en créole ?", ["uit", "blé", "yonn", "dé"], "En créole, « huit » se dit « uit »."],
     [2, "notion", "Bleu", "Relis le vocabulaire de la fiche.", "Que veut dire « blé » ?", ["bleu", "un", "deux", "trois"], "« blé » veut dire « bleu »."],
     [3, "notion", "Place de la couleur", "Relis le vocabulaire de la fiche.", "Comment dit-on « un chat noir » ?", ["on chat nwè", "on nwè chat", "nwè on chat", "chat on nwè"], "La couleur vient après le nom : on chat nwè."],
-    [3, "notion", "Article un", "Relis le vocabulaire de la fiche.", "Que veut dire « on » dans « on chat » ?", ["un", "on (pronom)", "le", "des"], "on : un, une ; on chat, un chat."],
+    [3, "notion", "Article un", "Relis le vocabulaire de la fiche.", "Que veut dire « on » dans « on chat » ?", ["un (article)", "on (pronom)", "le", "des"], "on : un, une ; on chat, un chat."],
     [3, "notion", "Vert", "Relis le vocabulaire de la fiche.", "Comment dit-on « vert » en créole ?", ["vèt", "jòn", "blé", "wouj"], "vèt, vert : un mot à retenir."],
     [3, "notion", "Quatre", "Relis le vocabulaire de la fiche.", "Que veut dire « kat » ?", ["quatre", "chat", "carte", "cinq"], "kat, quatre ; senk, cinq."]
   ] },

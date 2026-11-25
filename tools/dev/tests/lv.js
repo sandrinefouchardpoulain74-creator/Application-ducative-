@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.addInitScript(() => { localStorage.setItem('jeux-profil', JSON.stringify({ onboarded: true })); });
   await p.goto('file:///home/user/Application-ducative-/index.html'); await p.waitForTimeout(400);
-  for (const id of ['breton', 'basque', 'corse', 'occitan']) {
+  for (const id of ['breton','basque','corse','occitan','catalan','creole','lsf']) {
     await p.click('.tab[data-tab="matieres"]'); await p.waitForTimeout(150);
     await p.evaluate(id => document.querySelector('#catList [data-m="' + id + '"]').click(), id); await p.waitForTimeout(250);
     const t = (await p.textContent('#cpBody')).replace(/\s+/g, ' ');
