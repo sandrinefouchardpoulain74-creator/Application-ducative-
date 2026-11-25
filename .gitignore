@@ -1,2 +1,4 @@
 android/build/
 site/
+android/local.properties
+android/.gradle/
