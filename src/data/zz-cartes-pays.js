@@ -256,7 +256,8 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     ZAF: "Pretoria est la capitale administrative ; Le Cap (législative) et Bloemfontein (judiciaire) sont les deux autres capitales.",
     NLD: "Amsterdam est la capitale ; le gouvernement siège à La Haye.",
     BDI: "Gitega est la capitale politique depuis 2019 ; Bujumbura reste la capitale économique.",
-    UKR: "On écrit aussi Kiev."
+    UKR: "On écrit aussi Kiev.",
+    GRL: "Territoire autonome du royaume du Danemark (chef-lieu : Nuuk) ; c'est la plus grande île du monde."
   };
   // Drapeau en emoji à partir du code ISO alpha-2
   const carteDrapeau = iso2 => iso2 && iso2.length === 2 ? String.fromCodePoint(...[...iso2.toUpperCase()].map(c => 127397 + c.charCodeAt(0))) : "";

@@ -72,6 +72,8 @@
   const SVGNS = "http://www.w3.org/2000/svg";
   const HIT_PX = 14;          // rayon (en pixels écran) de la zone de clic des petits territoires
   const SMALL_PX = 9;         // en dessous de cette taille à l'écran, un territoire reçoit un cercle
+  const PT_PX = 2.2;          // rayon (en pixels écran) du point visible d'un petit territoire
+  const PT_ECART_PX = 12;     // deux points plus proches que cela à l'écran : on les masque jusqu'au zoom
   function creerVisionneuse(box, data, opt) {
     opt = opt || {};
     const jouable = new Set(opt.jouables || []);
@@ -117,11 +119,20 @@
       svg.style.setProperty("--trait", (0.9 / k).toFixed(4));
       svg.style.setProperty("--trait-fort", (2.6 / k).toFixed(4));
       // cercles de clic : seulement pour les territoires trop petits à l'écran
+      // points visibles : plus petits, et masqués quand ils se chevauchent (Europe, Caraïbes) tant qu'on n'a pas zoomé ;
+      // la zone de clic (cercle invisible de HIT_PX pixels) reste toujours là
+      const pts = [];
       for (const id in EL) {
         const e = EL[id], b = e.item.b, big = Math.max(b[2] - b[0], b[3] - b[1]) * k;
         if (e.circ) e.circ.setAttribute("r", big < SMALL_PX ? rHit : 0);
-        if (e.pt) e.pt.setAttribute("r", big < SMALL_PX ? 3.2 / k : 0);
+        if (e.pt) { if (big < SMALL_PX) pts.push(e); else e.pt.setAttribute("r", 0); }
       }
+      const proche = PT_ECART_PX / k;
+      pts.forEach(e => {
+        const c = e.item.c;
+        const serre = pts.some(f => f !== e && Math.abs(f.item.c[0] - c[0]) < proche && Math.abs(f.item.c[1] - c[1]) < proche);
+        e.pt.setAttribute("r", serre ? 0 : PT_PX / k);
+      });
       if (cur) curseurDessin();
     }
     const planifier = () => { if (!raf) raf = requestAnimationFrame(dessiner); };
@@ -143,13 +154,8 @@
     }
     function reinit() {
       if (opt.cadre) return cadrer(opt.cadre, 0.02);
+      // vue de départ : toute la carte est visible, même sur un téléphone en hauteur (rien n'est coupé à droite)
       v.s = 1; v.tx = 0; v.ty = 0;
-      // écran en hauteur (téléphone) : on part d'une vue rapprochée plutôt que d'un monde minuscule
-      const r = svg.getBoundingClientRect();
-      if (r.width && r.height / r.width > data.h / data.w * 1.6) {
-        const s = Math.min(2.6, (r.height / r.width) / (data.h / data.w) * 0.62), c = opt.depart || [data.w / 2, data.h / 2];
-        v.s = s; v.tx = data.w / 2 - c[0] * s; v.ty = data.h / 2 - c[1] * s;
-      }
       planifier();
     }
 
@@ -447,14 +453,14 @@
     const c = CARTE(cid), info = c.info || carteInfo;
     arreterPartie(); stopSay(); show("cp"); enter("cartes:" + cid + ":libre", () => viewLibre(cid));
     gabarit(c, "Entraînement libre");
-    $("carteInfo").innerHTML = '<p class="ci-vide">Touche un territoire pour voir son nom, sa capitale et son drapeau. Pincer ou utiliser la molette pour zoomer, glisser pour se déplacer. Au clavier : flèches pour aller de territoire en territoire, Entrée pour choisir, + et − pour zoomer.</p>';
+    $("carteInfo").innerHTML = '<p class="ci-vide">Touche un territoire pour voir son nom, sa capitale et son drapeau. Pincer ou utiliser la molette pour zoomer, glisser pour se déplacer. Au clavier : flèches pour aller de territoire en territoire, Entrée pour choisir, + et − pour zoomer.</p>' + (famille(c) === "pays" ? '<p class="ci-vide">En gris : territoires rattachés à un autre pays (par exemple le Groenland, rattaché au Danemark). Les très petits pays apparaissent en points quand on zoome.</p>' : "");
     ouvrirVisionneuse(c, { onChoix: id => explorer(id), onCurseur: id => { $("carteConsigne").textContent = info(id).nom; } }).then(v => { if (v) $("carteConsigne").textContent = "Touche un territoire"; });
     function explorer(id) {
       const i = info(id);
       VIS.effacer("sel"); VIS.etat(id, "sel");
       $("carteInfo").innerHTML = '<div class="ci-fiche">' + (i.drapeau ? '<span class="ci-drap" aria-hidden="true">' + i.drapeau + '</span>' : "") +
         '<div><b class="ci-nom">' + esc(i.nom) + '</b>' + (i.cap ? '<span class="ci-l">' + (i.capLabel || "Capitale") + ' : ' + esc(i.cap) + '</span>' : "") +
-        (i.de ? '<span class="ci-l">Territoire : ' + esc(i.de) + '</span>' : "") + (i.note ? '<span class="ci-note">' + esc(i.note) + '</span>' : "") + '</div></div>';
+        (i.de ? '<span class="ci-l">Territoire rattaché à : ' + esc(i.de) + ' (ce n\'est pas un pays indépendant)</span>' : "") + (i.note ? '<span class="ci-note">' + esc(i.note) + '</span>' : "") + '</div></div>';
       say(i.nom + (i.cap ? ". " + (i.capLabel || "Capitale") + " : " + i.cap : ""));
     }
   }
