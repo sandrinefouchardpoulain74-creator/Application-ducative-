@@ -5,29 +5,44 @@
 //    ressemblantes, pas de rappel qui donne la réponse, pas de réponse donnée par une autre question, répartition 5/6/4 ;
 //  - les anciens exercices interactifs (tirages répétés) : mêmes contrôles de doublons ;
 //  - les banques d'entraînement : pas d'entrée en double.
+// Règles bloquantes (ERREURS) demandées pour chaque livraison :
+//  1. même notion deux fois dans un chapitre — la notion est comparée sans ses détails (lettres grecques, exposants,
+//     symboles) : « Intégrale de x » et « Intégrale de x² », « Lettre π » et « Lettre ξ » comptent comme la même notion ;
+//  2. deux questions dont les mots-clés se recoupent à 80 % ou plus (mots communs / mots de la question la plus courte),
+//     sauf paire justifiée dans tools/audit-justif.json ;
+//  3. un chapitre sans test ou sans exactement 15 questions ;
+//  4. des réponses en double (même bonne réponse deux fois dans un chapitre, ou deux propositions identiques dans une
+//     question, sans tenir compte des majuscules — sauf pour les questions qui portent sur les majuscules).
 // Code de sortie 1 s'il reste une ERREUR (les AVERTISSEMENTS sont à relire à la main).
 const { chromium } = require('playwright');
-const path = require('path');
+const path = require('path'), fs = require('fs');
+const JUSTIF = (() => { try { return JSON.parse(fs.readFileSync(path.resolve(__dirname, 'audit-justif.json'), 'utf8')); } catch (e) { return {}; } })();
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.addInitScript(() => localStorage.setItem('jeux-profil', JSON.stringify({ onboarded: true })));
   await p.goto('file://' + path.resolve(__dirname, '..', 'index.html') + '#audit');
   await p.waitForTimeout(300);
-  const r = await p.evaluate(() => {
+  const r = await p.evaluate(JUSTIF => {
     const A = window.__AUDIT, out = { erreurs: [], avert: [], stats: { chapitres: 0, questions: 0, legacy: 0, legacyQ: 0 } };
     const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/<[^>]*>/g, '').replace(/[«»"'’.,;:!?()]/g, ' ').replace(/\s+/g, ' ').trim();
     const STOP = new Set('le la les un une des de du d l a au aux et ou en dans sur par pour avec est sont quel quelle quels quelles qui que quoi dont ce cette ces se sa son ses il elle on ils elles je tu nous vous ne pas plus que t s c n y combien comment pourquoi quand faut il-y'.split(' '));
     const mots = s => new Set(norm(s).split(' ').filter(w => w.length > 2 && !STOP.has(w)));
     const cites = s => new Set((String(s).match(/«\s*([^»]+?)\s*»/g) || []).map(x => norm(x)));
     const jacc = (a, b) => { const qa = cites(a), qb = cites(b); if (qa.size && qb.size && ![...qa].some(x => qb.has(x))) return 0; const A1 = mots(a), B1 = mots(b); if (A1.size < 3 || B1.size < 3) return 0; let i = 0; A1.forEach(w => { if (B1.has(w)) i++; }); return i / (A1.size + B1.size - i); };
+    // Cœur d'une notion : sans lettres non latines, exposants, indices ni symboles
+    const coeur = s => norm(s).replace(/[^a-z0-9àâäçéèêëîïôöùûüÿœæ' -]/g, ' ').replace(/\s+/g, ' ').trim();
+    // Recoupement des mots-clés : mots communs / mots de la question la plus courte
+    const recoup = (a, b) => { const A1 = mots(a), B1 = mots(b); const n = Math.min(A1.size, B1.size); if (n < 3) return 0; let i = 0; A1.forEach(w => { if (B1.has(w)) i++; }); return i / n; };
+    const majuscules = q => /majuscule|minuscule/i.test(q[4] + ' ' + q[3]);
+    out.justifiees = [];
     const contient = (txt, rep) => { const r = norm(rep); return r.length >= 4 && !/^\d+$/.test(r) && (' ' + norm(txt) + ' ').includes(' ' + r + ' '); };
     // ---- Tests de chapitre ----
     A.PROGRAMME.matieres.forEach(m => Object.keys(m.chapitres).forEach(n => m.chapitres[n].forEach(ch => {
-      if (!ch.questions || !ch.questions.length) return;
+      if (!ch.questions || !ch.questions.length) { if (ch.fiche || ch.titre) out.erreurs.push(m.id + ' / ' + n + ' / ' + ch.titre + ' : chapitre sans test'); return; }
       out.stats.chapitres++; const Q = ch.questions, ou = m.id + ' / ' + n + ' / ' + ch.titre;
       out.stats.questions += Q.length;
-      if (Q.length !== 15) out.avert.push(ou + ' : ' + Q.length + ' questions (15 attendues)');
+      if (Q.length !== 15) out.erreurs.push(ou + ' : ' + Q.length + ' questions (15 attendues)');
       const rep = [0, 0, 0, 0]; Q.forEach(q => rep[q[0]] = (rep[q[0]] || 0) + 1);
       if (rep[1] !== 5 || rep[2] !== 6 || rep[3] !== 4) out.avert.push(ou + ' : répartition ' + rep[1] + '/' + rep[2] + '/' + rep[3] + ' (5/6/4 attendue)');
       Q.forEach((q, i) => {
@@ -35,7 +50,8 @@ const path = require('path');
         if (q.length !== 7) out.erreurs.push(id + ' : format (7 champs attendus)');
         if (![1, 2, 3].includes(q[0])) out.erreurs.push(id + ' : difficulté ' + q[0]);
         if (!Array.isArray(q[5]) || q[5].length !== 4) out.erreurs.push(id + ' : il faut 4 réponses');
-        else if (new Set(q[5].map(x => String(x).trim())).size !== 4) out.erreurs.push(id + ' : réponses non distinctes');
+        else if (new Set(q[5].map(x => String(x).trim().replace(/\s+/g, ' '))).size !== 4) out.erreurs.push(id + ' : réponses en double dans les propositions');
+        else if (!majuscules(q) && new Set(q[5].map(x => String(x).trim().toLowerCase().replace(/\s+/g, ' '))).size !== 4) out.avert.push(id + ' : propositions qui ne diffèrent que par les majuscules (voulu si la question porte sur l\'écriture)');
         if (!q[2]) out.erreurs.push(id + ' : notion manquante');
         if (!q[3]) out.erreurs.push(id + ' : rappel manquant');
         if (!q[6] || q[6].length < 20) out.erreurs.push(id + ' : explication manquante ou trop courte');
@@ -47,8 +63,14 @@ const path = require('path');
       });
       for (let i = 0; i < Q.length; i++) for (let j = i + 1; j < Q.length; j++) {
         const a = Q[i], c = Q[j], pa = ou + ' Q' + (i + 1) + ' et Q' + (j + 1);
-        if (norm(a[2]) === norm(c[2])) out.erreurs.push(pa + ' : même notion « ' + a[2] + ' »');
-        if (norm(a[5][0]) === norm(c[5][0])) out.erreurs.push(pa + ' : même bonne réponse « ' + a[5][0] + ' »');
+        if (coeur(a[2]) === coeur(c[2])) out.erreurs.push(pa + ' : même notion « ' + a[2] + ' » / « ' + c[2] + ' »');
+        if ((majuscules(a) || majuscules(c) ? String(a[5][0]).trim() === String(c[5][0]).trim() : String(a[5][0]).trim().toLowerCase() === String(c[5][0]).trim().toLowerCase())) out.erreurs.push(pa + ' : même bonne réponse « ' + a[5][0] + ' »');
+        const rc = recoup(a[4], c[4]);
+        if (rc >= 0.8) {
+          const cle = ou + ' | ' + String(a[4]).slice(0, 50) + ' | ' + String(c[4]).slice(0, 50);
+          if (JUSTIF[cle]) out.justifiees.push(pa + ' (' + Math.round(rc * 100) + ' %) : ' + JUSTIF[cle]);
+          else out.erreurs.push(pa + ' : mots-clés communs à ' + Math.round(rc * 100) + ' % — « ' + a[4] + ' » / « ' + c[4] + ' »');
+        }
         const s = jacc(a[4], c[4]); if (s >= 0.5) out.erreurs.push(pa + ' : questions trop proches (' + Math.round(s * 100) + ' %)');
         else if (s >= 0.34) out.avert.push(pa + ' : questions assez proches (' + Math.round(s * 100) + ' %) — à relire');
         if (contient(c[4] + ' ' + c[3], a[5][0])) out.avert.push(pa + ' : la réponse de Q' + (i + 1) + ' apparaît dans Q' + (j + 1));
@@ -83,12 +105,12 @@ const path = require('path');
     out.erreurs = [...new Set(out.erreurs)]; out.avert = [...new Set(out.avert)];
     out.suivi = A.SUIVI;
     return out;
-  });
+  }, JUSTIF);
   const detail = process.argv.includes('--detail');
   console.log('Chapitres contrôlés : ' + r.stats.chapitres + ' (' + r.stats.questions + ' questions) ; anciens exercices : ' + r.stats.legacy + ' chapitres (' + r.stats.legacyQ + ' questions différentes tirées)');
   console.log('ERREURS : ' + r.erreurs.length + ' ; AVERTISSEMENTS : ' + r.avert.length + ' ; erreurs JavaScript : ' + errs.length);
   const show = (t, l) => { if (l.length) { console.log('\n== ' + t + ' =='); (detail ? l : l.slice(0, 40)).forEach(x => console.log(' - ' + x)); if (!detail && l.length > 40) console.log('   … (' + (l.length - 40) + ' de plus, --detail pour tout voir)'); } };
-  show('ERREURS', r.erreurs); show('AVERTISSEMENTS', r.avert); if (errs.length) show('ERREURS JS', errs);
+  show('ERREURS', r.erreurs); show('PAIRES PROCHES JUSTIFIÉES (' + r.justifiees.length + ')', r.justifiees); show('AVERTISSEMENTS', r.avert); if (errs.length) show('ERREURS JS', errs);
   if (process.argv.includes('--suivi')) { console.log('\n== SUIVI =='); r.suivi.forEach(x => console.log(' ' + x.matiere.padEnd(28) + x.classe.padEnd(11) + x.faits + '/' + (x.prevus === null ? '?' : x.prevus))); }
   await b.close();
   process.exit(r.erreurs.length || errs.length ? 1 : 0);
