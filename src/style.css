@@ -157,7 +157,7 @@
 .carte-zoom { display: flex; gap: 6px; flex: none; }
 .zbtn { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--surface); color: var(--text); font-size: 1.25rem; cursor: pointer; }
 .zbtn:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
-.carte-box { position: relative; height: min(62vh, 560px); min-height: 280px; border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); background: var(--map-sea); touch-action: none; user-select: none; -webkit-user-select: none; }
+.carte-box { position: relative; height: clamp(240px, calc(100vh - 430px), 600px); height: clamp(240px, calc(100dvh - 430px), 600px); border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); background: var(--map-sea); touch-action: none; user-select: none; -webkit-user-select: none; }
 .carte-svg { width: 100%; height: 100%; display: block; cursor: grab; }
 .carte-svg:active { cursor: grabbing; }
 .carte-svg:focus-visible { outline: 3px solid var(--brand); outline-offset: -3px; }
@@ -187,3 +187,20 @@
 .ci-l { color: var(--text-2); }
 .ci-note { color: var(--muted); font-size: .85rem; }
 @media (prefers-reduced-motion: reduce) { .carte-svg .clign { animation: none; fill: var(--map-ko) !important; } }
+
+.carte-stats { display: flex; gap: 14px; flex-wrap: wrap; font-size: .85rem; color: var(--text-2); min-height: 1.2em; }
+.cons-drap { font-size: 2rem; vertical-align: middle; }
+.ci-choix { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ci-choix .btn { min-height: 46px; }
+.ci-choix .btn.faux { opacity: .55; text-decoration: line-through; }
+.ci-choix .btn.bon { outline: 3px solid var(--map-ok); }
+.ci-form { display: flex; gap: 8px; }
+.ci-form .search { flex: 1; }
+.ci-retour { margin: 8px 0 0; min-height: 1.3em; }
+.bon-txt { color: var(--ok); font-weight: 700; }
+.faux-txt { color: var(--ko); font-weight: 700; }
+.ci-fin { display: flex; flex-direction: column; gap: 10px; }
+.ci-legende { display: flex; flex-direction: column; gap: 4px; }
+.lg { display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-right: 8px; vertical-align: -2px; }
+.lg.ok1 { background: var(--map-ok); } .lg.ok2 { background: var(--map-mid); } .lg.rate { background: var(--map-ko); }
+.carte-svg .faux { fill: var(--map-ko) !important; fill-opacity: .6; }
