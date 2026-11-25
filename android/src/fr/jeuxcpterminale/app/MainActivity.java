@@ -69,6 +69,8 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         if (!ttsReady) return;
         tts.setLanguage(Locale.FRANCE);
         tts.setOnUtteranceProgressListener(new TtsListener(this));
+        // la liste des voix est prête : la page peut choisir la plus naturelle
+        web.post(new JsCall(web, "window.__ttsVoices && window.__ttsVoices()"));
     }
 
     /** Prévient la page qu'une phrase est terminée (ou a échoué). */

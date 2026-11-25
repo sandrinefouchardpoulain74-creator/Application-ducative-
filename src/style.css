@@ -222,3 +222,18 @@
 :root[data-theme="dark"] { --map-ocean: #1e3f63; }
 .carte-svg path.t.o { fill: var(--map-ocean); stroke: var(--map-sea); stroke-dasharray: 4 3; }
 @media (hover: hover) { .carte-svg path.t.o.j:hover { fill: color-mix(in srgb, var(--map-ocean) 70%, var(--brand)); } }
+
+/* Réglages de la voix */
+.voix-liste { display: grid; gap: 12px; }
+.voix-ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.voix-ctl select { flex: 1 1 220px; min-width: 0; }
+.voix-ctl .btn { flex: 0 0 auto; }
+.voix-alerte { margin: 4px 0 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, #e69f00 16%, var(--surface)); font-size: .92rem; }
+.voix-det summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
+.voix-aide { font-size: .92rem; line-height: 1.5; }
+.voix-aide ol { margin: 6px 0 10px 1.2em; padding: 0; }
+.voix-aide li { margin: 4px 0; }
+.voix-pop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: end center; background: rgba(0, 0, 0, .35); padding: 12px; }
+.voix-pop-c { width: min(560px, 100%); max-height: 85vh; overflow: auto; background: var(--surface); color: var(--ink); border-radius: 18px; padding: 18px 16px calc(16px + env(safe-area-inset-bottom)); box-shadow: 0 10px 40px rgba(0, 0, 0, .3); }
+.voix-pop-c > b { font-size: 1.05rem; display: block; margin-bottom: 6px; }
+.voix-pop-c .btn { width: 100%; margin-top: 8px; }

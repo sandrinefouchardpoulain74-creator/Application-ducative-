@@ -1,3 +1,16 @@
+# Version 1.30 (versionCode 31)
+
+**Nouveau jeu « Cartes » et voix plus naturelle.**
+
+- Jeu « Cartes » (onglet Jeux et page Géographie), hors ligne, à partir des données Natural Earth (domaine public) : Monde, Europe, Union européenne, Afrique, Asie, Amériques, Océanie, Continents et océans ; France : régions, départements (nom et numéro), préfectures, fleuves, massifs. Classes conseillées sur chaque carte.
+- Modes : Trouve sur la carte, Quel est ce pays ?, Capitales (dans les deux sens), Drapeaux, Numéros, Entraînement libre. Zoom au doigt et à la molette, jeu au clavier, couleurs adaptées aux daltoniens, mode sombre.
+- Chronomètre, pourcentage, record par carte et par mode, carte récapitulative et « Rejouer les erreurs » ; les territoires ratés reviennent plus souvent. Section « Cartes » et 5 badges dans « Mes progrès ».
+- Voix : choix automatique de la voix la plus naturelle installée (Android : voix de haute qualité, hors ligne d'abord ; navigateur : voix Natural, Neural, Google, Premium…), débit posé, lecture phrase par phrase.
+- Lecture correcte des sigles (ADN, PIB, UE…), siècles et rois (XVIIe siècle, Louis XIV), ordinaux, dates, fractions, unités (km², °C, km/h…) et symboles.
+- Réglages > Son : voix par langue avec « Écouter un exemple », vitesse, hauteur ; aide pour installer une voix plus naturelle (affichée une fois si l'appareil n'a que des voix de qualité standard).
+
+---
+
 # Version 1.29 (versionCode 30)
 
 **Toutes les langues sont terminées : catalan, créole et LSF complets de la 5e à la Terminale** (fin du lot 10).

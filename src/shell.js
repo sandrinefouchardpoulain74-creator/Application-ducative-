@@ -4,10 +4,10 @@
   //  Nouvelles clés localStorage : jeux-profil, jeux-reglages, jeux-jours-actifs, jeux-compteurs,
   //  jeux-notions-a-revoir (les clés existantes ne changent pas).
   // =====================================================================
-  const APP_VERSION = "1.29";
+  const APP_VERSION = "1.30";
   const PROFIL = "jeux-profil", REGL = "jeux-reglages", JOURS = "jeux-jours-actifs", COMPT = "jeux-compteurs", NOTIONS = "jeux-notions-a-revoir";
   const profil = () => lsGet(PROFIL, {});
-  const regl = () => Object.assign({ zoom: 0, son: true, vitesse: 1, theme: "auto" }, lsGet(REGL, {}));
+  const regl = () => Object.assign({ zoom: 0, son: true, vitesse: 1, hauteur: 1, voix: {}, theme: "auto" }, lsGet(REGL, {}));
   function bump(k) { const c = lsGet(COMPT, {}); c[k] = (c[k] || 0) + 1; lsSet(COMPT, c); }
   const ymd = t => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   function markActive() { const j = lsGet(JOURS, []), d = ymd(Date.now()); if (!j.includes(d)) { j.push(d); lsSet(JOURS, j.slice(-800)); } }
@@ -295,7 +295,7 @@
     const r = regl(), root = document.documentElement;
     root.style.setProperty("--zoom", ZOOMS_R[r.zoom] || 1);
     if (r.theme === "auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", r.theme);
-    VOICE_SPEED = r.vitesse || 1;
+    VOICE_SPEED = r.vitesse || 1; VOICE_PITCH = r.hauteur || 1; VOICE_PREF = r.voix || {}; loadVoices();
     setSound(r.son !== false);
     updateBars();
   }
@@ -310,6 +310,62 @@
   const chipsRow = (name, opts, val) => '<div class="chips wrap" role="group" aria-label="' + name + '">' + opts.map(o => '<button type="button" class="fchip" data-set="' + name + '" data-v="' + o[0] + '" aria-pressed="' + (String(val) === String(o[0])) + '">' + o[1] + '</button>').join("") + '</div>';
   let confirmBox = null;
   const confirmOpen = () => { if (confirmBox && !confirmBox.hidden) { confirmBox.hidden = true; return true; } return false; };
+  // ----- Voix : choix par langue, exemple à écouter, aide pour installer une voix plus naturelle -----
+  const VOIX_LANGS = [["fr", "Français", "Bonjour ! Je lis les questions, les fiches et les mots. Au XVIIe siècle, Louis XIV régnait sur la France."],
+    ["en", "Anglais", "Hello! I read English words and sentences slowly and clearly."], ["es", "Espagnol", "¡Hola! Leo las palabras y las frases en español."],
+    ["de", "Allemand", "Hallo! Ich lese die Wörter und Sätze auf Deutsch vor."], ["it", "Italien", "Ciao! Leggo le parole e le frasi in italiano."],
+    ["pt", "Portugais", "Olá! Eu leio as palavras e as frases em português."], ["tr", "Turc", "Merhaba! Türkçe kelimeleri ve cümleleri okuyorum."]];
+  const PAYS_VOIX = { FR: "France", CA: "Canada", BE: "Belgique", CH: "Suisse", GB: "Royaume-Uni", US: "États-Unis", AU: "Australie", IN: "Inde", IE: "Irlande", ZA: "Afrique du Sud", NZ: "Nouvelle-Zélande",
+    ES: "Espagne", MX: "Mexique", AR: "Argentine", CO: "Colombie", DE: "Allemagne", AT: "Autriche", IT: "Italie", PT: "Portugal", BR: "Brésil", TR: "Turquie" };
+  function nomVoix(v, i) {
+    const reg = (vLang(v).split("-")[1] || "").toUpperCase(), pays = PAYS_VOIX[reg] || reg;
+    const base = v.android ? "Voix " + (i + 1) + (pays ? " (" + pays + ")" : "") : v.name.replace(/\s*-\s*[^-]*\(.*\)$/, "") + (pays && v.name.indexOf(pays) < 0 ? " (" + pays + ")" : "");
+    return base + (voiceNatural(v) ? " · ★ naturelle" : " · standard") + (v.localService === false ? " · Internet" : "");
+  }
+  function renderVoix() {
+    const box = $("voixListe"), pref = regl().voix || {};
+    const rows = VOIX_LANGS.map(L => {
+      const vs = voicesOf(L[0]); if (!vs.length) return "";
+      return '<div class="set-row col voix-row"><label for="vx-' + L[0] + '">Voix : ' + L[1] + '</label><div class="voix-ctl"><select class="search" id="vx-' + L[0] + '" data-vl="' + L[0] + '">' +
+        '<option value="">Automatique : ' + esc(nomVoix(vs[0], 0)) + '</option>' + vs.map((v, i) => '<option value="' + esc(v.name) + '"' + (pref[L[0]] === v.name ? " selected" : "") + '>' + esc(nomVoix(v, i)) + '</option>').join("") +
+        '</select><button class="btn alt" type="button" data-ex="' + L[0] + '">🔊 Écouter un exemple</button></div></div>';
+    }).join("");
+    const fr = voicesOf("fr")[0];
+    box.innerHTML = (rows || '<p class="muted">Aucune voix trouvée pour l\'instant. Si la liste reste vide, la voix par défaut de l\'appareil sera utilisée.</p>') +
+      (fr && !voiceNatural(fr) ? '<p class="voix-alerte">Les voix françaises installées sont de qualité standard. Ouvre « Améliorer la voix » ci-dessous pour installer une voix plus naturelle.</p>' : "");
+    box.querySelectorAll("[data-vl]").forEach(sel => sel.onchange = () => { const r = regl(), vx = Object.assign({}, r.voix); if (sel.value) vx[sel.dataset.vl] = sel.value; else delete vx[sel.dataset.vl]; setRegl({ voix: vx }); });
+    box.querySelectorAll("[data-ex]").forEach(b => b.onclick = () => { const L = VOIX_LANGS.find(x => x[0] === b.dataset.ex); say([[L[2], REGION[L[0]]]], true); });
+  }
+  function aideVoixHTML() {
+    const ua = navigator.userAgent || "", win = /Windows/.test(ua), apple = /iPhone|iPad|Macintosh/.test(ua);
+    const andr = '<p><b>Sur Android</b> (les noms des menus changent selon la marque du téléphone) :</p><ol>' +
+      '<li>Installe ou mets à jour l\'appli de synthèse vocale de Google (« Speech Services by Google ») depuis le Play Store.</li>' +
+      '<li>Ouvre les Paramètres du téléphone et tape « synthèse vocale » dans la recherche. Le réglage se trouve souvent dans Accessibilité > Sortie de synthèse vocale, ou dans Système > Langues et saisie.</li>' +
+      '<li>Choisis le moteur de Google comme moteur préféré.</li>' +
+      '<li>Touche la roue dentée à côté du moteur, puis « Installer les données vocales » (ou « Langue ») > Français, et télécharge une voix. Fais de même pour l\'anglais si besoin.</li>' +
+      '<li>Reviens ici : la nouvelle voix apparaît dans la liste (relance l\'appli si besoin).</li></ol>';
+    const wind = '<p><b>Sur Windows</b> :</p><ol><li>Le plus simple : ouvre l\'appli dans Microsoft Edge, qui propose des voix « Natural » très naturelles (connexion Internet nécessaire).</li>' +
+      '<li>Pour des voix hors ligne : Paramètres > Heure et langue > Voix (ou Langue et région > Français > Options), puis ajoute les voix françaises.</li></ol>';
+    const appl = '<p><b>Sur iPhone, iPad ou Mac</b> : Réglages > Accessibilité > Contenu énoncé > Voix > Français, puis télécharge une voix « améliorée » ou « premium ».</p>';
+    const chrome = '<p><b>Dans Chrome</b> sur ordinateur, la voix « Google français » est plus naturelle que la voix de base (connexion Internet nécessaire).</p>';
+    const tout = IS_ANDROID ? andr : win ? wind + chrome : apple ? appl : andr + wind + appl + chrome;
+    return '<div class="voix-aide">' + tout + '</div>';
+  }
+  // Aide affichée une seule fois, à la première lecture, si l'appareil n'a que des voix de faible qualité
+  const AIDE_VOIX = "jeux-aide-voix-vue";
+  function aideVoixUneFois() {
+    try { if (localStorage.getItem(AIDE_VOIX)) return; } catch (e) { return; }
+    const fr = voicesOf("fr")[0];
+    if (!voiceList().length || (fr && voiceNatural(fr))) return;
+    try { localStorage.setItem(AIDE_VOIX, "1"); } catch (e) {}
+    const d = document.createElement("div");
+    d.className = "voix-pop"; d.setAttribute("role", "dialog"); d.setAttribute("aria-labelledby", "vpT");
+    d.innerHTML = '<div class="voix-pop-c"><b id="vpT">🔊 Une voix plus naturelle est possible</b><p>Ton appareil n\'a ' + (fr ? "que des voix françaises de qualité standard" : "pas de voix française installée") + '. Tu peux en installer une meilleure, gratuitement :</p>' + aideVoixHTML() +
+      '<p class="muted">Tu retrouveras cette aide dans Réglages > Son.</p><button class="btn" type="button" id="vpOk">Compris</button></div>';
+    document.body.appendChild(d);
+    $("vpOk").onclick = () => d.remove(); $("vpOk").focus({ preventScroll: true });
+  }
+  if (TTS) onFirstSay = aideVoixUneFois;
   function viewReglages() {
     st = null; T = null; nav = { view: "reglages" }; show("cp"); enter("reglages", viewReglages);
     const r = regl(), p = profil(), cl = maClasse();
@@ -321,7 +377,8 @@
       '<div class="set-row col"><span>Thème</span>' + chipsRow("theme", [["auto", "Automatique"], ["light", "Clair"], ["dark", "Sombre"]], r.theme) + '</div></div></section>' +
       '<section class="set-sec"><h2 class="eyebrow">Son</h2><div class="qcard set-card"><div class="set-row col"><span>Lecture à voix haute</span>' + chipsRow("son", [["1", "Activée"], ["0", "Coupée"]], r.son !== false ? "1" : "0") + '</div>' +
       '<div class="set-row col"><span>Vitesse de la voix</span>' + chipsRow("vitesse", [[0.8, "Lente"], [1, "Normale"], [1.2, "Rapide"]], r.vitesse) + '</div>' +
-      (TTS ? '<button class="btn alt" id="testVoice" type="button">🔊 Tester la voix</button>' : '<p class="muted">La synthèse vocale n\'est pas disponible sur cet appareil.</p>') + '</div></section>' +
+      '<div class="set-row col"><span>Hauteur de la voix</span>' + chipsRow("hauteur", [[0.9, "Plus grave"], [1, "Normale"], [1.1, "Plus aiguë"]], r.hauteur) + '</div>' +
+      (TTS ? '<div id="voixListe" class="voix-liste"></div><details class="voix-det"><summary>Améliorer la voix</summary>' + aideVoixHTML() + '</details>' : '<p class="muted">La synthèse vocale n\'est pas disponible sur cet appareil.</p>') + '</div></section>' +
       '<section class="set-sec"><h2 class="eyebrow">Données</h2><div class="qcard set-card"><p class="muted">Tout reste sur cet appareil : aucune donnée n\'est envoyée.</p><button class="btn danger" id="resetBtn2" type="button">Réinitialiser la progression</button>' +
       '<div class="confirm" id="confirmBox" hidden role="alertdialog" aria-labelledby="cfT"><b id="cfT">Effacer toute la progression ?</b><p>Scores, étoiles, séries, badges et éléments à revoir seront supprimés définitivement. Ton prénom, ta classe et tes réglages sont conservés.</p>' +
       '<div class="cf-btns"><button class="btn alt" id="cfNo" type="button">Annuler</button><button class="btn danger" id="cfYes" type="button">Effacer</button></div></div><p class="muted" id="resetDone" hidden>✓ Progression réinitialisée.</p></div></section>' +
@@ -338,8 +395,9 @@
       else if (k === "theme") setRegl({ theme: v });
       else if (k === "son") setRegl({ son: v === "1" });
       else if (k === "vitesse") setRegl({ vitesse: +v });
+      else if (k === "hauteur") setRegl({ hauteur: +v });
     });
-    if ($("testVoice")) $("testVoice").onclick = () => say([["Bonjour ! Voici la voix de l'application.", "fr-FR"], ["Hello!", "en-GB"]], true);
+    if ($("voixListe")) { renderVoix(); try { speechSynthesis.onvoiceschanged = () => { loadVoices(); if ($("voixListe")) renderVoix(); }; } catch (e) {} }
     confirmBox = $("confirmBox");
     $("resetBtn2").onclick = () => { confirmBox.hidden = false; $("cfNo").focus(); };
     $("cfNo").onclick = () => { confirmBox.hidden = true; };

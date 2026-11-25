@@ -17,15 +17,26 @@
    Dans un navigateur, ce script ne fait rien. */
 (function () {
   if (!window.AndroidTTS) return;
-  var map = {}, n = 0;
+  var map = {}, n = 0, cache = null;
   function Utt(text) { this.text = text || ""; this.lang = "fr-FR"; this.rate = 1; this.pitch = 1; this.volume = 1; this.voice = null; this.onend = null; this.onerror = null; }
   var synth = {
     speaking: false, pending: false, paused: false, onvoiceschanged: null,
-    getVoices: function () { return []; },
-    speak: function (u) { var id = "u" + (++n); map[id] = u; AndroidTTS.speak(id, String(u.text), String(u.lang || "fr-FR"), +u.rate || 1, +u.pitch || 1); },
+    getVoices: function () {
+      if (!cache && AndroidTTS.voices) {
+        try { cache = JSON.parse(AndroidTTS.voices()).map(function (v) { return { name: v.name, voiceURI: v.name, lang: v.lang, localService: !v.net, quality: v.q, android: true, "default": false }; }); } catch (e) { cache = []; }
+        if (!cache.length) { var c = cache; cache = null; return c; }
+      }
+      return cache || [];
+    },
+    speak: function (u) {
+      var id = "u" + (++n); map[id] = u;
+      if (AndroidTTS.speakVoice) AndroidTTS.speakVoice(id, String(u.text), String(u.lang || "fr-FR"), +u.rate || 1, +u.pitch || 1, u.voice && u.voice.name ? String(u.voice.name) : "");
+      else AndroidTTS.speak(id, String(u.text), String(u.lang || "fr-FR"), +u.rate || 1, +u.pitch || 1);
+    },
     cancel: function () { map = {}; AndroidTTS.stop(); },
     pause: function () {}, resume: function () {}
   };
+  window.__ttsVoices = function () { cache = null; if (typeof synth.onvoiceschanged === "function") try { synth.onvoiceschanged(); } catch (e) {} };
   window.__ttsEvent = function (id, type) { var u = map[id]; delete map[id]; if (!u) return; var f = type === "end" ? u.onend : u.onerror; if (f) try { f({ type: type }); } catch (e) {} };
   try { Object.defineProperty(window, "speechSynthesis", { value: synth, configurable: true }); } catch (e) {}
   window.SpeechSynthesisUtterance = Utt;
@@ -226,59 +237,135 @@
   const dl = (ok, ex) => { const s = new Set(); while (s.size < 2) { const c = P(AL); if (c !== ok && c !== ex) s.add(c); } return [...s]; };
   const vibrate = p => { if (navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} } };
 
-  // ===== Synthèse vocale (Web Speech API) : voix fr-FR / anglaise, débit ralenti =====
+  // ===== Synthèse vocale : meilleure voix installée, débit posé, lecture phrase par phrase =====
   const TTS = !!window.speechSynthesis;
-  const FR_RATE = 0.85, EN_RATE = 0.8, PITCH = 1.05;
-  let soundOn = true, frV = null, enV = null, token = 0, VOICE_SPEED = 1;
+  const BASE_RATE = { fr: 0.9 }, OTHER_RATE = 0.85;      // débit de base (multiplié par le réglage « Vitesse »)
+  let soundOn = true, token = 0, VOICE_SPEED = 1, VOICE_PITCH = 1, VOICE_PREF = {};
   const VOICES = {};
-  // Voix par langue (fr, en, es, it, pt, de…) : la meilleure voix installée sur l'appareil
+  const REGION = { fr: "fr-FR", en: "en-GB", es: "es-ES", it: "it-IT", pt: "pt-PT", de: "de-DE", tr: "tr-TR" };
+  const vLang = v => String(v.lang || "").replace("_", "-");
+  function voiceList() { try { return TTS ? speechSynthesis.getVoices() || [] : []; } catch (e) { return []; } }
+  // Une voix « naturelle » : neuronale, premium, ou de bonne qualité sur Android
+  const voiceNatural = v => /natural|neural|premium|enhanced|wavenet|studio|siri/i.test(v.name || "") || (v.android ? (v.quality || 0) >= 400 : /google/i.test(v.name || ""));
+  function voiceScore(v, tag) {
+    const n = v.name || "", l = vLang(v);
+    let s = voiceNatural(v) ? 10 : 0;
+    if (v.android) { s += ((v.quality || 300) - 300) / 50; if (v.localService) s += 3; }   // Android : qualité du moteur, hors ligne d'abord
+    else if (/google/i.test(n)) s += 2;
+    if (/compact|espeak|pico|eloquence|robot/i.test(n)) s -= 8;
+    if (tag && l.toLowerCase() === tag.toLowerCase()) s += 3;
+    if (v.default) s += 1;
+    return s;
+  }
+  // Toutes les voix d'une langue, de la plus naturelle à la moins naturelle
+  function voicesOf(k) {
+    const tag = REGION[k] || k;
+    return voiceList().filter(v => vLang(v).toLowerCase().startsWith(k)).sort((a, b) => voiceScore(b, tag) - voiceScore(a, tag));
+  }
   function voiceFor(lang) {
     const k = String(lang).slice(0, 2).toLowerCase();
-    if (k === "fr") return frV;
-    if (k === "en") return enV;
-    if (!(k in VOICES) && TTS) VOICES[k] = bestVoice(speechSynthesis.getVoices(), k);
-    return VOICES[k] || null;
+    if (!(k in VOICES)) {
+      const all = voicesOf(k), pref = VOICE_PREF[k];
+      VOICES[k] = (pref && all.find(v => v.name === pref)) || all[0] || null;   // voix choisie, sinon la meilleure, sinon aucune (voix par défaut)
+    }
+    return VOICES[k];
   }
-  function bestVoice(list, lang) {
-    const score = x => {
-      const l = x.lang.replace("_", "-");
-      return (lang === "fr" && /^fr-FR/i.test(l) ? 3 : 0) + (lang === "en" && /^en-(GB|US)/i.test(l) ? 3 : 0) +
-             (/google|natural|neural|online|enhanced|premium/i.test(x.name) ? 4 : 0) + (x.default ? 1 : 0);
-    };
-    return list.filter(x => x.lang.toLowerCase().replace("_", "-").startsWith(lang)).sort((x, y) => score(y) - score(x))[0] || null;
+  function loadVoices() { Object.keys(VOICES).forEach(k => delete VOICES[k]); }
+  if (TTS) { try { speechSynthesis.onvoiceschanged = loadVoices; } catch (e) {} }
+
+  // ----- Lecture correcte en français : nombres, ordinaux, siècles, sigles, unités, symboles -----
+  const U19 = "zéro un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dix-sept dix-huit dix-neuf".split(" ");
+  const DIZ = ["", "", "vingt", "trente", "quarante", "cinquante", "soixante", "soixante", "quatre-vingt", "quatre-vingt"];
+  function nb100(n) {
+    if (n < 20) return U19[n];
+    const d = Math.floor(n / 10), u = n % 10;
+    if (d === 7 || d === 9) return DIZ[d] + (d === 7 && u === 1 ? " et " : "-") + U19[10 + u];
+    if (d === 8) return u ? "quatre-vingt-" + U19[u] : "quatre-vingts";
+    return DIZ[d] + (u === 1 ? " et un" : u ? "-" + U19[u] : "");
   }
-  function loadVoices() {
-    if (!TTS) return;
-    const v = speechSynthesis.getVoices();
-    frV = bestVoice(v, "fr"); enV = bestVoice(v, "en");
-    Object.keys(VOICES).forEach(k => delete VOICES[k]);
+  function nbFr(n) {           // nombre entier en toutes lettres (jusqu'à 999 999)
+    if (n < 100) return nb100(n);
+    if (n < 1000) { const c = Math.floor(n / 100), r = n % 100; return (c > 1 ? U19[c] + " cent" + (r ? "" : "s") : "cent") + (r ? " " + nb100(r) : ""); }
+    const m = Math.floor(n / 1000), r = n % 1000;
+    return (m > 1 ? nbFr(m).replace(/cents$/, "cent").replace(/vingts$/, "vingt") + " mille" : "mille") + (r ? " " + nbFr(r) : "");
   }
-  if (TTS) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
-  const UNITS = { km: "kilomètres", cm: "centimètres", mm: "millimètres", kg: "kilogrammes", mL: "millilitres", cL: "centilitres", L: "litres", g: "grammes", m: "mètres", h: "heures", min: "minutes", "€": "euros" };
-  const clean = t => String(t).replace(/<[^>]*>/g, "").replace(/[«»]/g, "").replace(/km\/h/g, " kilomètres par heure ").replace(/cm²/g, " centimètres carrés ").replace(/cm³/g, " centimètres cubes ").replace(/m²/g, " mètres carrés ")
-    .replace(/(\d)\s?(km|cm|mm|kg|mL|cL|L|g|m|h|min|€)(?![A-Za-zÀ-ÿ])/g, (m, d, u) => d + " " + UNITS[u]).replace(/(\d)\/(\d)/g, "$1 sur $2")
-    .replace(/−/g, " moins ").replace(/\+/g, " plus ").replace(/×/g, " fois ").replace(/÷/g, " divisé par ").replace(/=/g, " égale ").replace(/%/g, " pour cent").replace(/_{2,}/g, ", ").replace(/…/g, ", ").replace(/\s+/g, " ").trim();
+  function ordFr(n, fem) {     // 1 → premier / première, 2 → deuxième, 21 → vingt et unième…
+    if (n === 1) return fem ? "première" : "premier";
+    let w = nbFr(n).replace(/(vingt|cent)s$/, "$1");
+    if (/cinq$/.test(w)) w += "u"; else if (/neuf$/.test(w)) w = w.slice(0, -1) + "v"; else if (/e$/.test(w)) w = w.slice(0, -1);
+    return w + "ième";
+  }
+  function romain(s) {
+    const V = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 }; let t = 0;
+    for (let i = 0; i < s.length; i++) { const a = V[s[i]], b = V[s[i + 1]] || 0; t += a < b ? -a : a; }
+    return /^M{0,3}(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$/.test(s) && t > 0 ? t : 0;
+  }
+  const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+  const FRAC = { 2: ["demi", "demis"], 3: ["tiers", "tiers"], 4: ["quart", "quarts"] };
+  // Sigles qui s'épellent (ceux qui se lisent comme un mot, ONU mise à part, sont laissés tels quels : OTAN, UNESCO, NASA…)
+  const SIGLES = "UE ONU USA URSS ADN ARN PIB IDH PNB RDC SNCF TGV CDI CDD PDF SVT SES EPS EMC SNT NSI SI PC QCM TVA ONG OMS OMC FMI PME UV TV EDF RER HLM DROM COM BD CP CE CM CM1 CM2 CE1 CE2 SMS GPS OGM IVG PS RN PCF LR RPR UMP CGT CFDT HTML URL USB WWW".split(" ");
+  const SIGLES_RE = new RegExp("\\b(" + SIGLES.join("|") + ")\\b", "g");
+  const ROIS = "Louis|Henri|Charles|François|Philippe|Napoléon|Jean|Léon|Pie|Benoît|Grégoire|Innocent|Boniface|Clément|Urbain|Élisabeth|Elizabeth|Édouard|Guillaume|Frédéric|Pierre|Alexandre|Nicolas|Ferdinand|Alphonse|Richard|George|Georges|Paul|Victor-Emmanuel|Jean-Paul|Catherine|Isabelle|Ramsès|Thoutmôsis|Amenhotep|Ptolémée|Childéric|Clotaire|Dagobert|Pépin|Lothaire|Robert|Hugues|Othon|Otton|Constantin|Justinien|Mehmed|Soliman|Sélim";
+  const ROIS_RE = new RegExp("(" + ROIS + ")\\s+([IVXL]+)\\b", "g");
+  const UNITS = { km: "kilomètres", cm: "centimètres", mm: "millimètres", dm: "décimètres", hm: "hectomètres", kg: "kilogrammes", mg: "milligrammes", mL: "millilitres", cL: "centilitres", dL: "décilitres", hL: "hectolitres", L: "litres", g: "grammes", m: "mètres", h: "heures", min: "minutes", s: "secondes", ha: "hectares", "€": "euros", "$": "dollars", kWh: "kilowattheures", kW: "kilowatts", W: "watts", V: "volts", A: "ampères", Hz: "hertz", "Ω": "ohms", t: "tonnes", "°C": "degrés Celsius", "°": "degrés" };
+  function cleanFr(t) {
+    return t
+      .replace(/\bav\.\s?J\.?-C\./g, "avant Jésus-Christ").replace(/\bapr\.\s?J\.?-C\./g, "après Jésus-Christ").replace(/\bJ\.-C\./g, "Jésus-Christ")
+      .replace(/\betc\./g, "et cetera").replace(/\bc\.-à-d\./g, "c'est-à-dire").replace(/\b[Ee]x\.\s?:/g, "par exemple :").replace(/\benv\./g, "environ").replace(/\b[nN]°\s?/g, "numéro ")
+      .replace(ROIS_RE, (m, nom, r) => { const n = romain(r); return n ? nom + " " + (n === 1 ? (/^(Élisabeth|Elizabeth|Catherine|Isabelle)$/.test(nom) ? "première" : "premier") : nbFr(n)) : m; })
+      .replace(/\b([IVXLCM]+)(er|re|ère|e|ème)\b/g, (m, r, suf) => { const n = (/^(er|re|ère)$/.test(suf) ? r === "I" : r.length > 1 || /^[IVX]$/.test(r)) ? romain(r) : 0; return n ? ordFr(n, /^(re|ère)$/.test(suf)) : m; })
+      .replace(/\b(\d{1,3})((?:[\u202f\u00a0 ]\d{3})+)\b/g, (m, a, b) => a + b.replace(/\D/g, ""))
+      .replace(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/g, (m, d, mo, y) => +mo >= 1 && +mo <= 12 && +d >= 1 && +d <= 31 ? (+d === 1 ? "premier" : String(+d)) + " " + MOIS[+mo - 1] + " " + y : m)
+      .replace(/\b1er\b/g, "premier").replace(/\b1(re|ère)\b/g, "première").replace(/\b(\d+)(e|ème|es|èmes)\b/g, (m, n, s) => ordFr(+n) + (/s$/.test(s) ? "s" : ""))
+      .replace(/\b(\d{1,2})\/(\d{1,2})\b/g, (m, a, b) => { a = +a; b = +b; if (!b) return m; const f = FRAC[b] ? FRAC[b][a > 1 ? 1 : 0] : b <= 9 ? ordFr(b) + (a > 1 ? "s" : "") : null; return f ? (a === 1 ? "un " : nbFr(a) + " ") + f : a + " sur " + b; })
+      .replace(/\b(\d{1,2})\s?h\s?(\d{2})\b/g, "$1 heures $2")
+      .replace(/km\/h/g, " kilomètres par heure ").replace(/m\/s/g, " mètres par seconde ")
+      .replace(/(k|c|d|h|m)?m²/g, (m, p) => " " + (p ? UNITS[p + "m"] : "mètres") + " carrés ").replace(/(k|c|d|h|m)?m³/g, (m, p) => " " + (p ? UNITS[p + "m"] : "mètres") + " cubes ")
+      .replace(/(\d)\s?(kWh|kW|km|cm|mm|dm|hm|kg|mg|mL|cL|dL|hL|ha|Hz|°C|°|Ω|€|\$|L|g|m|h|min|s|W|V|A|t)(?![A-Za-zÀ-ÿ0-9²³])/g, (m, d, u) => d + " " + UNITS[u])
+      .replace(/([A-Za-z])²/g, "$1 au carré").replace(/([A-Za-z])³/g, "$1 au cube").replace(/²/g, " au carré").replace(/³/g, " au cube")
+      .replace(/\bCO2\b/g, "C O deux").replace(/\bH2O\b/g, "H deux O").replace(/\bO2\b/g, "O deux").replace(/\bCH4\b/g, "C H quatre")
+      .replace(SIGLES_RE, s => s.replace(/(\d+)/, " $1").split("").join(" ").replace(/ (\d) (\d)/, " $1$2").replace(/\s+/g, " "))
+      .replace(/√/g, " racine carrée de ").replace(/π/g, " pi ").replace(/≈/g, " environ ").replace(/≤/g, " inférieur ou égal à ").replace(/≥/g, " supérieur ou égal à ").replace(/≠/g, " différent de ")
+      .replace(/ < /g, " inférieur à ").replace(/ > /g, " supérieur à ").replace(/&/g, " et ").replace(/[→⇒]/g, ", ")
+      .replace(/−/g, " moins ").replace(/\+/g, " plus ").replace(/×/g, " fois ").replace(/÷/g, " divisé par ").replace(/=/g, " égale ").replace(/%/g, " pour cent");
+  }
+  const clean = (t, lang) => {
+    t = String(t).replace(/<[^>]*>/g, "").replace(/[«»“”]/g, "");
+    if (!lang || /^fr/i.test(lang)) t = cleanFr(t); else t = t.replace(/(\d)\/(\d)/g, "$1 / $2");
+    return t.replace(/_{2,}/g, ", ").replace(/…/g, ", ").replace(/\s+/g, " ").trim();
+  };
+  // Un texte long est découpé phrase par phrase : pauses naturelles et pas de coupure sur les moteurs qui limitent la longueur
+  function phrases(t) {
+    const out = [];
+    (t.match(/[^.!?]+(?:[.!?]+["')\]]*|$)/g) || [t]).forEach(p => {
+      p = p.trim(); if (!p) return;
+      if (out.length && out[out.length - 1].length < 25) out[out.length - 1] += " " + p; else out.push(p);
+    });
+    return out;
+  }
   function stopSay() { token++; if (TTS) { try { speechSynthesis.cancel(); } catch (e) {} } }
+  let onFirstSay = null;     // aide unique si seules des voix de faible qualité sont installées (réglée dans shell.js)
   // parts : texte français, ou liste de [texte, langue] — chaque segment est lu avec la voix de sa langue
   function say(parts, force) {
     if ((!soundOn && !force) || !TTS) return;
-    if (!frV && !enV) loadVoices();
-    const list = (typeof parts === "string" ? [[parts, "fr-FR"]] : parts).map(x => [clean(x[0]), x[1]]).filter(x => x[0]);
+    const list = [];
+    (typeof parts === "string" ? [[parts, "fr-FR"]] : parts).forEach(x => { const t = clean(x[0], x[1]); if (t) phrases(t).forEach((p, i) => list.push([p, x[1], i > 0])); });
     stopSay();
+    if (onFirstSay) { const f = onFirstSay; onFirstSay = null; setTimeout(f, 1500); }
     const my = token;
     setTimeout(() => {
       if (my !== token) return;
       let i = 0;
       const go = () => {
         if (my !== token || i >= list.length) return;
-        const x = list[i++], fr = x[1].toLowerCase().startsWith("fr");
+        const x = list[i++], k = x[1].slice(0, 2).toLowerCase();
         const u = new SpeechSynthesisUtterance(x[0]), v = voiceFor(x[1]);
-        if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = x[1]; }
-        u.rate = (fr ? FR_RATE : EN_RATE) * VOICE_SPEED; u.pitch = PITCH; u.volume = 1;
+        u.lang = x[1]; if (v) { try { u.voice = v; u.lang = v.lang; } catch (e) {} }
+        u.rate = (BASE_RATE[k] || OTHER_RATE) * VOICE_SPEED; u.pitch = VOICE_PITCH; u.volume = 1;
         let done = false, tm = null;
-        const next = () => { if (done) return; done = true; clearTimeout(tm); setTimeout(go, 220); };
+        const next = () => { if (done) return; done = true; clearTimeout(tm); setTimeout(go, list[i] && list[i][2] ? 280 : 200); };
         u.onend = next; u.onerror = next;
-        tm = setTimeout(next, 4000 + x[0].length * 160);
+        tm = setTimeout(next, 4000 + x[0].length * 170 / VOICE_SPEED);
         try { speechSynthesis.speak(u); } catch (e) { next(); }
       };
       go();
