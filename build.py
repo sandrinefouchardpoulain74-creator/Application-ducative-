@@ -58,4 +58,14 @@ page = page.replace("/*@@TRAIN@@*/", (src / "train.js").read_text(encoding="utf-
 page = page.replace("/*@@CARTES@@*/", (src / "cartes.js").read_text(encoding="utf-8"))
 page = page.replace("/*@@SHELL@@*/", (src / "shell.js").read_text(encoding="utf-8"))
 (root / "index.html").write_text(page, encoding="utf-8")
+# Version web installable (PWA, GitHub Pages) : sw.js met en cache toute l'appli pour qu'elle marche hors ligne.
+# Le nom du cache change avec le contenu : une nouvelle version remplace l'ancienne au lancement suivant.
+import hashlib
+fichiers = ["index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"] + \
+    ["maps/" + f.name for f in sorted((root / "maps").glob("*.js"))] + ["data/" + f.name for f in sorted(sortie.glob("*.js"))]
+h = hashlib.sha256()
+for f in fichiers:
+    h.update(((root / "web" / f) if (root / "web" / f).exists() else (root / f)).read_bytes())
+sw = (src / "sw.js").read_text(encoding="utf-8").replace("@@VERSION@@", h.hexdigest()[:12]).replace("/*@@FICHIERS@@*/", json.dumps(fichiers, indent=0))
+(root / "sw.js").write_text(sw, encoding="utf-8")
 print("index.html :", len(page.encode("utf-8")) // 1024, "Ko ;", len(paresseux), "matières dans data/ :", sum(f.stat().st_size for f in sortie.glob("*.js")) // 1024, "Ko")
