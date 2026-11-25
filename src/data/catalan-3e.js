@@ -67,6 +67,6 @@
     [3, "notion", "Berceau pyrénéen", "L'identité catalane.", "Selon le programme, d'où s'est construite l'identité catalane ?", ["depuis le berceau pyrénéen, par la rencontre et l'échange", "depuis une île de l'Atlantique", "depuis l'Afrique du Nord uniquement", "sans aucun contact"], "Les échanges méditerranéens l'ont enrichie."],
     [3, "notion", "Cuba", "L'émigration.", "Vers quelle île de nombreux Catalans émigrèrent-ils au XIXe siècle ?", ["Cuba", "l'Islande", "Madagascar", "la Corse"], "Le commerce avec Cuba fut très important."],
     [3, "notion", "Amérique latine", "Les flux actuels.", "D'où viennent particulièrement les immigrants actuels dans les pays catalans d'Espagne ?", ["d'Amérique latine", "d'Australie", "d'Antarctique", "du Groenland"], "La langue espagnole facilite cette immigration."],
-    [3, "notion", "Comprendre une phrase", "Comprendre.", "Que veut dire « Molts catalans van marxar a Cuba » ?", ["beaucoup de Catalans partirent à Cuba", "beaucoup de Cubains arrivèrent en Catalogne", "peu de Catalans aimaient Cuba", "les Catalans visitent Cuba"], "van marxar = partirent."]
+    [3, "notion", "Passé périphrastique", "Un temps du récit.", "Que marque « va / van » + infinitif, comme dans « van marxar » ?", ["une action passée", "une action future", "un ordre", "une action en cours"], "En catalan, anar au présent + infinitif forme le passé : van marxar, ils partirent ; va guanyar, il gagna."]
   ]}
   ]);

@@ -103,7 +103,7 @@
     [1, "notion", "Enveloppe rouge", "Cadeau.", "Que contient le « 红包 » (hóngbāo) offert aux enfants ?", ["de l'argent", "des bonbons", "une lettre d'école", "une photo"], "On l'offre pour la fête du Printemps."],
     [1, "notion", "Raviolis", "Repas de fête.", "Que veut dire « 饺子 » (jiǎozi) ?", ["raviolis", "nouilles", "riz", "soupe"], "On les mange surtout dans le nord de la Chine pour le Nouvel An."],
     [1, "notion", "Fête du Printemps", "Nouvel An.", "Comment s'appelle le Nouvel An chinois ?", ["春节 (Chūnjié), la fête du Printemps", "中秋节 (Zhōngqiūjié)", "圣诞节 (Shèngdànjié)", "国庆节 (Guóqìngjié)"], "Il a lieu entre fin janvier et mi-février."],
-    [1, "notion", "Anniversaire", "Souhait.", "Que veut dire « 生日快乐 » (shēngrì kuàilè) ?", ["joyeux anniversaire", "bonne année", "bon appétit", "bonne nuit"], "生日 (shēngrì) = jour de naissance."],
+    [1, "notion", "Cadeau", "Relis le vocabulaire de la fiche.", "Que veut dire « 礼物 » (lǐwù) ?", ["le cadeau", "le gâteau", "la fête", "la bougie"], "礼物 (lǐwù), le cadeau : 生日礼物, un cadeau d'anniversaire."],
     [2, "notion", "Zodiaque", "Animaux.", "Combien d'animaux compte le zodiaque chinois ?", ["12", "7", "10", "20"], "Chaque année porte le nom de l'un d'eux."],
     [2, "notion", "Année 2026", "Zodiaque.", "Quel animal du zodiaque chinois correspond à l'année 2026 ?", ["le Cheval", "le Dragon", "le Rat", "le Tigre"], "L'année du Cheval a commencé le 17 février 2026."],
     [2, "notion", "Gâteau de lune", "Mi-automne.", "Que mange-t-on pour la fête de la mi-automne ?", ["des gâteaux de lune (月饼)", "des raviolis", "des œufs en chocolat", "des crêpes"], "On les partage en admirant la pleine lune."],

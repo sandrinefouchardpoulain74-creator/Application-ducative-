@@ -43,7 +43,7 @@
     [2, "notion", "Métiers avec l'occitan", "Des métiers d'avenir.", "Lequel de ces métiers peut s'exercer en occitan aujourd'hui ?", ["professeur ou journaliste", "aucun métier", "seulement berger", "seulement gardian"], "Enseignement, médias, traduction, culture et tourisme emploient l'occitan."],
     [3, "notion", "Vigne du Languedoc", "Un paysage de travail.", "Quelle culture couvre une grande partie du Languedoc ?", ["la vigne", "le riz uniquement", "le thé", "le coton"], "Le Languedoc est l'un des plus grands vignobles du monde."],
     [3, "notion", "Métiers disparus", "L'évolution des métiers.", "Qu'est-ce qui a fait disparaître ou évoluer de nombreux métiers ruraux ?", ["la mécanisation et les changements de la société", "l'invention de l'écriture", "la fin des troubadours", "la création des Calandretas"], "Le programme parle de métiers disparus et de métiers en évolution."],
-    [3, "notion", "Il était", "Le passé.", "Que veut dire « Mon papet èra pastre » ?", ["mon grand-père était berger", "mon père est berger", "mon grand-père veut être berger", "mon papa garde les vaches"], "èra = il était (imparfait de èsser)."],
+    [3, "notion", "Grand-père", "Relis la phrase d'exemple de la fiche.", "Que veut dire « lo papet » ?", ["le grand-père", "le papa", "le pape", "le parrain"], "lo papet, le grand-père ; la mamet, la grand-mère."],
     [3, "notion", "Comprendre une phrase", "Comprendre.", "Que veut dire « Mon paire trabalha a la vinha » ?", ["mon père travaille à la vigne", "ma mère travaille en ville", "mon père boit du vin", "mon père vend la vigne"], "paire = père ; trabalha = travaille ; la vinha = la vigne."]
   ]},
   { theme: "Axe 3 · Voyages et migrations", titre: "Voyages et migrations : croisade, émigration et accueil", fiche: [

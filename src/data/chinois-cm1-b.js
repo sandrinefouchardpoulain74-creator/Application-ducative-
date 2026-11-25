@@ -40,7 +40,7 @@
     [2, "notion", "Archer", "Légende.", "Que fait l'archer Houyi (后羿) dans la légende ?", ["il abat neuf des dix soleils qui brûlaient la Terre", "il construit la Grande Muraille", "il invente le papier", "il vole jusqu'à Mars"], "Il ne laisse qu'un seul soleil dans le ciel."],
     [2, "notion", "Expression à quatre caractères", "Chéngyǔ.", "Qu'est-ce qu'un « 成语 » (chéngyǔ) ?", ["une expression figée de quatre caractères tirée d'une histoire", "un poème de cent vers", "un nom de ville", "un jeu de cartes"], "Les Chinois en emploient beaucoup au quotidien."],
     [2, "notion", "Action finie", "Le.", "Que montre « 了 » dans « 他走了 » ?", ["que l'action est accomplie : il est parti", "une question", "le futur", "un ordre"], "了 (le) après le verbe marque l'accompli."],
-    [2, "notion", "Raconter", "Jiǎng.", "Que veut dire « 讲故事 » (jiǎng gùshi) ?", ["raconter une histoire", "écrire un livre", "lire un poème", "écouter de la musique"], "讲 (jiǎng) = parler, raconter."],
+    [2, "notion", "Princesse", "Relis le vocabulaire de la fiche.", "Que veut dire « 公主 » (gōngzhǔ) ?", ["la princesse", "le roi", "la reine", "le dragon"], "公主 (gōngzhǔ), la princesse ; 国王 (guówáng), le roi."],
     [3, "notion", "Paysan", "Nóngfū.", "Dans l'exemple, qui attend le lièvre ?", ["un paysan (农夫)", "un roi", "un enfant", "un professeur"], "农 (nóng) = agriculture."],
     [3, "notion", "Tous les jours", "Répétition.", "Que veut dire « 天天 » (tiāntiān) ?", ["tous les jours", "deux jours", "le ciel", "demain"], "Le redoublement du mot exprime « chaque »."],
     [3, "notion", "Rien du tout", "Comprendre.", "Que veut dire « 最后什么也没有 » ?", ["finalement, il n'a rien eu du tout", "finalement, il a eu beaucoup", "au début, il avait tout", "il a tout mangé"], "什么也没有 = rien du tout."],

@@ -20,7 +20,7 @@
     [2, "notion", "Point chinois", "Ponctuation.", "Comment s'écrit le point à la fin d'une phrase chinoise ?", ["。(un petit rond)", ". (un point plein)", "! (un point d'exclamation)", "il n'y a pas de point"], "La virgule s'écrit ，"],
     [3, "notion", "Lire l'histoire", "Comprendre.", "Dans « 小猫钓鱼 », pourquoi le petit chat n'attrape-t-il aucun poisson ?", ["il se laisse distraire par un papillon et une fleur", "il n'y a pas de poisson", "sa mère l'en empêche", "il pleut"], "一会儿…一会儿… = tantôt… tantôt…"],
     [3, "notion", "Pêcher", "Diàoyú.", "Que veut dire « 钓鱼 » (diàoyú) ?", ["pêcher à la ligne", "nager", "manger du poisson", "acheter du poisson"], "钓 (diào) = pêcher ; 鱼 (yú) = poisson."],
-    [3, "notion", "Pas de problème", "Expression.", "Que veut dire « 没问题 » (méi wèntí) ?", ["pas de problème", "il y a un problème", "quelle question !", "je ne sais pas"], "On l'emploie pour accepter une demande."],
+    [3, "notion", "Où", "Relis le vocabulaire de la fiche.", "Que veut dire « 哪里 » (nǎlǐ) ?", ["où", "quand", "qui", "combien"], "哪里 (nǎlǐ), où : 你在哪里？, où es-tu ?"],
     [3, "notion", "Tantôt… tantôt", "Structure.", "Que veut dire « 一会儿…一会儿… » ?", ["tantôt… tantôt…", "d'abord… ensuite…", "parce que… donc…", "ni… ni…"], "Il décrit des actions qui alternent."]
   ] },
   { theme: "Écrire", titre: "Écrire pour décrire et informer", fiche: [
@@ -40,7 +40,7 @@
     [2, "notion", "Courriel", "Internet.", "Que veut dire « 电子邮件 » (diànzǐ yóujiàn) ?", ["courriel, e-mail", "téléphone", "lettre manuscrite", "fax"], "电子 = électronique ; 邮件 = courrier."],
     [2, "notion", "Lieu", "Dìdiǎn.", "Que veut dire « 地点 » (dìdiǎn) ?", ["lieu, endroit", "heure", "date", "prix"], "Pour une invitation : 时间 + 地点."],
     [2, "notion", "Date", "Calendrier.", "Comment dit-on « date » ?", ["日期 (rìqī)", "地址 (dìzhǐ)", "时间 (shíjiān)", "名字 (míngzi)"], "日 = jour ; 期 = période."],
-    [2, "notion", "Écrire une lettre", "Xiě.", "Que veut dire « 写信 » (xiě xìn) ?", ["écrire une lettre", "lire une lettre", "poster une lettre", "recevoir une lettre"], "写 (xiě) = écrire ; 信 (xìn) = lettre."],
+    [2, "notion", "Timbre", "Relis le vocabulaire de la fiche.", "Que veut dire « 邮票 » (yóupiào) ?", ["le timbre", "l'enveloppe", "le facteur", "le billet"], "邮票 (yóupiào), le timbre ; 邮局 (yóujú), la poste."],
     [3, "notion", "Lire l'invitation", "Comprendre.", "Dans l'exemple, à quelle heure est l'anniversaire de Lili ?", ["samedi à quinze heures", "samedi à trois heures du matin", "dimanche à midi", "vendredi soir"], "星期六下午三点 = samedi, 3 heures de l'après-midi."],
     [3, "notion", "Après-midi", "Xiàwǔ.", "Que veut dire « 下午 » (xiàwǔ) ?", ["l'après-midi", "le matin", "midi", "la nuit"], "上午 (shàngwǔ) = la matinée."],
     [3, "notion", "Heure", "Shíjiān.", "Que veut dire « 时间 » (shíjiān) ?", ["le temps, l'heure", "le lieu", "la météo", "l'adresse"], "没有时间 = ne pas avoir le temps."],

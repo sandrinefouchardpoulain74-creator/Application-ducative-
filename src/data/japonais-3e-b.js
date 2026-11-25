@@ -67,6 +67,6 @@
     [3, "notion", "Nouvelle terre d'immigration", "Relis l'essentiel de la fiche.", "Pourquoi le Japon accueille-t-il de plus en plus de travailleurs étrangers ?", ["sa population vieillit et diminue, et il manque de main-d'œuvre", "les Japonais refusent tout travail", "le japonais est devenu facile", "les entreprises quittent le Japon"], "Les Vietnamiens sont devenus l'une des premières communautés."],
     [3, "notion", "Stagiaires techniques", "Critiques.", "Quel programme d'accueil de travailleurs étrangers a été critiqué au Japon ?", ["le programme de « stagiaires techniques », accusé de favoriser des abus", "le programme d'échanges scolaires", "le programme de tourisme", "le programme olympique"], "Le gouvernement a décidé de le remplacer par un nouveau système."],
     [3, "notion", "Idées reçues", "Relis l'essentiel de la fiche.", "Quelles idées reçues ont fait croire que le Japon n'était pas un pays d'immigration ?", ["une langue jugée trop difficile et une culture jugée trop fermée", "un climat trop froid", "l'absence de villes", "l'interdiction des voyages"], "En réalité, des communautés étrangères y vivent depuis plus d'un siècle."],
-    [3, "notion", "Multiculturel", "Tabunka.", "Que veut dire « 多文化共生 » (tabunka kyōsei) ?", ["coexistence multiculturelle", "culture unique", "fermeture du pays", "culture ancienne"], "多 = nombreux ; 文化 = culture."]
+    [3, "notion", "Ami", "Relis le vocabulaire de la fiche.", "Que veut dire « 友達 » (tomodachi) ?", ["ami", "famille", "voisin", "étranger"], "友達 (tomodachi), l'ami."]
   ] }
   ]);

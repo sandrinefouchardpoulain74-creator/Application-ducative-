@@ -82,7 +82,7 @@
     [1, "notion", "Pluie", "Parapluie.", "Que veut dire « 下雨 » (xià yǔ) ?", ["il pleut", "il neige", "il fait beau", "il y a du vent"], "Mot à mot : « la pluie descend »."],
     [1, "notion", "Chaussures", "Pieds.", "Comment dit-on « chaussures » ?", ["鞋 (xié)", "帽子 (màozi)", "裤子 (kùzi)", "裙子 (qúnzi)"], "鞋子 (xiézi) est aussi courant."],
     [2, "notion", "Porter un vêtement", "Chuān.", "Que veut dire « 我穿外套 » ?", ["Je mets un manteau.", "J'achète un manteau.", "J'enlève mon manteau.", "Je lave mon manteau."], "穿 (chuān) = porter, mettre un vêtement."],
-    [2, "notion", "Neige", "Blanc.", "Que veut dire « 下雪 » (xià xuě) ?", ["il neige", "il pleut", "il grêle", "il fait chaud"], "雪 (xuě) = neige ; 下 (xià) = descendre, tomber."],
+    [2, "notion", "Vent", "Relis le vocabulaire de la fiche.", "Comment dit-on « il y a du vent » ?", ["刮风 (guā fēng)", "下雨 (xià yǔ)", "很热 (hěn rè)", "晴天 (qíngtiān)"], "刮风 (guā fēng), il y a du vent ; 风 (fēng), le vent."],
     [2, "notion", "Météo", "Tiānqì.", "Que veut dire « 天气 » (tiānqì) ?", ["le temps, la météo", "le ciel bleu", "l'air", "la saison"], "天 (tiān) = ciel ; 气 (qì) = air."],
     [2, "notion", "Pantalon", "Jambes.", "Comment dit-on « pantalon » ?", ["裤子 (kùzi)", "裙子 (qúnzi)", "帽子 (màozi)", "鞋 (xié)"], "Le short se dit 短裤 (duǎnkù), « pantalon court »."],
     [2, "notion", "Quel temps", "Question.", "Que veut dire « 今天天气怎么样？» ?", ["Quel temps fait-il aujourd'hui ?", "Quel jour sommes-nous ?", "Où vas-tu aujourd'hui ?", "As-tu froid aujourd'hui ?"], "怎么样 (zěnmeyàng) = comment est-ce ?"],

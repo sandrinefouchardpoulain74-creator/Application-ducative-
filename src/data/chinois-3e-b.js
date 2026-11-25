@@ -20,7 +20,7 @@
     [2, "notion", "Vidéos courtes", "Douyin.", "Qu'est-ce que « 抖音 » (Dǒuyīn) ?", ["une application de vidéos courtes", "un journal papier", "une chaîne de radio", "un moteur de recherche"], "Sa version internationale s'appelle TikTok."],
     [3, "notion", "Microblog", "Wēibó.", "Qu'est-ce que « 微博 » (Wēibó) ?", ["une plateforme de microblog", "une messagerie privée seulement", "un jeu vidéo", "une banque"], "微 = micro ; 博 = blog."],
     [3, "notion", "Censure et parole", "Enjeu.", "Pourquoi la censure pose-t-elle un problème pour l'information ?", ["elle limite ce que les citoyens peuvent lire et dire", "elle rend les informations plus nombreuses", "elle supprime la publicité seulement", "elle n'a aucun effet"], "Elle concerne aussi les mots-clés en ligne."],
-    [3, "notion", "Réseaux sociaux", "Shèjiāo.", "Que veut dire « 社交媒体 » (shèjiāo méitǐ) ?", ["réseaux sociaux", "télévision publique", "presse locale", "radio"], "社交 = relations sociales."],
+    [3, "notion", "Télévision", "Relis le vocabulaire de la fiche.", "Que veut dire « 电视 » (diànshì) ?", ["la télévision", "le téléphone", "l'ordinateur", "le cinéma"], "电视 (diànshì), la télévision, mot à mot « électricité + regarder » ; 电话 (diànhuà), le téléphone."],
     [3, "notion", "Aller en ligne", "Shàngwǎng.", "Que veut dire « 上网 » (shàngwǎng) ?", ["aller sur internet", "pêcher au filet", "monter à l'étage", "aller à l'école"], "网 = filet, réseau ; 上 = monter, aller sur."]
   ] },
   { theme: "Axe 5", titre: "Formes de l'engagement", fiche: [
@@ -33,7 +33,7 @@
     [1, "notion", "Bénévole", "Zhìyuànzhě.", "Que veut dire « 志愿者 » (zhìyuànzhě) ?", ["bénévole", "employé", "patron", "touriste"], "当志愿者 = être bénévole."],
     [1, "notion", "Environnement", "Huánbǎo.", "Que veut dire « 环保 » (huánbǎo) ?", ["protection de l'environnement", "pollution", "voyage", "énergie nucléaire"], "C'est l'abréviation de 环境保护."],
     [1, "notion", "Société", "Vocabulaire du chapitre.", "Comment dit-on « société » ?", ["社会 (shèhuì)", "社交 (shèjiāo)", "公司 (gōngsī)", "国家 (guójiā)"], "公司 = entreprise ; 社会 = société humaine."],
-    [1, "notion", "Ramasser les déchets", "Comprendre.", "Que veut dire « 捡垃圾 » (jiǎn lājī) ?", ["ramasser les déchets", "jeter les déchets", "acheter des déchets", "recycler l'eau"], "垃圾 = déchets, ordures."],
+    [1, "notion", "Aider", "Relis le vocabulaire de la fiche.", "Que veut dire « 帮助 » (bāngzhù) ?", ["aider", "protéger", "ramasser", "nettoyer"], "帮助 (bāngzhù), aider : 我帮助朋友, j'aide mon ami."],
     [1, "notion", "Protéger", "Bǎohù.", "Que veut dire « 保护 » (bǎohù) ?", ["protéger", "détruire", "polluer", "visiter"], "保护环境 = protéger l'environnement."],
     [2, "notion", "Journal d'un fou", "1918.", "Quel écrivain chinois a publié « Le Journal d'un fou » en 1918 ?", ["Lu Xun (鲁迅)", "Li Bai (李白)", "Confucius (孔子)", "Mo Yan (莫言)"], "Il dénonce une société qui « dévore » les hommes."],
     [2, "notion", "4 mai 1919", "Mouvement.", "Que réclamait le mouvement du 4 mai 1919 ?", ["la science et la démocratie", "le retour de l'empereur", "la fermeture des écoles", "la fin des livres"], "Des étudiants ont manifesté à Pékin."],

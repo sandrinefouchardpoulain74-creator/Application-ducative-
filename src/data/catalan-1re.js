@@ -67,6 +67,6 @@
     [3, "notion", "Collioure", "Le triangle d'or.", "Quels peintres ont travaillé à Collioure au début du XXe siècle ?", ["Matisse et Derain", "Gaudí et Cerdà", "Llull et March", "Vélasquez et Goya"], "Leur séjour de 1905 est lié à la naissance du fauvisme."],
     [3, "notion", "Miró à Palma", "Les avant-gardes.", "Quel artiste le programme associe-t-il à Palma de Majorque ?", ["Joan Miró", "Pablo Picasso", "Salvador Dalí", "Aristide Maillol"], "Miró s'installa à Palma."],
     [3, "notion", "Contestation par l'art", "Les avant-gardes.", "Que fait l'art des avant-gardes catalanes face au pouvoir, selon le programme ?", ["il conteste les pouvoirs", "il sert uniquement les rois", "il se tait", "il disparaît"], "Art et pouvoir peuvent s'opposer."],
-    [3, "notion", "Comprendre une phrase", "Comprendre.", "Que veut dire « L'art gòtic mostra el poder de les ciutats » ?", ["l'art gothique montre le pouvoir des villes", "l'art gothique cache les villes", "les villes détruisent l'art gothique", "l'art gothique est né à la campagne"], "mostra = montre ; les ciutats = les villes."]
+    [3, "notion", "Ville", "Relis la phrase d'exemple de la fiche.", "Que veut dire « la ciutat » ?", ["la ville", "la citadelle", "le citoyen", "la cité universitaire"], "la ciutat, la ville ; les ciutats, les villes."]
   ]}
   ]);

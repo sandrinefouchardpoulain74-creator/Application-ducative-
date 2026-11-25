@@ -9,7 +9,7 @@
   ], questions: [
     [1, "notion", "Découverte", "Atkrytié.", "Que veut dire « открытие » (atkrytié) ?", ["découverte, ouverture", "fermeture", "invention mécanique", "voyage"], "Открыть = ouvrir, découvrir."],
     [1, "notion", "Responsabilité", "Atvietstviennast.", "Comment dit-on « responsabilité » ?", ["ответственность", "открытие", "свобода", "наука"], "Ответ = réponse : être responsable, c'est répondre de ses actes."],
-    [1, "notion", "Intelligence artificielle", "IA.", "Que veut dire « искусственный интеллект » ?", ["intelligence artificielle", "art moderne", "intellectuel", "artisanat"], "Искусственный = artificiel."],
+    [1, "notion", "Savant", "Relis le vocabulaire de la fiche.", "Que veut dire « учёный » (outchiony) ?", ["le savant, le scientifique", "l'élève", "le professeur", "l'ingénieur"], "учёный, le scientifique ; наука, la science."],
     [1, "notion", "Mir", "Relis l'essentiel de la fiche.", "Qu'était « Мир » (Mir) ?", ["une station spatiale soviétique puis russe (1986-2001)", "un satellite de télévision", "une fusée lunaire", "un sous-marin"], "Мир veut dire paix et monde."],
     [1, "notion", "Se rencontrer", "Comprendre.", "Que veut dire « встретились в космосе » ?", ["ils se sont rencontrés dans l'espace", "ils ont quitté l'espace", "ils ont construit l'espace", "ils se sont perdus"], "Встретиться = se rencontrer."],
     [2, "notion", "Lyssenko", "Pseudo-science.", "Qui était Trofim Lyssenko ?", ["un agronome qui a imposé des théories fausses et fait interdire la génétique", "un grand cosmonaute", "un poète", "un inventeur de la radio"], "Des généticiens ont été persécutés."],
