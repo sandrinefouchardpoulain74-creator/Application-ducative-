@@ -57,7 +57,7 @@
     [1, "notion", "Livre", "Libru.", "Que veut dire « u libru » ?", ["le livre", "la liberté", "la livre", "le lit"], "Au pluriel : i libri."],
     [1, "notion", "Jouer", "Ghjucà.", "Que veut dire « ghjucà » ?", ["jouer", "chanter", "manger", "juger"], "ghjucà = jouer ; u ghjocu = le jeu."],
     [1, "notion", "Université", "Relis l'essentiel de la fiche.", "Dans quelle ville se trouve l'Université de Corse ?", ["Corte", "Ajaccio", "Bastia", "Bonifacio"], "Corti, au centre de l'île, fut la capitale de Pasquale Paoli."],
-    [1, "notion", "J'aime jouer", "Comprendre.", "Que veut dire « Dopu a scola, mi piace à ghjucà à u ballò » ?", ["après l'école, j'aime jouer au ballon", "avant l'école, je fais mes devoirs", "à l'école, on ne joue pas", "je n'aime pas le ballon"], "dopu = après ; mi piace = j'aime."],
+    [1, "notion", "Ballon", "Relis la phrase d'exemple de la fiche.", "Que veut dire « u ballò » ?", ["le ballon", "le bal", "le balcon", "la balle de tennis"], "u ballò, le ballon : ghjucà à u ballò, jouer au ballon."],
     [2, "notion", "Article masculin", "U.", "Quel article accompagne un nom masculin singulier en corse ?", ["u (u libru)", "a", "i", "le"], "a pour le féminin, i pour le pluriel."],
     [2, "notion", "Pluriel", "I.", "Comment dit-on « les livres » en corse ?", ["i libri", "u libri", "a libra", "i libru"], "L'article pluriel est i ; le nom en -u fait son pluriel en -i."],
     [2, "notion", "Réouverture", "Relis l'essentiel de la fiche.", "En quelle année l'Université de Corse a-t-elle rouvert à Corte ?", ["1981", "1765", "1914", "2010"], "Pasquale Paoli y avait fondé une université en 1765."],
