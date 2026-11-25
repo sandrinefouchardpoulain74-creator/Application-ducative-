@@ -64,7 +64,7 @@
     [2, "notion", "Faim", "Hunger.", "Que veut dire « Ich habe Hunger » ?", ["J'ai faim.", "J'ai soif.", "J'ai froid.", "J'ai sommeil."], "Hunger = faim ; Durst = soif."],
     [2, "notion", "Soif", "Avoir.", "Comment dit-on « J'ai soif » ?", ["Ich habe Durst.", "Ich habe Hunger.", "Ich bin Durst.", "Ich trinke Durst."], "Der Durst = la soif."],
     [2, "notion", "Aimer faire", "Gern.", "Que veut dire « Ich esse gern Pizza » ?", ["J'aime manger de la pizza.", "Je mange une pizza maintenant.", "Je n'aime pas la pizza.", "La pizza est chaude."], "Gern après le verbe = aimer faire."],
-    [3, "notion", "Mais", "Opposition.", "Que veut dire « Ich mag Äpfel, aber keine Bananen » ?", ["J'aime les pommes, mais pas les bananes.", "J'aime les pommes et les bananes.", "Je n'aime aucun fruit.", "Je préfère les bananes."], "Aber = mais ; keine = pas de."],
+    [3, "notion", "Poire", "Relis le vocabulaire de la fiche.", "Comment dit-on « la poire » ?", ["die Birne", "die Banane", "die Beere", "die Butter"], "die Birne, la poire (et aussi l'ampoule) ; die Beere, la baie."],
     [3, "notion", "Boisson chaude", "Le soir.", "Que veut dire « Ich trinke gern Tee » ?", ["J'aime boire du thé.", "Je bois de l'eau.", "J'aime le café.", "Je ne bois pas de thé."], "Trinken = boire ; der Tee = le thé."],
     [3, "vocabulaire", "Gâteau", "Pour l'anniversaire.", "Comment dit-on « le gâteau » ?", ["der Kuchen", "die Küche", "der Keks", "der Käse"], "Der Kuchen = le gâteau ; die Küche = la cuisine."],
     [3, "notion", "Tu aimes ?", "Question.", "Que veut dire « Magst du Käse? » ?", ["Aimes-tu le fromage ?", "As-tu du fromage ?", "Manges-tu du fromage ?", "Où est le fromage ?"], "Magst du… ? = aimes-tu… ?"]

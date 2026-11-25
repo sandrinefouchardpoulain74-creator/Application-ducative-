@@ -20,7 +20,7 @@
     [2, "notion", "Pour toujours", "Amitié durable.", "Que veut dire « ¿Amigos para siempre? » ?", ["Amis pour toujours ?", "Amis pour un temps ?", "Amis depuis toujours ?", "Plus jamais amis ?"], "Siempre = toujours ; c'était la chanson des JO de Barcelone 1992."],
     [3, "notion", "Légende de Teruel", "Aragon, XIIIe siècle.", "Que racontent « Los amantes de Teruel » ?", ["l'histoire d'amour tragique de deux jeunes gens, Isabel et Diego", "la fondation de la ville", "une bataille contre les Maures", "la vie d'un roi"], "La légende date du XIIIe siècle."],
     [3, "notion", "Subjonctif d'irréguliers", "Tener.", "Comment dit-on « J'espère que tu as de la chance » ?", ["Espero que tengas suerte.", "Espero que tienes suerte.", "Espero que tener suerte.", "Espero tú tengas suerte que."], "Esperar que + subjonctif : tengas."],
-    [3, "notion", "Rencontre fortuite", "Comprendre.", "Que veut dire « Nos conocimos por casualidad en un tren » ?", ["Nous nous sommes rencontrés par hasard dans un train.", "Nous avons pris le train sans le savoir.", "Nous avons raté le train.", "Nous ne nous sommes jamais vus."], "Por casualidad = par hasard (faux ami !)."],
+    [3, "notion", "Petit ami", "Relis le vocabulaire de la fiche.", "Que veut dire « el novio » ?", ["le petit ami, le fiancé", "le nouveau venu", "le voisin", "le neveu"], "el novio, la novia : le petit ami, la petite amie (ou les fiancés)."],
     [3, "notion", "Faux ami", "Casualidad.", "Que veut dire « la casualidad » ?", ["le hasard", "la casualité", "la décontraction", "l'accident de la route"], "Por casualidad = par hasard."]
   ] },
   { theme: "Axe 2", titre: "Travailler hier, aujourd'hui, demain", fiche: [

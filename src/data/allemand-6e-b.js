@@ -34,7 +34,7 @@
     [1, "vocabulaire", "Tableau", "Peinture.", "Que veut dire « das Bild » ?", ["le tableau, l'image", "le bâtiment", "le billet", "le livre"], "Das Bild = l'image, le tableau."],
     [1, "notion", "Beurk", "Interjection.", "Que veut dire « Igitt! » ?", ["Beurk !", "Youpi !", "Aïe !", "Bravo !"], "On le dit devant quelque chose de dégoûtant."],
     [1, "notion", "Youpi", "Joie.", "Quelle interjection exprime la joie ?", ["Juhu!", "Igitt!", "Au!", "Pfui!"], "Juhu! = youpi ! ; Au! = aïe !"],
-    [1, "notion", "Ça me plaît", "Gefallen.", "Que veut dire « Das Bild gefällt mir » ?", ["Le tableau me plaît.", "Le tableau est tombé.", "Je peins un tableau.", "Le tableau est à moi."], "Gefallen = plaire ; mir = à moi."],
+    [1, "notion", "Chanson", "Relis le vocabulaire de la fiche.", "Que veut dire « das Lied » ?", ["la chanson", "le livre", "la lumière", "le lit"], "das Lied, la chanson : « Alle meine Entchen » est un Kinderlied."],
     [2, "notion", "Ode à la joie", "Symphonie.", "Quel compositeur a mis en musique l'Ode à la joie dans sa 9e symphonie ?", ["Beethoven", "Mozart", "Bach", "Wagner"], "Le poème est de Friedrich Schiller."],
     [2, "notion", "Hymne européen", "Union européenne.", "De quelle œuvre vient l'hymne de l'Union européenne ?", ["du final de la 9e symphonie de Beethoven", "d'un opéra de Mozart", "d'une chanson des Beatles", "d'une comptine de Grimm"], "Il est joué sans paroles."],
     [2, "notion", "Chevaux bleus", "Cavalier bleu.", "Quel peintre allemand est célèbre pour ses chevaux bleus ?", ["Franz Marc", "Albrecht Dürer", "Caspar David Friedrich", "Paul Klee"], "Il appartenait au groupe Der Blaue Reiter."],

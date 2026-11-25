@@ -20,7 +20,7 @@
     [2, "notion", "Je peux", "Poder.", "Que veut dire « Puedo saltar muy alto » ?", ["Je peux sauter très haut.", "Je veux sauter très haut.", "Je dois sauter très haut.", "J'ai sauté très haut."], "Puedo vient de poder ; saltar = sauter."],
     [3, "notion", "Et toi ?", "Question.", "Que veut dire « ¿Qué te gusta hacer? » ?", ["Qu'aimes-tu faire ?", "Que fais-tu maintenant ?", "Où vas-tu ?", "Que veux-tu manger ?"], "Hacer = faire ; on répond me gusta…"],
     [3, "notion", "Sport de raquette", "Jugar al…", "Comment dit-on « Je joue au tennis le samedi » ?", ["Juego al tenis los sábados.", "Juego tenis el sábados.", "Hago al tenis sábado.", "Juego al tenis el sábados."], "Los sábados = le samedi (tous les samedis)."],
-    [3, "notion", "Beaucoup et un peu", "Mucho.", "Que veut dire « Me gusta mucho leer, pero no me gusta cantar » ?", ["J'aime beaucoup lire, mais je n'aime pas chanter.", "J'aime lire et chanter.", "Je n'aime ni lire ni chanter.", "J'aime un peu lire."], "Pero = mais ; mucho = beaucoup."],
+    [3, "notion", "Jouer avec ses amis", "Relis le vocabulaire de la fiche.", "Comment dit-on « Je joue avec mes amis » ?", ["Juego con mis amigos.", "Juego para mis amigos.", "Juegas con tus amigos.", "Juega con mi amigo."], "Juego (je joue) con (avec) mis amigos (mes amis)."],
     [3, "vocabulaire", "Peindre", "Avec des pinceaux.", "Comment dit-on « peindre » ?", ["pintar", "pensar", "pasear", "patinar"], "Pintar = peindre ; el pintor = le peintre."]
   ] },
   { theme: "Lire et écrire", titre: "Lire et écrire des mots familiers", fiche: [

@@ -20,7 +20,7 @@
     [2, "notion", "Ponctuation espagnole", "Au début de la phrase.", "Quelle particularité ont les questions écrites en espagnol ?", ["elles commencent par un point d'interrogation à l'envers : ¿", "elles n'ont pas de point d'interrogation", "elles s'écrivent en majuscules", "elles finissent par un point"], "Exemple : ¿Qué tal? On fait pareil avec ¡ pour les exclamations."],
     [3, "notion", "À plus tard", "Hasta = jusqu'à.", "Que veut dire « ¡Hasta luego! » ?", ["À tout à l'heure !", "Bonjour !", "Merci beaucoup !", "Bonne nuit !"], "Hasta luego se dit quand on va se revoir bientôt."],
     [3, "notion", "Dialogue complet", "Mettre dans l'ordre.", "Quelle est la bonne réponse à « ¡Hola! ¿Qué tal? » ?", ["¡Hola! Muy bien, ¿y tú?", "¡Adiós! Me llamo Ana.", "Por favor, buenas noches.", "Gracias, hasta luego, hola."], "¿Y tú? veut dire « et toi ? »."],
-    [3, "notion", "Merci beaucoup", "Mucho, muchas.", "Comment dit-on « Merci beaucoup » en espagnol ?", ["Muchas gracias", "Muy gracias", "Gracias mucho", "Por favor mucho"], "On dit muchas gracias."],
+    [3, "notion", "Bon après-midi", "Le moment de la journée compte.", "Comment salue-t-on l'après-midi ?", ["¡Buenas tardes!", "¡Buenos días!", "¡Buenas noches!", "¡Hasta mañana!"], "¡Buenos días! le matin, ¡Buenas tardes! l'après-midi, ¡Buenas noches! le soir et la nuit."],
     [3, "notion", "Langue espagnole dans le monde", "Beaucoup de pays.", "Dans quel pays parle-t-on espagnol, en plus de l'Espagne ?", ["au Mexique", "au Brésil", "en Allemagne", "au Japon"], "L'espagnol est parlé dans une vingtaine de pays."]
   ] },
   { theme: "Communiquer", titre: "Les couleurs et les nombres", fiche: [
@@ -54,7 +54,7 @@
     { h: "À retenir", items: ["Mi madre, mi padre, mi hermano.", "El perro, el gato, el pájaro."] }
   ], questions: [
     [1, "vocabulaire", "Mère", "Mamá.", "Comment dit-on « la mère » en espagnol ?", ["la madre", "el padre", "la hermana", "la abuela"], "La madre = la mère ; mamá = maman."],
-    [1, "vocabulaire", "Chien", "Il aboie.", "Que veut dire « el perro » ?", ["le chien", "le chat", "le cheval", "l'oiseau"], "El perro = le chien."],
+    [1, "vocabulaire", "Lapin", "Relis le vocabulaire de la fiche.", "Que veut dire « el conejo » ?", ["le lapin", "le cochon", "le canard", "le mouton"], "el conejo, le lapin ; el cerdo, le cochon ; el pato, le canard."],
     [1, "vocabulaire", "Chat", "Il miaule.", "Comment dit-on « le chat » en espagnol ?", ["el gato", "el perro", "el pez", "la vaca"], "El gato = le chat, qui fait miaou."],
     [1, "vocabulaire", "Père", "Papá.", "Que veut dire « el padre » ?", ["le père", "le frère", "le grand-père", "l'oncle"], "El padre = le père ; on dit aussi papá."],
     [1, "vocabulaire", "Poisson", "Dans l'eau.", "Que veut dire « el pez » ?", ["le poisson", "l'oiseau", "le lapin", "la vache"], "El pez = le poisson."],
@@ -63,7 +63,7 @@
     [2, "vocabulaire", "Oiseau", "Il vole.", "Comment dit-on « l'oiseau » ?", ["el pájaro", "el pez", "el caballo", "el gato"], "El pájaro = l'oiseau."],
     [2, "notion", "Dire ce qu'on a", "Tengo.", "Que veut dire « Tengo un perro » ?", ["J'ai un chien.", "Je suis un chien.", "Je veux un chien.", "Voici un chien."], "Tengo = j'ai ; un perro = un chien."],
     [2, "vocabulaire", "Cheval", "On le monte.", "Que veut dire « el caballo » ?", ["le cheval", "la vache", "le mouton", "le cochon"], "El caballo = le cheval."],
-    [2, "notion", "Présenter quelqu'un", "Este es…", "Que veut dire « Este es mi padre » ?", ["Voici mon père.", "Mon père est grand.", "J'ai un père.", "Où est mon père ?"], "Este es… sert à présenter quelqu'un."],
+    [2, "notion", "Oncle", "Relis le vocabulaire de la fiche.", "Comment dit-on « mon oncle » ?", ["mi tío", "mi primo", "mi abuelo", "mi padre"], "mi tío, mon oncle ; mi tía, ma tante ; mi primo, mon cousin."],
     [3, "vocabulaire", "Sœur", "Féminin de hermano.", "Comment dit-on « ma sœur » ?", ["mi hermana", "mi hermano", "mi madre", "mi tía"], "Hermana = sœur ; hermano = frère."],
     [3, "notion", "Nom de l'animal", "Se llama.", "Que veut dire « Mi perro se llama Toby » ?", ["Mon chien s'appelle Toby.", "Mon chien est Toby le chat.", "Toby a un chien.", "Je m'appelle Toby."], "Se llama = il s'appelle."],
     [3, "vocabulaire", "Vache", "Elle donne du lait.", "Que veut dire « la vaca » ?", ["la vache", "la chèvre", "la poule", "la cane"], "La vaca = la vache, qui donne du lait."],

@@ -36,7 +36,7 @@
     [1, "vocabulaire", "À gauche", "Côté.", "Que veut dire « a la izquierda » ?", ["à gauche", "à droite", "en haut", "au centre"], "A la derecha = à droite."],
     [1, "notion", "Danse andalouse", "Guitare et castagnettes.", "Quel art andalou associe chant, guitare et danse ?", ["le flamenco", "le tango", "la cumbia", "le ballet classique"], "Il est inscrit au patrimoine immatériel de l'UNESCO depuis 2010."],
     [2, "notion", "Arrière-plan", "Plans d'une image.", "Que veut dire « al fondo » dans une description de tableau ?", ["à l'arrière-plan", "au premier plan", "à gauche", "en bas"], "En primer plano = au premier plan."],
-    [2, "notion", "Rendre triste", "Ponerse.", "Que veut dire « Este cuadro me pone triste » ?", ["Ce tableau me rend triste.", "Je pose ce tableau tristement.", "Ce tableau est triste de moi.", "Je mets ce tableau à la poubelle."], "Me pone + adjectif = me rend…"],
+    [2, "notion", "Sculpture", "Relis le vocabulaire de la fiche.", "Que veut dire « la escultura » ?", ["la sculpture", "la culture", "la peinture", "l'écriture"], "la escultura, la sculpture ; el escultor, le sculpteur."],
     [2, "notion", "Las Meninas", "Peintre de cour.", "Qui a peint « Las Meninas » (1656) ?", ["Diego Velázquez", "Francisco de Goya", "Salvador Dalí", "Pablo Picasso"], "Le tableau est exposé au musée du Prado."],
     [2, "notion", "Faire peur", "Dar.", "Que veut dire « Me da miedo » ?", ["Cela me fait peur.", "Cela me donne faim.", "Cela me fait rire.", "J'ai donné de la peur."], "Dar miedo = faire peur."],
     [2, "notion", "Pas du tout", "Négation forte.", "Comment dit-on « Je n'aime pas du tout » ?", ["No me gusta nada.", "No me gusta mucho.", "Me gusta nada.", "Nada gusta me."], "No… nada = pas du tout."],

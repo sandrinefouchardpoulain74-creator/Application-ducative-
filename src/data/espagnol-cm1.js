@@ -36,7 +36,7 @@
     [1, "notion", "À huit heures", "A las.", "Comment dit-on « à huit heures » ?", ["a las ocho", "son las ocho", "en las ocho", "de las ocho"], "A las + heure = à … heures."],
     [1, "vocabulaire", "Le soir", "Noche.", "Que veut dire « por la noche » ?", ["le soir / la nuit", "le matin", "l'après-midi", "à midi"], "Por la mañana = le matin ; por la noche = le soir."],
     [2, "notion", "Se coucher", "Acostarse.", "Comment dit-on « Je me couche à neuf heures » ?", ["Me acuesto a las nueve.", "Me levanto a las nueve.", "Me acuesto son las nueve.", "Acuesto me a las nueve."], "Acostarse = se coucher."],
-    [2, "notion", "D'abord, ensuite", "Ordre.", "Que veut dire « Primero me ducho, luego desayuno » ?", ["D'abord je me douche, ensuite je prends mon petit-déjeuner.", "Je me douche après le petit-déjeuner.", "Je ne me douche jamais.", "Je déjeune avant de me doucher."], "Primero = d'abord ; luego = ensuite."],
+    [2, "notion", "Se brosser les dents", "Relis le vocabulaire de la fiche.", "Que veut dire « Me lavo los dientes » ?", ["Je me brosse les dents.", "Je me lave les mains.", "Je me peigne.", "Je me lave le visage."], "lavarse los dientes, se brosser les dents ; las manos, les mains."],
     [2, "vocabulaire", "Dîner", "Cenar.", "Que veut dire « ceno » ?", ["je dîne", "je cuisine", "je chante", "je dors"], "Cenar = dîner ; la cena = le dîner."],
     [2, "notion", "Toujours", "Fréquence.", "Que veut dire « siempre » ?", ["toujours", "jamais", "parfois", "souvent"], "Siempre = toujours ; nunca = jamais."],
     [2, "notion", "Jamais", "Le contraire de siempre.", "Comment dit-on « Je ne bois jamais de café » ?", ["Nunca bebo café.", "Siempre bebo café.", "A veces bebo café.", "Bebo nunca no café."], "Nunca placé devant le verbe suffit."],
@@ -62,10 +62,10 @@
     [2, "notion", "Près et loin", "Distance.", "Que veut dire « Está lejos » ?", ["C'est loin.", "C'est près.", "C'est en face.", "C'est fermé."], "Lejos = loin ; cerca = près."],
     [2, "vocabulaire", "Boulangerie", "Le pain.", "Comment dit-on « la boulangerie » ?", ["la panadería", "la pastelería", "la carnicería", "la frutería"], "Pan = pain ; la panadería vend du pain."],
     [2, "notion", "En face de", "Enfrente.", "Que veut dire « enfrente del parque » ?", ["en face du parc", "dans le parc", "loin du parc", "à droite du parc"], "Enfrente de = en face de."],
-    [2, "notion", "Tourner", "Girar.", "Que veut dire « Gira a la izquierda » ?", ["Tourne à gauche.", "Va tout droit.", "Arrête-toi à gauche.", "Regarde à gauche."], "Girar = tourner ; gira = tourne."],
+    [2, "notion", "Rue", "Relis le vocabulaire de la fiche.", "Comment dit-on « la rue » ?", ["la calle", "la cama", "la casa", "la carta"], "la calle, la rue ; la casa, la maison ; la cama, le lit."],
     [2, "vocabulaire", "Marché", "Mercado.", "Que veut dire « el mercado » ?", ["le marché", "la mer", "le musée", "le métro"], "El mercado = le marché."],
     [3, "notion", "Politesse", "S'excuser de déranger.", "Comment aborder poliment un passant ?", ["Perdone, ¿dónde está…?", "¡Adiós! ¿Dónde está…?", "Gracias, ¿qué es…?", "¡Oye tú! ¿Dónde…?"], "Perdone = excusez-moi (forme polie)."],
-    [3, "notion", "Comprendre un itinéraire", "Suivre.", "Que veut dire « Siga todo recto y gire a la derecha » ?", ["Continuez tout droit et tournez à droite.", "Tournez à gauche puis à droite.", "Revenez en arrière.", "Arrêtez-vous à droite."], "Siga = continuez ; gire = tournez."],
+    [3, "notion", "Hôpital", "Relis le vocabulaire de la fiche.", "Comment dit-on « l'hôpital » ?", ["el hospital", "el hotel", "el colegio", "el estadio"], "el hospital, l'hôpital ; el hotel, l'hôtel."],
     [3, "notion", "Ser ou estar", "Localisation.", "Pour dire où se trouve un lieu, quel verbe utilise-t-on ?", ["estar : el museo está en la plaza", "ser : el museo es en la plaza", "tener : el museo tiene en la plaza", "hay : el museo hay en la plaza"], "On localise avec estar."],
     [3, "notion", "Grande place", "Madrid.", "Comment s'appelle la célèbre grande place à arcades du centre de Madrid ?", ["la Plaza Mayor", "la Plaza de Francia", "la Grand-Place", "la Piazza Navona"], "Elle a été achevée au XVIIe siècle."]
   ] }

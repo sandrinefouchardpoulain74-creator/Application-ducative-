@@ -42,7 +42,7 @@
     [2, "vocabulaire", "Blanche-Neige", "Nieve = neige.", "Quel personnage s'appelle « Blancanieves » ?", ["Blanche-Neige", "Cendrillon", "la Belle au bois dormant", "Raiponce"], "Blanca = blanche ; nieves = neiges."],
     [2, "notion", "Alors", "Entonces.", "Que veut dire « entonces » dans un récit ?", ["alors", "jamais", "avant", "pourquoi"], "Entonces fait avancer l'histoire."],
     [3, "notion", "Ordre du récit", "Logique.", "Quel est l'ordre logique des expressions d'un conte ?", ["había una vez, un día, de repente, al final", "al final, un día, había una vez", "de repente, había una vez, al final", "un día, al final, había una vez"], "Début, événement, péripétie, fin."],
-    [3, "notion", "Comprendre une phrase", "Lire.", "Que veut dire « De repente, aparece un dragón enorme » ?", ["Soudain, un énorme dragon apparaît.", "À la fin, le dragon disparaît.", "Un jour, un petit dragon arrive.", "Le dragon a peur."], "Aparece = apparaît ; enorme = énorme."],
+    [3, "notion", "Princesse", "Relis le vocabulaire de la fiche.", "Comment dit-on « la princesse » ?", ["la princesa", "la reina", "la bruja", "la abuela"], "la princesa, la princesse ; la reina, la reine."],
     [3, "vocabulaire", "Cendrillon", "Les cendres.", "Comment s'appelle Cendrillon en espagnol ?", ["Cenicienta", "Caperucita", "Blancanieves", "Rapunzel"], "Ceniza = cendre, d'où Cenicienta."],
     [3, "notion", "Château", "La Castille.", "Comment dit-on « Le roi habite dans un château » ?", ["El rey vive en un castillo.", "El rey vive en una casa.", "El rey es un castillo.", "El rey tiene un caballo."], "El castillo = le château ; la Castille tient son nom de ses châteaux."]
   ] },

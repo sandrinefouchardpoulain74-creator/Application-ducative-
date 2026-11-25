@@ -78,7 +78,7 @@
   ], questions: [
     [1, "vocabulaire", "Tête", "En haut du corps.", "Comment dit-on « la tête » ?", ["der Kopf", "der Fuß", "die Hand", "der Bauch"], "Der Kopf = la tête ; il est masculin."],
     [1, "vocabulaire", "Main", "Cinq doigts.", "Que veut dire « die Hand » ?", ["la main", "le chien", "le bras", "la tête"], "Die Hand = la main ; même mot qu'en anglais."],
-    [1, "vocabulaire", "Content", "Joyeux.", "Que veut dire « Ich bin froh » ?", ["Je suis content.", "Je suis triste.", "J'ai froid.", "Je suis fatigué."], "Froh = content, joyeux."],
+    [1, "vocabulaire", "Ventre", "Relis le vocabulaire de la fiche.", "Comment dit-on « le ventre » ?", ["der Bauch", "der Rücken", "der Mund", "der Fuß"], "der Bauch, le ventre ; der Rücken, le dos : Mein Bauch tut weh, j'ai mal au ventre."],
     [1, "vocabulaire", "Nez", "Pour sentir.", "Comment dit-on « le nez » ?", ["die Nase", "der Mund", "das Ohr", "das Auge"], "Die Nase = le nez ; il est féminin."],
     [1, "vocabulaire", "Triste", "On pleure.", "Que veut dire « traurig » ?", ["triste", "content", "en colère", "malade"], "Ich bin traurig = je suis triste."],
     [2, "vocabulaire", "Pied", "On marche avec.", "Comment dit-on « le pied » ?", ["der Fuß", "das Bein", "der Arm", "die Hand"], "Der Fuß = le pied ; das Bein = la jambe."],
@@ -90,7 +90,7 @@
     [3, "notion", "Avoir mal", "Weh tun.", "Que veut dire « Mein Kopf tut weh » ?", ["J'ai mal à la tête.", "Ma tête est grande.", "Je lève la tête.", "Je tourne la tête."], "Weh tun = faire mal."],
     [3, "vocabulaire", "Bouche", "Pour manger.", "Comment dit-on « la bouche » ?", ["der Mund", "der Mond", "die Nase", "der Zahn"], "Der Mund = la bouche ; der Mond = la lune."],
     [3, "vocabulaire", "Jambe", "Entre le pied et le corps.", "Que veut dire « das Bein » ?", ["la jambe", "le bain", "le ventre", "le bras"], "Das Bein = la jambe ; der Arm = le bras."],
-    [3, "notion", "Comprendre", "Lecture.", "Que veut dire « Heute bin ich froh, aber Tom ist traurig » ?", ["Aujourd'hui je suis content, mais Tom est triste.", "Tom est content aujourd'hui.", "Nous sommes tristes.", "Je suis triste, Tom aussi."], "Heute = aujourd'hui ; aber = mais."]
+    [3, "notion", "Bras", "Relis le vocabulaire de la fiche.", "Comment dit-on « le bras » ?", ["der Arm", "das Bein", "der Bauch", "der Hals"], "der Arm, le bras ; der Hals, le cou."]
   ] },
   { theme: "Découvrir la culture", titre: "Fêtes et traditions", fiche: [
     { h: "L'essentiel", t: "Dans les pays germanophones, on fête Noël (Weihnachten) avec le calendrier de l'Avent, les marchés de Noël (Weihnachtsmarkt) et le sapin. Le 6 décembre, saint Nicolas (Nikolaus) remplit les bottes des enfants. À Pâques (Ostern), le lièvre de Pâques (Osterhase) cache des œufs. Le 11 novembre, on défile avec des lanternes pour la Saint-Martin (Sankt Martin)." },

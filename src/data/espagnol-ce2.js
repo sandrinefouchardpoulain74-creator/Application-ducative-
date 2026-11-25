@@ -17,9 +17,9 @@
     [2, "vocabulaire", "Petit", "Bajo.", "Que veut dire « bajo » pour une personne ?", ["petit (de taille)", "gros", "jeune", "vieux"], "Bajo = petit ; alto = grand."],
     [2, "vocabulaire", "Blond", "Rubio.", "Que veut dire « rubio » ?", ["blond", "brun", "roux", "chauve"], "Rubio = blond ; moreno = brun."],
     [2, "vocabulaire", "Drôle", "Qui fait rire.", "Comment dit-on « drôle, amusant » ?", ["divertido", "tímido", "serio", "triste"], "Divertido = amusant ; tímido = timide."],
-    [2, "notion", "Cheveux bouclés", "Rizado.", "Que veut dire « Tiene el pelo rizado » ?", ["Il a les cheveux bouclés.", "Il a les cheveux raides.", "Il a les cheveux courts.", "Il n'a pas de cheveux."], "Rizado = bouclé ; liso = raide."],
+    [2, "notion", "Barbe", "Relis le vocabulaire de la fiche.", "Comment dit-on « la barbe » ?", ["la barba", "la boca", "el brazo", "la barriga"], "la barba, la barbe ; el bigote, la moustache."],
     [3, "notion", "Je suis / tu es", "Conjugaison.", "Comment dit-on « Tu es timide » ?", ["Eres tímido.", "Es tímido.", "Soy tímido.", "Tienes tímido."], "Ser : soy, eres, es."],
-    [3, "notion", "Portrait complet", "Comprendre.", "Que veut dire « Es moreno y tiene los ojos marrones » ?", ["Il est brun et a les yeux marron.", "Il est blond et a les yeux bleus.", "Il est grand et a les cheveux marron.", "Il est timide et brun."], "Moreno = brun ; marrones = marron."],
+    [3, "notion", "Mince", "Relis le vocabulaire de la fiche.", "Comment dit-on « mince » ?", ["delgado", "gordo", "fuerte", "moreno"], "delgado, mince ; fuerte, fort."],
     [3, "notion", "Pluriel des adjectifs", "Ellos.", "Comment dit-on « Ils sont grands » ?", ["Son altos.", "Es altos.", "Son alto.", "Están alto."], "Ser au pluriel : son ; l'adjectif prend un s."],
     [3, "vocabulaire", "Lunettes", "Pour mieux voir.", "Comment dit-on « Il porte des lunettes » ?", ["Lleva gafas.", "Tiene ojos.", "Es gafas.", "Lleva guantes."], "Las gafas = les lunettes ; llevar = porter."]
   ] },
