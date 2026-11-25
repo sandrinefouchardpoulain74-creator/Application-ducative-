@@ -88,7 +88,7 @@
     ["arabe", "Arabe", "", "#c6f1ee", LV_ECOLE, "العربية", "ar", 1], ["russe", "Russe", "🇷🇺", "#d6e4ff", LV_COLLEGE], ["japonais", "Japonais", "🇯🇵", "#ffe3e3", LV_COLLEGE],
     ["hebreu", "Hébreu", "🇮🇱", "#d6e4ff", LV_COLLEGE], ["neerlandais", "Néerlandais", "🇳🇱", "#ffe3c9", LV_COLLEGE], ["polonais", "Polonais", "🇵🇱", "#ffe3e3", LV_COLLEGE],
     ["turc", "Turc", "🇹🇷", "#ffd9cc", LV_COLLEGE],
-    ["breton", "Breton", "", "#e6e6e6", LV_COLLEGE, "Brezhoneg", "br"], ["basque", "Basque", "", "#ffd9cc", LV_COLLEGE, "Euskara", "eu"], ["corse", "Corse", "", "#c6f1ee", LV_COLLEGE, "Corsu", "co"],
+    ["breton", "Breton", "", "#e6e6e6", LV_ECOLE, "Brezhoneg", "br"], ["basque", "Basque", "", "#ffd9cc", LV_COLLEGE, "Euskara", "eu"], ["corse", "Corse", "", "#c6f1ee", LV_COLLEGE, "Corsu", "co"],
     ["occitan", "Occitan", "", "#ffe9a8", LV_COLLEGE, "Occitan", "oc"], ["catalan", "Catalan", "", "#ffe9a8", LV_COLLEGE, "Català", "ca"], ["creole", "Créole", "", "#c9f0d2", LV_COLLEGE, "Kreyòl", ""],
     ["latin", "Latin", "", "#f8d9a8", de("5e", "tle"), "Latina", "la"], ["grec", "Grec ancien", "", "#e3d4ff", de("5e", "tle"), "Ἑλληνική", "grc"], ["lsf", "LSF", "", "#ffcfe0", LV_COLLEGE, "LSF", "fr"]
   ].forEach(x => langue({ id: x[0], nom: x[1], emoji: x[2], couleur: x[3], niveaux: x[4], natif: x[5], natifLang: x[6], rtl: !!x[7],
