@@ -95,7 +95,7 @@
   }
   function updateChrome() {
     const k = CUR ? CUR.key : "home", hide = !CUR || CUR.transient || !screens.onb.hidden;
-    const tab = k === "home" ? "home" : /^(catalog|matiere:|fiche:|legacy)/.test(k) ? "matieres" : /^(jeux|train|lettres)/.test(k) ? "jeux" : k === "progres" ? "progres" : "";
+    const tab = k === "home" ? "home" : /^(catalog|matiere:|fiche:|legacy)/.test(k) ? "matieres" : /^(jeux|train|lettres|cartes)/.test(k) ? "jeux" : k === "progres" ? "progres" : "";
     tabbar.hidden = hide; document.body.classList.toggle("with-tabs", !hide);
     tabbar.querySelectorAll(".tab").forEach(b => { if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     $("backCp").hidden = TAB_ROOTS.includes(k);
@@ -325,6 +325,7 @@
       '<div class="cf-btns"><button class="btn alt" id="cfNo" type="button">Annuler</button><button class="btn danger" id="cfYes" type="button">Effacer</button></div></div><p class="muted" id="resetDone" hidden>✓ Progression réinitialisée.</p></div></section>' +
       '<section class="set-sec"><h2 class="eyebrow">À propos</h2><div class="qcard set-card about"><div class="about-head"><span class="logo" aria-hidden="true">' + LOGO_SVG + '</span><span><b>Application éducative</b><small>Version ' + APP_VERSION + ' · du CP à la Terminale · hors ligne</small></span></div>' +
       '<p><b>Programmes officiels</b> : Éducation nationale, Bulletin officiel et Éduscol (eduscol.education.gouv.fr). Les références précises sont rappelées en bas de chaque page matière : programmes du cycle 2 et 3 (2024-2025), histoire-géographie de cycle 3 et 4 (2015, modifiés en 2020), lycée (2019), philosophie de Terminale (BO spécial n° 8 du 25 juillet 2019).</p>' +
+      '<p><b>Cartes</b> : jeu « Cartes » réalisé à partir des données Natural Earth (naturalearthdata.com), dans le domaine public, simplifiées pour l\'appli ; frontières selon le point de vue français proposé par Natural Earth.</p>' +
       '<p><b>Vocabulaire</b> : classement par fréquence d\'après les données wordfreq (R. Speer, corpus multi-sources).</p></div></section>';
     $("setName").oninput = () => lsSet(PROFIL, Object.assign(profil(), { prenom: $("setName").value.trim() }));
     cpBody.querySelectorAll("[data-set]").forEach(b => b.onclick = () => {

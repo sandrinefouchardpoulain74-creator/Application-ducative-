@@ -78,6 +78,7 @@
   function resumeLast() {
     const a = lsGet(LAST, null); if (!a) return;
     if (a.kind === "lettres") return openJeu(JEUX[0]);
+    if (a.kind === "carte") return CARTE(a.carte) ? viewCarte(a.carte) : viewCartes();
     const m = MAT(a.mid); if (!m) return;
     if (a.kind === "train" && TRAIN[a.mid]) {
       const md = TRAIN[a.mid].modes.find(x => x.id === a.mode);
@@ -88,7 +89,7 @@
     if (a.kind === "fiche") { const i = (m.chapitres[a.niv] || []).findIndex(c => c.titre === a.titre); if (i >= 0) { openMatiere(m, a.niv); viewFiche(m, a.niv, i); } return; }
     if (a.kind === "legacy") { const it = legacyFor(m, a.niv).find(x => x.ch.name === a.name); if (it) { openMatiere(m, a.niv); openLegacy(m, a.niv, it); } }
   }
-  const JEUX_VEDETTE = [0, 1, 3, 6];
+  const JEUX_VEDETTE = [0, 1, 2, 4];
   // ----- Accueil court : salutation, Reprendre, jeux en vedette, matières de MA classe -----
   function renderHome() {
     enter("home", goHome);
@@ -129,10 +130,12 @@
     cpTitle.textContent = titleIcon(m) + m.nom; cpSub.textContent = range(m) + " · choisis un chapitre";
     cpBody.innerHTML = '<div class="qcard m-head" style="--c:' + m.couleur + '">' + iconHTML(m, "mh-emoji") + '<div><h2>' + m.nom + '</h2><p>' + m.resume + '</p></div></div>' +
       (TRAIN[m.id] ? '<button class="row feature" id="mTrain" type="button"><span class="ico" style="--tone:var(--red)" aria-hidden="true">🎯</span><span><b>Entraînement</b><small>Séries rapides : ' + TRAIN[m.id].modes.map(x => x.nom.toLowerCase()).slice(0, 3).join(", ") + (TRAIN[m.id].modes.length > 3 ? "…" : "") + '</small></span><span class="chev" aria-hidden="true">›</span></button>' : "") +
+      (m.id === "geographie" ? '<button class="row feature" id="mCartes" type="button"><span class="ico" style="--tone:var(--teal)" aria-hidden="true">🗺️</span><span><b>Cartes</b><small>Trouve les pays, les capitales et les drapeaux sur la carte</small></span><span class="chev" aria-hidden="true">›</span></button>' : "") +
       '<div class="filters"><input class="search" id="mSearch" type="search" placeholder="Rechercher un chapitre…" aria-label="Rechercher un chapitre" value="' + esc(mstate.q) + '">' +
       '<div class="chips" role="group" aria-label="Filtrer par niveau">' + ['<button type="button" class="fchip" data-n="">Tous</button>'].concat(m.niveaux.map(n => '<button type="button" class="fchip" data-n="' + n + '">' + NIV(n).nom + '</button>')).join("") + '</div></div>' +
       '<div id="mList"></div>' + (m.programme ? '<p class="refs"><b>Programme officiel</b><br>' + m.programme + '<br>Textes complets : eduscol.education.gouv.fr</p>' : "");
     if ($("mTrain")) $("mTrain").onclick = () => viewTrain(m.id);
+    if ($("mCartes")) $("mCartes").onclick = () => viewCartes();
     const input = $("mSearch");
     input.oninput = () => { mstate.q = input.value; paintList(m); };
     cpBody.querySelectorAll(".fchip").forEach(b => b.onclick = () => { mstate.niv = b.dataset.n; paintList(m); });

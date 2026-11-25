@@ -138,3 +138,52 @@
     .mode-grid { grid-template-columns: 1fr; }
     .welcome { padding: 16px; }
   }
+
+/* ===== Jeu « Cartes » ===== */
+:root { --map-sea: #d8ebf7; --map-land: #f3efe2; --map-play: #e9e4cf; --map-line: #8b8f9c; --map-terr: #dcdcdc;
+  --map-hi: #0072b2; --map-ok: #009e73; --map-mid: #e69f00; --map-ko: #d55e00; --map-sel: #cc79a7; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --map-sea: #142235; --map-land: #2d3346; --map-play: #343b52; --map-line: #6c7390; --map-terr: #262b3b; } }
+:root[data-theme="dark"] { --map-sea: #142235; --map-land: #2d3346; --map-play: #343b52; --map-line: #6c7390; --map-terr: #262b3b; }
+.cartes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.carte-card { display: flex; gap: 12px; align-items: center; text-align: left; padding: 14px; border-radius: var(--r); border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
+.carte-card:hover, .carte-card:focus-visible { border-color: var(--brand); }
+.cc-ico { font-size: 2rem; line-height: 1; }
+.cc-txt { display: flex; flex-direction: column; gap: 2px; }
+.cc-txt small { color: var(--text-2); }
+.cc-cl { font-size: .78rem; color: var(--muted); }
+.carte-jeu { display: flex; flex-direction: column; gap: 8px; }
+.carte-barre { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.carte-consigne { font-weight: 700; font-size: 1.05rem; min-height: 1.4em; }
+.carte-zoom { display: flex; gap: 6px; flex: none; }
+.zbtn { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--surface); color: var(--text); font-size: 1.25rem; cursor: pointer; }
+.zbtn:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.carte-box { position: relative; height: min(62vh, 560px); min-height: 280px; border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); background: var(--map-sea); touch-action: none; user-select: none; -webkit-user-select: none; }
+.carte-svg { width: 100%; height: 100%; display: block; cursor: grab; }
+.carte-svg:active { cursor: grabbing; }
+.carte-svg:focus-visible { outline: 3px solid var(--brand); outline-offset: -3px; }
+.carte-svg .mer { fill: var(--map-sea); }
+.carte-svg path.t { stroke: var(--map-line); stroke-width: var(--trait, .6); stroke-linejoin: round; vector-effect: none; }
+.carte-svg path.t.j { fill: var(--map-play); }
+.carte-svg path.t.n { fill: var(--map-terr); }
+.carte-svg circle.hit { fill: transparent; stroke: none; }
+.carte-svg circle.pt { fill: var(--map-play); stroke: var(--map-line); stroke-width: var(--trait, .6); pointer-events: none; }
+.carte-svg .sel { fill: var(--map-sel) !important; }
+.carte-svg circle.hit.sel { fill: color-mix(in srgb, var(--map-sel) 35%, transparent) !important; stroke: var(--map-sel); stroke-width: var(--trait-fort, 2); }
+.carte-svg .ok1 { fill: var(--map-ok) !important; }
+.carte-svg .ok2 { fill: var(--map-mid) !important; }
+.carte-svg .rate { fill: var(--map-ko) !important; }
+.carte-svg .hl { fill: var(--map-hi) !important; }
+.carte-svg circle.ok1, .carte-svg circle.ok2, .carte-svg circle.rate, .carte-svg circle.hl { fill-opacity: .55; stroke-width: var(--trait-fort, 2); }
+.carte-svg .clign { animation: clign .45s steps(2, start) 6; }
+@keyframes clign { to { fill: var(--map-ko); fill-opacity: 1; } }
+.carte-svg .kcur { fill: none; stroke: var(--brand); stroke-width: var(--trait-fort, 2); }
+@media (hover: hover) { .carte-svg path.t.j:hover { fill: color-mix(in srgb, var(--map-play) 70%, var(--brand)); } }
+.carte-info { min-height: 64px; padding: 10px 12px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line); }
+.ci-vide { color: var(--text-2); margin: 0; font-size: .92rem; }
+.ci-fiche { display: flex; gap: 12px; align-items: center; }
+.ci-drap { font-size: 2.6rem; line-height: 1; }
+.ci-fiche > div { display: flex; flex-direction: column; gap: 2px; }
+.ci-nom { font-size: 1.15rem; }
+.ci-l { color: var(--text-2); }
+.ci-note { color: var(--muted); font-size: .85rem; }
+@media (prefers-reduced-motion: reduce) { .carte-svg .clign { animation: none; fill: var(--map-ko) !important; } }

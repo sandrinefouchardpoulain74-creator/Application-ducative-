@@ -305,6 +305,55 @@
     .welcome { padding: 16px; }
   }
 
+/* ===== Jeu « Cartes » ===== */
+:root { --map-sea: #d8ebf7; --map-land: #f3efe2; --map-play: #e9e4cf; --map-line: #8b8f9c; --map-terr: #dcdcdc;
+  --map-hi: #0072b2; --map-ok: #009e73; --map-mid: #e69f00; --map-ko: #d55e00; --map-sel: #cc79a7; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --map-sea: #142235; --map-land: #2d3346; --map-play: #343b52; --map-line: #6c7390; --map-terr: #262b3b; } }
+:root[data-theme="dark"] { --map-sea: #142235; --map-land: #2d3346; --map-play: #343b52; --map-line: #6c7390; --map-terr: #262b3b; }
+.cartes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.carte-card { display: flex; gap: 12px; align-items: center; text-align: left; padding: 14px; border-radius: var(--r); border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
+.carte-card:hover, .carte-card:focus-visible { border-color: var(--brand); }
+.cc-ico { font-size: 2rem; line-height: 1; }
+.cc-txt { display: flex; flex-direction: column; gap: 2px; }
+.cc-txt small { color: var(--text-2); }
+.cc-cl { font-size: .78rem; color: var(--muted); }
+.carte-jeu { display: flex; flex-direction: column; gap: 8px; }
+.carte-barre { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.carte-consigne { font-weight: 700; font-size: 1.05rem; min-height: 1.4em; }
+.carte-zoom { display: flex; gap: 6px; flex: none; }
+.zbtn { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--surface); color: var(--text); font-size: 1.25rem; cursor: pointer; }
+.zbtn:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.carte-box { position: relative; height: min(62vh, 560px); min-height: 280px; border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); background: var(--map-sea); touch-action: none; user-select: none; -webkit-user-select: none; }
+.carte-svg { width: 100%; height: 100%; display: block; cursor: grab; }
+.carte-svg:active { cursor: grabbing; }
+.carte-svg:focus-visible { outline: 3px solid var(--brand); outline-offset: -3px; }
+.carte-svg .mer { fill: var(--map-sea); }
+.carte-svg path.t { stroke: var(--map-line); stroke-width: var(--trait, .6); stroke-linejoin: round; vector-effect: none; }
+.carte-svg path.t.j { fill: var(--map-play); }
+.carte-svg path.t.n { fill: var(--map-terr); }
+.carte-svg circle.hit { fill: transparent; stroke: none; }
+.carte-svg circle.pt { fill: var(--map-play); stroke: var(--map-line); stroke-width: var(--trait, .6); pointer-events: none; }
+.carte-svg .sel { fill: var(--map-sel) !important; }
+.carte-svg circle.hit.sel { fill: color-mix(in srgb, var(--map-sel) 35%, transparent) !important; stroke: var(--map-sel); stroke-width: var(--trait-fort, 2); }
+.carte-svg .ok1 { fill: var(--map-ok) !important; }
+.carte-svg .ok2 { fill: var(--map-mid) !important; }
+.carte-svg .rate { fill: var(--map-ko) !important; }
+.carte-svg .hl { fill: var(--map-hi) !important; }
+.carte-svg circle.ok1, .carte-svg circle.ok2, .carte-svg circle.rate, .carte-svg circle.hl { fill-opacity: .55; stroke-width: var(--trait-fort, 2); }
+.carte-svg .clign { animation: clign .45s steps(2, start) 6; }
+@keyframes clign { to { fill: var(--map-ko); fill-opacity: 1; } }
+.carte-svg .kcur { fill: none; stroke: var(--brand); stroke-width: var(--trait-fort, 2); }
+@media (hover: hover) { .carte-svg path.t.j:hover { fill: color-mix(in srgb, var(--map-play) 70%, var(--brand)); } }
+.carte-info { min-height: 64px; padding: 10px 12px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line); }
+.ci-vide { color: var(--text-2); margin: 0; font-size: .92rem; }
+.ci-fiche { display: flex; gap: 12px; align-items: center; }
+.ci-drap { font-size: 2.6rem; line-height: 1; }
+.ci-fiche > div { display: flex; flex-direction: column; gap: 2px; }
+.ci-nom { font-size: 1.15rem; }
+.ci-l { color: var(--text-2); }
+.ci-note { color: var(--muted); font-size: .85rem; }
+@media (prefers-reduced-motion: reduce) { .carte-svg .clign { animation: none; fill: var(--map-ko) !important; } }
+
   /* =====================================================================
      THÈME « Application éducative » : s'applique par-dessus les styles existants.
      Fond uni, cartes blanches à ombres douces, indigo + ambre, grille de 8 px,
@@ -45341,6 +45390,269 @@ orada|là-bas|adv|espace|`;
   ] }
   ]);
 
+  // ===== Jeu « Cartes » : table de référence des pays (noms français usuels et officiels, capitales) =====
+  // Code ISO 3166 alpha-3 (identifiant des cartes Natural Earth) : nom|capitale|ISO alpha-2 (drapeau)|continents
+  // Continents : EU Europe, AF Afrique, AS Asie, AM Amériques, OC Océanie (Russie et Turquie : Europe et Asie).
+  // Capitales « - » : non demandées dans le mode Capitales (statut disputé ; voir la fiche du territoire).
+  const CARTES_PAYS_TXT = `AFG|Afghanistan|Kaboul|AF|AS
+ZAF|Afrique du Sud|Pretoria|ZA|AF
+ALB|Albanie|Tirana|AL|EU
+DZA|Algérie|Alger|DZ|AF
+DEU|Allemagne|Berlin|DE|EU
+AND|Andorre|Andorre-la-Vieille|AD|EU
+AGO|Angola|Luanda|AO|AF
+ATG|Antigua-et-Barbuda|Saint John's|AG|AM
+SAU|Arabie saoudite|Riyad|SA|AS
+ARG|Argentine|Buenos Aires|AR|AM
+ARM|Arménie|Erevan|AM|AS
+AUS|Australie|Canberra|AU|OC
+AUT|Autriche|Vienne|AT|EU
+AZE|Azerbaïdjan|Bakou|AZ|AS
+BHS|Bahamas|Nassau|BS|AM
+BHR|Bahreïn|Manama|BH|AS
+BGD|Bangladesh|Dacca|BD|AS
+BRB|Barbade|Bridgetown|BB|AM
+BEL|Belgique|Bruxelles|BE|EU
+BLZ|Belize|Belmopan|BZ|AM
+BEN|Bénin|Porto-Novo|BJ|AF
+BTN|Bhoutan|Thimphou|BT|AS
+BLR|Biélorussie|Minsk|BY|EU
+MMR|Birmanie|Naypyidaw|MM|AS
+BOL|Bolivie|Sucre|BO|AM
+BIH|Bosnie-Herzégovine|Sarajevo|BA|EU
+BWA|Botswana|Gaborone|BW|AF
+BRA|Brésil|Brasilia|BR|AM
+BRN|Brunei|Bandar Seri Begawan|BN|AS
+BGR|Bulgarie|Sofia|BG|EU
+BFA|Burkina Faso|Ouagadougou|BF|AF
+BDI|Burundi|Gitega|BI|AF
+KHM|Cambodge|Phnom Penh|KH|AS
+CMR|Cameroun|Yaoundé|CM|AF
+CAN|Canada|Ottawa|CA|AM
+CPV|Cap-Vert|Praia|CV|AF
+CHL|Chili|Santiago|CL|AM
+CHN|Chine|Pékin|CN|AS
+CYP|Chypre|Nicosie|CY|EU
+COL|Colombie|Bogota|CO|AM
+COM|Comores|Moroni|KM|AF
+COG|Congo|Brazzaville|CG|AF
+PRK|Corée du Nord|Pyongyang|KP|AS
+KOR|Corée du Sud|Séoul|KR|AS
+CRI|Costa Rica|San José|CR|AM
+CIV|Côte d'Ivoire|Yamoussoukro|CI|AF
+HRV|Croatie|Zagreb|HR|EU
+CUB|Cuba|La Havane|CU|AM
+DNK|Danemark|Copenhague|DK|EU
+DJI|Djibouti|Djibouti|DJ|AF
+DMA|Dominique|Roseau|DM|AM
+EGY|Égypte|Le Caire|EG|AF
+ARE|Émirats arabes unis|Abou Dabi|AE|AS
+ECU|Équateur|Quito|EC|AM
+ERI|Érythrée|Asmara|ER|AF
+ESP|Espagne|Madrid|ES|EU
+EST|Estonie|Tallinn|EE|EU
+SWZ|Eswatini|Mbabane|SZ|AF
+USA|États-Unis|Washington|US|AM
+ETH|Éthiopie|Addis-Abeba|ET|AF
+FJI|Fidji|Suva|FJ|OC
+FIN|Finlande|Helsinki|FI|EU
+FRA|France|Paris|FR|EU
+GAB|Gabon|Libreville|GA|AF
+GMB|Gambie|Banjul|GM|AF
+GEO|Géorgie|Tbilissi|GE|AS
+GHA|Ghana|Accra|GH|AF
+GRC|Grèce|Athènes|GR|EU
+GRD|Grenade|Saint-Georges|GD|AM
+GTM|Guatemala|Guatemala|GT|AM
+GIN|Guinée|Conakry|GN|AF
+GNQ|Guinée équatoriale|Malabo|GQ|AF
+GNB|Guinée-Bissau|Bissau|GW|AF
+GUY|Guyana|Georgetown|GY|AM
+HTI|Haïti|Port-au-Prince|HT|AM
+HND|Honduras|Tegucigalpa|HN|AM
+HUN|Hongrie|Budapest|HU|EU
+IND|Inde|New Delhi|IN|AS
+IDN|Indonésie|Jakarta|ID|AS
+IRQ|Irak|Bagdad|IQ|AS
+IRN|Iran|Téhéran|IR|AS
+IRL|Irlande|Dublin|IE|EU
+ISL|Islande|Reykjavik|IS|EU
+ISR|Israël|-|IL|AS
+ITA|Italie|Rome|IT|EU
+JAM|Jamaïque|Kingston|JM|AM
+JPN|Japon|Tokyo|JP|AS
+JOR|Jordanie|Amman|JO|AS
+KAZ|Kazakhstan|Astana|KZ|AS
+KEN|Kenya|Nairobi|KE|AF
+KGZ|Kirghizistan|Bichkek|KG|AS
+KIR|Kiribati|Tarawa-Sud|KI|OC
+KOS|Kosovo|Pristina|XK|EU
+KWT|Koweït|Koweït|KW|AS
+LAO|Laos|Vientiane|LA|AS
+LSO|Lesotho|Maseru|LS|AF
+LVA|Lettonie|Riga|LV|EU
+LBN|Liban|Beyrouth|LB|AS
+LBR|Liberia|Monrovia|LR|AF
+LBY|Libye|Tripoli|LY|AF
+LIE|Liechtenstein|Vaduz|LI|EU
+LTU|Lituanie|Vilnius|LT|EU
+LUX|Luxembourg|Luxembourg|LU|EU
+MKD|Macédoine du Nord|Skopje|MK|EU
+MDG|Madagascar|Antananarivo|MG|AF
+MYS|Malaisie|Kuala Lumpur|MY|AS
+MWI|Malawi|Lilongwe|MW|AF
+MDV|Maldives|Malé|MV|AS
+MLI|Mali|Bamako|ML|AF
+MLT|Malte|La Valette|MT|EU
+MAR|Maroc|Rabat|MA|AF
+MHL|Marshall (îles)|Majuro|MH|OC
+MUS|Maurice|Port-Louis|MU|AF
+MRT|Mauritanie|Nouakchott|MR|AF
+MEX|Mexique|Mexico|MX|AM
+FSM|Micronésie|Palikir|FM|OC
+MDA|Moldavie|Chisinau|MD|EU
+MCO|Monaco|Monaco|MC|EU
+MNG|Mongolie|Oulan-Bator|MN|AS
+MNE|Monténégro|Podgorica|ME|EU
+MOZ|Mozambique|Maputo|MZ|AF
+NAM|Namibie|Windhoek|NA|AF
+NRU|Nauru|Yaren|NR|OC
+NPL|Népal|Katmandou|NP|AS
+NIC|Nicaragua|Managua|NI|AM
+NER|Niger|Niamey|NE|AF
+NGA|Nigeria|Abuja|NG|AF
+NOR|Norvège|Oslo|NO|EU
+NZL|Nouvelle-Zélande|Wellington|NZ|OC
+OMN|Oman|Mascate|OM|AS
+UGA|Ouganda|Kampala|UG|AF
+UZB|Ouzbékistan|Tachkent|UZ|AS
+PAK|Pakistan|Islamabad|PK|AS
+PLW|Palaos|Ngerulmud|PW|OC
+PSX|Palestine|-|PS|AS
+PAN|Panama|Panama|PA|AM
+PNG|Papouasie-Nouvelle-Guinée|Port Moresby|PG|OC
+PRY|Paraguay|Asuncion|PY|AM
+NLD|Pays-Bas|Amsterdam|NL|EU
+PER|Pérou|Lima|PE|AM
+PHL|Philippines|Manille|PH|AS
+POL|Pologne|Varsovie|PL|EU
+PRT|Portugal|Lisbonne|PT|EU
+QAT|Qatar|Doha|QA|AS
+CAF|République centrafricaine|Bangui|CF|AF
+COD|République démocratique du Congo|Kinshasa|CD|AF
+DOM|République dominicaine|Saint-Domingue|DO|AM
+ROU|Roumanie|Bucarest|RO|EU
+GBR|Royaume-Uni|Londres|GB|EU
+RUS|Russie|Moscou|RU|EU AS
+RWA|Rwanda|Kigali|RW|AF
+KNA|Saint-Christophe-et-Niévès|Basseterre|KN|AM
+SMR|Saint-Marin|Saint-Marin|SM|EU
+VAT|Vatican|Vatican|VA|EU
+VCT|Saint-Vincent-et-les-Grenadines|Kingstown|VC|AM
+LCA|Sainte-Lucie|Castries|LC|AM
+SLB|Salomon (îles)|Honiara|SB|OC
+SLV|Salvador|San Salvador|SV|AM
+WSM|Samoa|Apia|WS|OC
+STP|Sao Tomé-et-Principe|São Tomé|ST|AF
+SEN|Sénégal|Dakar|SN|AF
+SRB|Serbie|Belgrade|RS|EU
+SYC|Seychelles|Victoria|SC|AF
+SLE|Sierra Leone|Freetown|SL|AF
+SGP|Singapour|Singapour|SG|AS
+SVK|Slovaquie|Bratislava|SK|EU
+SVN|Slovénie|Ljubljana|SI|EU
+SOM|Somalie|Mogadiscio|SO|AF
+SDN|Soudan|Khartoum|SD|AF
+SDS|Soudan du Sud|Djouba|SS|AF
+LKA|Sri Lanka|Sri Jayawardenapura Kotte|LK|AS
+SWE|Suède|Stockholm|SE|EU
+CHE|Suisse|Berne|CH|EU
+SUR|Suriname|Paramaribo|SR|AM
+SYR|Syrie|Damas|SY|AS
+TJK|Tadjikistan|Douchanbé|TJ|AS
+TWN|Taïwan|-|TW|AS
+TZA|Tanzanie|Dodoma|TZ|AF
+TCD|Tchad|N'Djaména|TD|AF
+CZE|Tchéquie|Prague|CZ|EU
+THA|Thaïlande|Bangkok|TH|AS
+TLS|Timor oriental|Dili|TL|AS
+TGO|Togo|Lomé|TG|AF
+TON|Tonga|Nukuʻalofa|TO|OC
+TTO|Trinité-et-Tobago|Port-d'Espagne|TT|AM
+TUN|Tunisie|Tunis|TN|AF
+TKM|Turkménistan|Achgabat|TM|AS
+TUR|Turquie|Ankara|TR|EU AS
+TUV|Tuvalu|Funafuti|TV|OC
+UKR|Ukraine|Kyiv|UA|EU
+URY|Uruguay|Montevideo|UY|AM
+VUT|Vanuatu|Port-Vila|VU|OC
+VEN|Venezuela|Caracas|VE|AM
+VNM|Viêt Nam|Hanoï|VN|AS
+YEM|Yémen|Sanaa|YE|AS
+ZMB|Zambie|Lusaka|ZM|AF
+ZWE|Zimbabwe|Harare|ZW|AF`;
+  // Autres territoires dessinés (non souverains) : touchables en entraînement libre, jamais demandés.
+  const CARTES_TERR_TXT = `GRL|Groenland|Danemark
+FRO|Îles Féroé|Danemark
+ALD|Åland|Finlande
+GIB|Gibraltar|Royaume-Uni
+IMN|Île de Man|Royaume-Uni
+JEY|Jersey|Royaume-Uni
+GGY|Guernesey|Royaume-Uni
+BMU|Bermudes|Royaume-Uni
+AIA|Anguilla|Royaume-Uni
+VGB|Îles Vierges britanniques|Royaume-Uni
+CYM|Îles Caïmans|Royaume-Uni
+TCA|Îles Turques-et-Caïques|Royaume-Uni
+MSR|Montserrat|Royaume-Uni
+SHN|Sainte-Hélène|Royaume-Uni
+PCN|Îles Pitcairn|Royaume-Uni
+SGS|Géorgie du Sud-et-les Îles Sandwich du Sud|Royaume-Uni
+IOT|Territoire britannique de l'océan Indien|Royaume-Uni (revendiqué par Maurice)
+FLK|Îles Malouines|Royaume-Uni (revendiquées par l'Argentine)
+HKG|Hong Kong|Chine
+MAC|Macao|Chine
+ABW|Aruba|Pays-Bas
+CUW|Curaçao|Pays-Bas
+SXM|Saint-Martin (partie néerlandaise)|Pays-Bas
+MAF|Saint-Martin|France
+BLM|Saint-Barthélemy|France
+SPM|Saint-Pierre-et-Miquelon|France
+NCL|Nouvelle-Calédonie|France
+PYF|Polynésie française|France
+WLF|Wallis-et-Futuna|France
+ATF|Terres australes et antarctiques françaises|France
+PRI|Porto Rico|États-Unis
+VIR|Îles Vierges des États-Unis|États-Unis
+GUM|Guam|États-Unis
+ASM|Samoa américaines|États-Unis
+MNP|Îles Mariannes du Nord|États-Unis
+COK|Îles Cook|Nouvelle-Zélande (État associé)
+NIU|Niue|Nouvelle-Zélande (État associé)
+NFK|Île Norfolk|Australie
+IOA|Île Christmas et îles Cocos|Australie
+HMD|Îles Heard-et-MacDonald|Australie
+SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
+  const CARTES_PAYS = {}, CARTES_TERR = {};
+  CARTES_PAYS_TXT.split("\n").forEach(l => { const p = l.split("|"); CARTES_PAYS[p[0]] = { id: p[0], nom: p[1], cap: p[2] === "-" ? "" : p[2], iso2: p[3], co: p[4].split(" ") }; });
+  CARTES_TERR_TXT.split("\n").forEach(l => { const p = l.split("|"); CARTES_TERR[p[0]] = { id: p[0], nom: p[1], de: p[2] }; });
+  // Précisions affichées dans la fiche (territoires au statut particulier, capitales disputées)
+  const CARTES_NOTE = {
+    ISR: "Capitale : le statut de Jérusalem est disputé ; la France, comme la plupart des États, a son ambassade à Tel-Aviv.",
+    PSX: "État reconnu par la France en 2025. Territoires : Cisjordanie et bande de Gaza ; le statut de Jérusalem est disputé.",
+    TWN: "Territoire dont le statut est disputé ; la France ne le reconnaît pas comme État. Ville principale : Taipei.",
+    KOS: "État reconnu par la France depuis 2008 ; il n'est pas reconnu par tous les pays.",
+    SAH: "Territoire au statut non réglé, inscrit par l'ONU sur la liste des territoires non autonomes.",
+    BOL: "Sucre est la capitale constitutionnelle ; le gouvernement siège à La Paz.",
+    CIV: "Yamoussoukro est la capitale politique ; Abidjan est la capitale économique.",
+    ZAF: "Pretoria est la capitale administrative ; Le Cap (législative) et Bloemfontein (judiciaire) sont les deux autres capitales.",
+    NLD: "Amsterdam est la capitale ; le gouvernement siège à La Haye.",
+    BDI: "Gitega est la capitale politique depuis 2019 ; Bujumbura reste la capitale économique.",
+    UKR: "On écrit aussi Kiev."
+  };
+  // Drapeau en emoji à partir du code ISO alpha-2
+  const carteDrapeau = iso2 => iso2 && iso2.length === 2 ? String.fromCodePoint(...[...iso2.toUpperCase()].map(c => 127397 + c.charCodeAt(0))) : "";
+
   // =====================================================================
   //  Nouvelle navigation : accueil par matière → page matière (chapitres par niveau)
   //  → fiche de cours → test (rappel, difficulté variée, explications) → bilan
@@ -45421,6 +45733,7 @@ orada|là-bas|adv|espace|`;
   function resumeLast() {
     const a = lsGet(LAST, null); if (!a) return;
     if (a.kind === "lettres") return openJeu(JEUX[0]);
+    if (a.kind === "carte") return CARTE(a.carte) ? viewCarte(a.carte) : viewCartes();
     const m = MAT(a.mid); if (!m) return;
     if (a.kind === "train" && TRAIN[a.mid]) {
       const md = TRAIN[a.mid].modes.find(x => x.id === a.mode);
@@ -45431,7 +45744,7 @@ orada|là-bas|adv|espace|`;
     if (a.kind === "fiche") { const i = (m.chapitres[a.niv] || []).findIndex(c => c.titre === a.titre); if (i >= 0) { openMatiere(m, a.niv); viewFiche(m, a.niv, i); } return; }
     if (a.kind === "legacy") { const it = legacyFor(m, a.niv).find(x => x.ch.name === a.name); if (it) { openMatiere(m, a.niv); openLegacy(m, a.niv, it); } }
   }
-  const JEUX_VEDETTE = [0, 1, 3, 6];
+  const JEUX_VEDETTE = [0, 1, 2, 4];
   // ----- Accueil court : salutation, Reprendre, jeux en vedette, matières de MA classe -----
   function renderHome() {
     enter("home", goHome);
@@ -45472,10 +45785,12 @@ orada|là-bas|adv|espace|`;
     cpTitle.textContent = titleIcon(m) + m.nom; cpSub.textContent = range(m) + " · choisis un chapitre";
     cpBody.innerHTML = '<div class="qcard m-head" style="--c:' + m.couleur + '">' + iconHTML(m, "mh-emoji") + '<div><h2>' + m.nom + '</h2><p>' + m.resume + '</p></div></div>' +
       (TRAIN[m.id] ? '<button class="row feature" id="mTrain" type="button"><span class="ico" style="--tone:var(--red)" aria-hidden="true">🎯</span><span><b>Entraînement</b><small>Séries rapides : ' + TRAIN[m.id].modes.map(x => x.nom.toLowerCase()).slice(0, 3).join(", ") + (TRAIN[m.id].modes.length > 3 ? "…" : "") + '</small></span><span class="chev" aria-hidden="true">›</span></button>' : "") +
+      (m.id === "geographie" ? '<button class="row feature" id="mCartes" type="button"><span class="ico" style="--tone:var(--teal)" aria-hidden="true">🗺️</span><span><b>Cartes</b><small>Trouve les pays, les capitales et les drapeaux sur la carte</small></span><span class="chev" aria-hidden="true">›</span></button>' : "") +
       '<div class="filters"><input class="search" id="mSearch" type="search" placeholder="Rechercher un chapitre…" aria-label="Rechercher un chapitre" value="' + esc(mstate.q) + '">' +
       '<div class="chips" role="group" aria-label="Filtrer par niveau">' + ['<button type="button" class="fchip" data-n="">Tous</button>'].concat(m.niveaux.map(n => '<button type="button" class="fchip" data-n="' + n + '">' + NIV(n).nom + '</button>')).join("") + '</div></div>' +
       '<div id="mList"></div>' + (m.programme ? '<p class="refs"><b>Programme officiel</b><br>' + m.programme + '<br>Textes complets : eduscol.education.gouv.fr</p>' : "");
     if ($("mTrain")) $("mTrain").onclick = () => viewTrain(m.id);
+    if ($("mCartes")) $("mCartes").onclick = () => viewCartes();
     const input = $("mSearch");
     input.oninput = () => { mstate.q = input.value; paintList(m); };
     cpBody.querySelectorAll(".fchip").forEach(b => b.onclick = () => { mstate.niv = b.dataset.n; paintList(m); });
@@ -46335,6 +46650,7 @@ orada|là-bas|adv|espace|`;
   // ===== Accueil : jeux mis en avant =====
   const JEUX = [
     ["lettres", null, "🔤", "Jeu des lettres", "Pays, prénoms, animaux…"],
+    ["cartes", null, "🗺️", "Cartes", "Pays, capitales, drapeaux sur la carte"],
     ["anglais", "voc", "🇬🇧", "Anglais : 1000 mots", "QCM, écoute, dictée"],
     ["anglais", "irr", "🔁", "Verbes irréguliers", "go – went – gone"],
     ["maths", "tables", "✖️", "Tables de ×", "de 2 à 10"],
@@ -46348,9 +46664,289 @@ orada|là-bas|adv|espace|`;
   ];
   function openJeu(j) {
     stopSay();
+    if (j[0] === "cartes") { bump("cartes"); return viewCartes(); }
     if (j[0] === "lettres") { setLast({ kind: "lettres", label: "Jeu des lettres", sub: "Jeu" }); bump("lettres"); show("lettres"); enter("lettres", () => show("lettres")); return; }
     const md = TRAIN[j[0]].modes.find(x => x.id === j[1]);
     if (md.filtres) { show("cp"); viewTrainMode(j[0], md); } else startTrain(j[0], j[1]);
+  }
+
+  // ===== Jeu « Cartes » : cartes géographiques interactives (SVG intégrés, hors ligne) =====
+  // Données : Natural Earth (domaine public), simplifiées par tools/build_maps.py.
+  // Chaque carte est un fichier maps/<id>.js chargé seulement à l'ouverture (CARTE_CHARGEE).
+  // Clés localStorage : jeux-cartes-scores (meilleurs scores, étape suivante).
+
+  // ----- Catalogue des cartes -----
+  const CARTES = [
+    { id: "monde", titre: "Monde", sous: "Tous les pays", ico: "🌍", classes: "Collège (5e – 3e) et lycée", fichier: "monde", depart: [1080, 330],
+      jouables: () => Object.keys(CARTES_PAYS) }
+  ];
+  const CARTE = id => CARTES.find(c => c.id === id);
+
+  // ----- Chargement à la demande -----
+  const CARTES_DATA = {}, CARTES_ATTENTE = {};
+  window.CARTE_CHARGEE = (id, data) => {
+    CARTES_DATA[id] = data;
+    (CARTES_ATTENTE[id] || []).forEach(f => f.ok(data)); delete CARTES_ATTENTE[id];
+  };
+  function chargerCarte(fichier) {
+    if (CARTES_DATA[fichier]) return Promise.resolve(CARTES_DATA[fichier]);
+    return new Promise((ok, ko) => {
+      const first = !CARTES_ATTENTE[fichier];
+      (CARTES_ATTENTE[fichier] = CARTES_ATTENTE[fichier] || []).push({ ok: ok, ko: ko });
+      if (!first) return;
+      const s = document.createElement("script");
+      s.src = "maps/" + fichier + ".js"; s.async = true;
+      s.onerror = () => { (CARTES_ATTENTE[fichier] || []).forEach(f => f.ko()); delete CARTES_ATTENTE[fichier]; s.remove(); };
+      document.head.appendChild(s);
+    });
+  }
+
+  // ----- Infos d'un territoire -----
+  function carteInfo(id) {
+    const p = CARTES_PAYS[id];
+    if (p) return { nom: p.nom, cap: p.cap, drapeau: carteDrapeau(p.iso2), note: CARTES_NOTE[id] || "", pays: true };
+    const t = CARTES_TERR[id];
+    if (t) return { nom: t.nom, cap: "", drapeau: "", note: CARTES_NOTE[id] || "", de: t.de, pays: false };
+    return { nom: id, cap: "", drapeau: "", note: "", pays: false };
+  }
+
+  // ----- Visionneuse : zoom, déplacement, sélection -----
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const HIT_PX = 14;          // rayon (en pixels écran) de la zone de clic des petits territoires
+  const SMALL_PX = 9;         // en dessous de cette taille à l'écran, un territoire reçoit un cercle
+  function creerVisionneuse(box, data, opt) {
+    opt = opt || {};
+    const jouable = new Set(opt.jouables || []);
+    const svg = document.createElementNS(SVGNS, "svg");
+    svg.setAttribute("viewBox", "0 0 " + data.w + " " + data.h);
+    svg.setAttribute("class", "carte-svg"); svg.setAttribute("role", "application");
+    svg.setAttribute("aria-label", opt.label || "Carte"); svg.setAttribute("tabindex", "0");
+    svg.innerHTML = '<rect class="mer" x="-5000" y="-5000" width="' + (data.w + 10000) + '" height="' + (data.h + 10000) + '"/><g class="vp"><g class="terres"></g><g class="cercles"></g><g class="points"></g><g class="curseur"></g></g>';
+    const vp = svg.querySelector(".vp"), gT = svg.querySelector(".terres"), gC = svg.querySelector(".cercles"), gK = svg.querySelector(".curseur"), gP = svg.querySelector(".points");
+    const EL = {};   // id -> { path, circ, item }
+    let html = "", chtml = "", phtml = "";
+    data.items.forEach(it => {
+      const cls = jouable.has(it.id) ? "t j" : "t n";
+      if (it.d) html += '<path class="' + cls + '" data-id="' + it.id + '" d="' + it.d + '"/>';
+      chtml += '<circle class="hit ' + (jouable.has(it.id) ? "j" : "n") + '" data-id="' + it.id + '" cx="' + it.c[0] + '" cy="' + it.c[1] + '" r="0"/>';
+      // petit point visible : repère des petits territoires jouables (îles, micro-États)
+      if (jouable.has(it.id)) phtml += '<circle class="pt" data-id="' + it.id + '" cx="' + it.c[0] + '" cy="' + it.c[1] + '" r="0"/>';
+    });
+    gT.innerHTML = html; gC.innerHTML = chtml; gP.innerHTML = phtml;
+    gT.querySelectorAll("path").forEach(p => { (EL[p.dataset.id] = EL[p.dataset.id] || {}).path = p; });
+    gC.querySelectorAll("circle").forEach(c => { (EL[c.dataset.id] = EL[c.dataset.id] || {}).circ = c; });
+    gP.querySelectorAll("circle").forEach(c => { EL[c.dataset.id].pt = c; });
+    data.items.forEach(it => { EL[it.id].item = it; });
+    box.innerHTML = ""; box.appendChild(svg);
+
+    // --- vue : échelle s et translation (tx, ty) dans les unités du viewBox ---
+    const v = { s: 1, tx: 0, ty: 0 }, MAXS = opt.maxZoom || 40;
+    let raf = 0;
+    const pxPerUnit = () => { const r = svg.getBoundingClientRect(); return Math.min(r.width / data.w, r.height / data.h) || 1; };
+    function borner() {
+      v.s = Math.max(opt.minZoom || 1, Math.min(MAXS, v.s));
+      const mx = data.w * 0.6, my = data.h * 0.6;
+      v.tx = Math.min(mx, Math.max(data.w - data.w * v.s - mx, v.tx));
+      v.ty = Math.min(my, Math.max(data.h - data.h * v.s - my, v.ty));
+    }
+    function dessiner() {
+      raf = 0; borner();
+      vp.setAttribute("transform", "matrix(" + v.s + ",0,0," + v.s + "," + v.tx + "," + v.ty + ")");
+      const k = pxPerUnit() * v.s, rHit = HIT_PX / k;
+      svg.style.setProperty("--trait", (0.9 / k).toFixed(4));
+      svg.style.setProperty("--trait-fort", (2.6 / k).toFixed(4));
+      // cercles de clic : seulement pour les territoires trop petits à l'écran
+      for (const id in EL) {
+        const e = EL[id], b = e.item.b, big = Math.max(b[2] - b[0], b[3] - b[1]) * k;
+        if (e.circ) e.circ.setAttribute("r", big < SMALL_PX ? rHit : 0);
+        if (e.pt) e.pt.setAttribute("r", big < SMALL_PX ? 3.2 / k : 0);
+      }
+      if (cur) curseurDessin();
+    }
+    const planifier = () => { if (!raf) raf = requestAnimationFrame(dessiner); };
+    function zoomAutour(f, cx, cy) {   // cx, cy : point fixe en unités du viewBox
+      const ns = Math.max(opt.minZoom || 1, Math.min(MAXS, v.s * f)); f = ns / v.s;
+      v.tx = cx - (cx - v.tx) * f; v.ty = cy - (cy - v.ty) * f; v.s = ns; planifier();
+    }
+    function versUnites(clientX, clientY) {
+      const r = svg.getBoundingClientRect(), k = pxPerUnit();
+      const ox = (r.width - data.w * k) / 2, oy = (r.height - data.h * k) / 2;
+      return [(clientX - r.left - ox) / k, (clientY - r.top - oy) / k];
+    }
+    function cadrer(b, marge) {        // b = [x0, y0, x1, y1] en unités de la carte
+      marge = marge == null ? 0.08 : marge;
+      const w = Math.max(b[2] - b[0], 4), h = Math.max(b[3] - b[1], 4);
+      const s = Math.min(data.w / (w * (1 + 2 * marge)), data.h / (h * (1 + 2 * marge)));
+      v.s = Math.max(opt.minZoom || 1, Math.min(MAXS, s));
+      v.tx = data.w / 2 - (b[0] + w / 2) * v.s; v.ty = data.h / 2 - (b[1] + h / 2) * v.s; planifier();
+    }
+    function reinit() {
+      if (opt.cadre) return cadrer(opt.cadre, 0.02);
+      v.s = 1; v.tx = 0; v.ty = 0;
+      // écran en hauteur (téléphone) : on part d'une vue rapprochée plutôt que d'un monde minuscule
+      const r = svg.getBoundingClientRect();
+      if (r.width && r.height / r.width > data.h / data.w * 1.6) {
+        const s = Math.min(2.6, (r.height / r.width) / (data.h / data.w) * 0.62), c = opt.depart || [data.w / 2, data.h / 2];
+        v.s = s; v.tx = data.w / 2 - c[0] * s; v.ty = data.h / 2 - c[1] * s;
+      }
+      planifier();
+    }
+
+    // --- pointeurs : glisser (1 doigt / souris), pincer (2 doigts) ---
+    const pts = new Map();
+    let glisse = false, depart = null, pinc = null;
+    svg.addEventListener("pointerdown", e => {
+      svg.setPointerCapture && svg.setPointerCapture(e.pointerId);
+      pts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pts.size === 1) { glisse = false; depart = { x: e.clientX, y: e.clientY, tx: v.tx, ty: v.ty, cible: e.target }; }
+      if (pts.size === 2) {
+        const [a, b] = [...pts.values()];
+        pinc = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), s: v.s, c: versUnites((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), tx: v.tx, ty: v.ty };
+        glisse = true;
+      }
+    });
+    svg.addEventListener("pointermove", e => {
+      if (!pts.has(e.pointerId)) return;
+      pts.set(e.pointerId, [e.clientX, e.clientY]);
+      const k = pxPerUnit();
+      if (pts.size === 1 && depart) {
+        const dx = e.clientX - depart.x, dy = e.clientY - depart.y;
+        if (!glisse && Math.hypot(dx, dy) > 6) glisse = true;
+        if (glisse) { v.tx = depart.tx + dx / k; v.ty = depart.ty + dy / k; planifier(); }
+      } else if (pts.size === 2 && pinc) {
+        const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        const ns = Math.max(opt.minZoom || 1, Math.min(MAXS, pinc.s * d / pinc.d)), f = ns / pinc.s;
+        const m = versUnites((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+        v.s = ns; v.tx = m[0] - (pinc.c[0] - pinc.tx) * f; v.ty = m[1] - (pinc.c[1] - pinc.ty) * f; planifier();
+      }
+    });
+    const fin = e => {
+      if (!pts.has(e.pointerId)) return;
+      pts.delete(e.pointerId);
+      if (pts.size < 2) pinc = null;
+      if (pts.size === 0) {
+        if (!glisse && depart && e.type === "pointerup") {
+          const t = (depart.cible && depart.cible.closest) ? depart.cible.closest("[data-id]") : null;
+          if (t && opt.onChoix) opt.onChoix(t.dataset.id);
+        }
+        depart = null;
+      } else if (pts.size === 1) {     // on reprend le glisser avec le doigt restant
+        const [p] = [...pts.values()]; depart = { x: p[0], y: p[1], tx: v.tx, ty: v.ty, cible: null }; glisse = true;
+      }
+    };
+    svg.addEventListener("pointerup", fin); svg.addEventListener("pointercancel", fin);
+    svg.addEventListener("wheel", e => {
+      e.preventDefault();
+      const c = versUnites(e.clientX, e.clientY);
+      zoomAutour(Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0018)), c[0], c[1]);
+    }, { passive: false });
+
+    // --- clavier : flèches = curseur vers le territoire voisin, Entrée = choisir, + / − / 0 = zoom ---
+    let cur = null;
+    const candidats = () => data.items.filter(it => !opt.clavierJouables || jouable.has(it.id));
+    function curseurDessin() {
+      const it = EL[cur] && EL[cur].item; if (!it) return;
+      const k = pxPerUnit() * v.s;
+      gK.innerHTML = '<circle class="kcur" cx="' + it.c[0] + '" cy="' + it.c[1] + '" r="' + (16 / k) + '"/>';
+    }
+    function curseur(id, centrer) {
+      cur = id; curseurDessin();
+      const it = EL[id].item, k = pxPerUnit() * v.s, r = svg.getBoundingClientRect();
+      const sx = (it.c[0] * v.s + v.tx) * pxPerUnit(), sy = (it.c[1] * v.s + v.ty) * pxPerUnit();
+      if (centrer || sx < 30 || sy < 30 || sx > r.width - 30 || sy > r.height - 30) { v.tx = data.w / 2 - it.c[0] * v.s; v.ty = data.h / 2 - it.c[1] * v.s; planifier(); }
+      if (opt.onCurseur) opt.onCurseur(id);
+      void k;
+    }
+    svg.addEventListener("keydown", e => {
+      const dirs = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+      if (dirs[e.key]) {
+        e.preventDefault();
+        const list = candidats(); if (!list.length) return;
+        if (!cur || !EL[cur]) {   // premier appui : territoire le plus proche du centre de la vue
+          const cx = (data.w / 2 - v.tx) / v.s, cy = (data.h / 2 - v.ty) / v.s;
+          let best = null, bd = 1e18;
+          list.forEach(it => { const d = Math.hypot(it.c[0] - cx, it.c[1] - cy); if (d < bd) { bd = d; best = it; } });
+          curseur(best.id); return;
+        }
+        const [dx, dy] = dirs[e.key], o = EL[cur].item.c;
+        let best = null, bd = 1e18;
+        list.forEach(it => {
+          if (it.id === cur) return;
+          const ex = it.c[0] - o[0], ey = it.c[1] - o[1], av = ex * dx + ey * dy;
+          if (av <= 0) return;
+          const lat = Math.abs(ex * dy - ey * dx), sc = av + lat * 2.2;
+          if (sc < bd) { bd = sc; best = it; }
+        });
+        if (best) curseur(best.id);
+      } else if (e.key === "Enter" || e.key === " ") {
+        if (cur && opt.onChoix) { e.preventDefault(); opt.onChoix(cur); }
+      } else if (e.key === "+" || e.key === "=") { e.preventDefault(); zoomAutour(1.4, (data.w / 2 - v.tx) / v.s, (data.h / 2 - v.ty) / v.s); }
+      else if (e.key === "-" || e.key === "_") { e.preventDefault(); zoomAutour(1 / 1.4, (data.w / 2 - v.tx) / v.s, (data.h / 2 - v.ty) / v.s); }
+      else if (e.key === "0") { e.preventDefault(); reinit(); }
+    });
+    window.addEventListener("resize", planifier);
+    reinit(); dessiner();
+
+    // --- état visuel des territoires ---
+    function etat(id, cls, on) {
+      const e = EL[id]; if (!e) return;
+      [e.path, e.circ, e.pt].forEach(x => { if (x) x.classList.toggle(cls, on !== false); });
+    }
+    return {
+      svg: svg, el: EL,
+      zoom: f => zoomAutour(f, (data.w / 2 - v.tx) / v.s, (data.h / 2 - v.ty) / v.s),
+      reinit: reinit, cadrer: cadrer,
+      montrer: id => { const it = EL[id] && EL[id].item; if (it) cadrer(it.b[2] - it.b[0] < 4 ? [it.c[0] - 40, it.c[1] - 40, it.c[0] + 40, it.c[1] + 40] : it.b, 0.6); },
+      etat: etat,
+      effacer: cls => svg.querySelectorAll("." + cls).forEach(x => x.classList.remove(cls)),
+      detruire: () => window.removeEventListener("resize", planifier)
+    };
+  }
+
+  // ----- Écran « Cartes » : choix de la carte -----
+  let VIS = null;
+  function viewCartes() {
+    stopSay(); if (VIS) { VIS.detruire(); VIS = null; }
+    st = null; T = null; nav = { view: "cartes" }; show("cp"); enter("cartes", viewCartes);
+    cpTitle.textContent = "Cartes"; cpSub.textContent = "Trouve les pays, les capitales et les drapeaux sur la carte";
+    cpBody.innerHTML = '<section class="home-sec first"><h2 class="eyebrow">Choisis une carte</h2><div class="cartes-grid">' +
+      CARTES.map(c => '<button class="carte-card" type="button" data-carte="' + c.id + '"><span class="cc-ico" aria-hidden="true">' + c.ico + '</span><span class="cc-txt"><b>' + c.titre + '</b><small>' + c.sous + '</small><span class="cc-cl">Conseillé : ' + c.classes + '</span></span></button>').join("") +
+      '</div></section><p class="refs">Cartes réalisées à partir des données Natural Earth (domaine public), simplifiées pour l\'appli.</p>';
+    cpBody.querySelectorAll("[data-carte]").forEach(b => b.onclick = () => viewCarte(b.dataset.carte));
+  }
+
+  // ----- Écran d'une carte -----
+  function viewCarte(cid) {
+    const c = CARTE(cid); if (!c) return viewCartes();
+    stopSay(); if (VIS) { VIS.detruire(); VIS = null; }
+    st = null; T = null; nav = { view: "carte" }; show("cp"); enter("cartes:" + cid, () => viewCarte(cid));
+    setLast({ kind: "carte", carte: cid, label: "Cartes : " + c.titre, sub: "Jeu" });
+    cpTitle.textContent = c.ico + " " + c.titre; cpSub.textContent = "Explorer : touche un territoire";
+    cpBody.innerHTML = '<div class="carte-jeu">' +
+      '<div class="carte-barre"><span class="carte-consigne" id="carteConsigne" aria-live="polite">Chargement de la carte…</span>' +
+      '<span class="carte-zoom"><button type="button" class="zbtn" id="cz-plus" aria-label="Zoomer">+</button><button type="button" class="zbtn" id="cz-moins" aria-label="Dézoomer">−</button><button type="button" class="zbtn" id="cz-zero" aria-label="Vue d\'ensemble">⤢</button></span></div>' +
+      '<div class="carte-box" id="carteBox"></div>' +
+      '<div class="carte-info" id="carteInfo" aria-live="polite"><p class="ci-vide">Touche un territoire pour voir son nom, sa capitale et son drapeau. Pincer ou utiliser la molette pour zoomer, glisser pour se déplacer. Au clavier : flèches pour se déplacer de pays en pays, Entrée pour choisir, + et − pour zoomer.</p></div></div>';
+    chargerCarte(c.fichier).then(data => {
+      if (!$("carteBox")) return;
+      VIS = creerVisionneuse($("carteBox"), data, {
+        jouables: c.jouables(), cadre: c.cadre, depart: c.depart, label: "Carte : " + c.titre,
+        onChoix: id => explorer(id), onCurseur: id => { $("carteConsigne").textContent = carteInfo(id).nom; }
+      });
+      $("carteConsigne").textContent = "Touche un territoire";
+      $("cz-plus").onclick = () => VIS.zoom(1.6); $("cz-moins").onclick = () => VIS.zoom(1 / 1.6); $("cz-zero").onclick = () => VIS.reinit();
+    }).catch(() => {
+      $("carteConsigne").textContent = "Impossible de charger la carte.";
+      $("carteBox").innerHTML = '<p class="ci-vide">Le fichier de la carte est introuvable. Vérifie que l\'appli est complète (dossier « maps »).</p>';
+    });
+    function explorer(id) {
+      const i = carteInfo(id);
+      VIS.effacer("sel"); VIS.etat(id, "sel");
+      $("carteInfo").innerHTML = '<div class="ci-fiche">' + (i.drapeau ? '<span class="ci-drap" aria-hidden="true">' + i.drapeau + '</span>' : "") +
+        '<div><b class="ci-nom">' + esc(i.nom) + '</b>' + (i.cap ? '<span class="ci-l">Capitale : ' + esc(i.cap) + '</span>' : "") +
+        (i.de ? '<span class="ci-l">Territoire : ' + esc(i.de) + '</span>' : "") + (i.note ? '<span class="ci-note">' + esc(i.note) + '</span>' : "") + '</div></div>';
+      say(i.nom + (i.cap ? ". Capitale : " + i.cap : ""));
+    }
   }
 
   // =====================================================================
@@ -46450,7 +47046,7 @@ orada|là-bas|adv|espace|`;
   }
   function updateChrome() {
     const k = CUR ? CUR.key : "home", hide = !CUR || CUR.transient || !screens.onb.hidden;
-    const tab = k === "home" ? "home" : /^(catalog|matiere:|fiche:|legacy)/.test(k) ? "matieres" : /^(jeux|train|lettres)/.test(k) ? "jeux" : k === "progres" ? "progres" : "";
+    const tab = k === "home" ? "home" : /^(catalog|matiere:|fiche:|legacy)/.test(k) ? "matieres" : /^(jeux|train|lettres|cartes)/.test(k) ? "jeux" : k === "progres" ? "progres" : "";
     tabbar.hidden = hide; document.body.classList.toggle("with-tabs", !hide);
     tabbar.querySelectorAll(".tab").forEach(b => { if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     $("backCp").hidden = TAB_ROOTS.includes(k);
@@ -46680,6 +47276,7 @@ orada|là-bas|adv|espace|`;
       '<div class="cf-btns"><button class="btn alt" id="cfNo" type="button">Annuler</button><button class="btn danger" id="cfYes" type="button">Effacer</button></div></div><p class="muted" id="resetDone" hidden>✓ Progression réinitialisée.</p></div></section>' +
       '<section class="set-sec"><h2 class="eyebrow">À propos</h2><div class="qcard set-card about"><div class="about-head"><span class="logo" aria-hidden="true">' + LOGO_SVG + '</span><span><b>Application éducative</b><small>Version ' + APP_VERSION + ' · du CP à la Terminale · hors ligne</small></span></div>' +
       '<p><b>Programmes officiels</b> : Éducation nationale, Bulletin officiel et Éduscol (eduscol.education.gouv.fr). Les références précises sont rappelées en bas de chaque page matière : programmes du cycle 2 et 3 (2024-2025), histoire-géographie de cycle 3 et 4 (2015, modifiés en 2020), lycée (2019), philosophie de Terminale (BO spécial n° 8 du 25 juillet 2019).</p>' +
+      '<p><b>Cartes</b> : jeu « Cartes » réalisé à partir des données Natural Earth (naturalearthdata.com), dans le domaine public, simplifiées pour l\'appli ; frontières selon le point de vue français proposé par Natural Earth.</p>' +
       '<p><b>Vocabulaire</b> : classement par fréquence d\'après les données wordfreq (R. Speer, corpus multi-sources).</p></div></section>';
     $("setName").oninput = () => lsSet(PROFIL, Object.assign(profil(), { prenom: $("setName").value.trim() }));
     cpBody.querySelectorAll("[data-set]").forEach(b => b.onclick = () => {
