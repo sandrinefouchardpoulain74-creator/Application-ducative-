@@ -1,0 +1,14 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 400, height: 860 } }); const errs = [], req = [];
+  p.on('pageerror', e => errs.push(e.message)); p.on('request', r => { if (/\/data\//.test(r.url())) req.push(r.url().split('/data/')[1]); });
+  await p.addInitScript(() => { localStorage.setItem('jeux-profil', JSON.stringify({ onboarded: true })); });
+  await p.goto('file:///home/user/Application-ducative-/index.html'); await p.waitForTimeout(500);
+  console.log('fichiers data chargés à l\'accueil :', req.length);
+  await p.click('.tab[data-tab="matieres"]').catch(() => {}); await p.waitForTimeout(300);
+  await p.click('.subj-card[data-m="maths"]'); await p.waitForTimeout(600);
+  const apresOuverture = req.slice();
+  await p.click('.chap-card[data-n="cp"][data-i]'); await p.waitForTimeout(500);
+  const r = { fiche: (await p.textContent('body')).includes('Passer le test'), ouverture: apresOuverture };
+  await p.click('#goBtn'); await p.waitForTimeout(400); r.test = await p.isVisible('.opt, .choice, button.ans, [data-a]');
+  console.log('maths CP :', JSON.stringify(r), '| fichiers chargés :', req.join(', '));
+  console.log('ERRORS', errs); await b.close(); })();

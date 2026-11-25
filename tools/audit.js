@@ -22,7 +22,7 @@ const JUSTIF = (() => { try { return JSON.parse(fs.readFileSync(path.resolve(__d
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.addInitScript(() => localStorage.setItem('jeux-profil', JSON.stringify({ onboarded: true })));
   await p.goto('file://' + path.resolve(__dirname, '..', 'index.html') + '#audit');
-  await p.waitForTimeout(300);
+  await p.waitForFunction(() => window.__AUDIT, null, { timeout: 120000 });
   const r = await p.evaluate(JUSTIF => {
     const A = window.__AUDIT, out = { erreurs: [], avert: [], stats: { chapitres: 0, questions: 0, legacy: 0, legacyQ: 0 } };
     const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/<[^>]*>/g, '').replace(/[«»"'’.,;:!?()]/g, ' ').replace(/\s+/g, ' ').trim();

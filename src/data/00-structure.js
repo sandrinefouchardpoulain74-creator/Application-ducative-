@@ -45,6 +45,36 @@
     liste = isolerRtl(liste);
     m.chapitres[niveau] = (m.chapitres[niveau] || []).concat(liste);
   }
+  // ---------- Chargement des matières à la demande (lot 9) ----------
+  // index.html ne contient qu'un sommaire des chapitres (titre, thème, nombre de questions : « lazy ») ;
+  // le contenu (fiches et questions) est dans data/<matière>.js, chargé à l'ouverture de la matière, hors ligne.
+  const DONNEES = { aCharger: new Set(), etat: {}, attente: {} };
+  function DONNEES_A_CHARGER(ids) { ids.forEach(id => DONNEES.aCharger.add(id)); }
+  const matiereChargee = id => !DONNEES.aCharger.has(id) || DONNEES.etat[id] === true;
+  window.DONNEES_CHARGEES = (id, remplir) => {
+    const m = PROGRAMME.matieres.find(x => x.id === id), neuf = {};
+    remplir((id2, niv, liste) => { (neuf[niv] = neuf[niv] || []).push(...isolerRtl(liste)); });
+    Object.keys(neuf).forEach(niv => {
+      const l = m.chapitres[niv] || [];
+      m.chapitres[niv] = l.map(c => c.lazy ? (neuf[niv].find(x => x.titre === c.titre) || c) : c);
+      neuf[niv].forEach(x => { if (!m.chapitres[niv].includes(x)) m.chapitres[niv].push(x); });
+    });
+    DONNEES.etat[id] = true;
+    (DONNEES.attente[id] || []).forEach(f => f.ok()); delete DONNEES.attente[id];
+  };
+  function chargerMatiere(id) {
+    if (matiereChargee(id)) return Promise.resolve();
+    return new Promise((ok, ko) => {
+      const first = !DONNEES.attente[id];
+      (DONNEES.attente[id] = DONNEES.attente[id] || []).push({ ok: ok, ko: ko });
+      if (!first) return;
+      const s = document.createElement("script");
+      s.src = "data/" + id + ".js"; s.async = true;
+      s.onerror = () => { (DONNEES.attente[id] || []).forEach(f => f.ko(new Error("data/" + id + ".js introuvable"))); delete DONNEES.attente[id]; s.remove(); };
+      document.head.appendChild(s);
+    });
+  }
+  const chargerTout = () => Promise.all([...DONNEES.aCharger].map(chargerMatiere));
   // Chapitres au programme d'une classe (titres, dans l'ordre du programme) : ceux qui ne sont pas encore écrits
   // s'affichent « en préparation » et comptent dans le suivi (X chapitres prêts sur Y).
   // prevoir("francais", "cp", ["Titre 1", "Titre 2", …]) ; un chapitre écrit plus tard avec le même titre prend sa place.

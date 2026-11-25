@@ -17,6 +17,7 @@ mkdir -p "$OUT/gen" "$OUT/obj" "$OUT/res" "$OUT/assets"
 python3 ../build.py
 cp ../index.html "$OUT/assets/index.html"
 cp -r ../maps "$OUT/assets/maps"
+cp -r ../data "$OUT/assets/data"
 
 # 2. Ressources (nom, icônes) et manifeste
 "$BT/aapt2" compile --dir res -o "$OUT/res/res.zip"

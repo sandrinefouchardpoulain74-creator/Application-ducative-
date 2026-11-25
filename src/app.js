@@ -4,6 +4,7 @@
   // =====================================================================
   const NIV = id => PROGRAMME.niveaux.find(n => n.id === id);
   const MAT = id => PROGRAMME.matieres.find(m => m.id === id);
+  const erreurDonnees = () => alert("Le contenu de cette matière est introuvable. Vérifie que l'appli est complète (dossier « data »).");
   const DIFF = { 1: ["Facile", "d1"], 2: ["Moyen", "d2"], 3: ["Difficile", "d3"] };
   const TYPES = { date: "📅 Date", evenement: "📜 Événement", cause: "🔗 Cause", consequence: "➡️ Conséquence", personnage: "👤 Personnage",
     definition: "📘 Définition", vocabulaire: "🔤 Vocabulaire", lieu: "📍 Lieu", oeuvre: "🖼️ Œuvre", auteur: "✍️ Auteur", citation: "💬 Citation",
@@ -78,7 +79,7 @@
       '<span class="sc-name">' + m.nom + '</span><span class="sc-range">' + range(m) + '</span>' +
       '<span class="sc-tags">' + st + (r.ready ? tags.map(t => '<span class="tagc">' + t + '</span>').join("") : "") + '</span></button>';
   }
-  function openMatiere(m, niv) { mstate = { q: "", niv: niv && m.niveaux.includes(niv) ? niv : "" }; show("cp"); viewMatiere(m); }
+  function openMatiere(m, niv) { chargerMatiere(m.id).catch(() => {}); mstate = { q: "", niv: niv && m.niveaux.includes(niv) ? niv : "" }; show("cp"); viewMatiere(m); }
   function resumeLast() {
     const a = lsGet(LAST, null); if (!a) return;
     if (a.kind === "lettres") return openJeu(JEUX[0]);
@@ -188,6 +189,7 @@
 
   // ----- Fiche de cours -----
   function viewFiche(m, niv, idx, fromEnd) {
+    if (!matiereChargee(m.id)) return chargerMatiere(m.id).then(() => viewFiche(m, niv, idx, fromEnd), erreurDonnees);
     const ch = m.chapitres[niv][idx];
     st = null; nav = { view: "fiche" };
     enter("fiche:" + m.id + ":" + niv + ":" + idx, () => viewFiche(m, niv, idx));
@@ -206,6 +208,7 @@
 
   // ----- Test -----
   function startTest(m, niv, idx) {
+    if (!matiereChargee(m.id)) return chargerMatiere(m.id).then(() => startTest(m, niv, idx), erreurDonnees);
     const ch = m.chapitres[niv][idx];
     // Jamais deux questions de la même notion dans un même test
     const vu = new Set(), qs = sh(ch.questions).filter(x => { const k = norm(x[2]); if (vu.has(k)) return false; vu.add(k); return true; })
