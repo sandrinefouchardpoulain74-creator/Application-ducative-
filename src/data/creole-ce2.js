@@ -1,0 +1,72 @@
+  // ===== CRÉOLE — CE2 (programme de langues vivantes du cycle 2, BO n° 12 du 19 mars 2026 ; niveau pré-A1 / A1 ; créole guadeloupéen) =====
+  ajouterChapitres("creole", "ce2", [
+  { theme: "Découvrir la langue", titre: "Les jours et la météo", fiche: [
+    { h: "L'essentiel", t: "Les jours : lendi (lundi), mardi (mardi), mèkrédi (mercredi), jédi (jeudi), vandrédi (vendredi), sanmdi (samedi), dimanch (dimanche). jòdi-la veut dire aujourd'hui, yè hier et dèmen demain. Pour parler du temps : « Ki tan i ka fè ? » (quel temps fait-il ?) ; « Lapli ka tonbé » (il pleut), « Ni solèy » (il y a du soleil), « Ni van » (il y a du vent), « I ka fè cho » (il fait chaud). Aux Antilles, il y a deux saisons : le karèm (saison sèche) et l'ivènaj (saison des pluies et des cyclones). Vocabulaire du chapitre : lendi (lundi) ; dimanch (dimanche) ; sanmdi (samedi) ; jòdi-la (aujourd'hui) ; mèkrédi (mercredi) ; vandrédi (vendredi) ; yè (hier) ; dèmen (demain)." },
+    { h: "Les notions clés", items: ["lendi, mardi, mèkrédi, jédi, vandrédi, sanmdi, dimanch.", "jòdi-la, yè, dèmen.", "Ki tan i ka fè ?", "Lapli ka tonbé ; Ni solèy ; Ni van ; I ka fè cho.", "karèm et ivènaj."] },
+    { h: "Le vocabulaire", pairs: [["lendi", "lundi"], ["dimanch", "dimanche"], ["sanmdi", "samedi"], ["jòdi-la", "aujourd'hui"]] },
+    { h: "Un exemple", t: "Jòdi-la sé sanmdi. Lapli ka tonbé. (Aujourd'hui, c'est samedi. Il pleut.)" },
+    { h: "À retenir", items: ["Dire les jours.", "Dire le temps qu'il fait."] }
+  ], questions: [
+    [1, "notion", "Lundi", "Relis le vocabulaire de la fiche.", "Que veut dire « lendi » ?", ["lundi", "dimanche", "samedi", "aujourd'hui"], "« lendi » veut dire « lundi »."],
+    [1, "notion", "Dimanche", "Relis le vocabulaire de la fiche.", "Comment dit-on « dimanche » en créole ?", ["dimanch", "sanmdi", "jòdi-la", "mèkrédi"], "En créole, « dimanche » se dit « dimanch »."],
+    [1, "notion", "Samedi", "Relis le vocabulaire de la fiche.", "Que veut dire « sanmdi » ?", ["samedi", "aujourd'hui", "mercredi", "vendredi"], "« sanmdi » veut dire « samedi »."],
+    [1, "notion", "Aujourd'hui", "Relis le vocabulaire de la fiche.", "Comment dit-on « aujourd'hui » en créole ?", ["jòdi-la", "mèkrédi", "vandrédi", "yè"], "En créole, « aujourd'hui » se dit « jòdi-la »."],
+    [1, "notion", "Il pleut", "Relis le vocabulaire de la fiche.", "Que veut dire « Lapli ka tonbé » ?", ["Il pleut.", "Il neige.", "Il fait beau.", "Il y a du vent."], "lapli, la pluie : lapli ka tonbé, la pluie tombe."],
+    [2, "notion", "Mercredi", "Relis le vocabulaire de la fiche.", "Que veut dire « mèkrédi » ?", ["mercredi", "vendredi", "hier", "demain"], "« mèkrédi » veut dire « mercredi »."],
+    [2, "notion", "Vendredi", "Relis le vocabulaire de la fiche.", "Comment dit-on « vendredi » en créole ?", ["vandrédi", "yè", "dèmen", "lendi"], "En créole, « vendredi » se dit « vandrédi »."],
+    [2, "notion", "Hier", "Relis le vocabulaire de la fiche.", "Que veut dire « yè » ?", ["hier", "demain", "lundi", "dimanche"], "« yè » veut dire « hier »."],
+    [2, "notion", "Demain", "Relis le vocabulaire de la fiche.", "Comment dit-on « demain » en créole ?", ["dèmen", "lendi", "dimanch", "sanmdi"], "En créole, « demain » se dit « dèmen »."],
+    [2, "notion", "Soleil", "Relis le vocabulaire de la fiche.", "Que veut dire « Ni solèy » ?", ["Il y a du soleil.", "Il y a du vent.", "Il fait nuit.", "Il y a des nuages."], "ni : il y a ; solèy, le soleil."],
+    [2, "notion", "Vent", "Relis le vocabulaire de la fiche.", "Comment dit-on « Il y a du vent » ?", ["Ni van.", "Ni solèy.", "Lapli ka tonbé.", "I ka fè cho."], "van, le vent : ni van."],
+    [3, "notion", "Il fait chaud", "Relis le vocabulaire de la fiche.", "Que veut dire « I ka fè cho » ?", ["Il fait chaud.", "Il fait froid.", "Il fait nuit.", "Il pleut."], "cho, chaud : i ka fè cho."],
+    [3, "notion", "Quel temps fait-il", "Relis le vocabulaire de la fiche.", "Que veut dire « Ki tan i ka fè ? » ?", ["Quel temps fait-il ?", "Quelle heure est-il ?", "Quel jour sommes-nous ?", "Que fais-tu ?"], "Ki tan ? : quel temps ?"],
+    [3, "notion", "Karèm", "Relis le vocabulaire de la fiche.", "Qu'est-ce que le karèm aux Antilles ?", ["la saison sèche", "la saison des pluies", "le carnaval", "l'hiver avec la neige"], "Le karèm, de janvier à juin environ, est la saison sèche."],
+    [3, "notion", "Ivènaj", "Relis le vocabulaire de la fiche.", "Qu'est-ce que l'ivènaj ?", ["la saison des pluies et des cyclones", "la saison sèche", "l'hiver froid", "le printemps"], "L'ivènaj (hivernage), de juillet à décembre environ, est la saison humide, celle des cyclones."]
+  ] },
+  { theme: "Découvrir la langue", titre: "Les vêtements", fiche: [
+    { h: "L'essentiel", t: "Les vêtements se disent rad. On porte un pantalon, une jip (une jupe), une chimiz (une chemise), un chapo (un chapeau), des soulyé (des chaussures) et des chosèt (des chaussettes). « An ka abiyé » veut dire je m'habille. La couleur se place après le nom : on chimiz wouj (une chemise rouge). Le madras est un tissu à carreaux colorés, venu de l'Inde ; avec lui, on fait la tèt maré, une coiffe nouée. Vocabulaire du chapitre : rad (les vêtements) ; jip (la jupe) ; chimiz (la chemise) ; chapo (le chapeau) ; soulyé (les chaussures) ; chosèt (les chaussettes)." },
+    { h: "Les notions clés", items: ["rad : les vêtements.", "pantalon, jip, chimiz, chapo, soulyé, chosèt.", "An ka abiyé : je m'habille.", "on chimiz wouj.", "le madras ; la tèt maré."] },
+    { h: "Le vocabulaire", pairs: [["rad", "les vêtements"], ["jip", "la jupe"], ["chimiz", "la chemise"], ["chapo", "le chapeau"]] },
+    { h: "Un exemple", t: "Jòdi-la an ka mété on chimiz wouj é soulyé nwè. (Aujourd'hui, je mets une chemise rouge et des chaussures noires.)" },
+    { h: "À retenir", items: ["Nommer les vêtements.", "Connaître le madras."] }
+  ], questions: [
+    [1, "notion", "Les vêtements", "Relis le vocabulaire de la fiche.", "Que veut dire « rad » ?", ["les vêtements", "la jupe", "la chemise", "le chapeau"], "« rad » veut dire « les vêtements »."],
+    [1, "notion", "La jupe", "Relis le vocabulaire de la fiche.", "Comment dit-on « la jupe » en créole ?", ["jip", "chimiz", "chapo", "soulyé"], "En créole, « la jupe » se dit « jip »."],
+    [1, "notion", "La chemise", "Relis le vocabulaire de la fiche.", "Que veut dire « chimiz » ?", ["la chemise", "le chapeau", "les chaussures", "les chaussettes"], "« chimiz » veut dire « la chemise »."],
+    [1, "notion", "Le chapeau", "Relis le vocabulaire de la fiche.", "Comment dit-on « le chapeau » en créole ?", ["chapo", "soulyé", "chosèt", "pantalon"], "En créole, « le chapeau » se dit « chapo »."],
+    [1, "notion", "Les chaussures", "Relis le vocabulaire de la fiche.", "Que veut dire « soulyé » ?", ["les chaussures", "les chaussettes", "le pantalon", "la coiffe nouée"], "« soulyé » veut dire « les chaussures »."],
+    [2, "notion", "Les chaussettes", "Relis le vocabulaire de la fiche.", "Comment dit-on « les chaussettes » en créole ?", ["chosèt", "pantalon", "tèt maré", "rad"], "En créole, « les chaussettes » se dit « chosèt »."],
+    [2, "notion", "Je m'habille", "Relis le vocabulaire de la fiche.", "Que veut dire « An ka abiyé » ?", ["Je m'habille.", "Je me lave.", "Je me coiffe.", "Je me réveille."], "abiyé, s'habiller : an ka abiyé."],
+    [2, "notion", "Chemise rouge", "Relis le vocabulaire de la fiche.", "Comment dit-on « une chemise rouge » ?", ["on chimiz wouj", "on wouj chimiz", "wouj on chimiz", "chimiz on wouj"], "La couleur vient après le nom : on chimiz wouj."],
+    [2, "notion", "Mettre", "Relis le vocabulaire de la fiche.", "Que veut dire « mété » dans « an ka mété on chapo » ?", ["mettre", "manger", "monter", "marcher"], "mété, mettre : an ka mété on chapo, je mets un chapeau."],
+    [2, "notion", "Madras", "Relis le vocabulaire de la fiche.", "Qu'est-ce que le madras ?", ["un tissu à carreaux colorés", "une danse", "un plat épicé", "un instrument"], "Le madras, tissu à carreaux, tire son nom de la ville de Madras, en Inde."],
+    [2, "notion", "Tèt maré", "Relis le vocabulaire de la fiche.", "Que désigne la « tèt maré » ?", ["une coiffe de tissu nouée sur la tête", "une tête de poisson", "un chapeau de paille", "une coiffure tressée"], "La tèt maré est une coiffe nouée, souvent en madras."],
+    [3, "notion", "Pointes de la coiffe", "Relis le vocabulaire de la fiche.", "Selon la tradition, qu'indiquait le nombre de pointes de la coiffe en madras ?", ["la situation amoureuse de la femme", "son âge", "son métier", "son village"], "Une pointe : cœur à prendre ; deux : cœur pris ; trois : mariée ; quatre : cœur accueillant, disait-on."],
+    [3, "notion", "Chaussures noires", "Relis le vocabulaire de la fiche.", "Que veut dire « soulyé nwè » ?", ["des chaussures noires", "des chaussures neuves", "des bottes de pluie", "des chaussons blancs"], "soulyé, chaussures ; nwè, noir."],
+    [3, "notion", "Je mets", "Relis le vocabulaire de la fiche.", "Comment dit-on « je mets un chapeau » ?", ["An ka mété on chapo.", "An ka manjé on chapo.", "On chapo an ka mété.", "An mété ka chapo."], "an ka mété : je mets (ka marque l'action en cours)."],
+    [3, "notion", "Marqueur ka", "Relis le vocabulaire de la fiche.", "Que marque « ka » devant un verbe, comme dans « an ka abiyé » ?", ["une action en cours ou habituelle", "le passé", "le futur", "la négation"], "ka marque l'action en cours ou habituelle ; té, le passé ; ké, le futur."]
+  ] },
+  { theme: "Culture", titre: "Fêtes, chants et danses", fiche: [
+    { h: "L'essentiel", t: "Pour les fêtes, on souhaite « Jwayé Nwèl ! » (joyeux Noël), « Bòn lanné ! » (bonne année) et « Bon fèt ! » (bonne fête, joyeux anniversaire). Avant Noël, on se retrouve pour les chanté Nwèl, où l'on chante des cantiques en créole et en français. Le carnaval anime les rues de janvier jusqu'au mercredi des Cendres, où l'on brûle Vaval. Le gwoka, musique des tambours (boula et makè), avec chants et danses, est inscrit au patrimoine immatériel de l'UNESCO depuis 2014. On danse aussi le quadrille (kadri), la biguine, la mazurka et le zouk, que le groupe Kassav' a fait connaître dans le monde." },
+    { h: "Les notions clés", items: ["Jwayé Nwèl ! Bòn lanné ! Bon fèt !", "chanté Nwèl.", "Kanaval ; Vaval brûlé le mercredi des Cendres.", "gwoka : boula, makè (UNESCO 2014).", "kadri, biguine, mazurka, zouk ; Kassav'."] },
+    { h: "Le vocabulaire", pairs: [] },
+    { h: "Un exemple", t: "Bon fèt, Lina ! (Joyeux anniversaire, Lina !)" },
+    { h: "À retenir", items: ["Souhaiter une fête.", "Connaître les fêtes, musiques et danses guadeloupéennes."] }
+  ], questions: [
+    [1, "notion", "Joyeux Noël", "Relis le vocabulaire de la fiche.", "Comment dit-on « Joyeux Noël » en créole ?", ["Jwayé Nwèl !", "Bòn lanné !", "Bòn nwi !", "Bon apéti !"], "Nwèl, Noël : jwayé Nwèl, joyeux Noël."],
+    [1, "notion", "Bonne année", "Relis le vocabulaire de la fiche.", "Que veut dire « Bòn lanné ! » ?", ["Bonne année !", "Bon appétit !", "Bonne nuit !", "Bonne chance !"], "lanné, l'année : bòn lanné, bonne année."],
+    [1, "notion", "Bonne fête", "Relis le vocabulaire de la fiche.", "Que veut dire « Bon fèt ! » ?", ["Bonne fête, joyeux anniversaire !", "Bon appétit !", "Au revoir !", "Pardon !"], "Bon fèt : bonne fête, joyeux anniversaire."],
+    [1, "notion", "Gwoka", "Relis le vocabulaire de la fiche.", "Qu'est-ce que le gwoka ?", ["une musique de tambours avec chants et danses", "un plat de poisson", "un bateau", "un fruit"], "Le gwoka réunit tambours, chant et danse ; il est inscrit à l'UNESCO depuis 2014."],
+    [1, "notion", "Vaval", "Relis le vocabulaire de la fiche.", "Que fait-on de Vaval à la fin du carnaval ?", ["on le brûle", "on le garde un an", "on l'offre à un enfant", "on le jette à la mer"], "Le mercredi des Cendres, Vaval, roi du carnaval, est brûlé."],
+    [2, "notion", "Chanté Nwèl", "Relis le vocabulaire de la fiche.", "Que sont les chanté Nwèl ?", ["des rassemblements où l'on chante des cantiques avant Noël", "des courses de bateaux", "des marchés de poissons", "des concours de cuisine"], "Pendant l'Avent, familles et amis se retrouvent pour chanter des cantiques."],
+    [2, "notion", "Tambours du gwoka", "Relis le vocabulaire de la fiche.", "Comment s'appellent les deux tambours du gwoka ?", ["le boula et le makè", "le binioù et la bombarde", "le txistu et la txalaparta", "la cetera et le violon"], "Le boula tient le rythme ; le makè improvise et dialogue avec le danseur."],
+    [2, "notion", "Kassav'", "Relis le vocabulaire de la fiche.", "Quel groupe a fait connaître le zouk dans le monde ?", ["Kassav'", "I Muvrini", "Tri Yann", "Magic System"], "Kassav', fondé en 1979, a popularisé le zouk."],
+    [2, "notion", "Kadri", "Relis le vocabulaire de la fiche.", "Qu'est-ce que le kadri ?", ["le quadrille, une danse de groupe guidée par un commandeur", "un chant de Noël", "un tambour", "un plat"], "Le quadrille, venu des bals européens, est guidé par le commandeur qui annonce les figures."],
+    [2, "notion", "Biguine", "Relis le vocabulaire de la fiche.", "Qu'est-ce que la biguine ?", ["une musique et une danse antillaises", "un gâteau", "une coiffe", "un bateau"], "La biguine, née aux Antilles, se danse en couple."],
+    [2, "notion", "Carnaval", "Relis le vocabulaire de la fiche.", "Quand le carnaval se termine-t-il ?", ["le mercredi des Cendres", "le 14 juillet", "à Noël", "le 1er janvier"], "Le carnaval s'achève le mercredi des Cendres, avec la mort de Vaval."],
+    [3, "notion", "UNESCO 2014", "Relis le vocabulaire de la fiche.", "En quelle année le gwoka a-t-il été inscrit au patrimoine immatériel de l'UNESCO ?", ["2014", "1848", "1979", "2000"], "Le gwoka est inscrit sur la liste du patrimoine culturel immatériel depuis 2014."],
+    [3, "notion", "Commandeur", "Relis le vocabulaire de la fiche.", "Quel est le rôle du commandeur dans le quadrille ?", ["il annonce les figures de la danse", "il joue du tambour", "il chante seul", "il vend les billets"], "Le commandeur annonce les figures aux danseurs."],
+    [3, "notion", "Lewoz", "Relis le vocabulaire de la fiche.", "Comment s'appelle la soirée où l'on danse au son des tambours gwoka ?", ["le léwòz", "le fest-noz", "la sardane", "le pardon"], "Le léwòz est la grande soirée de gwoka, où l'on chante et danse autour des tambours."],
+    [3, "notion", "Noël", "Relis le vocabulaire de la fiche.", "Que veut dire « Nwèl » ?", ["Noël", "la nuit", "le nouvel an", "la neige"], "Nwèl, Noël : un mot à retenir."]
+  ] }
+  ]);

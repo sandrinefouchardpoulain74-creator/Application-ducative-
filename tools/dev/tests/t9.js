@@ -1,0 +1,11 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 400, height: 860 }, colorScheme: 'light' });
+  const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.addInitScript(() => { window.__bars = []; window.AndroidApp = { setBars: (...a) => window.__bars.push(a.join(' ')) }; localStorage.setItem('jeux-profil', JSON.stringify({ onboarded: true })); });
+  await p.goto('file:///home/user/Application-ducative-/index.html'); await p.waitForTimeout(300);
+  await p.click('#menuScreen .js-settings'); await p.click('[data-set="theme"][data-v="dark"]'); await p.click('[data-set="zoom"][data-v="2"]'); await p.click('[data-set="vitesse"][data-v="0.8"]');
+  const st = await p.evaluate(() => ({ theme: document.documentElement.dataset.theme, zoom: getComputedStyle(document.documentElement).getPropertyValue('--zoom'), bars: window.__bars, bg: getComputedStyle(document.body).backgroundColor, reg: localStorage.getItem('jeux-reglages') }));
+  console.log(JSON.stringify(st, null, 1));
+  await p.click('#resetBtn2'); console.log('confirmation visible :', await p.isVisible('#confirmBox')); console.log('retour ferme la confirmation :', await p.evaluate(() => window.__androidBack()), !(await p.isVisible('#confirmBox')));
+  await p.click('#resetBtn2'); await p.click('#cfYes'); console.log('après reset, profil gardé :', await p.evaluate(() => !!localStorage.getItem('jeux-profil') && !localStorage.getItem('jeux-entrainement-progression')));
+  console.log('ERRORS', errs); await b.close(); })();
