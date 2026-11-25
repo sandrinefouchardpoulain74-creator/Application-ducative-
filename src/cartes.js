@@ -1,12 +1,14 @@
   // ===== Jeu « Cartes » : cartes géographiques interactives (SVG intégrés, hors ligne) =====
   // Données : Natural Earth (domaine public), simplifiées par tools/build_maps.py.
   // Chaque carte est un fichier maps/<id>.js chargé seulement à l'ouverture (CARTE_CHARGEE).
-  // Clés localStorage : jeux-cartes-scores (meilleurs scores, étape suivante).
+  // Clé localStorage : jeux-cartes-scores (meilleurs scores par carte et mode, territoires déjà trouvés).
+  // Les territoires ratés reviennent plus souvent grâce à la répétition espacée commune (clés « carte:mode:id »).
 
   // ----- Catalogue des cartes -----
   const infoDep = id => { const d = CARTES_DEPS[id] || {}; return { nom: d.nom || id, num: id, cap: d.cap || "", capLabel: "Préfecture", drapeau: "", note: "Département n° " + id, pays: false }; };
   const infoReg = id => { const r = CARTES_REGIONS[id] || {}; return { nom: r.nom || id, cap: r.cap || "", capLabel: "Chef-lieu", drapeau: "", note: "", pays: false }; };
   const infoListe = T => id => { const x = T[id] || {}; return { nom: x.nom || id, cap: "", drapeau: "", note: x.note || "", pays: false }; };
+  const paysDe = co => Object.keys(CARTES_PAYS).filter(id => CARTES_PAYS[id].co.includes(co));
   const CARTES = [
     { id: "monde", titre: "Monde", sous: "Tous les pays", ico: "🌍", classes: "Collège (5e – 3e) et lycée", fichier: "monde", depart: [1080, 330],
       jouables: () => Object.keys(CARTES_PAYS), mot: "pays" },
@@ -19,7 +21,21 @@
     { id: "fr-fleuves", titre: "France : fleuves", sous: "Seine, Loire, Garonne, Rhône, Rhin", ico: "🌊", classes: "CM1 – 6e", fichier: "france-fleuves",
       jouables: () => Object.keys(CARTES_FLEUVES), info: infoListe(CARTES_FLEUVES), mot: "fleuve", modes: ["trouve", "quel", "libre"] },
     { id: "fr-massifs", titre: "France : massifs montagneux", sous: "Alpes, Pyrénées, Massif central, Jura, Vosges, Ardennes", ico: "⛰️", classes: "CM1 – 6e", fichier: "france-massifs",
-      jouables: () => Object.keys(CARTES_MASSIFS), info: infoListe(CARTES_MASSIFS), mot: "massif", modes: ["trouve", "quel", "libre"] }
+      jouables: () => Object.keys(CARTES_MASSIFS), info: infoListe(CARTES_MASSIFS), mot: "massif", modes: ["trouve", "quel", "libre"] },
+    { id: "europe", titre: "Europe", sous: "Les pays d'Europe et leurs capitales", ico: "🇪🇺", classes: "CM2 – 3e", fichier: "monde",
+      jouables: () => paysDe("EU"), cadreDe: () => paysDe("EU").filter(x => x !== "RUS"), mot: "pays" },
+    { id: "ue", titre: "Union européenne", sous: "Les 27 États membres", ico: "⭐", classes: "CM2 – 3e", fichier: "monde",
+      jouables: () => CARTES_UE.slice(), mot: "pays" },
+    { id: "afrique", titre: "Afrique", sous: "Les 54 pays d'Afrique", ico: "🌍", classes: "6e – 3e", fichier: "monde",
+      jouables: () => paysDe("AF"), mot: "pays" },
+    { id: "asie", titre: "Asie", sous: "Les pays d'Asie et leurs capitales", ico: "🌏", classes: "6e – 3e", fichier: "monde",
+      jouables: () => paysDe("AS"), cadreDe: () => paysDe("AS").filter(x => x !== "RUS"), mot: "pays" },
+    { id: "ameriques", titre: "Amériques", sous: "Amérique du Nord, centrale et du Sud", ico: "🌎", classes: "6e – 3e", fichier: "monde",
+      jouables: () => paysDe("AM"), mot: "pays" },
+    { id: "oceanie", titre: "Océanie", sous: "Australie, Nouvelle-Zélande et îles du Pacifique", ico: "🏝️", classes: "6e – 3e", fichier: "oceanie",
+      jouables: () => paysDe("OC"), cadreDe: () => paysDe("OC"), mot: "pays" },
+    { id: "continents", titre: "Continents et océans", sous: "Les 6 continents et les 5 océans", ico: "🧒", classes: "CP – CE2", fichier: "continents",
+      jouables: () => Object.keys(CARTES_CONTINENTS), info: infoListe(CARTES_CONTINENTS), mot: "continent ou océan", modes: ["trouve", "quel", "libre"] }
   ];
   const CARTE = id => CARTES.find(c => c.id === id);
 
@@ -68,7 +84,7 @@
     const EL = {};   // id -> { path, circ, item }
     let html = "", chtml = "", phtml = "";
     data.items.forEach(it => {
-      const cls = (jouable.has(it.id) ? "t j" : "t n") + (/^fond-/.test(it.id) ? " fond" : "");
+      const cls = (jouable.has(it.id) ? "t j" : "t n") + (/^fond-/.test(it.id) ? " fond" : "") + (it.o ? " o" : "");
       if (it.l) { html += '<path class="t l ' + (jouable.has(it.id) ? "j" : "n") + '" data-id="' + it.id + '" d="' + it.d + '"/><path class="lh" data-id="' + it.id + '" d="' + it.d + '"/>'; return; }
       if (it.d) html += '<path class="' + cls + '" data-id="' + it.id + '" d="' + it.d + '"/>';
       chtml += '<circle class="hit ' + (jouable.has(it.id) ? "j" : "n") + '" data-id="' + it.id + '" cx="' + it.c[0] + '" cy="' + it.c[1] + '" r="0"/>';
@@ -248,6 +264,51 @@
     };
   }
 
+  // ----- Scores et progression -----
+  const CSCORES = "jeux-cartes-scores";
+  const scoreCle = (cid, mode, sub) => cid + "|" + mode + (sub ? "|" + sub : "");
+  const famille = c => c.fichier === "monde" || c.fichier === "oceanie" ? "pays" : c.fichier === "france-departements" ? (c.id === "fr-prefectures" ? "pref" : "dep") : c.id;
+  function carteScores() { const x = lsGet(CSCORES, {}); x.b = x.b || {}; x.ok = x.ok || {}; x.parties = x.parties || 0; x.parfait = x.parfait || 0; return x; }
+  // Enregistre une partie ; renvoie l'ancien record (ou null) et indique si le record est battu
+  function noterPartie(g, pct, temps) {
+    const S = carteScores(), k = scoreCle(g.cid, g.mode, g.sub), old = S.b[k] || null;
+    const mieux = !old || pct > old.p || (pct === old.p && temps < old.t);
+    S.b[k] = { p: mieux ? pct : old.p, t: mieux ? temps : old.t, n: (old ? old.n : 0) + 1, d: Date.now() };
+    const f = famille(g.c), vus = new Set(S.ok[f] || []);
+    Object.keys(g.res).forEach(id => { if (g.res[id] > 0) vus.add(id); });
+    S.ok[f] = [...vus]; S.parties++; if (g.q.length >= 10 && g.q.every(x => g.res[x] === 1)) S.parfait++;
+    lsSet(CSCORES, S);
+    return { old: old, mieux: mieux && !!old };
+  }
+  const recordTxt = r => r ? "Record : " + r.p + " % en " + fmtTemps(r.t) + " · " + r.n + " partie" + (r.n > 1 ? "s" : "") : "";
+  // Badges du jeu Cartes (affichés dans « Mes progrès »)
+  function cartesBadges() {
+    const S = carteScores(), vus = f => new Set(S.ok[f] || []), P = vus("pays"), D = vus("dep");
+    const eu = paysDe("EU"), nEu = eu.filter(x => P.has(x)).length;
+    return [
+      ["🗺️", "Cartographe", "Terminer une partie du jeu Cartes", S.parties, 1],
+      ["🇪🇺", "Tous les pays d'Europe", "Trouver chaque pays d'Europe au moins une fois", nEu, eu.length],
+      ["🌐", "Tour du monde", "Trouver 100 pays différents", Object.keys(CARTES_PAYS).filter(x => P.has(x)).length, 100],
+      ["🇫🇷", "Tous les départements", "Trouver les 101 départements", Object.keys(CARTES_DEPS).filter(x => D.has(x)).length, 101],
+      ["🎯", "Carte parfaite", "Tout trouver du premier coup dans une partie de 10 questions ou plus", S.parfait, 1]
+    ];
+  }
+  // Section « Cartes » de « Mes progrès »
+  function cartesProgresHTML() {
+    const S = carteScores(), L = [];
+    CARTES.forEach(c => (CARTES_MODES).forEach(m => {
+      Object.keys(S.b).filter(k => k === scoreCle(c.id, m.id) || k.indexOf(scoreCle(c.id, m.id) + "|") === 0).forEach(k => {
+        const r = S.b[k], sub = k.split("|")[2];
+        L.push({ c: c, nom: modeLib(c, m).nom + (sub === "pays2cap" ? " (dans l'autre sens)" : sub === "saisie" ? " (écrit)" : ""), r: r });
+      });
+    }));
+    if (!S.parties) return '<p class="lvl-empty">Joue une partie du jeu Cartes pour voir tes records ici.</p>';
+    L.sort((a, b) => b.r.d - a.r.d);
+    return '<div class="qcard prog-list">' + L.slice(0, 12).map(x => '<button class="prog-row" type="button" data-carte="' + x.c.id + '" style="--c:#0072b2"><span class="pr-ico" aria-hidden="true">' + x.c.ico + '</span>' +
+      '<span class="pr-main"><span class="pr-top"><b>' + esc(x.c.titre) + '</b><span>' + x.r.p + ' %</span></span><span class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + x.r.p + '"><i style="width:' + x.r.p + '%"></i></span><small>' + esc(x.nom) + ' · ' + recordTxt(x.r) + '</small></span></button>').join("") +
+      '</div><p class="muted">' + S.parties + ' partie' + (S.parties > 1 ? "s" : "") + ' jouée' + (S.parties > 1 ? "s" : "") + ' · ' + (S.ok.pays || []).length + ' pays déjà trouvés</p>';
+  }
+
   // ----- Écran « Cartes » : choix de la carte -----
   let VIS = null;
   function viewCartes() {
@@ -331,7 +392,7 @@
     const modes = CARTES_MODES.filter(m => !c.modes || c.modes.includes(m.id));
     const chip = (k, v, l) => '<button type="button" class="fchip" data-pk="' + k + '" data-pv="' + v + '" aria-pressed="' + (String(cartePrefs[k]) === String(v)) + '">' + l + '</button>';
     cpBody.innerHTML = '<section class="home-sec first"><h2 class="eyebrow">Choisis un mode</h2><div class="cartes-grid">' +
-      modes.map(m => { const L = modeLib(c, m); return '<button class="carte-card" type="button" data-mode="' + m.id + '"><span class="cc-ico" aria-hidden="true">' + m.ico + '</span><span class="cc-txt"><b>' + L.nom + '</b><small>' + L.desc + '</small></span></button>'; }).join("") + '</div></section>' +
+      modes.map(m => { const L = modeLib(c, m), R = m.id === "libre" ? null : meilleur(c.id, m.id); return '<button class="carte-card" type="button" data-mode="' + m.id + '"><span class="cc-ico" aria-hidden="true">' + m.ico + '</span><span class="cc-txt"><b>' + L.nom + '</b><small>' + L.desc + '</small>' + (R ? '<span class="cc-cl">🏆 ' + recordTxt(R) + '</span>' : "") + '</span></button>'; }).join("") + '</div></section>' +
       '<section class="home-sec"><h2 class="eyebrow">Réglages de la partie</h2><div class="qcard set-card">' +
       '<div class="set-row col"><span>Nombre de questions</span><div class="chips" role="group" aria-label="Nombre de questions">' + chip("n", 10, "10") + chip("n", 20, "20") + chip("n", 0, "Tous") + '</div></div>' +
       (modes.some(m => m.id === "quel" || m.id === "cap") ? '<div class="set-row col"><span>Réponses à donner</span><div class="chips" role="group" aria-label="Difficulté">' + chip("quel", "qcm", "4 réponses") + chip("quel", "saisie", "Difficile : j'écris") + '</div></div>' : "") +
@@ -342,6 +403,12 @@
       cpBody.querySelectorAll('[data-pk="' + k + '"]').forEach(x => x.setAttribute("aria-pressed", String(x === b)));
     });
     cpBody.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => b.dataset.mode === "libre" ? viewLibre(cid) : lancerPartie(cid, b.dataset.mode));
+  }
+
+  // Meilleur record d'un mode, toutes variantes confondues
+  function meilleur(cid, mode) {
+    const B = carteScores().b, k0 = scoreCle(cid, mode);
+    return Object.keys(B).filter(k => k === k0 || k.indexOf(k0 + "|") === 0).map(k => B[k]).sort((a, b) => b.p - a.p || a.t - b.t)[0] || null;
   }
 
   // ----- Gabarit commun : barre, carte, panneau -----
@@ -355,10 +422,17 @@
       '<div class="carte-box" id="carteBox"></div>' +
       '<div class="carte-info" id="carteInfo" aria-live="polite"></div></div>';
   }
+  // Cadrage d'une carte régionale : rectangle englobant les territoires (partie principale)
+  function cadreDe(data, ids) {
+    if (!ids) return null;
+    const S = new Set(ids), b = [1e9, 1e9, -1e9, -1e9];
+    data.items.forEach(it => { if (S.has(it.id) && it.b) { b[0] = Math.min(b[0], it.b[0]); b[1] = Math.min(b[1], it.b[1]); b[2] = Math.max(b[2], it.b[2]); b[3] = Math.max(b[3], it.b[3]); } });
+    return b[0] < b[2] ? b : null;
+  }
   function ouvrirVisionneuse(c, opts) {
     return chargerCarte(c.fichier).then(data => {
       if (!$("carteBox")) return null;
-      VIS = creerVisionneuse($("carteBox"), data, Object.assign({ jouables: c.jouables(), cadre: c.cadre, depart: c.depart, label: "Carte : " + c.titre }, opts));
+      VIS = creerVisionneuse($("carteBox"), data, Object.assign({ jouables: c.jouables(), cadre: c.cadre || cadreDe(data, c.cadreDe ? c.cadreDe() : c.fichier === "monde" && c.id !== "monde" ? c.jouables() : null), depart: c.depart, label: "Carte : " + c.titre }, opts));
       $("cz-plus").onclick = () => VIS.zoom(1.6); $("cz-moins").onclick = () => VIS.zoom(1 / 1.6); $("cz-zero").onclick = () => VIS.reinit();
       return VIS;
     }).catch(() => {
@@ -393,8 +467,11 @@
     arreterPartie();
     const c = CARTE(cid), info = c.info || carteInfo;
     const sub = mode === "cap" ? cartePrefs.cap : mode === "quel" ? cartePrefs.quel : "";
-    let pool = liste || melange(poolMode(c, mode, sub));
-    if (!liste && cartePrefs.n) pool = pool.slice(0, cartePrefs.n);
+    let pool = liste;
+    if (!pool) {     // tirage pondéré : les territoires ratés auparavant reviennent plus souvent
+      const tous = poolMode(c, mode, sub), n = cartePrefs.n ? Math.min(cartePrefs.n, tous.length) : tous.length;
+      pool = melange(srsPick(tous, id => "carte:" + mode + ":" + id, n));
+    }
     CJ = { cid: cid, c: c, info: info, mode: mode, sub: sub, saisie: cartePrefs.quel === "saisie", q: pool, i: 0, err: 0, res: {}, t0: 0, fini: false, tick: 0, verrou: false };
     stopSay(); show("cp"); enter("cartes:" + cid + ":jeu", () => lancerPartie(cid, mode, pool));
     const m = CARTES_MODES.find(x => x.id === mode);
@@ -459,7 +536,7 @@
     if (!CJ || CJ.verrou) return;
     const id = CJ.q[CJ.i], i = CJ.info(id), ret = $("ciRetour") || $("carteInfo");
     if (ok) {
-      CJ.verrou = true; CJ.res[id] = CJ.err ? 2 : 1;
+      CJ.verrou = true; CJ.res[id] = CJ.err ? 2 : 1; srsUpdate("carte:" + CJ.mode + ":" + id, CJ.err ? "presque" : "ok");
       VIS.effacer("hl"); VIS.etat(id, CJ.err ? "ok2" : "ok1");
       const txt = CJ.mode === "cap" && CJ.sub === "pays2cap" ? i.cap + " (" + i.nom + ")" : i.nom;
       if (ret) ret.innerHTML = '<span class="bon-txt">✓ Bravo : ' + esc(txt) + '</span>';
@@ -469,7 +546,7 @@
     }
     CJ.err++;
     if (CJ.err >= 3) {
-      CJ.verrou = true; CJ.res[id] = 0;
+      CJ.verrou = true; CJ.res[id] = 0; srsUpdate("carte:" + CJ.mode + ":" + id, "ko");
       VIS.effacer("hl"); VIS.etat(id, "rate"); VIS.etat(id, "clign"); VIS.montrer(id);
       const rep = CJ.mode === "cap" && CJ.sub === "pays2cap" ? i.cap + " (" + i.nom + ")" : i.nom;
       if (ret) ret.innerHTML = '<span class="faux-txt">✗ La bonne réponse était : ' + esc(rep) + '</span>';
@@ -495,9 +572,11 @@
     VIS.effacer("hl"); VIS.reinit();
     ids.forEach(x => VIS.etat(x, r[x] === 1 ? "ok1" : r[x] === 2 ? "ok2" : "rate"));
     $("carteConsigne").textContent = "Partie terminée : " + pct + " %";
+    const rec = noterPartie(CJ, pct, temps); bump("cartesParties"); markActive();
     $("carteStats").innerHTML = '<span>' + (p1 + p2) + ' / ' + n + '</span><span>' + pct + ' % de bonnes réponses</span><span>⏱ ' + fmtTemps(temps) + '</span>';
     $("carteInfo").innerHTML = '<div class="ci-fin"><div class="ci-legende"><span><i class="lg ok1"></i>Trouvé du premier coup : ' + p1 + '</span><span><i class="lg ok2"></i>Trouvé après erreurs : ' + p2 + '</span><span><i class="lg rate"></i>Raté : ' + rates.length + '</span></div>' +
-      (rates.length ? '<p class="ci-note">À revoir : ' + rates.map(x => esc(CJ.info(x).nom)).join(", ") + '</p>' : '<p class="bon-txt">Aucune erreur, bravo !</p>') +
+      (rates.length ? '<p class="ci-note">À revoir : ' + rates.map(x => esc(CJ.info(x).nom)).join(", ") + '</p>' : '<p class="bon-txt">' + (p2 ? "Aucun territoire raté, bravo !" : "Aucune erreur, bravo !") + '</p>') +
+      (rec.mieux ? '<p class="bon-txt">🏆 Nouveau record ! (avant : ' + rec.old.p + ' % en ' + fmtTemps(rec.old.t) + ')</p>' : rec.old ? '<p class="ci-note">' + recordTxt(meilleur(CJ.cid, CJ.mode)) + '</p>' : '<p class="ci-note">Premier score enregistré pour ce mode.</p>') +
       '<div class="ci-choix">' + (rates.length ? '<button class="btn" type="button" id="cRejErr">Rejouer les erreurs</button>' : "") + '<button class="btn alt" type="button" id="cRejouer">Rejouer</button><button class="btn alt" type="button" id="cModes">Changer de mode</button></div></div>';
     say(pct >= 80 ? "Bravo ! " + pct + " pour cent." : pct + " pour cent de bonnes réponses.");
     const g = CJ;

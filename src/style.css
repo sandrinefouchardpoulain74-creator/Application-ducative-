@@ -215,3 +215,10 @@
 .carte-svg path.l.hl, .carte-svg path.l.sel { stroke: var(--map-sel); stroke-width: calc(var(--trait, .6) * 6); }
 .carte-svg path.l.clign { animation: clignL .45s steps(2, start) 6; }
 @keyframes clignL { to { stroke: var(--map-ko); } }
+
+/* Océans (carte « Continents et océans ») : couleur d'eau, limites discrètes */
+:root { --map-ocean: #b4d8ef; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --map-ocean: #1e3f63; } }
+:root[data-theme="dark"] { --map-ocean: #1e3f63; }
+.carte-svg path.t.o { fill: var(--map-ocean); stroke: var(--map-sea); stroke-dasharray: 4 3; }
+@media (hover: hover) { .carte-svg path.t.o.j:hover { fill: color-mix(in srgb, var(--map-ocean) 70%, var(--brand)); } }

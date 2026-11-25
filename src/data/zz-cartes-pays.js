@@ -260,3 +260,19 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   };
   // Drapeau en emoji à partir du code ISO alpha-2
   const carteDrapeau = iso2 => iso2 && iso2.length === 2 ? String.fromCodePoint(...[...iso2.toUpperCase()].map(c => 127397 + c.charCodeAt(0))) : "";
+  // Continents et océans (carte des plus jeunes) : à l'école, on compte 6 continents et 5 océans
+  const CARTES_CONTINENTS = {
+    AFRIQUE: { nom: "Afrique", note: "Continent traversé par l'équateur. Le Sahara, au nord, est le plus grand désert chaud du monde." },
+    AMERIQUE: { nom: "Amérique", note: "On la partage souvent en Amérique du Nord et Amérique du Sud." },
+    ANTARCTIQUE: { nom: "Antarctique", note: "Continent couvert de glace, autour du pôle Sud. Personne n'y vit toute l'année, sauf des scientifiques dans des bases." },
+    ASIE: { nom: "Asie", note: "Le plus grand continent et le plus peuplé." },
+    EUROPE: { nom: "Europe", note: "Le continent où se trouve la France métropolitaine." },
+    OCEANIE: { nom: "Océanie", note: "L'Australie, la Nouvelle-Zélande et de nombreuses îles de l'océan Pacifique." },
+    PACIFIQUE: { nom: "océan Pacifique", note: "Le plus grand océan du monde." },
+    ATLANTIQUE: { nom: "océan Atlantique", note: "Le deuxième plus grand océan. Il borde les côtes ouest de la France." },
+    INDIEN: { nom: "océan Indien", note: "Il baigne l'Afrique de l'Est, l'Asie du Sud et l'Australie. La Réunion et Mayotte s'y trouvent." },
+    ARCTIQUE: { nom: "océan Arctique", note: "Le plus petit océan, autour du pôle Nord. Il est en partie couvert de glace." },
+    AUSTRAL: { nom: "océan Austral", note: "L'océan qui entoure l'Antarctique." }
+  };
+  // Les 27 États membres de l'Union européenne (depuis 2020)
+  const CARTES_UE = "AUT BEL BGR HRV CYP CZE DNK EST FIN FRA DEU GRC HUN IRL ITA LVA LTU LUX MLT NLD POL PRT ROU SVK SVN ESP SWE".split(" ");

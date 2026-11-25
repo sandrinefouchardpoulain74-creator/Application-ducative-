@@ -238,7 +238,7 @@
       ["🧭", "Explorateur", "Travailler dans 5 matières", subjects, 5],
       ["🌍", "Polyglotte", "Apprendre 5 mots dans 3 langues", langs, 3],
       ["🔠", "Jeu des lettres", "Jouer au Jeu des lettres", C.lettres || 0, 1]
-    ].map(b => ({ e: b[0], nom: b[1], desc: b[2], val: b[3], goal: b[4], ok: b[3] >= b[4] }));
+    ].concat(cartesBadges()).map(b => ({ e: b[0], nom: b[1], desc: b[2], val: b[3], goal: b[4], ok: b[3] >= b[4] }));
   }
   function viewProgres() {
     st = null; T = null; nav = { view: "progres" }; show("cp"); enter("progres", viewProgres);
@@ -264,6 +264,7 @@
       '<section class="home-sec"><h2 class="eyebrow">Par matière</h2>' + (rows.length ? '<div class="qcard prog-list">' + rows.map(r => '<button class="prog-row" type="button" data-m="' + r.m.id + '" style="--c:' + r.m.couleur + '">' + iconHTML(r.m, "pr-ico") +
         '<span class="pr-main"><span class="pr-top"><b>' + r.m.nom + '</b><span>' + Math.round(r.pct * 100) + ' %</span></span><span class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(r.pct * 100) + '"><i style="width:' + Math.round(r.pct * 100) + '%"></i></span><small>' + r.txt + '</small></span></button>').join("") + '</div>'
         : '<p class="lvl-empty">Tes meilleurs scores apparaîtront ici après ton premier test ou entraînement.</p>') + '</section>' +
+      '<section class="home-sec"><h2 class="eyebrow">Cartes</h2>' + cartesProgresHTML() + '</section>' +
       '<section class="home-sec"><h2 class="eyebrow">Badges · ' + B.filter(b => b.ok).length + ' / ' + B.length + '</h2><div class="badges">' + B.map(b => '<div class="bdg' + (b.ok ? " ok" : "") + '" title="' + b.desc + '"><span class="be" aria-hidden="true">' + b.e + '</span><b>' + b.nom + '</b><small>' + (b.ok ? "Obtenu" : Math.min(b.val, b.goal) + " / " + b.goal) + '</small></div>').join("") + '</div></section>' +
       '<section class="home-sec"><h2 class="eyebrow">À revoir</h2>' + (review.length || N.length ? '<div class="qcard review">' +
         N.slice(0, 8).map((x, i) => '<button class="rv-row" type="button" data-nt="' + i + '"><span class="rv-tag">Notion</span><span><b>' + esc(x.notion) + '</b><small>' + esc(x.titre) + ' · ' + (MAT(x.mid) || {}).nom + '</small></span><span class="chev" aria-hidden="true">›</span></button>').join("") +
@@ -271,6 +272,7 @@
         : '<p class="lvl-empty">Aucune erreur à revoir pour l\'instant. 👏</p>') + '</section>';
     cpBody.querySelectorAll("[data-m]").forEach(b => b.onclick = () => openMatiere(MAT(b.dataset.m), maClasse()));
     cpBody.querySelectorAll("[data-nt]").forEach(b => b.onclick = () => { const x = N[+b.dataset.nt], m = MAT(x.mid), i = (m.chapitres[x.niv] || []).findIndex(c => c.titre === x.titre); if (i >= 0) viewFiche(m, x.niv, i); });
+    cpBody.querySelectorAll("[data-carte]").forEach(b => b.onclick = () => viewCarte(b.dataset.carte));
     $("reviseNow").onclick = () => reviseNow(S, N);
   }
   // « Réviser maintenant » : une série sur les éléments ratés de l'exercice qui en compte le plus
@@ -342,7 +344,7 @@
     $("resetBtn2").onclick = () => { confirmBox.hidden = false; $("cfNo").focus(); };
     $("cfNo").onclick = () => { confirmBox.hidden = true; };
     $("cfYes").onclick = () => {
-      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
       srs = {}; confirmBox.hidden = true; $("resetDone").hidden = false;
     };
   }

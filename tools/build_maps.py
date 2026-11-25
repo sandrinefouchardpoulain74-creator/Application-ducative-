@@ -103,7 +103,7 @@ def to_svg(features, scale, ox, oy, nd=1, min_ring=0.6):
     return items
 
 
-def build_monde(src):
+def build_monde(src, lon0=0, garder=None):
     tmp = pathlib.Path(tempfile.mkdtemp())
     fra = json.load(open(src / "ne_10m_admin_0_countries_fra.geojson"))
     dft = json.load(open(src / "ne_10m_admin_0_countries.geojson"))
@@ -111,6 +111,8 @@ def build_monde(src):
     for f in fra["features"]:
         p = f["properties"]
         if p["ADM0_A3"] in DROP:
+            continue
+        if garder and not garder(f):
             continue
         base.append({"type": "Feature", "properties": {"id": p["ADM0_A3"]}, "geometry": f["geometry"]})
     sah = [{"type": "Feature", "properties": {"id": "SAH"}, "geometry": f["geometry"]}
@@ -120,7 +122,7 @@ def build_monde(src):
     # Le Sahara occidental, au statut non réglé, est retiré du Maroc et tracé à part
     sh(f"mapshaper {tmp/'base.json'} -erase {tmp/'sah.json'} -o {tmp/'er.json'} format=geojson")
     sh(f"mapshaper -i {tmp/'er.json'} {tmp/'sah.json'} combine-files -merge-layers force "
-       f"-proj +proj=robin -simplify 1.6% weighted keep-shapes "
+       f"-proj +proj=robin +lon_0={lon0} -simplify 1.6% weighted keep-shapes "
        f"-o {tmp/'w.json'} format=geojson precision=100")
     w = json.load(open(tmp / "w.json"))
     xs, ys = [], []
@@ -289,6 +291,57 @@ def build_france_relief(src, quoi):
     return {"w": W, "h": H, "items": items}
 
 
+def centre_lon(f):
+    xs = [x for r in anneaux(f) for x, _ in r]
+    return (min(xs) + max(xs)) / 2 if xs else 0
+
+
+def pacifique(f):
+    """Pays et territoires du Pacifique occidental et de l'Océanie (pour la carte centrée sur le Pacifique)."""
+    xs = [x for r in anneaux(f) for x, _ in r]
+    if not xs:
+        return False
+    return min(xs) > 60 or max(xs) < -125 or f["properties"]["ADM0_A3"] in ("FJI", "KIR", "TUV", "WSM", "TON", "NZL", "RUS", "WLF", "PYF", "COK", "NIU", "ASM", "PCN")
+
+
+def build_continents(src):
+    geo = json.load(open(src / "ne_10m_geography_regions_polys.geojson"))
+    noms = {"EUROPE": "EUROPE", "ASIA": "ASIE", "AFRICA": "AFRIQUE", "NORTH AMERICA": "AMERIQUE", "SOUTH AMERICA": "AMERIQUE", "ANTARCTICA": "ANTARCTIQUE"}
+    feats = []
+    for f in geo["features"]:
+        q = f["properties"]
+        if (q.get("FEATURECLA") or q.get("featurecla")) == "Continent" and q.get("NAME") in noms:
+            feats.append({"type": "Feature", "properties": {"id": noms[q["NAME"]]}, "geometry": f["geometry"]})
+    pays = json.load(open(src / "ne_10m_admin_0_countries_fra.geojson"))
+    cont = {"Oceania": "OCEANIE", "Europe": "EUROPE", "Asia": "ASIE", "Africa": "AFRIQUE", "North America": "AMERIQUE", "South America": "AMERIQUE"}
+    a_cheval = {"RUS", "TUR", "KAZ", "GEO", "AZE", "ARM", "EGY"}
+    for f in pays["features"]:
+        q = f["properties"]
+        if q["CONTINENT"] in cont and q["ADM0_A3"] not in a_cheval:
+            feats.append({"type": "Feature", "properties": {"id": cont[q["CONTINENT"]]}, "geometry": f["geometry"]})
+    mar = json.load(open(src / "ne_50m_geography_marine_polys.geojson"))
+    oc = {"océan Arctique": "ARCTIQUE", "océan Austral": "AUSTRAL", "océan Atlantique": "ATLANTIQUE", "océan Pacifique": "PACIFIQUE", "océan Indien": "INDIEN"}
+    mers = [{"type": "Feature", "properties": {"id": oc[f["properties"]["name_fr"]]}, "geometry": f["geometry"]}
+            for f in mar["features"] if f["properties"].get("featurecla") == "ocean" and f["properties"].get("name_fr") in oc]
+    for f in mers:   # trous intérieurs (mers enclavées comme la mer des Sargasses) rebouchés
+        g = f["geometry"]
+        g["coordinates"] = [p[:1] for p in g["coordinates"]] if g["type"] == "MultiPolygon" else g["coordinates"][:1]
+    tmp = pathlib.Path(tempfile.mkdtemp())
+    json.dump({"type": "FeatureCollection", "features": mers + feats}, open(tmp / "in.json", "w"))
+    sh(f"mapshaper {tmp/'in.json'} -dissolve id -filter-islands min-area=1500km2 -filter-slivers min-area=5000km2 -proj +proj=robin -simplify 0.4% weighted keep-shapes -o {tmp/'w.json'} format=geojson precision=100")
+    w = json.load(open(tmp / "w.json"))["features"]
+    x0, y0, x1, y1 = bbox_feats(w)
+    W = 2000
+    scale = W / (x1 - x0)
+    mers_d = [f for f in w if f["properties"]["id"] in oc.values()]
+    terres = [f for f in w if f["properties"]["id"] not in oc.values()]
+    items = to_svg(mers_d, scale, x0, y1, min_ring=6, nd=0) + to_svg(terres, scale, x0, y1, min_ring=6, nd=0)
+    for it in items:
+        if it["id"] in oc.values():
+            it["o"] = 1
+    return {"w": W, "h": round((y1 - y0) * scale), "items": items}
+
+
 def write(mid, data):
     OUT.mkdir(exist_ok=True)
     js = "CARTE_CHARGEE(" + json.dumps(mid) + "," + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ");\n"
@@ -298,9 +351,14 @@ def write(mid, data):
 
 if __name__ == "__main__":
     src = pathlib.Path(sys.argv[1])
-    cible = sys.argv[2:] or ["monde", "france-regions", "france-departements", "france-fleuves", "france-massifs"]
+    cible = sys.argv[2:] or ["monde", "oceanie", "continents", "france-regions", "france-departements", "france-fleuves", "france-massifs"]
     if "monde" in cible:
         write("monde", build_monde(src))
+    if "oceanie" in cible:
+        o = build_monde(src, 160, pacifique); o["items"] = [i for i in o["items"] if i["id"] != "SAH"]
+        write("oceanie", o)
+    if "continents" in cible:
+        write("continents", build_continents(src))
     if "france-regions" in cible:
         write("france-regions", build_france(src, "reg"))
     if "france-departements" in cible:
