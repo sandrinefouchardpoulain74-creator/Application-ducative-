@@ -8,7 +8,7 @@
     { h: "À retenir", items: ["Les trois maîtres de l'enfant athénien.", "L'éphébie ; les sophistes."] }
   ], questions: [
     [1, "notion", "Enfant", "παῖς.", "Que veut dire « παῖς, παιδός » ?", ["l'enfant", "la paix", "le pays", "le pain"], "D'où pédiatre (médecin des enfants)."],
-    [1, "notion", "Maître", "διδάσκαλος.", "Que veut dire « ὁ διδάσκαλος » ?", ["le maître, celui qui enseigne", "le disciple", "le dieu", "le danseur"], "διδάσκαλος = le maître ; d'où didactique."],
+    [1, "notion", "Loisir", "D'où vient le mot « école » ?", "Que veut dire « ἡ σχολή » ?", ["le loisir, le temps libre", "la classe", "le maître", "le livre"], "σχολή, le loisir consacré à l'étude, a donné « école » (latin schola)."],
     [1, "notion", "Écrire", "γράφω.", "Que veut dire « γράφω » ?", ["écrire", "graver uniquement", "griffer", "grandir"], "D'où graphie, orthographe."],
     [1, "notion", "Support d'écriture", "Relis l'essentiel de la fiche.", "Sur quoi les écoliers grecs écrivaient-ils le plus souvent ?", ["sur des tablettes de cire, avec un stylet", "sur des cahiers de papier", "sur des ardoises électroniques", "sur du verre"], "On effaçait la cire avec l'autre bout du stylet."],
     [1, "notion", "Apprendre à écrire", "Comprendre.", "Que veut dire « ὁ διδάσκαλος τοὺς παῖδας γράφειν διδάσκει » ?", ["le maître apprend aux enfants à écrire", "les enfants apprennent au maître à écrire", "le maître écrit une lettre", "les enfants jouent avec le maître"], "διδάσκω = enseigner ; γράφειν = écrire (infinitif)."],

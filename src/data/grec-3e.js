@@ -8,7 +8,7 @@
     { h: "À retenir", items: ["Décliner λόγος, δῶρον, χώρα.", "Accorder l'adjectif."] }
   ], questions: [
     [1, "notion", "Victoire", "νίκη.", "Que veut dire « ἡ νίκη » ?", ["la victoire", "la nuit", "la neige", "le nid"], "Nikè est la déesse de la Victoire, d'où le nom de la marque Nike."],
-    [1, "notion", "Stratège", "στρατηγός.", "Que veut dire « ὁ στρατηγός » ?", ["le général, le stratège", "la route", "l'armée", "la stratégie seulement"], "À Athènes, dix stratèges étaient élus chaque année."],
+    [1, "notion", "Parole", "Relis le vocabulaire.", "Que veut dire « ὁ λόγος » ?", ["la parole, le discours", "la loi", "le temple", "la guerre"], "λόγος (la parole, la raison) se retrouve dans « logique » et dans les mots en -logie."],
     [1, "notion", "Pays", "χώρα.", "Que veut dire « ἡ χώρα » ?", ["le pays, la région", "le chœur", "la couleur", "l'heure"], "Modèle de la 1re déclinaison."],
     [1, "notion", "Accusatif de λόγος", "Relis l'essentiel de la fiche.", "Quelle est la forme de λόγος à l'accusatif singulier ?", ["λόγον", "λόγου", "λόγῳ", "λόγοι"], "Le -ν final marque l'accusatif singulier."],
     [1, "notion", "Annoncer la victoire", "Comprendre.", "Que veut dire « ὁ στρατηγὸς τὴν νίκην τοῖς πολίταις ἀγγέλλει » ?", ["le stratège annonce la victoire aux citoyens", "les citoyens annoncent la victoire au stratège", "le stratège perd la bataille", "la victoire du stratège est grande"], "τοῖς πολίταις : datif pluriel, complément d'attribution."],
@@ -53,7 +53,7 @@
     { h: "Un exemple", t: "ὁ Μίνως βασιλεὺς τῆς Κρήτης ἦν. → Minos était roi de Crète." },
     { h: "À retenir", items: ["Les mythes gardent le souvenir de civilisations réelles.", "L'archéologie et le déchiffrement des écritures."] }
   ], questions: [
-    [1, "notion", "Roi", "βασιλεύς.", "Que veut dire « βασιλεύς » ?", ["le roi", "le basilic", "la base", "le baiser"], "D'où basilique (à l'origine, le portique royal)."],
+    [1, "notion", "Île", "La Crète en est une.", "Que veut dire « ἡ νῆσος » ?", ["l'île", "la mer", "le palais", "le port"], "νῆσος se retrouve dans Péloponnèse (l'île de Pélops) et Polynésie (les nombreuses îles)."],
     [1, "notion", "Or", "χρυσός.", "Que veut dire « χρυσός » ?", ["l'or", "la croix", "le cristal", "le chrome"], "D'où chrysanthème (la fleur d'or)."],
     [1, "notion", "Cnossos", "Relis l'essentiel de la fiche.", "Dans quelle île se trouve le palais de Cnossos ?", ["en Crète", "à Chypre", "en Sicile", "à Rhodes"], "Il est le cœur de la civilisation minoenne."],
     [1, "notion", "Taureau", "ταῦρος.", "Que veut dire « ταῦρος » ?", ["le taureau", "la tour", "le trésor", "le tambour"], "Le Minotaure est le « taureau de Minos »."],

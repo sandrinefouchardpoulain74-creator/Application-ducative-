@@ -1,1 +1,10 @@
-{}
+{
+ "maths / 5e / Angles, triangles et parallélogrammes | Combien mesure chaque angle d'un triangle équilaté | Un triangle isocèle a un angle principal de 40°. C": "Notions différentes : angles du triangle équilatéral (60°) / angles à la base d'un triangle isocèle (calcul).",
+ "maths / 5e / Algorithmique et programmation | « Mettre a à 5 ; mettre a à a + 4 ; dire a ». Que  | « Mettre a à 2 ; dire a ; mettre a à 7 ». Que dit ": "Même consigne « Que dit le programme ? », notions différentes : affectation qui réutilise la variable / ordre des instructions (dire avant de modifier).",
+ "maths / 5e / Algorithmique et programmation | « Mettre a à 5 ; mettre a à a + 4 ; dire a ». Que  | « Mettre n à 0 ; répéter 4 fois : ajouter 3 à n ; ": "Même consigne, notions différentes : affectation / boucle « répéter ».",
+ "maths / 5e / Algorithmique et programmation | « Mettre a à 2 ; dire a ; mettre a à 7 ». Que dit  | « Mettre n à 0 ; répéter 4 fois : ajouter 3 à n ; ": "Même consigne, notions différentes : ordre des instructions / boucle « répéter ».",
+ "maths / 6e / Initiation à la pensée informatique | Programme : choisir 5, multiplier par 2, ajouter 3 | Programme : choisir un nombre, ajouter 4, multipli": "Notions différentes : exécuter un programme de calcul / le remonter à l'envers pour retrouver le nombre de départ.",
+ "sciences / ce1 / Sens et perception chez les animaux | Quel sens est très développé chez le chien ? | Le fennec, petit renard du désert, a d'immenses or": "Notions différentes : l'odorat du chien / l'ouïe du fennec (adaptation au désert).",
+ "pc / 1re / Énergie mécanique | Que devient l'énergie mécanique d'un objet en chut | Que devient l'énergie mécanique en présence de fro": "Notions complémentaires : conservation sans frottements / diminution avec frottements.",
+ "si / tle / Dynamique du solide | Quelle relation exprime le PFD pour un solide en t | Quelle relation exprime le PFD pour un solide en r": "Notions différentes : PFD en translation (ΣF = m·a) / en rotation (ΣM = J·θ'')."
+}

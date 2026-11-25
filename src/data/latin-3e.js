@@ -66,7 +66,7 @@
     [2, "notion", "Imperator", "Relis l'essentiel de la fiche.", "Que voulait d'abord dire « imperator » ?", ["le général victorieux acclamé par ses soldats", "le roi des dieux", "le sénateur", "le juge"], "Le mot a ensuite désigné l'empereur."],
     [3, "notion", "Mort d'Auguste", "14 ap. J.-C.", "En quelle année meurt Auguste ?", ["en 14 après J.-C.", "en 44 avant J.-C.", "en 476 après J.-C.", "en 27 avant J.-C."], "Le mois d'août (Augustus) porte son nom."],
     [3, "notion", "Dictateur", "César.", "Quelle fonction César exerce-t-il après sa victoire sur Pompée ?", ["la dictature, qu'il se fait attribuer à vie", "le consulat pour un an seulement", "le tribunat de la plèbe", "aucune"], "Ses adversaires craignaient qu'il ne devienne roi."],
-    [3, "notion", "Dé", "Alea.", "Que veut dire « alea, ae » ?", ["le dé, le jeu de hasard", "l'allée", "l'aile", "l'aigle"], "Il a donné aléatoire."],
+    [3, "notion", "Veni, vidi, vici", "Une formule de victoire très brève.", "Que veut dire la formule de César « Veni, vidi, vici » ?", ["je suis venu, j'ai vu, j'ai vaincu", "je suis venu, j'ai vu, j'ai vécu", "je viendrai, je verrai, je vaincrai", "il est venu, il a vu, il a vaincu"], "César résume ainsi sa victoire éclair de Zéla, en 47 av. J.-C."],
     [3, "notion", "Tu quoque", "Relis l'essentiel de la fiche.", "Parmi les conjurés qui assassinent César figure son protégé :", ["Brutus", "Auguste", "Cicéron", "Pompée"], "Selon Suétone, César lui aurait dit en grec : « Toi aussi, mon fils ! »."]
   ] }
   ]);
