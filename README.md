@@ -22,17 +22,15 @@ Ajouter un fichier `src/data/<matiere>.js` qui appelle `ajouterChapitres("<matie
 
     python3 build.py      # écrit index.html (accueil et sommaire) et data/<matière>.js (contenu chargé à l'ouverture)
 
-## Un seul code, trois versions
+## Un seul code, deux versions
 Tout part des mêmes sources (`src/`, `maps/`) et du même `build.py` :
 
 | Version | Ce qui est construit | Comment | Quand |
 |---|---|---|---|
-| Web installable (PWA) | `index.html`, `data/`, `maps/`, `sw.js`, manifeste et icônes (`web/`) | `./tools/site.sh` → dossier `site/` | workflow **Pages**, à chaque Release publiée |
-| Android | APK signé (v1, v2, v3) | `android/build-apk.sh` | workflow **APK**, à chaque push ; Release créée par version |
-| Windows | installateur | à venir (étape 6, Tauri) | — |
+| Android | APK signé (v1, v2, v3) | Gradle (`android/`) | workflow **APK**, à chaque push ; Release créée par version |
+| Windows | installateur `application-educative-windows.exe` | Tauri 2 (`src-tauri/`, fichiers assemblés par `tools/site.sh`) | workflow **Windows**, à chaque Release publiée ou lancé à la main |
 
-Toutes les versions fonctionnent hors ligne, sans serveur ni clé d'API. Pour activer la version web :
-Settings > Pages > Source : « GitHub Actions » (une seule fois), puis publier une Release.
+Les deux versions fonctionnent hors ligne, sans serveur ni clé d'API.
 
 ## Application Android (APK)
 `dist/jeux-cp-terminale.apk` : l'application installable sur Android (5.0 et plus), hors ligne, sans autorisation.
@@ -42,3 +40,17 @@ Elle embarque `index.html` dans une WebView ; la voix passe par la synthèse voc
     ANDROID_HOME=/chemin/sdk ./android/build-apk.sh   # SDK : platforms;android-34 + build-tools;35.0.0
 
 Garder la même clé de signature (KEYSTORE=…) pour que les mises à jour s'installent par-dessus sans perdre la progression.
+
+## Licence
+Application éducative est un **logiciel libre** sous licence **GNU GPL version 3 ou ultérieure** (texte complet : `LICENSE.md`).
+Tu peux l'utiliser, l'étudier, la modifier et la redistribuer, à condition de garder la même licence et de fournir le code source.
+
+Composants tiers :
+- onglet École : **Pawnote-LTS** (`@blockshub/pawnote-lts` 1.6.4, équipe Papillon, d'après Pawnote de LiterateInk), GPL-3.0-or-later,
+  fichier `ecole/pawnote-lts.js` (dépendances : node-forge BSD-3-Clause, pako MIT/Zlib, html-entities MIT, @literate.ink/utilities MIT) ;
+- lecture de texte web/Windows : Tesseract (tesseract.js, Apache-2.0), dossier `ocr/` ;
+- cartes : Natural Earth (domaine public).
+
+**Onglet École : application non officielle, sans lien avec Index-Education.** PRONOTE est une marque d'Index-Education.
+L'appareil se connecte directement au serveur Pronote de l'établissement : aucun serveur intermédiaire, aucune donnée envoyée ailleurs.
+

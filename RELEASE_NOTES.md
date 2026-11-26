@@ -1,3 +1,35 @@
+# Version 1.32 (versionCode 33)
+
+**Nouvel onglet « École » : Pronote dans l'appli (Android et Windows).**
+
+- Connexion à Pronote : QR code (Android) ou identifiant ; recherche de l'établissement autour de soi ou par ville. L'appareil se connecte directement au serveur Pronote de l'établissement, sans serveur intermédiaire ; identifiants et données chiffrés sur l'appareil (Android Keystore / Gestionnaire d'identification de Windows). Bouton « Se déconnecter et tout effacer ».
+- Aujourd'hui : cours en cours et prochain cours avec compte à rebours ; cours annulés, profs absents et changements de salle mis en évidence.
+- Emploi du temps jour et semaine (glisser pour changer), devoirs à cocher, notes (moyennes, évolution), évaluations à venir avec un bouton « Réviser » qui ouvre la Révision sur les bons chapitres, vie scolaire et cantine.
+- Hors ligne : dernières données gardées, dernière synchronisation affichée ; actualisation à l'ouverture et en tirant vers le bas.
+- Android : notifications réglables (rappel du soir, veille d'évaluation, nouvelle note, cours annulé, changement de salle, 10 min avant un cours) et synchronisation en arrière-plan économe (toutes les 1 à 2 h, jamais la nuit).
+- Bibliothèque Pawnote-LTS (équipe Papillon, GPL-3.0) : l'appli devient un logiciel libre sous licence GPL-3.0 ; code source public.
+- **Application non officielle, sans lien avec Index-Education.**
+
+---
+
+# Version 1.31 (versionCode 32)
+
+**Onglet « Révision », appli beaucoup plus rapide, version Windows.**
+
+- Nouvel onglet **Révision** :
+  - **Mon contrôle** : choisis ta classe et une matière (ou toutes), écris ce que tu dois réviser (ex. : « fractions, nombres décimaux, capitales d'Europe ») ou coche des chapitres. L'appli retrouve les questions déjà présentes (chapitres et cartes), te dit quand un sujet n'a pas de question, puis compose un test de 10, 20 ou 30 questions, du plus facile au plus difficile. Bilan par sujet avec les fiches à relire.
+  - **Scanner mon cours** : photo ou image du cours (lue sur l'appareil, sans connexion), ou texte collé ; l'appli repère les notions et fait un test avec ses propres questions. Aucune question n'est inventée, rien n'est envoyé.
+  - **Mes révisions** : pour refaire un test avant le contrôle.
+- **Vitesse** : l'accueil s'ouvre en moins d'une seconde (3,5 s avant sur un téléphone lent) ; chaque matière se charge quand on l'ouvre.
+- **Nouvelles langues dès le CP** : catalan, créole guadeloupéen et LSF (3 chapitres par classe du CP à la 6e), en plus du breton, du basque, du corse et de l'occitan.
+- **Cartes** : le monde entier s'affiche au départ (plus rien de coupé sur téléphone), les petits pays ne se chevauchent plus, le Groenland est indiqué comme territoire rattaché au Danemark.
+- **Réglages › À propos** : « ✓ Signature vérifiée » pour un APK officiel, nombre de chapitres et de questions, mention de confidentialité.
+- **Version Windows** : installateur `application-educative-windows.exe` (sans droits administrateur).
+- Android : APK construit avec Gradle, signé v1 + v2 + v3 avec la même clé ; toujours aucune autorisation réseau. L'APK passe à 16 Mo (lecture de texte intégrée).
+- Contrôle : 1 753 chapitres, 26 295 questions, audit 0 erreur.
+
+---
+
 # Version 1.30 (versionCode 31)
 
 **Nouveau jeu « Cartes » et voix plus naturelle.**

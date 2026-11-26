@@ -6,7 +6,7 @@ on:
   release:
     types: [published]
   push:                      # contrôle de la construction quand la partie Windows change
-    paths: ["src-tauri/**", ".github/workflows/windows.yml"]
+    paths: ["src-tauri/**", "windows/**", ".github/workflows/windows.yml"]
   workflow_dispatch:
 
 permissions:
@@ -26,6 +26,14 @@ jobs:
           name: site
           path: site
           include-hidden-files: true
+      - name: Petit installateur façon Chrome (télécharge, vérifie, installe)
+        run: |
+          sudo apt-get install -y -qq nsis > /dev/null
+          (cd windows && makensis -V2 installeur-web.nsi)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installeur-web
+          path: windows/Installer-Application-educative.exe
 
   windows:
     needs: site
@@ -62,10 +70,20 @@ jobs:
           # nom fixe : le lien « dernière version » de la page de téléchargement reste toujours le même
           cp "$F" "application-educative-windows.exe"
           echo "file=application-educative-windows.exe" >> "$GITHUB_OUTPUT"
+      - name: Empreinte SHA-256 (vérifiée par le petit installateur)
+        shell: bash
+        run: sha256sum "${{ steps.exe.outputs.file }}" | cut -d' ' -f1 > "${{ steps.exe.outputs.file }}.sha256"
+      - uses: actions/download-artifact@v4
+        with:
+          name: installeur-web
+          path: .
       - uses: actions/upload-artifact@v4
         with:
           name: windows
-          path: ${{ steps.exe.outputs.file }}
+          path: |
+            ${{ steps.exe.outputs.file }}
+            ${{ steps.exe.outputs.file }}.sha256
+            Installer-Application-educative.exe
       - name: Joindre à la Release (celle publiée, ou celle de la version en cours si on lance à la main)
         if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
         shell: bash
@@ -74,4 +92,4 @@ jobs:
         run: |
           TAG="${{ github.event.release.tag_name }}"
           [ -n "$TAG" ] || TAG="v${{ steps.v.outputs.name }}"
-          gh release upload "$TAG" "${{ steps.exe.outputs.file }}" --clobber
+          gh release upload "$TAG" "${{ steps.exe.outputs.file }}" "${{ steps.exe.outputs.file }}.sha256" Installer-Application-educative.exe --clobber

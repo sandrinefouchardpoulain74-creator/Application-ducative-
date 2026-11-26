@@ -22,7 +22,7 @@ import java.util.Locale;
  * la relie au moteur de synthèse vocale du téléphone.
  * (Pas de classe interne ni anonyme : l'outil d8 du build-tools 34 plante sur celles compilées par le JDK 21.)
  */
-public class MainActivity extends Activity implements TextToSpeech.OnInitListener, ValueCallback<String> {
+public class MainActivity extends Activity implements TextToSpeech.OnInitListener, ValueCallback<String>, Hote {
     WebView web;
     TextToSpeech tts;
     volatile boolean ttsReady = false;
@@ -46,16 +46,22 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         web.addJavascriptInterface(new TtsBridge(this), "AndroidTTS");
         web.addJavascriptInterface(new AppBridge(this), "AndroidApp");
         web.setWebViewClient(new LocalOnlyClient(this));
-        web.setWebChromeClient(new ChooserClient(this));   // sélecteur d'images (« Scanner mon cours »)
+        web.setWebChromeClient(new ChooserClient(this));
+        web.addJavascriptInterface(new EcoleBridge(this), "AndroidEcole");   // onglet École (Pronote)   // sélecteur d'images (« Scanner mon cours »)
         // Lecture de texte ML Kit : présente seulement dans l'APK construit par Gradle (build-apk.sh l'omet)
         try {
             Object ocr = Class.forName("fr.jeuxcpterminale.app.OcrBridge").getConstructor(MainActivity.class).newInstance(this);
             web.addJavascriptInterface(ocr, "AndroidOcr");
         } catch (Throwable t) { /* pas d'OCR : la page propose de coller le texte */ }
+        try {   // scanner de QR code (Pronote) : seulement dans l'APK construit par Gradle
+            Object qr = Class.forName("fr.jeuxcpterminale.app.QrScanner").getConstructor(MainActivity.class).newInstance(this);
+            web.addJavascriptInterface(qr, "AndroidQr");
+        } catch (Throwable t) { /* pas de scanner : connexion par identifiant */ }
 
         tts = new TextToSpeech(this, this);
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
         else web.loadUrl("file:///android_asset/index.html");
+        lireAction(getIntent());
     }
 
     /** Appelé par LocalOnlyClient quand la page est chargée : on remplace l'écran de démarrage par la page. */
@@ -66,6 +72,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         getWindow().setBackgroundDrawable(new ColorDrawable(bg));
         web.setBackgroundColor(bg);
         web.setVisibility(View.VISIBLE);
+        if (actionEnAttente != null) { final String a = actionEnAttente; actionEnAttente = null; web.postDelayed(new JsCall(web, "window.__ecoleAction && window.__ecoleAction(" + jsString(a) + ")"), 600); }
     }
 
     String versionName() {
@@ -107,6 +114,52 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     void ocrFini(String id, String texte, String erreur) {
         web.post(new JsCall(web, "window.__ocrRetour && window.__ocrRetour[" + jsString(id) + "] && window.__ocrRetour[" + jsString(id) + "](" +
             jsString(texte == null ? "" : texte) + "," + (erreur == null ? "null" : jsString(erreur)) + ")"));
+    }
+
+    void qrFini(String id, String texte, String erreur) {
+        web.post(new JsCall(web, "window.__qrRetour && window.__qrRetour(" + jsString(id) + "," + (texte == null ? "null" : jsString(texte)) + "," + (erreur == null ? "null" : jsString(erreur)) + ")"));
+    }
+
+    private EcolePosition position;
+    EcolePosition position() { if (position == null) position = new EcolePosition(this); return position; }
+
+    // ----- Hote (onglet École) -----
+    @Override public android.content.Context contexte() { return this; }
+    @Override public void js(String code) { web.post(new JsCall(web, code)); }
+    @Override public void syncTermine() { /* au premier plan : rien à arrêter */ }
+
+    // ----- Notifications : autorisation (Android 13+) et ouverture depuis une notification -----
+    static final int DEMANDE_NOTIF = 44;
+    private String notifId;
+    void demanderNotif(String id) {
+        notifId = id;
+        if (android.os.Build.VERSION.SDK_INT >= 33 && !Notifs.autorisees(this)) { requestPermissions(new String[] { "android.permission.POST_NOTIFICATIONS" }, DEMANDE_NOTIF); return; }
+        js("window.__notifPerm && window.__notifPerm(" + jsString(id) + "," + Notifs.autorisees(this) + ")");
+    }
+    private String actionEnAttente;
+    private void lireAction(Intent i) {
+        String a = i == null ? null : i.getStringExtra("ecole_action");
+        if (a == null) return;
+        i.removeExtra("ecole_action");
+        if (web.getVisibility() == View.VISIBLE) js("window.__ecoleAction && window.__ecoleAction(" + jsString(a) + ")");
+        else actionEnAttente = a;
+    }
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); lireAction(i); }
+
+    void positionFinie(String id, double lat, double lon, String erreur) {
+        web.post(new JsCall(web, "window.__posRetour && window.__posRetour(" + jsString(id) + "," + lat + "," + lon + "," + (erreur == null ? "null" : jsString(erreur)) + ")"));
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        if (requestCode == DEMANDE_NOTIF) { js("window.__notifPerm && window.__notifPerm(" + jsString(notifId == null ? "" : notifId) + "," + Notifs.autorisees(this) + ")"); return; }
+        if (requestCode == EcolePosition.DEMANDE) { position().reponse(results.length > 0 && results[0] == android.content.pm.PackageManager.PERMISSION_GRANTED); return; }
+        super.onRequestPermissionsResult(requestCode, permissions, results);
+    }
+
+    @Override public void ecoleFini(String id, int statut, String entetes, String corps, String erreur) {
+        web.post(new JsCall(web, "window.__ecoleRetour && window.__ecoleRetour(" + jsString(id) + "," + statut + "," + jsString(entetes) + "," +
+            jsString(corps == null ? "" : corps) + "," + (erreur == null ? "null" : jsString(erreur)) + ")"));
     }
 
     void notifyJs(String id, String type) {

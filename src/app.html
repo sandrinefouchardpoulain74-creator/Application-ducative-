@@ -1477,14 +1477,12 @@
 /*@@TRAIN@@*/
 /*@@CARTES@@*/
 /*@@REVISION@@*/
+/*@@ECOLE@@*/
 /*@@SHELL@@*/
   // ===== Menu et installation (PWA) =====
   $("backLettres").onclick = () => uiBack();
   const manifest = { name: "Application éducative", short_name: "Application éducative", start_url: ".", display: "standalone", background_color: "#f6f7fb", theme_color: "#4f46e5" };
-  if (location.protocol === "https:" || location.hostname === "localhost") {   // version web (GitHub Pages) : vrai manifeste + cache hors ligne
-    $("manifestLink").setAttribute("href", "manifest.webmanifest");
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-  } else $("manifestLink").setAttribute("href", URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/json" })));
+  $("manifestLink").setAttribute("href", URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/json" })));
 })();
 </script>
 </body>

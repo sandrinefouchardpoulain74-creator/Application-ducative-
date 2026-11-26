@@ -437,6 +437,59 @@
 .sc-lien small { display: block; opacity: .75; margin-top: 2px; }
 .sc-btns[hidden] { display: none; }
 .sc-btns .sc-file[hidden] { display: none; }
+/* ----- Onglet École (Pronote) ----- */
+.ec-avert { font-size: .85rem; opacity: .8; font-style: italic; }
+.ec-info h3 { margin: 0 0 6px; }
+.ec-compte b { display: block; font-size: 1.1rem; } .ec-compte small { display: block; opacity: .75; margin-top: 2px; }
+.rv-l input { font: inherit; font-weight: 400; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line, #d9dce8); background: var(--card, #fff); color: inherit; width: 100%; }
+.btn.danger { background: var(--ko, #b42318); color: #fff; }
+.tabbar .tab span { white-space: nowrap; }
+/* barre d'onglets : une seule ligne, quel que soit le nombre d'onglets (6 depuis Révision et École) */
+.tabbar { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.tabbar .tab { min-width: 0; padding-left: 2px; padding-right: 2px; }
+.tabbar .tab span { font-size: .68rem; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+@media (min-width: 900px) { .tabbar { width: 560px; } }
+.rv-l[hidden], .btn[hidden] { display: none !important; }
+.ec-auj h3 { margin: 0 0 4px; } .ec-lbl { margin: 10px 0 4px; font-size: .85rem; opacity: .8; }
+.ec-cours { display: flex; gap: 10px; padding: 8px 10px; margin: 6px 0; border-radius: 12px; border-left: 5px solid var(--mc); background: var(--surface-2, rgba(0,0,0,.03)); }
+.ec-cours.grand { padding: 12px; } .ec-cours.grand .ec-m b { font-size: 1.08rem; }
+.ec-cours .ec-h { min-width: 3.2em; font-weight: 700; font-variant-numeric: tabular-nums; } .ec-cours .ec-h small { display: block; font-weight: 400; opacity: .7; }
+.ec-cours .ec-m { flex: 1; min-width: 0; } .ec-cours .ec-m b { display: block; } .ec-cours .ec-m small { display: block; opacity: .8; }
+.ec-cours.annule .ec-m b { text-decoration: line-through; } .ec-cours.ko { background: var(--ko-soft, #fdecec); } .ec-cours.warn { background: var(--warn-soft, #fff4e0); }
+.ec-badge { display: inline-block; margin-top: 4px; margin-right: 4px; padding: 1px 8px; border-radius: 999px; font-style: normal; font-size: .78rem; font-weight: 600; }
+.ec-badge.ko { background: var(--ko, #b42318); color: #fff; } .ec-badge.warn { background: var(--warn, #b54708); color: #fff; } .ec-badge.info { background: var(--brand-soft, #e7e6ff); color: var(--brand-ink, #3730a3); }
+.ec-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; } .ec-nav b { text-align: center; flex: 1; } .ec-nav b::first-letter, .ec-jour::first-letter { text-transform: uppercase; }
+.ec-fl { font-size: 1.4rem; line-height: 1; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line, #d9dce8); background: none; color: inherit; cursor: pointer; }
+.ec-jour { margin: 12px 0 2px; font-size: .95rem; text-align: left; } .ec-vue { margin-bottom: 8px; } .ec-aide { font-size: .8rem; text-align: center; }
+.ec-tirer { height: 0; overflow: hidden; text-align: center; opacity: .7; transition: height .15s; } .ec-tirer.on { height: 32px; line-height: 32px; }
+.ec-compte .link { margin-top: 6px; padding: 0; }
+.ec-ville { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; } .ec-ville input { flex: 1 1 130px; font: inherit; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line, #d9dce8); background: var(--card, #fff); color: inherit; }
+.ec-ville .btn { width: auto; margin: 0; }
+.ec-etabs { list-style: none; padding: 0; margin: 8px 0 0; max-height: 280px; overflow: auto; } .ec-etabs .link { text-align: left; width: 100%; padding: 8px 4px; border-bottom: 1px solid var(--line, #e3e5ef); }
+.ec-etabs small { display: block; font-weight: 400; opacity: .7; }
+.ec-cours, .ec-auj, .ec-edt { text-align: left; }
+.ec-dv { display: flex; gap: 10px; align-items: flex-start; padding: 10px; margin: 6px 0; border-radius: 12px; border-left: 5px solid var(--mc); background: var(--surface-2, rgba(0,0,0,.03)); cursor: pointer; text-align: left; }
+.ec-dv input { width: 22px; height: 22px; margin-top: 2px; flex: none; accent-color: var(--brand); }
+.ec-dv b { display: block; } .ec-dv small { display: block; opacity: .75; } .ec-dv-t { display: block; margin-top: 4px; font-size: .92rem; }
+.ec-dv.fait { opacity: .55; } .ec-dv.fait .ec-dv-t { text-decoration: line-through; }
+.ec-gen { text-align: left; } .ec-gen > span { font-size: .85rem; opacity: .8; } .ec-gen > b { display: block; font-size: 2rem; } .ec-gen > b small { font-size: .9rem; opacity: .7; } .ec-gen > small { display: block; opacity: .75; }
+.ec-courbe { width: 100%; height: auto; margin-top: 8px; color: var(--brand); }
+.ec-note { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line, #e3e5ef); text-align: left; } .ec-note:last-child { border-bottom: 0; }
+.ec-nv { min-width: 3.4em; font-size: 1.2rem; font-weight: 800; font-variant-numeric: tabular-nums; } .ec-nv small { font-size: .75rem; font-weight: 500; opacity: .7; }
+.ec-note b { display: block; } .ec-note span > small { display: block; opacity: .75; }
+.ec-mat { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 8px 0; border-bottom: 1px solid var(--line, #e3e5ef); text-align: left; } .ec-mat:last-child { border-bottom: 0; }
+.ec-mat b { font-variant-numeric: tabular-nums; } .ec-mat small { grid-column: 1 / -1; opacity: .7; }
+.ec-barre { grid-column: 1 / -1; display: block; height: 6px; border-radius: 3px; background: var(--line, #e3e5ef); overflow: hidden; } .ec-barre i { display: block; height: 100%; background: var(--mc); }
+.ec-eval { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line, #e3e5ef); text-align: left; } .ec-eval:last-child { border-bottom: 0; }
+.ec-eval > span { flex: 1; min-width: 0; } .ec-eval b { display: block; } .ec-eval small { display: block; opacity: .75; } .ec-eval .btn.small { width: auto; margin: 0; padding: 8px 14px; }
+.ec-chiffres { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; } .ec-chiffres span { flex: 1 1 80px; text-align: center; padding: 8px; border-radius: 12px; background: var(--surface-2, rgba(0,0,0,.03)); font-size: .85rem; }
+.ec-chiffres b { display: block; font-size: 1.4rem; }
+.ec-li { padding: 7px 0; border-bottom: 1px solid var(--line, #e3e5ef); text-align: left; } .ec-li:last-child { border-bottom: 0; } .ec-li small { display: block; opacity: .75; }
+.ec-vie, .ec-menu { text-align: left; }
+.ec-rappel { text-align: left; } .ec-rappel p { margin: 6px 0; } .ec-rappel small { display: block; opacity: .7; margin-top: 4px; }
+.ec-set { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line, #e3e5ef); text-align: left; cursor: pointer; }
+.ec-set:last-child { border-bottom: 0; } .ec-set small { display: block; opacity: .7; font-size: .82rem; } .ec-set b { font-weight: 600; }
+.ec-set input[type=checkbox] { width: 22px; height: 22px; flex: none; accent-color: var(--brand); } .ec-set input[type=time] { font: inherit; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--line, #d9dce8); background: var(--card, #fff); color: inherit; }
 
   /* =====================================================================
      THÈME « Application éducative » : s'applique par-dessus les styles existants.
@@ -9024,12 +9077,548 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   }
 
   // =====================================================================
+  //  ONGLET « ÉCOLE » — Pronote (étape 1 : connexion)
+  //  Bibliothèque Pawnote-LTS (@blockshub/pawnote-lts, équipe Papillon, GPL-3.0), chargée seulement ici (ecole/pawnote-lts.js).
+  //  Les requêtes partent directement de l'appareil vers le serveur Pronote de l'établissement, par le pont natif
+  //  (Android : AndroidEcole ; Windows : à venir) : un navigateur ne peut pas joindre Pronote (règle CORS).
+  //  Identifiants et jetons : chiffrés sur l'appareil (Android Keystore). Rien n'est envoyé ailleurs.
+  // =====================================================================
+  const AVERT_PRONOTE = "Application non officielle, sans lien avec Index-Education.";
+  const ECO = { pawnote: null, session: null, compte: null, attente: {}, n: 0, etat: "" };
+  // Windows (Tauri) : mêmes fonctions que le pont Android, fournies par les commandes Rust (src-tauri/src/main.rs).
+  // Le coffre est lu une fois au démarrage (en mémoire), puis chaque écriture est chiffrée et gardée sur l'ordinateur.
+  let ECOLE_PRET = Promise.resolve();
+  if (!window.AndroidEcole && window.__TAURI__ && window.__TAURI__.core && window.__TAURI__.core.invoke) {
+    const inv = window.__TAURI__.core.invoke, coffre = {};
+    ECOLE_PRET = inv("coffre_lire_tout").then(m => { Object.assign(coffre, m || {}); }, () => {});
+    window.AndroidEcole = {
+      requete: (id, m, u, h, c, f) => inv("requete", { methode: m, url: u, entetes: h, corps: c, suivre: f })
+        .then(r => window.__ecoleRetour(id, r.statut, r.entetes, r.corps, null), e => window.__ecoleRetour(id, 0, "{}", "", String(e || "réseau indisponible"))),
+      coffreDisponible: () => true, lire: k => coffre[k] || "",
+      sauver: (k, v) => { coffre[k] = v; inv("coffre_sauver", { nom: k, valeur: v }).catch(() => {}); return true; },
+      effacerTout: () => { for (const k in coffre) delete coffre[k]; inv("coffre_effacer").catch(() => {}); }
+    };
+  }
+  const ecolePont = () => window.AndroidEcole || null;
+  // Requêtes HTTP de Pawnote -> pont natif (pas de CORS, pas de serveur intermédiaire)
+  function ecoleFetcher(req) {
+    return new Promise((ok, ko) => {
+      const id = "e" + (++ECO.n), h = {};
+      if (req.headers) { if (typeof req.headers.forEach === "function" && typeof req.headers.get === "function") req.headers.forEach((v, k) => { h[k] = v; }); else Object.assign(h, req.headers); }
+      ECO.attente[id] = { ok: ok, ko: ko };
+      ecolePont().requete(id, req.method || "GET", req.url.href || String(req.url), JSON.stringify(h), req.content || "", (req.redirect || "follow") === "follow");
+    });
+  }
+  window.__ecoleRetour = (id, statut, entetes, corps, erreur) => {
+    const p = ECO.attente[id]; if (!p) return; delete ECO.attente[id];
+    if (erreur) p.ko(new Error(erreur)); else p.ok({ status: statut, content: corps, headers: JSON.parse(entetes || "{}") });
+  };
+  function chargerPawnote() {
+    if (ECO.pawnote) return Promise.resolve(ECO.pawnote);
+    return new Promise((ok, ko) => { const s = document.createElement("script"); s.src = "ecole/pawnote-lts.js"; s.onload = () => { ECO.pawnote = window.Pawnote; ok(ECO.pawnote); }; s.onerror = () => ko(new Error("pawnote absent")); document.head.appendChild(s); });
+  }
+  // Coffre chiffré (Android Keystore) : le compte (adresse, identifiant, jeton, et mot de passe s'il a servi)
+  const coffreLire = () => { try { const v = ecolePont().lire("compte"); return v ? JSON.parse(v) : null; } catch (e) { return null; } };
+  const coffreSauver = c => { try { return ecolePont().sauver("compte", JSON.stringify(c)); } catch (e) { return false; } };
+  function appareilId() {
+    let c = null; try { c = ecolePont().lire("appareil"); } catch (e) {}
+    if (!c) { c = "appli-educative-" + Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, "0")).join(""); try { ecolePont().sauver("appareil", c); } catch (e) {} }
+    return c;
+  }
+  function messageErreur(e) {
+    const n = (e && (e.name || "")) + " " + (e && e.message || "");
+    if (/BadCredentials/.test(n)) return "Identifiant, mot de passe ou code incorrect.";
+    if (/SuspendedIP|RateLimited/.test(n)) return "Trop de tentatives : Pronote bloque provisoirement les connexions. Réessaie plus tard.";
+    if (/PageUnavailable|Unreachable/.test(n)) return "Adresse Pronote introuvable : vérifie l'adresse de ton établissement.";
+    if (/BusyPage|indisponible|réseau/i.test(n)) return "Pronote ne répond pas : vérifie ta connexion Internet.";
+    if (/Security|DoubleAuth/.test(n)) return "Ton compte demande une double authentification : connecte-toi plutôt avec le QR code.";
+    if (/AccountDisabled/.test(n)) return "Ce compte est désactivé.";
+    return "La connexion à Pronote a échoué (" + esc(String(e && e.message || e)).slice(0, 120) + ").";
+  }
+  async function apresConnexion(P, s, ref, motDePasse) {
+    const res = s.user.resources[0] || {};
+    ECO.session = s;
+    ECO.compte = { url: ref.url, kind: ref.kind, username: ref.username, token: ref.token, navigatorIdentifier: ref.navigatorIdentifier || "",
+      motDePasse: motDePasse || (ECO.compte && ECO.compte.motDePasse) || "", nom: s.user.name, classe: res.className || "", etab: res.establishmentName || "", synchro: Date.now() };
+    coffreSauver(ECO.compte);
+  }
+  async function reconnecter() {
+    const P = await chargerPawnote(), c = coffreLire(); if (!c) return false;
+    ECO.compte = c;
+    const base = { url: c.url, kind: c.kind, username: c.username, deviceUUID: appareilId(), navigatorIdentifier: c.navigatorIdentifier || undefined };
+    try { const s = P.createSessionHandle(ecoleFetcher); const r = await P.loginToken(s, Object.assign({ token: c.token }, base)); await apresConnexion(P, s, r); return true; }
+    catch (e) {
+      if (!c.motDePasse) throw e;
+      const s = P.createSessionHandle(ecoleFetcher); const r = await P.loginCredentials(s, Object.assign({ password: c.motDePasse }, base)); await apresConnexion(P, s, r, c.motDePasse); return true;
+    }
+  }
+
+  function viewEcole() {
+    st = null; T = null; nav = { view: "ecole" }; show("cp"); enter("ecole", viewEcole);
+    cpTitle.textContent = "École"; cpSub.textContent = "Pronote : emploi du temps, devoirs, notes";
+    if (!ecolePont()) {
+      cpBody.innerHTML = '<div class="qcard ec-info"><h3>Disponible dans l\'application Android ou Windows</h3>' +
+        '<p>Pronote n\'accepte pas les connexions venant d\'une page ouverte dans un navigateur : par sécurité, un navigateur interdit à une page d\'interroger un autre site (ici le serveur Pronote) si ce site ne l\'autorise pas (règle « CORS »). Les applications Android et Windows, elles, se connectent directement au serveur Pronote de ton établissement.</p>' +
+        '<p class="ec-avert">' + AVERT_PRONOTE + '</p></div>';
+      return;
+    }
+    // données hors ligne affichées tout de suite, puis actualisation avec Pronote (Windows : coffre lu au démarrage)
+    if (!ECO.pret) { cpBody.innerHTML = '<div class="qcard"><p class="muted">Ouverture…</p></div>'; ECOLE_PRET.then(() => { ECO.pret = true; if (nav && nav.view === "ecole") viewEcole(); }); return; }
+    if (!ECO.compte) ECO.compte = coffreLire();
+    if (!ECO.compte) return peindreConnexion();
+    peindreConnecte();
+    actualiser().catch(() => {});
+  }
+  function peindreConnexion(msg) {
+    const qr = !!window.AndroidQr;
+    cpBody.innerHTML = (msg ? '<p class="rv-vide">' + msg + '</p>' : "") +
+      '<div class="qcard ec-info"><p class="ec-avert">⚠️ ' + AVERT_PRONOTE + '</p><p>Ton appareil se connecte directement à Pronote : aucun serveur entre les deux, rien n\'est envoyé ailleurs. Tes identifiants sont chiffrés sur cet appareil.</p></div>' +
+      '<section class="home-sec"><h2 class="eyebrow">1. Avec le QR code (conseillé)</h2><div class="qcard rv-form">' +
+        '<p class="rv-full">Sur un ordinateur, ouvre Pronote, clique sur l\'icône du téléphone (en haut) puis « Générer le QR code » ; choisis un code à 4 chiffres.</p>' +
+        (qr ? '<button class="btn" id="ecQr" type="button">📷 Scanner le QR code</button>' : '<p class="muted rv-full">' + (window.__TAURI__ ? "Sur ordinateur, connecte-toi avec ton identifiant ci-dessous : le QR code sert à connecter un téléphone." : "Le scanner de QR code n\'est pas disponible sur cet appareil : utilise ton identifiant.") + '</p>') +
+        '<label class="rv-l rv-full" id="ecPinL" hidden>Code à 4 chiffres<input id="ecPin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off"></label>' +
+        '<button class="btn" id="ecQrGo" type="button" hidden>Se connecter</button></div></section>' +
+      '<section class="home-sec"><h2 class="eyebrow">2. Avec ton identifiant Pronote</h2><div class="qcard rv-form">' +
+        '<div class="rv-l rv-full ec-cherche">Trouver mon établissement<div class="sc-btns">' + (window.AndroidEcole && window.AndroidEcole.position ? '<button class="btn alt" id="ecPos" type="button">📍 Autour de moi</button>' : "") + '</div>' +
+          '<div class="ec-ville"><input id="ecVille" placeholder="Ville ou code postal" autocomplete="off"><input id="ecNomEt" placeholder="Nom (facultatif)" autocomplete="off"><button class="btn alt" id="ecVilleGo" type="button">Chercher</button></div>' +
+          '<div id="ecListe"></div></div>' +
+        '<label class="rv-l rv-full">Adresse Pronote de l\'établissement<input id="ecUrl" type="url" inputmode="url" placeholder="https://0000000x.index-education.net/pronote/" autocomplete="off"></label>' +
+        '<label class="rv-l">Profil<select id="ecKind"><option value="6">Élève</option><option value="7">Parent</option></select></label>' +
+        '<label class="rv-l">Identifiant<input id="ecUser" autocomplete="username"></label>' +
+        '<label class="rv-l rv-full">Mot de passe<input id="ecPass" type="password" autocomplete="current-password"></label>' +
+        '<button class="btn" id="ecGo" type="button">Se connecter</button></div></section>' +
+      '<div id="ecEtat" aria-live="polite"></div>';
+    let qrLu = null;
+    if (qr) $("ecQr").onclick = () => {
+      const id = "q" + Date.now();
+      window.__qrRetour = (rid, texte, err) => {
+        if (rid !== id) return;
+        if (err || !texte) { $("ecEtat").innerHTML = err === "annulé" ? "" : '<p class="rv-vide">Le scanner n\'a pas pu lire le QR code.</p>'; return; }
+        try { qrLu = JSON.parse(texte); if (!qrLu.url || !qrLu.jeton) throw 0; } catch (e) { qrLu = null; $("ecEtat").innerHTML = '<p class="rv-vide">Ce QR code ne vient pas de Pronote.</p>'; return; }
+        $("ecPinL").hidden = false; $("ecQrGo").hidden = false; $("ecPin").focus();
+        $("ecEtat").innerHTML = '<p class="muted">QR code lu. Tape le code à 4 chiffres choisi sur Pronote.</p>';
+      };
+      window.AndroidQr.scanner(id);
+    };
+    if (qr) $("ecQrGo").onclick = () => {
+      const pin = $("ecPin").value.trim(); if (!/^\d{4}$/.test(pin) || !qrLu) { $("ecEtat").innerHTML = '<p class="rv-vide">Le code doit avoir 4 chiffres.</p>'; return; }
+      connecter(P => { const s = P.createSessionHandle(ecoleFetcher); return P.loginQrCode(s, { deviceUUID: appareilId(), pin: pin, qr: qrLu }).then(r => [s, r, ""]); });
+    };
+    brancherRecherche();
+    $("ecGo").onclick = () => {
+      const url = $("ecUrl").value.trim(), user = $("ecUser").value.trim(), pass = $("ecPass").value;
+      if (!/^https:\/\//i.test(url) || !user || !pass) { $("ecEtat").innerHTML = '<p class="rv-vide">Remplis l\'adresse (qui commence par https://), l\'identifiant et le mot de passe.</p>'; return; }
+      connecter(P => { const s = P.createSessionHandle(ecoleFetcher); return P.loginCredentials(s, { url: P.cleanURL(url), kind: +$("ecKind").value, username: user, password: pass, deviceUUID: appareilId() }).then(r => [s, r, pass]); });
+    };
+  }
+  function connecter(f) {
+    $("ecEtat").innerHTML = '<p class="muted">Connexion à Pronote…</p>';
+    cpBody.querySelectorAll("button").forEach(b => { b.disabled = true; });
+    chargerPawnote().then(P => f(P).then(([s, r, pass]) => apresConnexion(P, s, r, pass))).then(() => { peindreConnecte(); return actualiser(); }, e => {
+      cpBody.querySelectorAll("button").forEach(b => { b.disabled = false; });
+      $("ecEtat").innerHTML = '<p class="rv-vide">' + messageErreur(e) + '</p>';
+    });
+  }
+  // ----- Données hors ligne (chiffrées dans le coffre) et synchronisation -----
+  const JOUR = 864e5, H = d => new Date(d).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  const lundi = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); };
+  const debutJour = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+  function cacheLire() { if (ECO.cache) return ECO.cache; try { const v = ecolePont().lire("cache"); ECO.cache = v ? JSON.parse(v) : null; } catch (e) { ECO.cache = null; } return ECO.cache; }
+  function cacheSauver() { try { ecolePont().sauver("cache", JSON.stringify(ECO.cache)); } catch (e) {} }
+  const versCours = c => ({ d: +new Date(c.startDate), f: +new Date(c.endDate), m: c.is === "lesson" ? (c.subject && c.subject.name || "Cours") : (c.title || "Activité"),
+    s: (c.classrooms || []).join(", "), p: (c.teacherNames || []).join(", "), c: c.backgroundColor || "", a: !!c.canceled, st: c.status || "", t: !!c.test, x: !!c.exempted });
+  async function synchroniser() {
+    if (!ECO.session) await reconnecter();
+    const P = ECO.pawnote, s = ECO.session, de = lundi(Date.now()), a = de + 14 * JOUR;
+    const tt = await P.timetableFromIntervals(s, new Date(de), new Date(a));
+    P.parseTimetable(s, tt, { withSuperposedCanceledClasses: false, withCanceledClasses: true, withPlannedClasses: true });
+    const cours = tt.classes.filter(c => c.is === "lesson" || c.is === "activity").map(versCours).sort((x, y) => x.d - y.d);
+    // devoirs : d'aujourd'hui à dans deux semaines
+    const dv = await P.assignmentsFromIntervals(s, new Date(debutJour(Date.now())), new Date(a));
+    const devoirs = dv.map(x => ({ id: x.id, m: x.subject && x.subject.name || "", c: x.backgroundColor || "", t: texteHtml(x.description), fait: !!x.done, pour: +new Date(x.deadline), pj: (x.attachments || []).length })).sort((x, y) => x.pour - y.pour);
+    // notes : période en cours (onglet « Notes » de Pronote) ; les autres périodes à la demande
+    const ancien = cacheLire() || {}, notes = await notesPeriode(ancien.notesPeriode || null);
+    const extra = await synchroExtra(P, s), avant = JSON.parse(JSON.stringify(ancien));
+    ECO.cache = Object.assign(ancien, { synchro: Date.now(), de: de, a: a, cours: cours, devoirs: devoirs }, notes, extra);
+    alertesChangements(avant, ECO.cache);
+    ECO.compte.synchro = ECO.cache.synchro; coffreSauver(ECO.compte); cacheSauver();
+    planifierRappels();
+  }
+  // Mise en évidence : annulé, prof absent, changement de salle
+  function alerteCours(c) {
+    const st = c.st.toLowerCase();
+    if (c.a || /annul/.test(st)) return ["ko", c.st || "Cours annulé"];
+    if (/absent/.test(st)) return ["ko", c.st];
+    if (/salle/.test(st)) return ["warn", c.st];
+    if (c.x) return ["info", "Dispensé"];
+    if (c.st) return ["info", c.st];
+    return null;
+  }
+  const dansMin = ms => { const m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? m + " min" : Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0"); };
+  function ligneCours(c, grand) {
+    const al = alerteCours(c);
+    return '<div class="ec-cours' + (al ? " " + al[0] : "") + (c.a ? " annule" : "") + (grand ? " grand" : "") + '" style="--mc:' + (c.c || "var(--brand)") + '">' +
+      '<span class="ec-h">' + H(c.d) + '<small>' + H(c.f) + '</small></span><span class="ec-m"><b>' + esc(c.m) + '</b>' +
+      '<small>' + [c.s ? (/^salle/i.test(c.s) ? "" : "Salle ") + esc(c.s) : "", esc(c.p)].filter(Boolean).join(" · ") + '</small>' +
+      (al ? '<em class="ec-badge ' + al[0] + '">' + esc(al[1]) + '</em>' : "") + (c.t ? '<em class="ec-badge info">Évaluation</em>' : "") + '</span></div>';
+  }
+  function carteAujourdhui() {
+    const now = Date.now(), cs = ((cacheLire() || {}).cours || []).filter(c => !c.a), enCours = cs.find(c => c.d <= now && now < c.f), proch = cs.find(c => c.d > now);
+    let h = '<div class="qcard ec-auj"><h3>Aujourd\'hui</h3>';
+    if (enCours) h += '<p class="ec-lbl">En cours · fin dans <b>' + dansMin(enCours.f - now) + '</b></p>' + ligneCours(enCours, true);
+    if (proch) {
+      const memeJour = debutJour(proch.d) === debutJour(now);
+      h += '<p class="ec-lbl">' + (memeJour ? "Prochain cours · dans <b>" + dansMin(proch.d - now) + "</b>" : "Prochain cours · " + new Date(proch.d).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })) + '</p>' + ligneCours(proch, true);
+    }
+    if (!enCours && !proch) h += '<p class="muted">Aucun cours à venir dans les deux prochaines semaines.</p>';
+    // les changements du jour (annulations, profs absents, salles) même s'ils sont déjà passés
+    const chg = ((cacheLire() || {}).cours || []).filter(c => debutJour(c.d) === debutJour(now) && alerteCours(c) && alerteCours(c)[0] !== "info");
+    if (chg.length) h += '<p class="ec-lbl">Changements aujourd\'hui</p>' + chg.map(c => ligneCours(c)).join("");
+    return h + '</div>';
+  }
+  const vue = { mode: "jour", jour: null, sem: null };
+  function blocEDT() {
+    const cs = (cacheLire() || {}).cours || [];
+    if (vue.jour === null) { const t = cs.find(c => c.f > Date.now()); vue.jour = debutJour(t ? t.d : Date.now()); vue.sem = lundi(vue.jour); }
+    const onglets = '<div class="chips ec-vue" role="group" aria-label="Affichage"><button type="button" class="fchip" data-vue="jour" aria-pressed="' + (vue.mode === "jour") + '">Jour</button><button type="button" class="fchip" data-vue="semaine" aria-pressed="' + (vue.mode === "semaine") + '">Semaine</button></div>';
+    let corps;
+    if (vue.mode === "jour") {
+      const l = cs.filter(c => debutJour(c.d) === vue.jour);
+      corps = '<div class="ec-nav"><button type="button" class="ec-fl" data-pas="-1" aria-label="Jour précédent">‹</button><b>' + new Date(vue.jour).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + '</b><button type="button" class="ec-fl" data-pas="1" aria-label="Jour suivant">›</button></div>' +
+        (l.length ? l.map(c => ligneCours(c)).join("") : '<p class="muted">Pas de cours ce jour-là.</p>');
+    } else {
+      const jours = [0, 1, 2, 3, 4, 5].map(k => vue.sem + k * JOUR).filter(j => k6(j, cs));
+      corps = '<div class="ec-nav"><button type="button" class="ec-fl" data-pas="-1" aria-label="Semaine précédente">‹</button><b>Semaine du ' + new Date(vue.sem).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) + '</b><button type="button" class="ec-fl" data-pas="1" aria-label="Semaine suivante">›</button></div>' +
+        (jours.length ? jours.map(j => '<h4 class="ec-jour">' + new Date(j).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric" }) + '</h4>' + cs.filter(c => debutJour(c.d) === j).map(c => ligneCours(c)).join("")).join("") : '<p class="muted">Pas de cours cette semaine.</p>');
+    }
+    return '<section class="home-sec"><h2 class="eyebrow">Emploi du temps</h2>' + onglets + '<div class="qcard ec-edt" id="ecEdt">' + corps + '</div><p class="muted ec-aide">Glisse vers la gauche ou la droite pour changer de ' + (vue.mode === "jour" ? "jour" : "semaine") + '.</p></section>';
+  }
+  const k6 = (j, cs) => { const d = new Date(j).getDay(); return d >= 1 && d <= 5 || cs.some(c => debutJour(c.d) === j); };
+  function deplacer(pas) {
+    if (vue.mode === "jour") { let j = vue.jour; do { j = debutJour(j + pas * JOUR + 3 * 36e5); } while (!k6(j, (cacheLire() || {}).cours || [])); vue.jour = j; vue.sem = lundi(j); }
+    else { vue.sem = lundi(vue.sem + pas * 7 * JOUR + 3 * 36e5); vue.jour = vue.sem; }
+    peindreConnecte();
+  }
+  let ecTick = 0;
+  function peindreConnecte(msg) {
+    const c = ECO.compte || {}, cache = cacheLire();
+    cpBody.innerHTML = '<div id="ecTirer" class="ec-tirer" aria-hidden="true">↓ Relâche pour actualiser</div>' +
+      '<div class="qcard ec-compte"><b>' + esc(c.nom || "") + '</b><small>' + esc([c.classe, c.etab].filter(Boolean).join(" · ")) + '</small>' +
+      '<small id="ecSync">Dernière synchronisation : ' + (cache && cache.synchro ? new Date(cache.synchro).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) : "jamais") + '</small>' +
+      '<button class="link" id="ecMaj" type="button">⟳ Actualiser</button></div>' + (msg ? '<p class="rv-vide">' + msg + '</p>' : "") +
+      (cache && cache.cours ? '<div id="ecAuj">' + carteAujourdhui() + '</div>' + blocEDT() + blocEvaluations() + blocDevoirs() + blocNotes() + blocVieScolaire() : '<div class="qcard"><p class="muted">Synchronisation avec Pronote…</p></div>') +
+      carteRappels() + '<p class="ec-avert">' + AVERT_PRONOTE + '</p>' +
+      '<button class="btn danger" id="ecOut" type="button">Se déconnecter et tout effacer</button>';
+    $("ecMaj").onclick = () => actualiser();
+    cpBody.querySelectorAll("[data-vue]").forEach(b => b.onclick = () => { vue.mode = b.dataset.vue; peindreConnecte(); });
+    cpBody.querySelectorAll("[data-pas]").forEach(b => b.onclick = () => deplacer(+b.dataset.pas));
+    const edt = $("ecEdt"); if (edt) glisser(edt, d => deplacer(d));
+    tirerPourActualiser(); brancherDevoirs(); brancherNotes(); brancherEvaluations();
+    if ($("ecNotifOn")) $("ecNotifOn").onclick = () => activerNotifs(() => peindreConnecte());
+    $("ecOut").onclick = () => {
+      if (!confirm("Se déconnecter de Pronote et effacer toutes les données de l'onglet École sur cet appareil ?")) return;
+      try { ecolePont().effacerTout(); } catch (e) {}
+      try { localStorage.removeItem(NOTIF_CLE); } catch (e) {}
+      ECO.session = null; ECO.compte = null; ECO.cache = null; vue.jour = null; viewEcole();
+    };
+    clearInterval(ecTick); ecTick = setInterval(() => { const a = $("ecAuj"); if (!a) return clearInterval(ecTick); a.innerHTML = carteAujourdhui(); }, 30000);
+  }
+  function actualiser() {
+    const b = $("ecMaj"); if (b) { b.disabled = true; b.textContent = "⟳ Actualisation…"; }
+    return synchroniser().then(() => peindreConnecte(), e => peindreConnecte(messageErreur(e) + " Données affichées : dernière synchronisation."));
+  }
+  // Gestes : glisser à gauche / à droite (emploi du temps) et tirer vers le bas en haut de page (actualiser)
+  function glisser(el, f) {
+    let x0 = null, y0 = 0;
+    el.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    el.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > 1.5 * Math.abs(dy)) f(dx < 0 ? 1 : -1); }, { passive: true });
+  }
+  function tirerPourActualiser() {
+    const ind = $("ecTirer"); let y0 = null, dy = 0;
+    const scr = () => window.scrollY || document.documentElement.scrollTop || 0;
+    cpBody.ontouchstart = e => { y0 = scr() <= 0 ? e.touches[0].clientY : null; dy = 0; };
+    cpBody.ontouchmove = e => { if (y0 === null) return; dy = e.touches[0].clientY - y0; ind.classList.toggle("on", dy > 80); };
+    cpBody.ontouchend = () => { if (y0 !== null && dy > 80) actualiser(); y0 = null; ind.classList.remove("on"); };
+  }
+
+  // ----- Recherche de l'établissement -----
+  //  Par position : coordonnées du téléphone -> service de géolocalisation d'Index-Education (établissements Pronote proches).
+  //  Par ville : nom ou code postal -> coordonnées de la commune (geo.api.gouv.fr, service public) -> même recherche.
+  //  Seuls la ville tapée ou les coordonnées sont envoyées ; rien d'autre.
+  function brancherRecherche() {
+    const liste = $("ecListe");
+    const montrer = (etabs, filtre) => {
+      const f = norm(filtre || "").trim(), l = etabs.filter(e => !f || norm(e.name).includes(f)).slice(0, 25);
+      liste.innerHTML = l.length ? '<ul class="ec-etabs">' + l.map((e, i) => '<li><button type="button" class="link" data-et="' + i + '"><b>' + esc(e.name) + '</b><small>' + esc(String(e.postalCode || "")) + ' · ' + (e.distance < 1000 ? Math.round(e.distance) + " m" : (e.distance / 1000).toFixed(1).replace(".", ",") + " km") + '</small></button></li>').join("") + '</ul>'
+        : '<p class="rv-vide">Aucun établissement trouvé. Tu peux coller l\'adresse Pronote ci-dessous.</p>';
+      liste.querySelectorAll("[data-et]").forEach(b => b.onclick = () => { $("ecUrl").value = l[+b.dataset.et].url + "/"; liste.innerHTML = '<p class="muted">✓ ' + esc(l[+b.dataset.et].name) + '</p>'; $("ecUser").focus(); });
+    };
+    const autour = (lat, lon, filtre) => { liste.innerHTML = '<p class="muted">Recherche…</p>';
+      return chargerPawnote().then(P => P.geolocation({ latitude: lat, longitude: lon }, ecoleFetcher)).then(r => montrer(r.sort((a, b) => a.distance - b.distance), filtre), () => { liste.innerHTML = '<p class="rv-vide">Recherche impossible : vérifie ta connexion Internet.</p>'; }); };
+    if ($("ecPos")) $("ecPos").onclick = () => {
+      liste.innerHTML = '<p class="muted">Localisation…</p>';
+      const id = "p" + Date.now();
+      window.__posRetour = (rid, lat, lon, err) => { if (rid !== id) return; if (err) { liste.innerHTML = '<p class="rv-vide">' + (err === "refusée" ? "Localisation refusée : cherche par ville." : "Position introuvable : cherche par ville.") + '</p>'; return; } autour(lat, lon, $("ecNomEt").value); };
+      window.AndroidEcole.position(id);
+    };
+    $("ecVilleGo").onclick = () => {
+      const v = $("ecVille").value.trim(); if (!v) return;
+      liste.innerHTML = '<p class="muted">Recherche de la ville…</p>';
+      const q = /^\d{5}$/.test(v) ? "codePostal=" + v : "nom=" + encodeURIComponent(v);
+      ecoleFetcher({ url: new URL("https://geo.api.gouv.fr/communes?" + q + "&fields=nom,centre,codesPostaux&boost=population&limit=1"), method: "GET", headers: {} })
+        .then(r => { const c = JSON.parse(r.content)[0]; if (!c || !c.centre) throw 0; return autour(c.centre.coordinates[1], c.centre.coordinates[0], $("ecNomEt").value); })
+        .catch(() => { liste.innerHTML = '<p class="rv-vide">Ville introuvable.</p>'; });
+    };
+  }
+
+  // ----- Devoirs -----
+  function texteHtml(h) { const d = document.createElement("div"); d.innerHTML = String(h || "").replace(/<(br|\/p|\/div|\/li)[^>]*>/gi, "\n$&"); return (d.textContent || "").replace(/\n{2,}/g, "\n").trim(); }
+  function blocDevoirs() {
+    const l = (cacheLire() || {}).devoirs; if (!l) return "";
+    const dem = debutJour(Date.now()) + JOUR, finSem = lundi(Date.now()) + 7 * JOUR;
+    const grp = [["Pour aujourd'hui", x => debutJour(x.pour) < dem], ["Pour demain", x => debutJour(x.pour) === dem], ["Cette semaine", x => debutJour(x.pour) > dem && x.pour < finSem], ["Plus tard", x => x.pour >= finSem && debutJour(x.pour) > dem]];
+    const ligne = x => '<label class="ec-dv' + (x.fait ? " fait" : "") + '" style="--mc:' + (x.c || "var(--brand)") + '"><input type="checkbox" data-dv="' + esc(x.id) + '"' + (x.fait ? " checked" : "") + '>' +
+      '<span><b>' + esc(x.m) + '</b><small>Pour le ' + new Date(x.pour).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + (x.pj ? " · 📎 " + x.pj : "") + '</small><span class="ec-dv-t">' + esc(x.t).replace(/\n/g, "<br>") + '</span></span></label>';
+    const reste = l.filter(x => !x.fait).length;
+    return '<section class="home-sec"><h2 class="eyebrow ec-devoirs-titre">Devoirs · ' + reste + ' à faire</h2><div class="qcard">' +
+      (l.length ? grp.map(([t, f]) => { const g = l.filter(f); return g.length ? '<h4 class="ec-jour">' + t + '</h4>' + g.map(ligne).join("") : ""; }).join("") : '<p class="muted">Aucun devoir dans les deux prochaines semaines.</p>') + '</div></section>';
+  }
+  function brancherDevoirs() {
+    cpBody.querySelectorAll("[data-dv]").forEach(b => b.onchange = () => {
+      const x = ECO.cache.devoirs.find(d => d.id === b.dataset.dv); if (!x) return;
+      x.fait = b.checked; b.closest(".ec-dv").classList.toggle("fait", x.fait); cacheSauver();
+      // coché aussi dans Pronote (comme sur l'appli officielle) ; sans réseau, reste coché sur l'appareil
+      if (ECO.session) ECO.pawnote.assignmentStatus(ECO.session, x.id, x.fait).catch(() => {});
+      const h = cpBody.querySelector(".ec-devoirs-titre"); if (h) h.textContent = "Devoirs · " + ECO.cache.devoirs.filter(d => !d.fait).length + " à faire";
+    });
+  }
+  // ----- Notes -----
+  const valeurNote = v => !v ? null : v.kind === 0 ? v.points : null;
+  const TXT_NOTE = { 1: "Absent", 2: "Dispensé", 3: "Non noté", 4: "Inapte", 5: "Non rendu", 6: "Absent (0)", 7: "Non rendu (0)", 8: "Félicitations" };
+  const ecFmt = n => n === null || n === undefined || isNaN(n) ? "—" : String(Math.round(n * 100) / 100).replace(".", ",");
+  async function notesPeriode(nom) {
+    const P = ECO.pawnote, s = ECO.session, tab = s.user.resources[0].tabs.get(198);
+    if (!tab) return { notes: null };
+    const per = tab.periods.find(p => p.name === nom) || tab.defaultPeriod || tab.periods[0];
+    const g = await P.gradesOverview(s, per);
+    return { notesPeriode: per.name, periodes: tab.periods.map(p => p.name), notes: {
+      grades: g.grades.map(x => ({ m: x.subject && x.subject.name || "", d: +new Date(x.date), v: valeurNote(x.value), k: x.value ? x.value.kind : -1, sur: valeurNote(x.outOf) || 20, co: x.coefficient || 1, moy: valeurNote(x.average), com: x.comment || "", bonus: !!x.isBonus, opt: !!x.isOptional })).sort((a, b) => b.d - a.d),
+      matieres: g.subjectsAverages.map(x => ({ m: x.subject && x.subject.name || "", c: x.backgroundColor || "", el: valeurNote(x.student), cl: valeurNote(x.class_average), sur: valeurNote(x.outOf) || 20 })),
+      gen: valeurNote(g.overallAverage), cl: valeurNote(g.classAverage) } };
+  }
+  // évolution : moyenne (sur 20, pondérée par les coefficients) après chaque note, dans l'ordre des dates
+  function evolution(grades) {
+    const l = grades.filter(x => x.v !== null && !x.opt).slice().sort((a, b) => a.d - b.d); let sp = 0, sc = 0;
+    return l.map(x => { sp += x.v / x.sur * 20 * x.co; sc += x.co; return { d: x.d, v: sp / sc }; });
+  }
+  function courbe(pts) {
+    if (pts.length < 2) return '<p class="muted">L\'évolution apparaîtra après quelques notes.</p>';
+    const W = 320, Hh = 90, min = Math.max(0, Math.floor(Math.min(...pts.map(p => p.v)) - 1)), max = Math.min(20, Math.ceil(Math.max(...pts.map(p => p.v)) + 1));
+    const X = i => 8 + i * (W - 16) / (pts.length - 1), Y = v => 8 + (max - v) * (Hh - 16) / Math.max(1, max - min);
+    const d = pts.map((p, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(p.v).toFixed(1)).join(" "), der = pts[pts.length - 1];
+    return '<svg class="ec-courbe" viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="Évolution de la moyenne : de ' + ecFmt(pts[0].v) + ' à ' + ecFmt(der.v) + ' sur 20">' +
+      '<path d="' + d + '" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<circle cx="' + X(pts.length - 1) + '" cy="' + Y(der.v) + '" r="4" fill="currentColor"/>' +
+      '</svg>' +
+      '<p class="muted ec-aide">Moyenne après chaque note : ' + ecFmt(pts[0].v) + ' → <b>' + ecFmt(der.v) + '</b> / 20</p>';
+  }
+  function blocNotes() {
+    const c = cacheLire() || {}, n = c.notes; if (n === undefined) return "";
+    if (!n) return '<section class="home-sec"><h2 class="eyebrow">Notes</h2><div class="qcard"><p class="muted">Les notes ne sont pas consultables pour ce compte.</p></div></section>';
+    const notes = n.grades.slice(0, 8).map(x => '<div class="ec-note"><span class="ec-nv">' + (x.v !== null ? ecFmt(x.v) + '<small>/' + ecFmt(x.sur) + '</small>' : '<small>' + esc(TXT_NOTE[x.k] || "—") + '</small>') + '</span>' +
+      '<span><b>' + esc(x.m) + '</b><small>' + new Date(x.d).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) + (x.com ? " · " + esc(x.com) : "") + (x.co !== 1 ? " · coef. " + ecFmt(x.co) : "") + (x.moy !== null ? " · classe " + ecFmt(x.moy) : "") + '</small></span></div>').join("");
+    const mats = n.matieres.filter(x => x.el !== null || x.cl !== null).map(x => '<div class="ec-mat" style="--mc:' + (x.c || "var(--brand)") + '"><span>' + esc(x.m) + '</span><b>' + ecFmt(x.el) + '</b>' +
+      '<i class="ec-barre"><i style="width:' + (x.el !== null ? Math.min(100, x.el / x.sur * 100) : 0) + '%"></i></i><small>classe ' + ecFmt(x.cl) + '</small></div>').join("");
+    return '<section class="home-sec"><h2 class="eyebrow">Notes · ' + esc(c.notesPeriode || "") + '</h2>' +
+      (c.periodes && c.periodes.length > 1 ? '<div class="chips ec-vue" role="group" aria-label="Période">' + c.periodes.map(p => '<button type="button" class="fchip" data-per="' + esc(p) + '" aria-pressed="' + (p === c.notesPeriode) + '">' + esc(p) + '</button>').join("") + '</div>' : "") +
+      '<div class="qcard ec-gen"><span>Moyenne générale</span><b>' + ecFmt(n.gen) + '<small> / 20</small></b><small>Classe : ' + ecFmt(n.cl) + '</small>' + courbe(evolution(n.grades)) + '</div>' +
+      '<div class="qcard"><h4 class="ec-jour">Dernières notes</h4>' + (notes || '<p class="muted">Pas encore de note sur cette période.</p>') + '</div>' +
+      (mats ? '<div class="qcard"><h4 class="ec-jour">Moyennes par matière</h4>' + mats + '</div>' : "") + '</section>';
+  }
+  function brancherNotes() {
+    cpBody.querySelectorAll("[data-per]").forEach(b => b.onclick = () => {
+      if (!ECO.session) { peindreConnecte("Connexion nécessaire pour changer de période."); return; }
+      b.textContent = "…"; notesPeriode(b.dataset.per).then(r => { Object.assign(ECO.cache, r); cacheSauver(); peindreConnecte(); }, e => peindreConnecte(messageErreur(e)));
+    });
+  }
+
+  // ----- Contenus des cours, vie scolaire, cantine (chacun facultatif : un onglet absent ne bloque pas la synchro) -----
+  async function synchroExtra(P, s) {
+    const r = {}, tabs = s.user.resources[0].tabs, now = Date.now();
+    try { const res = await P.resourcesFromIntervals(s, new Date(now - 28 * JOUR), new Date(now + JOUR));
+      r.contenus = res.flatMap(x => (x.contents || []).map(c => ({ m: x.subject && x.subject.name || "", d: +new Date(x.startDate), t: ((c.title || "") + " " + texteHtml(c.description)).trim().slice(0, 600) }))).filter(x => x.t); } catch (e) {}
+    try { const tab = tabs.get(19); if (tab) { const n = await P.notebook(s, tab.defaultPeriod);
+      r.vie = { periode: tab.defaultPeriod.name,
+        absences: n.absences.map(a => ({ de: +new Date(a.startDate), a: +new Date(a.endDate), h: a.hoursMissed || 0, mn: a.minutesMissed || 0, j: a.daysMissed || 0, ok: !!a.justified, motif: a.reason || "" })).sort((x, y) => y.de - x.de),
+        retards: n.delays.map(d => ({ d: +new Date(d.date), mn: d.minutes || 0, ok: !!d.justified, motif: d.reason || d.justification || "" })).sort((x, y) => y.d - x.d) }; } } catch (e) {}
+    try { const m = await P.menus(s, new Date(now));
+      r.menus = (m.days || []).map(d => ({ d: +new Date(d.date), midi: repas(d.lunch), soir: repas(d.dinner) })).filter(x => x.midi || x.soir); } catch (e) {}
+    return r;
+  }
+  function repas(m) {
+    if (!m) return null;
+    const parts = [["Entrée", m.entry], ["Plat", m.main], ["Accompagnement", m.side], ["Fromage", m.fromage], ["Dessert", m.dessert]].filter(x => x[1] && x[1].length).map(x => [x[0], x[1].map(f => f.name).join(", ")]);
+    return parts.length ? parts : null;
+  }
+  // ----- Évaluations à venir : cours marqués « évaluation » dans l'emploi du temps, et devoirs qui annoncent un contrôle -----
+  const MOTS_EVAL = /\b(contr[oô]le|[ée]valuation|interro(gation)?|devoir surveill[ée]|ds\b|test\b|examen|bac blanc|brevet blanc|partiel)/i;
+  function evaluationsAVenir() {
+    const c = cacheLire() || {}, now = Date.now(), l = [];
+    (c.cours || []).filter(x => x.t && !x.a && x.d > now).forEach(x => l.push({ m: x.m, d: x.d, quoi: x.st && !/évaluation/i.test(x.st) ? x.st : "Évaluation" }));
+    (c.devoirs || []).filter(x => x.pour >= debutJour(now) && MOTS_EVAL.test(x.t)).forEach(x => l.push({ m: x.m, d: x.pour, quoi: x.t.split("\n")[0].slice(0, 120) }));
+    const vu = new Set();
+    return l.sort((a, b) => a.d - b.d).filter(x => { const k = norm(x.m) + debutJour(x.d); if (vu.has(k)) return false; vu.add(k); return true; });
+  }
+  function blocEvaluations() {
+    const l = evaluationsAVenir(); if (!(cacheLire() || {}).cours) return "";
+    return '<section class="home-sec"><h2 class="eyebrow">Évaluations à venir</h2><div class="qcard">' + (l.length ? l.map((x, i) => '<div class="ec-eval"><span><b>' + esc(x.m) + '</b><small>' +
+      new Date(x.d).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + ' · ' + esc(x.quoi) + '</small></span><button class="btn small" type="button" data-rev="' + i + '">Réviser</button></div>').join("")
+      : '<p class="muted">Aucune évaluation annoncée dans Pronote pour les deux prochaines semaines.</p>') + '</div></section>';
+  }
+  function brancherEvaluations() { const l = evaluationsAVenir(); cpBody.querySelectorAll("[data-rev]").forEach(b => b.onclick = () => reviserPour(l[+b.dataset.rev])); }
+  // Matière Pronote -> matière de l'appli ; classe Pronote (« 3A », « 2nde 4 », « TG2 »…) -> niveau de l'appli
+  const MATIERES_PRONOTE = [[/math/, "maths"], [/fran[cç]ais|lettres/, "francais"], [/hist.*g[ée]o|histoire/, "histoire"], [/g[ée]ograph/, "geographie"], [/physique|chimie/, "pc"],
+    [/svt|vie et de la terre/, "svt"], [/^anglais|anglais lv|\banglais\b/, "anglais"], [/espagnol/, "espagnol"], [/allemand/, "allemand"], [/italien/, "italien"], [/portugais/, "portugais"],
+    [/latin|lca/, "latin"], [/grec/, "grec"], [/techno/, "techno"], [/philo/, "philosophie"], [/\bses\b|sciences [ée]conomiques/, "ses"], [/\bemc\b|morale et civique|civique/, "emc"],
+    [/\bnsi\b|num[ée]rique et sciences info/, "nsi"], [/\bsnt\b/, "snt"], [/enseignement scientifique|ens\.? sci/, "ens-sci"], [/hggsp|g[ée]opolitique/, "hggsp"], [/\bhlp\b|humanit[ée]s/, "hlp"],
+    [/sciences de l.ing[ée]nieur|\bsi\b/, "si"], [/arabe/, "arabe"], [/chinois/, "chinois"], [/russe/, "russe"], [/japonais/, "japonais"], [/sciences/, "sciences"]];
+  const matiereApp = nom => { const n = norm(nom); const r = MATIERES_PRONOTE.find(([re]) => re.test(n)); return r ? r[1] : ""; };
+  function niveauApp(classe) {
+    const c = norm(classe || "").replace(/\s+/g, "");
+    const r = [[/^cp/, "cp"], [/^ce1/, "ce1"], [/^ce2/, "ce2"], [/^cm1/, "cm1"], [/^cm2/, "cm2"], [/^(6|six)/, "6e"], [/^(5|cinq)/, "5e"], [/^(4|quat)/, "4e"], [/^(3|trois)/, "3e"],
+      [/^(2|sec|2nd)/, "2nde"], [/^(1|prem)/, "1re"], [/^(t|term)/, "tle"]].find(([re]) => re.test(c));
+    return r ? r[1] : (maClasse() || "6e");
+  }
+  // « Réviser » : ouvre la Révision avec la matière, la classe et le texte des dernières séances (cahier de textes) ;
+  // l'appli y repère les chapitres et notions qui existent déjà dans ses tests (comme « Scanner mon cours »).
+  function reviserPour(ev) {
+    const c = cacheLire() || {}, niv = niveauApp((ECO.compte || {}).classe);
+    let mid = matiereApp(ev.m); if (mid && !PROGRAMME.matieres.some(m => m.id === mid && m.niveaux.includes(niv))) mid = "";
+    const seances = (c.contenus || []).filter(x => norm(x.m) === norm(ev.m)).sort((a, b) => b.d - a.d).slice(0, 8).map(x => x.t);
+    const texte = [ev.quoi === "Évaluation" ? "" : ev.quoi].concat(seances).join("\n").trim();
+    rv.niv = niv; rv.mid = mid; rv.coches = [];
+    if (sujetMots(texte).length >= 3) { rv.scan = texte; viewScanner(); lancerScan({ scan: true, texte: texte.slice(0, 20000), niv: niv, mid: mid, n: rv.n || 20 }); }
+    else { rv.txt = ""; viewRevision(); }
+  }
+  // ----- Vie scolaire et cantine -----
+  function blocVieScolaire() {
+    const c = cacheLire() || {}, v = c.vie, mn = c.menus; if (!v && !mn) return "";
+    const dur = a => a.j >= 1 ? a.j + " jour" + (a.j > 1 ? "s" : "") : (a.h ? a.h + " h" : "") + (a.mn ? " " + a.mn + " min" : "");
+    const jour = t => new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+    let h = '<section class="home-sec"><h2 class="eyebrow">Vie scolaire' + (v ? " · " + esc(v.periode) : "") + '</h2>';
+    if (v) h += '<div class="qcard ec-vie"><div class="ec-chiffres"><span><b>' + v.absences.length + '</b> absence' + (v.absences.length > 1 ? "s" : "") + '</span><span><b>' + v.retards.length + '</b> retard' + (v.retards.length > 1 ? "s" : "") + '</span>' +
+      '<span><b>' + (v.absences.filter(a => !a.ok).length + v.retards.filter(r => !r.ok).length) + '</b> à justifier</span></div>' +
+      v.absences.slice(0, 5).map(a => '<div class="ec-li"><b>Absence</b> · ' + jour(a.de) + (debutJour(a.a) !== debutJour(a.de) ? " → " + jour(a.a) : "") + ' · ' + dur(a) + '<small>' + (a.ok ? "Justifiée" : "Non justifiée") + (a.motif ? " · " + esc(a.motif) : "") + '</small></div>').join("") +
+      v.retards.slice(0, 5).map(r => '<div class="ec-li"><b>Retard</b> · ' + jour(r.d) + ' · ' + r.mn + ' min<small>' + (r.ok ? "Justifié" : "Non justifié") + (r.motif ? " · " + esc(r.motif) : "") + '</small></div>').join("") + '</div>';
+    if (mn && mn.length) {
+      const auj = mn.find(x => debutJour(x.d) === debutJour(Date.now())) || mn.find(x => x.d > Date.now()) || mn[0];
+      const r = auj.midi || auj.soir;
+      h += '<div class="qcard ec-menu"><h4 class="ec-jour">Cantine · ' + new Date(auj.d).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + (auj.midi ? "" : " (soir)") + '</h4>' +
+        r.map(([t, x]) => '<div class="ec-li"><b>' + t + '</b><small>' + esc(x) + '</small></div>').join("") + '</div>';
+    }
+    return h + '</section>';
+  }
+
+  // =====================================================================
+  //  NOTIFICATIONS (Android) — réglables dans Réglages › École
+  // =====================================================================
+  const NOTIF_CLE = "jeux-ecole-notifs";
+  const NOTIF_DEF = { on: false, soir: true, heure: "19:00", veille: true, note: true, annule: true, salle: true, avant: false };
+  const notifR = () => { try { return Object.assign({}, NOTIF_DEF, JSON.parse(localStorage.getItem(NOTIF_CLE) || "{}")); } catch (e) { return Object.assign({}, NOTIF_DEF); } };
+  const notifSet = o => { try { localStorage.setItem(NOTIF_CLE, JSON.stringify(Object.assign(notifR(), o))); } catch (e) {} };
+  const notifsPossibles = () => !!(window.AndroidEcole && window.AndroidEcole.notifier);
+  // Autorisation demandée seulement quand l'élève active les rappels (Android 13+ : fenêtre du système)
+  function activerNotifs(apres) {
+    const id = "n" + Date.now();
+    window.__notifPerm = (rid, ok) => { if (rid !== id) return; notifSet({ on: !!ok }); planifierRappels(); if (apres) apres(ok); };
+    window.AndroidEcole.demanderNotif(id);
+  }
+  function carteRappels() {
+    if (!notifsPossibles() || notifR().on) return "";
+    return '<div class="qcard ec-rappel"><b>🔔 Rappels</b><p>Chaque soir : tes cours du lendemain et les devoirs à rendre ; la veille d\'une évaluation : « Révise ! » ; nouvelles notes, cours annulés, changements de salle.</p>' +
+      '<button class="btn" id="ecNotifOn" type="button">Activer les notifications</button><small>Réglables dans Réglages › École.</small></div>';
+  }
+  // Rappels à heure fixe, calculés ici à partir des données gardées, puis confiés à Android (Planif)
+  function planifierRappels() {
+    if (!notifsPossibles()) return;
+    const r = notifR(), c = cacheLire() || {}, now = Date.now(), alarmes = [];
+    if (r.on && c.cours) {
+      const [hh, mm] = (r.heure || "19:00").split(":").map(Number), evals = evaluationsAVenir();
+      for (let k = 0; k < 14; k++) {
+        const jour = debutJour(now) + k * JOUR, t = jour + (hh * 60 + mm) * 60000, dem = debutJour(jour + JOUR + 3 * 36e5);
+        if (t <= now) continue;
+        const cd = c.cours.filter(x => debutJour(x.d) === dem && !x.a), dv = (c.devoirs || []).filter(x => debutJour(x.pour) === dem && !x.fait);
+        if (r.soir && (cd.length || dv.length)) {
+          const mats = [...new Set(cd.map(x => x.m))];
+          alarmes.push({ t: t, titre: "Demain : " + (mats.length ? mats.join(", ") : "pas de cours") + " — pense à ton sac",
+            texte: (cd.length ? "Premier cours à " + H(cd[0].d) + (cd[0].s ? " (salle " + cd[0].s + ")" : "") + ". " : "") + (dv.length ? "À rendre : " + dv.map(x => x.m + " (" + x.t.split("\n")[0].slice(0, 60) + ")").join(" ; ") : "Pas de devoir à rendre."), action: "ecole" });
+        }
+        if (r.veille) evals.filter(e => debutJour(e.d) === dem).forEach((e, i) => alarmes.push({ t: t + 60000 * (i + 1), titre: "Demain : évaluation de " + e.m + ". Révise !", texte: e.quoi, action: "reviser:" + e.m + "|" + e.d, bouton: "Lancer un test de révision" }));
+      }
+      if (r.avant) c.cours.filter(x => !x.a && x.d - 6e5 > now && x.d < now + 14 * JOUR).forEach(x => alarmes.push({ t: x.d - 6e5, titre: "Dans 10 min : " + x.m, texte: [x.s ? "Salle " + x.s : "", x.p].filter(Boolean).join(" · ") || "Prochain cours", action: "ecole" }));
+    }
+    try { window.AndroidEcole.planifier(JSON.stringify({ alarmes: alarmes })); window.AndroidEcole.synchroFond(!!r.on); } catch (e) {}
+    return alarmes;
+  }
+  // Alertes après une synchronisation : nouvelles notes, cours annulés, changements de salle (une par une, selon les réglages)
+  function alertesChangements(avant, apres) {
+    const r = notifR(), l = []; if (!r.on || !notifsPossibles() || !avant.synchro) return l;
+    const cle = x => x.m + "|" + x.d, now = Date.now();
+    if (r.note && avant.notes && apres.notes && avant.notesPeriode === apres.notesPeriode) {
+      const vu = new Set(avant.notes.grades.map(g => g.m + "|" + g.d + "|" + g.v + "|" + g.com));
+      apres.notes.grades.filter(g => !vu.has(g.m + "|" + g.d + "|" + g.v + "|" + g.com)).slice(0, 5).forEach(g => l.push({ titre: "Nouvelle note en " + g.m,
+        texte: (g.v !== null ? ecFmt(g.v) + "/" + ecFmt(g.sur) : (TXT_NOTE[g.k] || "")) + (g.com ? " · " + g.com : "") + (g.moy !== null ? " · moyenne de la classe " + ecFmt(g.moy) : ""), action: "ecole" }));
+    }
+    const anciens = new Map((avant.cours || []).map(x => [cle(x), x]));
+    (apres.cours || []).filter(x => x.f > now).forEach(x => {
+      const o = anciens.get(cle(x)); if (!o) return;
+      const jour = new Date(x.d).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + " à " + H(x.d);
+      if (r.annule && x.a && !o.a) l.push({ titre: "Cours annulé : " + x.m, texte: jour + (x.st ? " · " + x.st : ""), action: "ecole" });
+      else if (r.salle && !x.a && x.s && o.s && x.s !== o.s) l.push({ titre: "Changement de salle : " + x.m, texte: jour + " · salle " + x.s + " (au lieu de " + o.s + ")", action: "ecole" });
+      else if (r.salle && !x.a && /salle/i.test(x.st) && !/salle/i.test(o.st)) l.push({ titre: "Changement de salle : " + x.m, texte: jour + (x.s ? " · salle " + x.s : ""), action: "ecole" });
+    });
+    if (l.length) try { window.AndroidEcole.notifier(JSON.stringify(l)); } catch (e) {}
+    return l;
+  }
+  // Réglages › École
+  function reglagesEcole() {
+    if (!notifsPossibles()) return "";
+    const r = notifR(), ligne = (k, t, d) => '<label class="ec-set"><span><b>' + t + '</b>' + (d ? '<small>' + d + '</small>' : "") + '</span><input type="checkbox" data-en="' + k + '"' + (r[k] ? " checked" : "") + (r.on ? "" : " disabled") + '></label>';
+    return '<section class="set-sec"><h2 class="eyebrow">École (Pronote)</h2><div class="qcard set-card">' +
+      '<label class="ec-set"><span><b>Notifications</b><small>' + (r.on ? "Activées" : "Désactivées") + ' · synchronisation toutes les 1 à 2 h, jamais la nuit</small></span><input type="checkbox" id="enOn"' + (r.on ? " checked" : "") + '></label>' +
+      ligne("soir", "Rappel du soir", "Cours du lendemain et devoirs à rendre") +
+      '<label class="ec-set"><span><b>Heure du rappel</b></span><input type="time" id="enHeure" value="' + esc(r.heure) + '"' + (r.on ? "" : " disabled") + '></label>' +
+      ligne("veille", "Veille d'évaluation", "« Demain : évaluation de… Révise ! »") + ligne("note", "Nouvelle note", "") + ligne("annule", "Cours annulé", "") + ligne("salle", "Changement de salle", "") +
+      ligne("avant", "10 minutes avant chaque cours", "Le prochain cours et la salle") + '</div></section>';
+  }
+  function brancherReglagesEcole() {
+    if (!$("enOn")) return;
+    $("enOn").onchange = () => { if ($("enOn").checked) activerNotifs(() => viewReglages()); else { notifSet({ on: false }); planifierRappels(); viewReglages(); } };
+    cpBody.querySelectorAll("[data-en]").forEach(b => b.onchange = () => { notifSet({ [b.dataset.en]: b.checked }); planifierRappels(); });
+    $("enHeure").onchange = () => { if (/^\d\d:\d\d$/.test($("enHeure").value)) { notifSet({ heure: $("enHeure").value }); planifierRappels(); } };
+  }
+  // Toucher une notification : onglet École, ou test de révision de l'évaluation
+  window.__ecoleAction = a => {
+    if (/^reviser:/.test(a)) { const [m, d] = a.slice(8).split("|"); if (!ECO.compte) ECO.compte = coffreLire(); reviserPour({ m: m, d: +d, quoi: "Évaluation" }); return; }
+    viewEcole();
+  };
+  // Synchronisation en arrière-plan : index.html#sync dans une WebView invisible (SyncWorker)
+  if (location.hash === "#sync" && window.AndroidEcole) setTimeout(() => {
+    const fin = () => { try { window.AndroidEcole.syncTermine(); } catch (e) {} };
+    ECO.compte = coffreLire(); if (!ECO.compte || !notifR().on) return fin();
+    synchroniser().then(fin, fin);
+  }, 0);
+  // Accès pour les tests automatiques (index.html#test) uniquement
+  if (location.hash === "#test") window.__ECO = { ECO: ECO, vue: vue, peindre: () => peindreConnecte(), planifier: () => planifierRappels(), alertes: (a, b) => alertesChangements(a, b) };
+
+  // =====================================================================
   //  COQUILLE DE L'APPLICATION : navigation (pile d'écrans + historique + bouton retour Android),
   //  barre d'onglets, premier lancement, onglets Matières / Jeux / Progrès, Réglages.
   //  Nouvelles clés localStorage : jeux-profil, jeux-reglages, jeux-jours-actifs, jeux-compteurs,
   //  jeux-notions-a-revoir (les clés existantes ne changent pas).
   // =====================================================================
-  const APP_VERSION = "1.30";   // remplacé par build.py (versionName de android/AndroidManifest.xml)
+  const APP_VERSION = "1.32";   // remplacé par build.py (versionName de android/AndroidManifest.xml)
   // Empreinte publique du certificat de la clé officielle (pas un secret) : un APK signé par une autre clé est signalé.
   const SIGNATURE_OFFICIELLE = "973c2f8862e25399a2d05f4dd323d6c011f0516244c7ed194714ec97e6ba7c38";
   function aproposVerif() {
@@ -9044,7 +9633,9 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     let ch = 0, q = 0;
     PROGRAMME.matieres.forEach(m => Object.values(m.chapitres).forEach(l => l.forEach(c => { if (hasTest(c)) { ch++; q += c.questions.length; } })));
     return '<p><b>' + plate + '</b> · ' + ch.toLocaleString("fr-FR") + ' chapitres · ' + q.toLocaleString("fr-FR") + ' questions</p>' + sig +
-      '<p><b>Confidentialité</b> : l\'appli fonctionne entièrement hors ligne. Elle n\'utilise aucune intelligence artificielle en ligne, aucun serveur, aucune publicité, et n\'envoie aucune donnée : la progression reste sur cet appareil.</p>';
+      '<p><b>Confidentialité</b> : l\'appli fonctionne hors ligne. Seul l\'onglet École se connecte à Internet, directement au serveur Pronote de ton établissement (aucun autre serveur) ; tes identifiants y sont chiffrés sur l\'appareil. Aucune intelligence artificielle en ligne, aucune publicité ; ta progression reste sur cet appareil.</p>' +
+      '<p><b>Logiciel libre</b> : licence GNU GPL version 3 ou ultérieure (tu peux l\'utiliser, l\'étudier, la modifier et la partager sous la même licence). Code source : github.com/sandrinefouchardpoulain74-creator/Application-ducative-.</p>' +
+      '<p><b>Onglet École</b> : bibliothèque Pawnote-LTS (équipe Papillon, d\'après Pawnote de LiterateInk, GPL-3.0). ' + AVERT_PRONOTE + ' PRONOTE est une marque d\'Index-Education.</p>';
   }
   const PROFIL = "jeux-profil", REGL = "jeux-reglages", JOURS = "jeux-jours-actifs", COMPT = "jeux-compteurs", NOTIONS = "jeux-notions-a-revoir";
   const profil = () => lsGet(PROFIL, {});
@@ -9069,13 +9660,14 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     matieres: SVI('<path d="M4 4.5A1.5 1.5 0 015.5 3H19v15H5.5A1.5 1.5 0 004 19.5z"/><path d="M4 19.5A1.5 1.5 0 005.5 21H19v-3"/><path d="M8 7.5h7M8 11h5"/>'),
     jeux: SVI('<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r="1" fill="currentColor"/><circle cx="17.5" cy="14" r="1" fill="currentColor"/>'),
     progres: SVI('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
+    ecole: SVI('<path d="M3 10l9-6 9 6"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/><path d="M12 7.5v.01"/>'),
     revision: SVI('<rect x="4.5" y="3.5" width="15" height="18" rx="2"/><path d="M9 3.5h6v3H9z"/><path d="M8 12l2 2 4-4M8 17.5h8"/>')
   };
 
   // ----- Pile de navigation : « retour » ramène toujours à l'écran précédent -----
   // enter(clé, fonction d'affichage, transitoire) est appelé par chaque écran. Les écrans transitoires
   // (question, bilan…) ne sont pas empilés : « retour » depuis un test ramène à la fiche.
-  const STACK = [], TAB_ROOTS = ["catalog", "revision", "jeux", "progres"];
+  const STACK = [], TAB_ROOTS = ["catalog", "revision", "ecole", "jeux", "progres"];
   let CUR = null, GOING_BACK = false;
   const IS_ANDROID = !!window.AndroidTTS, USE_HIST = !IS_ANDROID && !!(window.history && history.pushState);
   // Historique du navigateur : une seule entrée « sentinelle » tant qu'il reste un écran où revenir.
@@ -9124,7 +9716,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   };
 
   // ----- Barre d'onglets -----
-  const TABS = [["home", "Accueil"], ["matieres", "Matières"], ["revision", "Révision"], ["jeux", "Jeux"], ["progres", "Progrès"]];
+  const TABS = [["home", "Accueil"], ["matieres", "Matières"], ["revision", "Révision"], ["ecole", "École"], ["jeux", "Jeux"], ["progres", "Progrès"]];
   const tabbar = document.createElement("nav");
   tabbar.className = "tabbar"; tabbar.id = "tabbar"; tabbar.setAttribute("aria-label", "Navigation principale");
   tabbar.innerHTML = TABS.map(t => '<button type="button" class="tab" data-tab="' + t[0] + '">' + ICONS[t[0]] + '<span>' + t[1] + '</span></button>').join("");
@@ -9132,12 +9724,12 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   tabbar.querySelectorAll(".tab").forEach(b => b.onclick = () => goTab(b.dataset.tab));
   function goTab(t) {
     stopSay(); clearTimeout(tickT); TS = null; T = null; st = null;
-    if (t === "home") goHome(); else if (t === "matieres") viewCatalog(); else if (t === "revision") viewRevision(); else if (t === "jeux") viewJeux(); else viewProgres();
+    if (t === "home") goHome(); else if (t === "matieres") viewCatalog(); else if (t === "revision") viewRevision(); else if (t === "ecole") viewEcole(); else if (t === "jeux") viewJeux(); else viewProgres();
     window.scrollTo(0, 0);
   }
   function updateChrome() {
     const k = CUR ? CUR.key : "home", hide = !CUR || CUR.transient || !screens.onb.hidden;
-    const tab = k === "home" ? "home" : /^(catalog|matiere:|fiche:|legacy)/.test(k) ? "matieres" : /^(jeux|train|lettres|cartes)/.test(k) ? "jeux" : k === "progres" ? "progres" : /^revision/.test(k) ? "revision" : "";
+    const tab = k === "home" ? "home" : /^(catalog|matiere:|fiche:|legacy)/.test(k) ? "matieres" : /^(jeux|train|lettres|cartes)/.test(k) ? "jeux" : k === "progres" ? "progres" : /^revision/.test(k) ? "revision" : /^ecole/.test(k) ? "ecole" : "";
     tabbar.hidden = hide; document.body.classList.toggle("with-tabs", !hide);
     tabbar.querySelectorAll(".tab").forEach(b => { if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     $("backCp").hidden = TAB_ROOTS.includes(k);
@@ -9424,12 +10016,14 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       '<section class="set-sec"><h2 class="eyebrow">Données</h2><div class="qcard set-card"><p class="muted">Tout reste sur cet appareil : aucune donnée n\'est envoyée.</p><button class="btn danger" id="resetBtn2" type="button">Réinitialiser la progression</button>' +
       '<div class="confirm" id="confirmBox" hidden role="alertdialog" aria-labelledby="cfT"><b id="cfT">Effacer toute la progression ?</b><p>Scores, étoiles, séries, badges et éléments à revoir seront supprimés définitivement. Ton prénom, ta classe et tes réglages sont conservés.</p>' +
       '<div class="cf-btns"><button class="btn alt" id="cfNo" type="button">Annuler</button><button class="btn danger" id="cfYes" type="button">Effacer</button></div></div><p class="muted" id="resetDone" hidden>✓ Progression réinitialisée.</p></div></section>' +
+      (typeof reglagesEcole === "function" ? reglagesEcole() : "") +
       '<section class="set-sec"><h2 class="eyebrow">À propos</h2><div class="qcard set-card about"><div class="about-head"><span class="logo" aria-hidden="true">' + LOGO_SVG + '</span><span><b>Application éducative</b><small>Version ' + APP_VERSION + ' · du CP à la Terminale · hors ligne</small></span></div>' +
       aproposVerif() +
       '<p><b>Programmes officiels</b> : Éducation nationale, Bulletin officiel et Éduscol (eduscol.education.gouv.fr). Les références précises sont rappelées en bas de chaque page matière : programmes du cycle 2 et 3 (2024-2025), histoire-géographie de cycle 3 et 4 (2015, modifiés en 2020), lycée (2019), philosophie de Terminale (BO spécial n° 8 du 25 juillet 2019).</p>' +
       '<p><b>Cartes</b> : jeu « Cartes » réalisé à partir des données Natural Earth (naturalearthdata.com), dans le domaine public, simplifiées pour l\'appli ; frontières selon le point de vue français proposé par Natural Earth.</p>' +
       '<p><b>Vocabulaire</b> : classement par fréquence d\'après les données wordfreq (R. Speer, corpus multi-sources).</p></div></section>';
     $("setName").oninput = () => lsSet(PROFIL, Object.assign(profil(), { prenom: $("setName").value.trim() }));
+    if (typeof brancherReglagesEcole === "function") brancherReglagesEcole();
     cpBody.querySelectorAll("[data-set]").forEach(b => b.onclick = () => {
       const k = b.dataset.set, v = b.dataset.v;
       cpBody.querySelectorAll('[data-set="' + k + '"]').forEach(x => x.setAttribute("aria-pressed", String(x === b)));
@@ -9522,10 +10116,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   // ===== Menu et installation (PWA) =====
   $("backLettres").onclick = () => uiBack();
   const manifest = { name: "Application éducative", short_name: "Application éducative", start_url: ".", display: "standalone", background_color: "#f6f7fb", theme_color: "#4f46e5" };
-  if (location.protocol === "https:" || location.hostname === "localhost") {   // version web (GitHub Pages) : vrai manifeste + cache hors ligne
-    $("manifestLink").setAttribute("href", "manifest.webmanifest");
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-  } else $("manifestLink").setAttribute("href", URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/json" })));
+  $("manifestLink").setAttribute("href", URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/json" })));
 })();
 </script>
 </body>

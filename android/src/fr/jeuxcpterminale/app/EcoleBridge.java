@@ -1,0 +1,63 @@
+package fr.jeuxcpterminale.app;
+
+import android.webkit.JavascriptInterface;
+
+/**
+ * Objet « AndroidEcole » (onglet École, Pronote via Pawnote-LTS) :
+ *  - requete() : requête HTTPS directe du téléphone vers le serveur Pronote (aucun serveur intermédiaire) ;
+ *  - coffre chiffré (Coffre : AES-GCM, clé dans l'Android Keystore) ; effacerTout() ;
+ *  - notifications : notifier(), planifier() (rappels à heure fixe), synchronisation en arrière-plan.
+ */
+public final class EcoleBridge {
+    private final Hote h;
+
+    public EcoleBridge(Hote hote) { h = hote; }
+
+    @JavascriptInterface
+    public void requete(String id, String methode, String url, String entetes, String corps, boolean suivre) {
+        new Thread(new EcoleRequete(h, id, methode, url, entetes, corps, suivre)).start();
+    }
+
+    /** Position approximative pour chercher les établissements proches (seulement dans l'appli au premier plan). */
+    @JavascriptInterface
+    public void position(String id) {
+        if (h instanceof MainActivity) { MainActivity a = (MainActivity) h; a.runOnUiThread(new EcolePositionLancement(a, id)); }
+        else h.js("window.__posRetour && window.__posRetour(" + MainActivity.jsString(id) + ",0,0,'introuvable')");
+    }
+
+    @JavascriptInterface public boolean coffreDisponible() { return Coffre.disponible(); }
+    @JavascriptInterface public boolean sauver(String nom, String valeur) { return Coffre.sauver(h.contexte(), nom, valeur); }
+    @JavascriptInterface public String lire(String nom) { return Coffre.lire(h.contexte(), nom); }
+
+    /** Se déconnecter et tout effacer : données chiffrées, clé du Keystore, rappels et synchronisation. */
+    @JavascriptInterface
+    public void effacerTout() {
+        Notifs.annulerTout(h.contexte());
+        Coffre.effacerTout(h.contexte());
+    }
+
+    // ----- Notifications -----
+    @JavascriptInterface public boolean notifAutorisees() { return Notifs.autorisees(h.contexte()); }
+
+    /** Demande l'autorisation d'afficher des notifications (Android 13+) ; réponse : window.__notifPerm(id, accordée). */
+    @JavascriptInterface
+    public void demanderNotif(String id) {
+        if (h instanceof MainActivity) ((MainActivity) h).demanderNotif(id);
+        else h.js("window.__notifPerm && window.__notifPerm(" + MainActivity.jsString(id) + "," + Notifs.autorisees(h.contexte()) + ")");
+    }
+
+    /** Notifications immédiates : [{titre, texte, action}] (nouvelle note, cours annulé, changement de salle). */
+    @JavascriptInterface public void notifier(String liste) { Notifs.afficherListe(h.contexte(), liste); }
+
+    /** Rappels à heure fixe calculés par la page : {"alarmes":[{t, titre, texte, action}]} ; remplace les précédents. */
+    @JavascriptInterface
+    public void planifier(String plan) {
+        Coffre.sauver(h.contexte(), "plan", plan);
+        Planif.reprogrammer(h.contexte());
+    }
+
+    /** Synchronisation en arrière-plan (WorkManager) : activée tant qu'une notification est demandée. */
+    @JavascriptInterface public void synchroFond(boolean active) { Notifs.synchro(h.contexte(), active); }
+
+    @JavascriptInterface public void syncTermine() { h.syncTermine(); }
+}

@@ -6,7 +6,7 @@ puis joint à une Release. La clé et son mot de passe sont uniquement dans les 
 jamais dans le dépôt. Le workflow vérifie à chaque fois que le certificat est toujours le même
 (empreinte SHA-256 `973c2f88…7c38`) : sinon, les mises à jour ne pourraient pas s'installer par-dessus.
 
-L'appli ne demande aucune autorisation, n'utilise pas Internet et n'envoie aucune donnée.
+L'appli ne demande qu'une autorisation : Internet, utilisée uniquement par l'onglet École pour joindre le serveur Pronote de l'établissement. Elle n'envoie aucune donnée ailleurs.
 
 ## 1. Installer l'APK sur un téléphone
 1. Sur le téléphone, ouvre la Release sur GitHub et télécharge `application-educative.apk`.

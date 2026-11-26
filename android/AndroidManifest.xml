@@ -1,8 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="fr.jeuxcpterminale.app"
-    android:versionCode="31"
-    android:versionName="1.30">
+    android:versionCode="33"
+    android:versionName="1.32">
+
+    <!-- Onglet École : connexion directe au serveur Pronote de l'établissement (aucun autre serveur) -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Onglet École › « Autour de moi » : position approximative, demandée seulement quand on touche le bouton -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <!-- Onglet École : rappels et alertes (Android 13+ : autorisation demandée quand on active les notifications) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Reposer les rappels après un redémarrage du téléphone -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34" />
 
@@ -22,6 +32,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -29,5 +40,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Rappels à heure fixe de l'onglet École (et au redémarrage du téléphone) -->
+        <receiver android:name=".AlarmeRecepteur" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

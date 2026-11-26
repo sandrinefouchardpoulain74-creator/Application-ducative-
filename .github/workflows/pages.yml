@@ -1,9 +1,11 @@
-# Version web installable (PWA) publiée sur GitHub Pages à chaque Release publiée (ou à la demande).
-# À activer une fois : Settings > Pages > Build and deployment > Source : « GitHub Actions ».
-# Aucune clé, aucun secret : la version web est un site statique, 100 % hors ligne après la première visite.
-name: Pages
+# Page de téléchargement (comme celle de Chrome) publiée sur GitHub Pages : boutons Windows et Android.
+# À activer une fois : Settings > Pages > Source : « GitHub Actions ». L'appli elle-même n'est pas publiée en ligne.
+name: Page de téléchargement
 
 on:
+  push:
+    branches: [main]
+    paths: ["page/**", ".github/workflows/pages.yml"]
   release:
     types: [published]
   workflow_dispatch:
@@ -25,13 +27,8 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-      - name: Construire la version web
-        run: ./tools/site.sh
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: page
       - id: deploy
         uses: actions/deploy-pages@v4
