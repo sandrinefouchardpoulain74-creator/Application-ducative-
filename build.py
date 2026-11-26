@@ -55,6 +55,7 @@ page = page.replace("/*@@THEME@@*/", (src / "theme.css").read_text(encoding="utf
 page = page.replace("/*@@DATA@@*/", data)
 page = page.replace("/*@@APP@@*/", (src / "app.js").read_text(encoding="utf-8"))
 page = page.replace("/*@@TRAIN@@*/", (src / "train.js").read_text(encoding="utf-8"))
+page = page.replace("/*@@REVISION@@*/", (src / "revision.js").read_text(encoding="utf-8"))
 page = page.replace("/*@@CARTES@@*/", (src / "cartes.js").read_text(encoding="utf-8"))
 import re as _re
 VERSION = _re.search(r'android:versionName="([^"]+)"', (root / "android" / "AndroidManifest.xml").read_text(encoding="utf-8")).group(1)

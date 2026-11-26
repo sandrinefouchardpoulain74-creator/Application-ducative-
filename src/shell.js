@@ -43,13 +43,14 @@
     home: SVI('<path d="M3.5 10.5L12 3.8l8.5 6.7V20a1 1 0 01-1 1h-5v-6h-5v6h-5a1 1 0 01-1-1z"/>'),
     matieres: SVI('<path d="M4 4.5A1.5 1.5 0 015.5 3H19v15H5.5A1.5 1.5 0 004 19.5z"/><path d="M4 19.5A1.5 1.5 0 005.5 21H19v-3"/><path d="M8 7.5h7M8 11h5"/>'),
     jeux: SVI('<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r="1" fill="currentColor"/><circle cx="17.5" cy="14" r="1" fill="currentColor"/>'),
-    progres: SVI('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>')
+    progres: SVI('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
+    revision: SVI('<rect x="4.5" y="3.5" width="15" height="18" rx="2"/><path d="M9 3.5h6v3H9z"/><path d="M8 12l2 2 4-4M8 17.5h8"/>')
   };
 
   // ----- Pile de navigation : « retour » ramène toujours à l'écran précédent -----
   // enter(clé, fonction d'affichage, transitoire) est appelé par chaque écran. Les écrans transitoires
   // (question, bilan…) ne sont pas empilés : « retour » depuis un test ramène à la fiche.
-  const STACK = [], TAB_ROOTS = ["catalog", "jeux", "progres"];
+  const STACK = [], TAB_ROOTS = ["catalog", "revision", "jeux", "progres"];
   let CUR = null, GOING_BACK = false;
   const IS_ANDROID = !!window.AndroidTTS, USE_HIST = !IS_ANDROID && !!(window.history && history.pushState);
   // Historique du navigateur : une seule entrée « sentinelle » tant qu'il reste un écran où revenir.
@@ -98,7 +99,7 @@
   };
 
   // ----- Barre d'onglets -----
-  const TABS = [["home", "Accueil"], ["matieres", "Matières"], ["jeux", "Jeux"], ["progres", "Progrès"]];
+  const TABS = [["home", "Accueil"], ["matieres", "Matières"], ["revision", "Révision"], ["jeux", "Jeux"], ["progres", "Progrès"]];
   const tabbar = document.createElement("nav");
   tabbar.className = "tabbar"; tabbar.id = "tabbar"; tabbar.setAttribute("aria-label", "Navigation principale");
   tabbar.innerHTML = TABS.map(t => '<button type="button" class="tab" data-tab="' + t[0] + '">' + ICONS[t[0]] + '<span>' + t[1] + '</span></button>').join("");
@@ -106,12 +107,12 @@
   tabbar.querySelectorAll(".tab").forEach(b => b.onclick = () => goTab(b.dataset.tab));
   function goTab(t) {
     stopSay(); clearTimeout(tickT); TS = null; T = null; st = null;
-    if (t === "home") goHome(); else if (t === "matieres") viewCatalog(); else if (t === "jeux") viewJeux(); else viewProgres();
+    if (t === "home") goHome(); else if (t === "matieres") viewCatalog(); else if (t === "revision") viewRevision(); else if (t === "jeux") viewJeux(); else viewProgres();
     window.scrollTo(0, 0);
   }
   function updateChrome() {
     const k = CUR ? CUR.key : "home", hide = !CUR || CUR.transient || !screens.onb.hidden;
-    const tab = k === "home" ? "home" : /^(catalog|matiere:|fiche:|legacy)/.test(k) ? "matieres" : /^(jeux|train|lettres|cartes)/.test(k) ? "jeux" : k === "progres" ? "progres" : "";
+    const tab = k === "home" ? "home" : /^(catalog|matiere:|fiche:|legacy)/.test(k) ? "matieres" : /^(jeux|train|lettres|cartes)/.test(k) ? "jeux" : k === "progres" ? "progres" : k === "revision" ? "revision" : "";
     tabbar.hidden = hide; document.body.classList.toggle("with-tabs", !hide);
     tabbar.querySelectorAll(".tab").forEach(b => { if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     $("backCp").hidden = TAB_ROOTS.includes(k);

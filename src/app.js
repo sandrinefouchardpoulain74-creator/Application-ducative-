@@ -246,7 +246,7 @@
     e.innerHTML = good ? "<b>Pour aller plus loin :</b> " + x.e : "<b>La bonne réponse est " + (/^«/.test(x.ok) ? x.ok : "« " + x.ok + " »") + ".</b> " + x.e;
     const b = document.createElement("button"); b.className = "btn"; b.id = "nextBtn"; b.type = "button";
     b.textContent = t.i + 1 >= t.qs.length ? "Voir mon score ›" : "Question suivante ›";
-    b.onclick = () => { stopSay(); t.i++; t.i >= t.qs.length ? endTest() : renderTQ(); };
+    b.onclick = () => { stopSay(); t.i++; t.i >= t.qs.length ? (t.fin ? t.fin(t) : endTest()) : renderTQ(); };
     $("tAct").appendChild(b); b.focus({ preventScroll: true });
     say([[msg + (good ? "" : " La bonne réponse est : " + x.ok + ". ") + " " + x.e, "fr-FR"]]);
     vibrate(good ? 20 : [30, 40, 30]);

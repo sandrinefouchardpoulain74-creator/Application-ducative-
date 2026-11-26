@@ -237,3 +237,20 @@
 .voix-pop-c { width: min(560px, 100%); max-height: 85vh; overflow: auto; background: var(--surface); color: var(--ink); border-radius: 18px; padding: 18px 16px calc(16px + env(safe-area-inset-bottom)); box-shadow: 0 10px 40px rgba(0, 0, 0, .3); }
 .voix-pop-c > b { font-size: 1.05rem; display: block; margin-bottom: 6px; }
 .voix-pop-c .btn { width: 100%; margin-top: 8px; }
+/* ----- Onglet Révision : « Mon contrôle » ----- */
+.rv-form { display: grid; gap: 12px; }
+@media (min-width: 560px) { .rv-form { grid-template-columns: 1fr 1fr; } .rv-form .rv-full, .rv-form .btn, .rv-form #rvRes, .rv-form .rv-ch { grid-column: 1 / -1; } }
+.rv-l { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: .92rem; }
+.rv-l select, .rv-l textarea { font: inherit; font-weight: 400; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line, #d9dce8); background: var(--card, #fff); color: inherit; width: 100%; }
+.rv-ch summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+.rv-c { display: flex; gap: 8px; align-items: flex-start; padding: 6px 0; font-size: .92rem; }
+.rv-trouve ul, .rv-bilan { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 8px; }
+.rv-trouve li, .rv-bilan > li { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line, #d9dce8); }
+.rv-trouve li.ok, .rv-bilan li.ok { border-color: var(--ok-line, #9bd3ae); }
+.rv-trouve li.ko, .rv-bilan li.ko { border-color: var(--ko-line, #f0a8a8); }
+.rv-bilan ul { margin: 6px 0 0; padding-left: 18px; font-size: .9rem; }
+.rv-vide { color: var(--ko, #b42318); }
+.rv-mes { display: flex; align-items: center; gap: 10px; padding: 10px 4px; border-bottom: 1px solid var(--line, #e3e5ef); }
+.rv-mes:last-child { border-bottom: 0; }
+.rv-mes > span { flex: 1; min-width: 0; } .rv-mes small { display: block; opacity: .75; }
+.rv-mes .btn.small { width: auto; padding: 8px 12px; margin: 0; }
