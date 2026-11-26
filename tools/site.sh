@@ -6,7 +6,7 @@ python3 build.py
 rm -rf site && mkdir -p site
 cp index.html sw.js site/
 cp -r maps data site/
-cp web/manifest.webmanifest site/
+cp web/manifest.webmanifest web/telecharger.html site/
 cp -r web/icons site/
 touch site/.nojekyll
 echo "site/ prêt : $(du -sh site | cut -f1)"

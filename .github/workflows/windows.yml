@@ -59,8 +59,9 @@ jobs:
         shell: bash
         run: |
           F=$(ls src-tauri/target/release/bundle/nsis/*.exe | head -1)
-          cp "$F" "application-educative-${{ steps.v.outputs.name }}-windows.exe"
-          echo "file=application-educative-${{ steps.v.outputs.name }}-windows.exe" >> "$GITHUB_OUTPUT"
+          # nom fixe : le lien « dernière version » de la page de téléchargement reste toujours le même
+          cp "$F" "application-educative-windows.exe"
+          echo "file=application-educative-windows.exe" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: windows

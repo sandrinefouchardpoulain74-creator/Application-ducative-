@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Télécharger l'Application éducative</title>
+<meta name="description" content="Fiches et tests du CP à la Terminale, jeux et cartes : 100 % hors ligne, gratuit, sans publicité.">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+  :root { --bg: #f6f7fb; --card: #fff; --text: #1d2033; --muted: #5b6078; --line: #e3e5ef; --acc: #4f46e5; --acc-text: #fff; --soft: #eef0ff; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #14151f; --card: #1e2030; --text: #eceef7; --muted: #a3a8c3; --line: #30334a; --acc: #8b85ff; --acc-text: #14151f; --soft: #262947; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 28px 16px 48px; }
+  header { display: flex; gap: 14px; align-items: center; }
+  header img { width: 64px; height: 64px; border-radius: 16px; }
+  h1 { font-size: 1.6rem; margin: 0; line-height: 1.2; }
+  .sous { color: var(--muted); margin: 4px 0 0; }
+  .points { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 8px; padding: 0; list-style: none; }
+  .points li { background: var(--soft); border-radius: 999px; padding: 4px 12px; font-size: .9rem; }
+  .cartes { display: grid; gap: 14px; margin-top: 22px; }
+  @media (min-width: 680px) { .cartes { grid-template-columns: repeat(3, 1fr); } }
+  .carte { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .carte h2 { margin: 0; font-size: 1.15rem; }
+  .carte p { margin: 0; color: var(--muted); font-size: .93rem; }
+  .btn { margin-top: auto; display: block; text-align: center; background: var(--acc); color: var(--acc-text); text-decoration: none; font-weight: 600; padding: 12px; border-radius: 12px; }
+  .btn:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; margin-top: 12px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details ol { margin: 10px 0 4px; padding-left: 20px; }
+  h3 { margin: 30px 0 4px; font-size: 1.05rem; }
+  footer { margin-top: 32px; color: var(--muted); font-size: .85rem; }
+  a { color: var(--acc); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icons/icon-192.png" alt="">
+    <div><h1>Application éducative</h1><p class="sous">Fiches et tests du CP à la Terminale, jeux et cartes.</p></div>
+  </header>
+  <ul class="points">
+    <li>Gratuit</li><li>100 % hors ligne</li><li>Sans publicité</li><li>Aucune donnée envoyée</li><li>Sans compte</li>
+  </ul>
+
+  <div class="cartes">
+    <section class="carte">
+      <h2>📱 Android</h2>
+      <p>Téléphones et tablettes Android 5.0 et plus. Fichier APK signé.</p>
+      <a class="btn" href="https://github.com/sandrinefouchardpoulain74-creator/Application-ducative-/releases/latest/download/application-educative.apk">Télécharger l'APK</a>
+    </section>
+    <section class="carte">
+      <h2>💻 Windows</h2>
+      <p>Windows 10 et 11. Installateur, sans droits administrateur.</p>
+      <a class="btn" href="https://github.com/sandrinefouchardpoulain74-creator/Application-ducative-/releases/latest/download/application-educative-windows.exe">Télécharger pour Windows</a>
+    </section>
+    <section class="carte">
+      <h2>🌐 Navigateur</h2>
+      <p>Ordinateur, iPhone, iPad… S'installe sur l'écran d'accueil et marche ensuite sans connexion.</p>
+      <a class="btn" href="index.html">Ouvrir l'appli</a>
+    </section>
+  </div>
+
+  <h3>Aide à l'installation</h3>
+  <details>
+    <summary>Android : « Appli bloquée » ou « Autoriser cette source »</summary>
+    <ol>
+      <li>Ouvre le fichier téléchargé. Si Android le demande, touche <b>Paramètres</b> puis active <b>Autoriser cette source</b>, et reviens en arrière.</li>
+      <li>Si Play Protect affiche un avertissement : <b>Plus de détails</b>, puis <b>Installer quand même</b>.</li>
+      <li>Une nouvelle version s'installe par-dessus l'ancienne, sans perdre la progression.</li>
+      <li>Dans l'appli, <b>Réglages › À propos</b> indique « ✓ Signature vérifiée » pour un APK officiel.</li>
+    </ol>
+  </details>
+  <details>
+    <summary>Windows : « Windows a protégé votre ordinateur »</summary>
+    <ol>
+      <li>Clique <b>Informations complémentaires</b>, puis <b>Exécuter quand même</b>.</li>
+      <li>Cet avertissement vient de l'absence de certificat payant de signature, pas d'un virus.</li>
+    </ol>
+  </details>
+  <details>
+    <summary>Navigateur : installer sur l'écran d'accueil</summary>
+    <ol>
+      <li><b>Chrome / Edge</b> : menu ⋮ › <b>Installer l'application</b> (ou « Ajouter à l'écran d'accueil »).</li>
+      <li><b>iPhone / iPad (Safari)</b> : bouton Partager › <b>Sur l'écran d'accueil</b>.</li>
+      <li>Ouvre l'appli une fois avec une connexion : elle fonctionne ensuite hors ligne.</li>
+    </ol>
+  </details>
+
+  <footer>
+    Toutes les versions viennent du même code et des mêmes contenus (programmes officiels de l'Éducation nationale).
+    <a href="https://github.com/sandrinefouchardpoulain74-creator/Application-ducative-/releases">Toutes les versions</a>.
+  </footer>
+</main>
+</body>
+</html>

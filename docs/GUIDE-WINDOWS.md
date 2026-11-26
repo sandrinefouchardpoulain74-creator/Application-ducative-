@@ -1,6 +1,6 @@
 # Version Windows : installer, avertissement SmartScreen et signature
 
-L'installateur `application-educative-<version>-windows.exe` est construit par GitHub (workflow **Windows**,
+L'installateur `application-educative-windows.exe` est construit par GitHub (workflow **Windows**,
 Tauri 2) et joint à chaque Release publiée. Il s'installe pour l'utilisateur courant, sans droits
 administrateur. L'appli fonctionne hors ligne ; elle utilise WebView2, déjà présent dans Windows 10 et 11
 (sinon l'installateur le télécharge une fois).
