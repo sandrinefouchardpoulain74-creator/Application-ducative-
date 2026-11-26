@@ -1,4 +1,4 @@
-# Construit, contrôle et signe l'APK à chaque push, puis publie une Release avec l'APK en pièce jointe.
+# Construit (Gradle), contrôle et signe l'APK à chaque push, puis publie une Release avec l'APK en pièce jointe.
 #
 # Secrets à créer une fois (Settings > Secrets and variables > Actions > New repository secret) :
 #   KEYSTORE_BASE64   : le fichier application-educative.keystore encodé en base64
@@ -52,18 +52,27 @@ jobs:
           echo "name=$(grep -o 'versionName="[^"]*"' android/AndroidManifest.xml | cut -d'"' -f2)" >> "$GITHUB_OUTPUT"
           echo "code=$(grep -o 'versionCode="[^"]*"' android/AndroidManifest.xml | cut -d'"' -f2)" >> "$GITHUB_OUTPUT"
 
-      - name: Construire et signer l'APK
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.3"
+
+      - name: Construire et signer l'APK (Gradle)
         id: apk
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
+          OUT=android/build/gradle/outputs/apk/release/application-educative.apk
           if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "Pas de clé dans les secrets : APK non signé, pas de Release." ; echo "signed=false" >> "$GITHUB_OUTPUT" ; exit 0
+            echo "Pas de clé dans les secrets : APK construit mais non signé, pas de Release."
+            (cd android && gradle assembleRelease --no-daemon)
+            echo "signed=false" >> "$GITHUB_OUTPUT" ; exit 0
           fi
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/app.keystore"
-          KEYSTORE="$RUNNER_TEMP/app.keystore" ./android/build-apk.sh
+          (cd android && KEYSTORE="$RUNNER_TEMP/app.keystore" gradle assembleRelease --no-daemon)
+          rm -f "$RUNNER_TEMP/app.keystore"
+          cp "$OUT" android/build/application-educative.apk
           echo "signed=true" >> "$GITHUB_OUTPUT"
 
       - name: Vérifier la signature (v1 + v2 + v3, même clé que les versions précédentes), le stockage et l'alignement
