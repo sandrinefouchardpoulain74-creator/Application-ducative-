@@ -118,6 +118,19 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         web.post(new JsCall(web, "window.__qrRetour && window.__qrRetour(" + jsString(id) + "," + (texte == null ? "null" : jsString(texte)) + "," + (erreur == null ? "null" : jsString(erreur)) + ")"));
     }
 
+    private EcolePosition position;
+    EcolePosition position() { if (position == null) position = new EcolePosition(this); return position; }
+
+    void positionFinie(String id, double lat, double lon, String erreur) {
+        web.post(new JsCall(web, "window.__posRetour && window.__posRetour(" + jsString(id) + "," + lat + "," + lon + "," + (erreur == null ? "null" : jsString(erreur)) + ")"));
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        if (requestCode == EcolePosition.DEMANDE) { position().reponse(results.length > 0 && results[0] == android.content.pm.PackageManager.PERMISSION_GRANTED); return; }
+        super.onRequestPermissionsResult(requestCode, permissions, results);
+    }
+
     void ecoleFini(String id, int statut, String entetes, String corps, String erreur) {
         web.post(new JsCall(web, "window.__ecoleRetour && window.__ecoleRetour(" + jsString(id) + "," + statut + "," + jsString(entetes) + "," +
             jsString(corps == null ? "" : corps) + "," + (erreur == null ? "null" : jsString(erreur)) + ")"));

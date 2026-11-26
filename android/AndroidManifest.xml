@@ -6,6 +6,8 @@
 
     <!-- Onglet École : connexion directe au serveur Pronote de l'établissement (aucun autre serveur) -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Onglet École › « Autour de moi » : position approximative, demandée seulement quand on touche le bouton -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34" />
 

@@ -32,6 +32,10 @@ public final class EcoleBridge {
         new Thread(new EcoleRequete(a, id, methode, url, entetes, corps, suivre)).start();
     }
 
+    /** Position approximative pour chercher les établissements proches (autorisation demandée à ce moment-là). */
+    @JavascriptInterface
+    public void position(String id) { a.runOnUiThread(new EcolePositionLancement(a, id)); }
+
     @JavascriptInterface
     public boolean coffreDisponible() { return Build.VERSION.SDK_INT >= 23; }
 
