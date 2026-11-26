@@ -1,3 +1,21 @@
+# Version 1.31 (versionCode 32)
+
+**Onglet « Révision », appli beaucoup plus rapide, version Windows.**
+
+- Nouvel onglet **Révision** :
+  - **Mon contrôle** : choisis ta classe et une matière (ou toutes), écris ce que tu dois réviser (ex. : « fractions, nombres décimaux, capitales d'Europe ») ou coche des chapitres. L'appli retrouve les questions déjà présentes (chapitres et cartes), te dit quand un sujet n'a pas de question, puis compose un test de 10, 20 ou 30 questions, du plus facile au plus difficile. Bilan par sujet avec les fiches à relire.
+  - **Scanner mon cours** : photo ou image du cours (lue sur l'appareil, sans connexion), ou texte collé ; l'appli repère les notions et fait un test avec ses propres questions. Aucune question n'est inventée, rien n'est envoyé.
+  - **Mes révisions** : pour refaire un test avant le contrôle.
+- **Vitesse** : l'accueil s'ouvre en moins d'une seconde (3,5 s avant sur un téléphone lent) ; chaque matière se charge quand on l'ouvre.
+- **Nouvelles langues dès le CP** : catalan, créole guadeloupéen et LSF (3 chapitres par classe du CP à la 6e), en plus du breton, du basque, du corse et de l'occitan.
+- **Cartes** : le monde entier s'affiche au départ (plus rien de coupé sur téléphone), les petits pays ne se chevauchent plus, le Groenland est indiqué comme territoire rattaché au Danemark.
+- **Réglages › À propos** : « ✓ Signature vérifiée » pour un APK officiel, nombre de chapitres et de questions, mention de confidentialité.
+- **Version Windows** : installateur `application-educative-windows.exe` (sans droits administrateur).
+- Android : APK construit avec Gradle, signé v1 + v2 + v3 avec la même clé ; toujours aucune autorisation réseau. L'APK passe à 16 Mo (lecture de texte intégrée).
+- Contrôle : 1 753 chapitres, 26 295 questions, audit 0 erreur.
+
+---
+
 # Version 1.30 (versionCode 31)
 
 **Nouveau jeu « Cartes » et voix plus naturelle.**
