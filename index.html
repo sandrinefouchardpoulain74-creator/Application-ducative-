@@ -480,6 +480,12 @@
 .ec-mat { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 8px 0; border-bottom: 1px solid var(--line, #e3e5ef); text-align: left; } .ec-mat:last-child { border-bottom: 0; }
 .ec-mat b { font-variant-numeric: tabular-nums; } .ec-mat small { grid-column: 1 / -1; opacity: .7; }
 .ec-barre { grid-column: 1 / -1; display: block; height: 6px; border-radius: 3px; background: var(--line, #e3e5ef); overflow: hidden; } .ec-barre i { display: block; height: 100%; background: var(--mc); }
+.ec-eval { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line, #e3e5ef); text-align: left; } .ec-eval:last-child { border-bottom: 0; }
+.ec-eval > span { flex: 1; min-width: 0; } .ec-eval b { display: block; } .ec-eval small { display: block; opacity: .75; } .ec-eval .btn.small { width: auto; margin: 0; padding: 8px 14px; }
+.ec-chiffres { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; } .ec-chiffres span { flex: 1 1 80px; text-align: center; padding: 8px; border-radius: 12px; background: var(--surface-2, rgba(0,0,0,.03)); font-size: .85rem; }
+.ec-chiffres b { display: block; font-size: 1.4rem; }
+.ec-li { padding: 7px 0; border-bottom: 1px solid var(--line, #e3e5ef); text-align: left; } .ec-li:last-child { border-bottom: 0; } .ec-li small { display: block; opacity: .75; }
+.ec-vie, .ec-menu { text-align: left; }
 
   /* =====================================================================
      THÈME « Application éducative » : s'applique par-dessus les styles existants.
@@ -9213,7 +9219,8 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     const devoirs = dv.map(x => ({ id: x.id, m: x.subject && x.subject.name || "", c: x.backgroundColor || "", t: texteHtml(x.description), fait: !!x.done, pour: +new Date(x.deadline), pj: (x.attachments || []).length })).sort((x, y) => x.pour - y.pour);
     // notes : période en cours (onglet « Notes » de Pronote) ; les autres périodes à la demande
     const ancien = cacheLire() || {}, notes = await notesPeriode(ancien.notesPeriode || null);
-    ECO.cache = Object.assign(ancien, { synchro: Date.now(), de: de, a: a, cours: cours, devoirs: devoirs }, notes);
+    const extra = await synchroExtra(P, s);
+    ECO.cache = Object.assign(ancien, { synchro: Date.now(), de: de, a: a, cours: cours, devoirs: devoirs }, notes, extra);
     ECO.compte.synchro = ECO.cache.synchro; coffreSauver(ECO.compte); cacheSauver();
   }
   // Mise en évidence : annulé, prof absent, changement de salle
@@ -9278,14 +9285,14 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       '<div class="qcard ec-compte"><b>' + esc(c.nom || "") + '</b><small>' + esc([c.classe, c.etab].filter(Boolean).join(" · ")) + '</small>' +
       '<small id="ecSync">Dernière synchronisation : ' + (cache && cache.synchro ? new Date(cache.synchro).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) : "jamais") + '</small>' +
       '<button class="link" id="ecMaj" type="button">⟳ Actualiser</button></div>' + (msg ? '<p class="rv-vide">' + msg + '</p>' : "") +
-      (cache && cache.cours ? '<div id="ecAuj">' + carteAujourdhui() + '</div>' + blocEDT() + blocDevoirs() + blocNotes() : '<div class="qcard"><p class="muted">Synchronisation avec Pronote…</p></div>') +
+      (cache && cache.cours ? '<div id="ecAuj">' + carteAujourdhui() + '</div>' + blocEDT() + blocEvaluations() + blocDevoirs() + blocNotes() + blocVieScolaire() : '<div class="qcard"><p class="muted">Synchronisation avec Pronote…</p></div>') +
       '<p class="ec-avert">' + AVERT_PRONOTE + '</p>' +
       '<button class="btn danger" id="ecOut" type="button">Se déconnecter et tout effacer</button>';
     $("ecMaj").onclick = () => actualiser();
     cpBody.querySelectorAll("[data-vue]").forEach(b => b.onclick = () => { vue.mode = b.dataset.vue; peindreConnecte(); });
     cpBody.querySelectorAll("[data-pas]").forEach(b => b.onclick = () => deplacer(+b.dataset.pas));
     const edt = $("ecEdt"); if (edt) glisser(edt, d => deplacer(d));
-    tirerPourActualiser(); brancherDevoirs(); brancherNotes();
+    tirerPourActualiser(); brancherDevoirs(); brancherNotes(); brancherEvaluations();
     $("ecOut").onclick = () => {
       if (!confirm("Se déconnecter de Pronote et effacer toutes les données de l'onglet École sur cet appareil ?")) return;
       try { ecolePont().effacerTout(); } catch (e) {}
@@ -9413,6 +9420,83 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       if (!ECO.session) { peindreConnecte("Connexion nécessaire pour changer de période."); return; }
       b.textContent = "…"; notesPeriode(b.dataset.per).then(r => { Object.assign(ECO.cache, r); cacheSauver(); peindreConnecte(); }, e => peindreConnecte(messageErreur(e)));
     });
+  }
+
+  // ----- Contenus des cours, vie scolaire, cantine (chacun facultatif : un onglet absent ne bloque pas la synchro) -----
+  async function synchroExtra(P, s) {
+    const r = {}, tabs = s.user.resources[0].tabs, now = Date.now();
+    try { const res = await P.resourcesFromIntervals(s, new Date(now - 28 * JOUR), new Date(now + JOUR));
+      r.contenus = res.flatMap(x => (x.contents || []).map(c => ({ m: x.subject && x.subject.name || "", d: +new Date(x.startDate), t: ((c.title || "") + " " + texteHtml(c.description)).trim().slice(0, 600) }))).filter(x => x.t); } catch (e) {}
+    try { const tab = tabs.get(19); if (tab) { const n = await P.notebook(s, tab.defaultPeriod);
+      r.vie = { periode: tab.defaultPeriod.name,
+        absences: n.absences.map(a => ({ de: +new Date(a.startDate), a: +new Date(a.endDate), h: a.hoursMissed || 0, mn: a.minutesMissed || 0, j: a.daysMissed || 0, ok: !!a.justified, motif: a.reason || "" })).sort((x, y) => y.de - x.de),
+        retards: n.delays.map(d => ({ d: +new Date(d.date), mn: d.minutes || 0, ok: !!d.justified, motif: d.reason || d.justification || "" })).sort((x, y) => y.d - x.d) }; } } catch (e) {}
+    try { const m = await P.menus(s, new Date(now));
+      r.menus = (m.days || []).map(d => ({ d: +new Date(d.date), midi: repas(d.lunch), soir: repas(d.dinner) })).filter(x => x.midi || x.soir); } catch (e) {}
+    return r;
+  }
+  function repas(m) {
+    if (!m) return null;
+    const parts = [["Entrée", m.entry], ["Plat", m.main], ["Accompagnement", m.side], ["Fromage", m.fromage], ["Dessert", m.dessert]].filter(x => x[1] && x[1].length).map(x => [x[0], x[1].map(f => f.name).join(", ")]);
+    return parts.length ? parts : null;
+  }
+  // ----- Évaluations à venir : cours marqués « évaluation » dans l'emploi du temps, et devoirs qui annoncent un contrôle -----
+  const MOTS_EVAL = /\b(contr[oô]le|[ée]valuation|interro(gation)?|devoir surveill[ée]|ds\b|test\b|examen|bac blanc|brevet blanc|partiel)/i;
+  function evaluationsAVenir() {
+    const c = cacheLire() || {}, now = Date.now(), l = [];
+    (c.cours || []).filter(x => x.t && !x.a && x.d > now).forEach(x => l.push({ m: x.m, d: x.d, quoi: x.st && !/évaluation/i.test(x.st) ? x.st : "Évaluation" }));
+    (c.devoirs || []).filter(x => x.pour >= debutJour(now) && MOTS_EVAL.test(x.t)).forEach(x => l.push({ m: x.m, d: x.pour, quoi: x.t.split("\n")[0].slice(0, 120) }));
+    const vu = new Set();
+    return l.sort((a, b) => a.d - b.d).filter(x => { const k = norm(x.m) + debutJour(x.d); if (vu.has(k)) return false; vu.add(k); return true; });
+  }
+  function blocEvaluations() {
+    const l = evaluationsAVenir(); if (!(cacheLire() || {}).cours) return "";
+    return '<section class="home-sec"><h2 class="eyebrow">Évaluations à venir</h2><div class="qcard">' + (l.length ? l.map((x, i) => '<div class="ec-eval"><span><b>' + esc(x.m) + '</b><small>' +
+      new Date(x.d).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + ' · ' + esc(x.quoi) + '</small></span><button class="btn small" type="button" data-rev="' + i + '">Réviser</button></div>').join("")
+      : '<p class="muted">Aucune évaluation annoncée dans Pronote pour les deux prochaines semaines.</p>') + '</div></section>';
+  }
+  function brancherEvaluations() { const l = evaluationsAVenir(); cpBody.querySelectorAll("[data-rev]").forEach(b => b.onclick = () => reviserPour(l[+b.dataset.rev])); }
+  // Matière Pronote -> matière de l'appli ; classe Pronote (« 3A », « 2nde 4 », « TG2 »…) -> niveau de l'appli
+  const MATIERES_PRONOTE = [[/math/, "maths"], [/fran[cç]ais|lettres/, "francais"], [/hist.*g[ée]o|histoire/, "histoire"], [/g[ée]ograph/, "geographie"], [/physique|chimie/, "pc"],
+    [/svt|vie et de la terre/, "svt"], [/^anglais|anglais lv|\banglais\b/, "anglais"], [/espagnol/, "espagnol"], [/allemand/, "allemand"], [/italien/, "italien"], [/portugais/, "portugais"],
+    [/latin|lca/, "latin"], [/grec/, "grec"], [/techno/, "techno"], [/philo/, "philosophie"], [/\bses\b|sciences [ée]conomiques/, "ses"], [/\bemc\b|morale et civique|civique/, "emc"],
+    [/\bnsi\b|num[ée]rique et sciences info/, "nsi"], [/\bsnt\b/, "snt"], [/enseignement scientifique|ens\.? sci/, "ens-sci"], [/hggsp|g[ée]opolitique/, "hggsp"], [/\bhlp\b|humanit[ée]s/, "hlp"],
+    [/sciences de l.ing[ée]nieur|\bsi\b/, "si"], [/arabe/, "arabe"], [/chinois/, "chinois"], [/russe/, "russe"], [/japonais/, "japonais"], [/sciences/, "sciences"]];
+  const matiereApp = nom => { const n = norm(nom); const r = MATIERES_PRONOTE.find(([re]) => re.test(n)); return r ? r[1] : ""; };
+  function niveauApp(classe) {
+    const c = norm(classe || "").replace(/\s+/g, "");
+    const r = [[/^cp/, "cp"], [/^ce1/, "ce1"], [/^ce2/, "ce2"], [/^cm1/, "cm1"], [/^cm2/, "cm2"], [/^(6|six)/, "6e"], [/^(5|cinq)/, "5e"], [/^(4|quat)/, "4e"], [/^(3|trois)/, "3e"],
+      [/^(2|sec|2nd)/, "2nde"], [/^(1|prem)/, "1re"], [/^(t|term)/, "tle"]].find(([re]) => re.test(c));
+    return r ? r[1] : (maClasse() || "6e");
+  }
+  // « Réviser » : ouvre la Révision avec la matière, la classe et le texte des dernières séances (cahier de textes) ;
+  // l'appli y repère les chapitres et notions qui existent déjà dans ses tests (comme « Scanner mon cours »).
+  function reviserPour(ev) {
+    const c = cacheLire() || {}, niv = niveauApp((ECO.compte || {}).classe);
+    let mid = matiereApp(ev.m); if (mid && !PROGRAMME.matieres.some(m => m.id === mid && m.niveaux.includes(niv))) mid = "";
+    const seances = (c.contenus || []).filter(x => norm(x.m) === norm(ev.m)).sort((a, b) => b.d - a.d).slice(0, 8).map(x => x.t);
+    const texte = [ev.quoi === "Évaluation" ? "" : ev.quoi].concat(seances).join("\n").trim();
+    rv.niv = niv; rv.mid = mid; rv.coches = [];
+    if (sujetMots(texte).length >= 3) { rv.scan = texte; viewScanner(); lancerScan({ scan: true, texte: texte.slice(0, 20000), niv: niv, mid: mid, n: rv.n || 20 }); }
+    else { rv.txt = ""; viewRevision(); }
+  }
+  // ----- Vie scolaire et cantine -----
+  function blocVieScolaire() {
+    const c = cacheLire() || {}, v = c.vie, mn = c.menus; if (!v && !mn) return "";
+    const dur = a => a.j >= 1 ? a.j + " jour" + (a.j > 1 ? "s" : "") : (a.h ? a.h + " h" : "") + (a.mn ? " " + a.mn + " min" : "");
+    const jour = t => new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+    let h = '<section class="home-sec"><h2 class="eyebrow">Vie scolaire' + (v ? " · " + esc(v.periode) : "") + '</h2>';
+    if (v) h += '<div class="qcard ec-vie"><div class="ec-chiffres"><span><b>' + v.absences.length + '</b> absence' + (v.absences.length > 1 ? "s" : "") + '</span><span><b>' + v.retards.length + '</b> retard' + (v.retards.length > 1 ? "s" : "") + '</span>' +
+      '<span><b>' + (v.absences.filter(a => !a.ok).length + v.retards.filter(r => !r.ok).length) + '</b> à justifier</span></div>' +
+      v.absences.slice(0, 5).map(a => '<div class="ec-li"><b>Absence</b> · ' + jour(a.de) + (debutJour(a.a) !== debutJour(a.de) ? " → " + jour(a.a) : "") + ' · ' + dur(a) + '<small>' + (a.ok ? "Justifiée" : "Non justifiée") + (a.motif ? " · " + esc(a.motif) : "") + '</small></div>').join("") +
+      v.retards.slice(0, 5).map(r => '<div class="ec-li"><b>Retard</b> · ' + jour(r.d) + ' · ' + r.mn + ' min<small>' + (r.ok ? "Justifié" : "Non justifié") + (r.motif ? " · " + esc(r.motif) : "") + '</small></div>').join("") + '</div>';
+    if (mn && mn.length) {
+      const auj = mn.find(x => debutJour(x.d) === debutJour(Date.now())) || mn.find(x => x.d > Date.now()) || mn[0];
+      const r = auj.midi || auj.soir;
+      h += '<div class="qcard ec-menu"><h4 class="ec-jour">Cantine · ' + new Date(auj.d).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + (auj.midi ? "" : " (soir)") + '</h4>' +
+        r.map(([t, x]) => '<div class="ec-li"><b>' + t + '</b><small>' + esc(x) + '</small></div>').join("") + '</div>';
+    }
+    return h + '</section>';
   }
 
   // =====================================================================

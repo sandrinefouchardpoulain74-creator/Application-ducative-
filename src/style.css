@@ -303,3 +303,9 @@
 .ec-mat { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 8px 0; border-bottom: 1px solid var(--line, #e3e5ef); text-align: left; } .ec-mat:last-child { border-bottom: 0; }
 .ec-mat b { font-variant-numeric: tabular-nums; } .ec-mat small { grid-column: 1 / -1; opacity: .7; }
 .ec-barre { grid-column: 1 / -1; display: block; height: 6px; border-radius: 3px; background: var(--line, #e3e5ef); overflow: hidden; } .ec-barre i { display: block; height: 100%; background: var(--mc); }
+.ec-eval { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line, #e3e5ef); text-align: left; } .ec-eval:last-child { border-bottom: 0; }
+.ec-eval > span { flex: 1; min-width: 0; } .ec-eval b { display: block; } .ec-eval small { display: block; opacity: .75; } .ec-eval .btn.small { width: auto; margin: 0; padding: 8px 14px; }
+.ec-chiffres { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; } .ec-chiffres span { flex: 1 1 80px; text-align: center; padding: 8px; border-radius: 12px; background: var(--surface-2, rgba(0,0,0,.03)); font-size: .85rem; }
+.ec-chiffres b { display: block; font-size: 1.4rem; }
+.ec-li { padding: 7px 0; border-bottom: 1px solid var(--line, #e3e5ef); text-align: left; } .ec-li:last-child { border-bottom: 0; } .ec-li small { display: block; opacity: .75; }
+.ec-vie, .ec-menu { text-align: left; }
