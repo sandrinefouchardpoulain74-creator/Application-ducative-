@@ -4,7 +4,23 @@
   //  Nouvelles clés localStorage : jeux-profil, jeux-reglages, jeux-jours-actifs, jeux-compteurs,
   //  jeux-notions-a-revoir (les clés existantes ne changent pas).
   // =====================================================================
-  const APP_VERSION = "1.30";
+  const APP_VERSION = "@@VERSION@@";   // remplacé par build.py (versionName de android/AndroidManifest.xml)
+  // Empreinte publique du certificat de la clé officielle (pas un secret) : un APK signé par une autre clé est signalé.
+  const SIGNATURE_OFFICIELLE = "973c2f8862e25399a2d05f4dd323d6c011f0516244c7ed194714ec97e6ba7c38";
+  function aproposVerif() {
+    let plate = "Version web (navigateur)", sig = "";
+    if (window.AndroidApp) {
+      plate = "Application Android";
+      let e = ""; try { e = window.AndroidApp.signature ? window.AndroidApp.signature() : ""; } catch (x) { e = ""; }
+      sig = !e ? '<p class="sig-ko">Signature : impossible à lire sur cet appareil.</p>'
+        : e === SIGNATURE_OFFICIELLE ? '<p class="sig-ok">✓ Signature vérifiée : cet APK a été signé avec la clé officielle de l\'appli.</p>'
+        : '<p class="sig-ko">⚠ Signature différente de la clé officielle : cet APK ne vient pas de la Release officielle. Désinstalle-le et télécharge l\'appli depuis GitHub.</p>';
+    } else if (window.__TAURI_INTERNALS__ || /tauri/.test(location.hostname)) plate = "Application Windows";
+    let ch = 0, q = 0;
+    PROGRAMME.matieres.forEach(m => Object.values(m.chapitres).forEach(l => l.forEach(c => { if (hasTest(c)) { ch++; q += c.questions.length; } })));
+    return '<p><b>' + plate + '</b> · ' + ch.toLocaleString("fr-FR") + ' chapitres · ' + q.toLocaleString("fr-FR") + ' questions</p>' + sig +
+      '<p><b>Confidentialité</b> : l\'appli fonctionne entièrement hors ligne. Elle n\'utilise aucune intelligence artificielle en ligne, aucun serveur, aucune publicité, et n\'envoie aucune donnée : la progression reste sur cet appareil.</p>';
+  }
   const PROFIL = "jeux-profil", REGL = "jeux-reglages", JOURS = "jeux-jours-actifs", COMPT = "jeux-compteurs", NOTIONS = "jeux-notions-a-revoir";
   const profil = () => lsGet(PROFIL, {});
   const regl = () => Object.assign({ zoom: 0, son: true, vitesse: 1, hauteur: 1, voix: {}, theme: "auto" }, lsGet(REGL, {}));
@@ -383,6 +399,7 @@
       '<div class="confirm" id="confirmBox" hidden role="alertdialog" aria-labelledby="cfT"><b id="cfT">Effacer toute la progression ?</b><p>Scores, étoiles, séries, badges et éléments à revoir seront supprimés définitivement. Ton prénom, ta classe et tes réglages sont conservés.</p>' +
       '<div class="cf-btns"><button class="btn alt" id="cfNo" type="button">Annuler</button><button class="btn danger" id="cfYes" type="button">Effacer</button></div></div><p class="muted" id="resetDone" hidden>✓ Progression réinitialisée.</p></div></section>' +
       '<section class="set-sec"><h2 class="eyebrow">À propos</h2><div class="qcard set-card about"><div class="about-head"><span class="logo" aria-hidden="true">' + LOGO_SVG + '</span><span><b>Application éducative</b><small>Version ' + APP_VERSION + ' · du CP à la Terminale · hors ligne</small></span></div>' +
+      aproposVerif() +
       '<p><b>Programmes officiels</b> : Éducation nationale, Bulletin officiel et Éduscol (eduscol.education.gouv.fr). Les références précises sont rappelées en bas de chaque page matière : programmes du cycle 2 et 3 (2024-2025), histoire-géographie de cycle 3 et 4 (2015, modifiés en 2020), lycée (2019), philosophie de Terminale (BO spécial n° 8 du 25 juillet 2019).</p>' +
       '<p><b>Cartes</b> : jeu « Cartes » réalisé à partir des données Natural Earth (naturalearthdata.com), dans le domaine public, simplifiées pour l\'appli ; frontières selon le point de vue français proposé par Natural Earth.</p>' +
       '<p><b>Vocabulaire</b> : classement par fréquence d\'après les données wordfreq (R. Speer, corpus multi-sources).</p></div></section>';

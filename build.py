@@ -56,7 +56,9 @@ page = page.replace("/*@@DATA@@*/", data)
 page = page.replace("/*@@APP@@*/", (src / "app.js").read_text(encoding="utf-8"))
 page = page.replace("/*@@TRAIN@@*/", (src / "train.js").read_text(encoding="utf-8"))
 page = page.replace("/*@@CARTES@@*/", (src / "cartes.js").read_text(encoding="utf-8"))
-page = page.replace("/*@@SHELL@@*/", (src / "shell.js").read_text(encoding="utf-8"))
+import re as _re
+VERSION = _re.search(r'android:versionName="([^"]+)"', (root / "android" / "AndroidManifest.xml").read_text(encoding="utf-8")).group(1)
+page = page.replace("/*@@SHELL@@*/", (src / "shell.js").read_text(encoding="utf-8").replace("@@VERSION@@", VERSION))
 (root / "index.html").write_text(page, encoding="utf-8")
 # Version web installable (PWA, GitHub Pages) : sw.js met en cache toute l'appli pour qu'elle marche hors ligne.
 # Le nom du cache change avec le contenu : une nouvelle version remplace l'ancienne au lancement suivant.
