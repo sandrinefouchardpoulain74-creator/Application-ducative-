@@ -1,0 +1,34 @@
+# Page de téléchargement (comme celle de Chrome) publiée sur GitHub Pages : boutons Windows et Android.
+# À activer une fois : Settings > Pages > Source : « GitHub Actions ». L'appli elle-même n'est pas publiée en ligne.
+name: Page de téléchargement
+
+on:
+  push:
+    branches: [main]
+    paths: ["page/**", ".github/workflows/pages.yml"]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: page
+      - id: deploy
+        uses: actions/deploy-pages@v4

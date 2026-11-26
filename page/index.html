@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Télécharger Application éducative</title>
+<meta name="description" content="Fiches et tests du CP à la Terminale, Révision, Pronote : gratuit, sans publicité, logiciel libre.">
+<link rel="icon" href="icone.png">
+<style>
+  :root { --bg: #f6f7fb; --card: #fff; --text: #1d2033; --muted: #5b6078; --line: #e3e5ef; --acc: #4f46e5; --acc-text: #fff; --soft: #eef0ff; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #14151f; --card: #1e2030; --text: #eceef7; --muted: #a3a8c3; --line: #30334a; --acc: #8b85ff; --acc-text: #14151f; --soft: #262947; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 36px 16px 48px; text-align: center; }
+  .logo { width: 96px; height: 96px; border-radius: 24px; }
+  h1 { font-size: 1.9rem; margin: 14px 0 4px; line-height: 1.2; }
+  .sous { color: var(--muted); margin: 0 0 24px; }
+  .gros { display: inline-block; background: var(--acc); color: var(--acc-text); text-decoration: none; font-weight: 700; font-size: 1.1rem; padding: 16px 28px; border-radius: 999px; }
+  .gros:focus-visible, .petit:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+  .note { color: var(--muted); font-size: .88rem; margin-top: 10px; }
+  .carte { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px; margin-top: 18px; text-align: left; }
+  .carte h2 { margin: 0 0 6px; font-size: 1.1rem; }
+  .carte p { margin: 6px 0; color: var(--muted); }
+  .petit { display: inline-block; margin-top: 8px; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--line); color: var(--acc); text-decoration: none; font-weight: 600; background: none; font: inherit; cursor: pointer; }
+  .lien { display: block; margin: 8px 0; padding: 10px 12px; border-radius: 12px; background: var(--soft); font-weight: 600; word-break: break-all; }
+  ol { margin: 6px 0; padding-left: 20px; color: var(--muted); }
+  .points { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 26px; padding: 0; list-style: none; }
+  .points li { background: var(--soft); border-radius: 999px; padding: 4px 12px; font-size: .9rem; }
+  footer { margin-top: 30px; color: var(--muted); font-size: .82rem; }
+  footer a { color: var(--acc); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="icone.png" alt="">
+  <h1>Application éducative</h1>
+  <p class="sous">Fiches et tests du CP à la Terminale, Révision, jeux, et Pronote.</p>
+  <ul class="points"><li>Gratuit</li><li>Sans publicité</li><li>Logiciel libre</li><li>Fonctionne hors ligne</li></ul>
+
+  <!-- Ordinateur (Windows) -->
+  <section id="surPC">
+    <a class="gros" id="btnWin" href="https://github.com/sandrinefouchardpoulain74-creator/Application-ducative-/releases/latest/download/Installer-Application-educative.exe">⬇️ Télécharger pour Windows</a>
+    <p class="note">Windows 10 et 11 · gratuit · sans droits administrateur</p>
+    <div class="carte">
+      <h2>Ensuite</h2>
+      <ol>
+        <li>Ouvre <b>Installer-Application-educative</b> dans tes Téléchargements.</li>
+        <li>Si Windows affiche « Windows a protégé votre ordinateur » : <b>Informations complémentaires</b> › <b>Exécuter quand même</b>.</li>
+        <li>L'installateur télécharge l'appli, la vérifie, l'installe et l'ouvre.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Téléphone Android -->
+  <section id="surAndroid" hidden>
+    <a class="gros" href="https://github.com/sandrinefouchardpoulain74-creator/Application-ducative-/releases/latest/download/application-educative.apk">⬇️ Télécharger pour Android</a>
+    <p class="note">Android 5 et plus · fichier APK signé</p>
+    <div class="carte">
+      <h2>Ensuite</h2>
+      <ol>
+        <li>Ouvre le fichier téléchargé ; si Android le demande : <b>Paramètres</b> › <b>Autoriser cette source</b>.</li>
+        <li>Si Play Protect avertit : <b>Plus de détails</b> › <b>Installer quand même</b>.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Téléphone ou tablette : la version Windows s'installe depuis l'ordinateur -->
+  <div class="carte" id="versPC" hidden>
+    <h2>💻 Pour l'installer sur ton ordinateur</h2>
+    <p>Sur ton PC, ouvre cette adresse et clique sur « Télécharger pour Windows » :</p>
+    <span class="lien" id="adresse"></span>
+    <button class="petit" id="partager" type="button">Envoyer ce lien</button>
+  </div>
+
+  <div class="carte" id="iphone" hidden><h2>iPhone et iPad</h2><p>L'application n'existe pas encore sur iPhone ni iPad. Tu peux l'installer sur un ordinateur Windows ou un téléphone Android.</p></div>
+
+  <div class="carte" id="autres">
+    <h2>Toutes les versions</h2>
+    <p><a class="petit" href="https://github.com/sandrinefouchardpoulain74-creator/Application-ducative-/releases/latest/download/Installer-Application-educative.exe">Windows</a>
+       <a class="petit" href="https://github.com/sandrinefouchardpoulain74-creator/Application-ducative-/releases/latest/download/application-educative.apk">Android</a>
+       <a class="petit" href="https://github.com/sandrinefouchardpoulain74-creator/Application-ducative-/releases">Notes de version</a></p>
+  </div>
+
+  <footer>Application non officielle pour l'onglet École : sans lien avec Index-Education. Logiciel libre sous licence GPL-3.0 ·
+    <a href="https://github.com/sandrinefouchardpoulain74-creator/Application-ducative-">code source</a></footer>
+</main>
+<script>
+  // Téléphone : on propose la bonne version, et l'adresse à ouvrir sur l'ordinateur pour Windows
+  var ua = navigator.userAgent || "", android = /Android/i.test(ua), ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var adresse = location.href.split("#")[0].split("?")[0];
+  document.getElementById("adresse").textContent = adresse;
+  if (android || ios) {
+    document.getElementById("surPC").hidden = true;
+    document.getElementById("versPC").hidden = false;
+    if (android) document.getElementById("surAndroid").hidden = false;
+    if (ios) document.getElementById("iphone").hidden = false;
+  }
+  document.getElementById("partager").onclick = function () {
+    if (navigator.share) navigator.share({ title: "Application éducative", text: "Télécharger Application éducative pour Windows", url: adresse }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(adresse).then(function () { document.getElementById("partager").textContent = "Lien copié ✓"; });
+  };
+</script>
+</body>
+</html>
