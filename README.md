@@ -22,17 +22,15 @@ Ajouter un fichier `src/data/<matiere>.js` qui appelle `ajouterChapitres("<matie
 
     python3 build.py      # écrit index.html (accueil et sommaire) et data/<matière>.js (contenu chargé à l'ouverture)
 
-## Un seul code, trois versions
+## Un seul code, deux versions
 Tout part des mêmes sources (`src/`, `maps/`) et du même `build.py` :
 
 | Version | Ce qui est construit | Comment | Quand |
 |---|---|---|---|
-| Web installable (PWA) | `index.html`, `data/`, `maps/`, `sw.js`, manifeste et icônes (`web/`) | `./tools/site.sh` → dossier `site/` | workflow **Pages**, à chaque Release publiée |
-| Android | APK signé (v1, v2, v3) | `android/build-apk.sh` | workflow **APK**, à chaque push ; Release créée par version |
-| Windows | installateur | à venir (étape 6, Tauri) | — |
+| Android | APK signé (v1, v2, v3) | Gradle (`android/`) | workflow **APK**, à chaque push ; Release créée par version |
+| Windows | installateur `application-educative-windows.exe` | Tauri 2 (`src-tauri/`, fichiers assemblés par `tools/site.sh`) | workflow **Windows**, à chaque Release publiée ou lancé à la main |
 
-Toutes les versions fonctionnent hors ligne, sans serveur ni clé d'API. Pour activer la version web :
-Settings > Pages > Source : « GitHub Actions » (une seule fois), puis publier une Release.
+Les deux versions fonctionnent hors ligne, sans serveur ni clé d'API.
 
 ## Application Android (APK)
 `dist/jeux-cp-terminale.apk` : l'application installable sur Android (5.0 et plus), hors ligne, sans autorisation.
