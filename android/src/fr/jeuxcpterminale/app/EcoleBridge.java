@@ -1,91 +1,63 @@
 package fr.jeuxcpterminale.app;
 
-import android.content.Context;
-import android.content.SharedPreferences;
-import android.os.Build;
-import android.security.keystore.KeyGenParameterSpec;
-import android.security.keystore.KeyProperties;
-import android.util.Base64;
 import android.webkit.JavascriptInterface;
-
-import java.security.KeyStore;
-
-import javax.crypto.Cipher;
-import javax.crypto.KeyGenerator;
-import javax.crypto.SecretKey;
-import javax.crypto.spec.GCMParameterSpec;
 
 /**
  * Objet « AndroidEcole » (onglet École, Pronote via Pawnote-LTS) :
- *  - requete() : envoie une requête HTTPS directement du téléphone au serveur Pronote (pas de serveur intermédiaire) ;
- *  - coffre : identifiants et jetons chiffrés (AES-GCM) avec une clé gardée dans l'Android Keystore ;
- *  - effacerTout() : « Se déconnecter et tout effacer ».
+ *  - requete() : requête HTTPS directe du téléphone vers le serveur Pronote (aucun serveur intermédiaire) ;
+ *  - coffre chiffré (Coffre : AES-GCM, clé dans l'Android Keystore) ; effacerTout() ;
+ *  - notifications : notifier(), planifier() (rappels à heure fixe), synchronisation en arrière-plan.
  */
 public final class EcoleBridge {
-    private static final String CLE = "ecole-coffre";
-    private final MainActivity a;
+    private final Hote h;
 
-    public EcoleBridge(MainActivity activity) { a = activity; }
+    public EcoleBridge(Hote hote) { h = hote; }
 
     @JavascriptInterface
     public void requete(String id, String methode, String url, String entetes, String corps, boolean suivre) {
-        new Thread(new EcoleRequete(a, id, methode, url, entetes, corps, suivre)).start();
+        new Thread(new EcoleRequete(h, id, methode, url, entetes, corps, suivre)).start();
     }
 
-    /** Position approximative pour chercher les établissements proches (autorisation demandée à ce moment-là). */
+    /** Position approximative pour chercher les établissements proches (seulement dans l'appli au premier plan). */
     @JavascriptInterface
-    public void position(String id) { a.runOnUiThread(new EcolePositionLancement(a, id)); }
-
-    @JavascriptInterface
-    public boolean coffreDisponible() { return Build.VERSION.SDK_INT >= 23; }
-
-    @JavascriptInterface
-    public boolean sauver(String nom, String valeur) {
-        if (Build.VERSION.SDK_INT < 23) return false;
-        try {
-            Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
-            c.init(Cipher.ENCRYPT_MODE, cle());
-            byte[] iv = c.getIV(), ct = c.doFinal(valeur.getBytes("UTF-8"));
-            byte[] tout = new byte[iv.length + ct.length];
-            System.arraycopy(iv, 0, tout, 0, iv.length);
-            System.arraycopy(ct, 0, tout, iv.length, ct.length);
-            prefs().edit().putString(nom, Base64.encodeToString(tout, Base64.NO_WRAP)).apply();
-            return true;
-        } catch (Exception e) { return false; }
+    public void position(String id) {
+        if (h instanceof MainActivity) { MainActivity a = (MainActivity) h; a.runOnUiThread(new EcolePositionLancement(a, id)); }
+        else h.js("window.__posRetour && window.__posRetour(" + MainActivity.jsString(id) + ",0,0,'introuvable')");
     }
 
-    @JavascriptInterface
-    public String lire(String nom) {
-        if (Build.VERSION.SDK_INT < 23) return "";
-        try {
-            String v = prefs().getString(nom, null);
-            if (v == null) return "";
-            byte[] tout = Base64.decode(v, Base64.NO_WRAP);
-            Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
-            c.init(Cipher.DECRYPT_MODE, cle(), new GCMParameterSpec(128, tout, 0, 12));
-            return new String(c.doFinal(tout, 12, tout.length - 12), "UTF-8");
-        } catch (Exception e) { return ""; }
-    }
+    @JavascriptInterface public boolean coffreDisponible() { return Coffre.disponible(); }
+    @JavascriptInterface public boolean sauver(String nom, String valeur) { return Coffre.sauver(h.contexte(), nom, valeur); }
+    @JavascriptInterface public String lire(String nom) { return Coffre.lire(h.contexte(), nom); }
 
-    /** Se déconnecter et tout effacer : données chiffrées et clé du Keystore. */
+    /** Se déconnecter et tout effacer : données chiffrées, clé du Keystore, rappels et synchronisation. */
     @JavascriptInterface
     public void effacerTout() {
-        prefs().edit().clear().apply();
-        if (Build.VERSION.SDK_INT >= 23) {
-            try { KeyStore ks = KeyStore.getInstance("AndroidKeyStore"); ks.load(null); ks.deleteEntry(CLE); } catch (Exception e) { /* rien à effacer */ }
-        }
+        Notifs.annulerTout(h.contexte());
+        Coffre.effacerTout(h.contexte());
     }
 
-    private SharedPreferences prefs() { return a.getSharedPreferences("ecole", Context.MODE_PRIVATE); }
+    // ----- Notifications -----
+    @JavascriptInterface public boolean notifAutorisees() { return Notifs.autorisees(h.contexte()); }
 
-    private static SecretKey cle() throws Exception {
-        KeyStore ks = KeyStore.getInstance("AndroidKeyStore");
-        ks.load(null);
-        if (ks.containsAlias(CLE)) return ((KeyStore.SecretKeyEntry) ks.getEntry(CLE, null)).getSecretKey();
-        KeyGenerator g = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
-        g.init(new KeyGenParameterSpec.Builder(CLE, KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
-            .setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).setKeySize(256).build());
-        return g.generateKey();
+    /** Demande l'autorisation d'afficher des notifications (Android 13+) ; réponse : window.__notifPerm(id, accordée). */
+    @JavascriptInterface
+    public void demanderNotif(String id) {
+        if (h instanceof MainActivity) ((MainActivity) h).demanderNotif(id);
+        else h.js("window.__notifPerm && window.__notifPerm(" + MainActivity.jsString(id) + "," + Notifs.autorisees(h.contexte()) + ")");
     }
 
+    /** Notifications immédiates : [{titre, texte, action}] (nouvelle note, cours annulé, changement de salle). */
+    @JavascriptInterface public void notifier(String liste) { Notifs.afficherListe(h.contexte(), liste); }
+
+    /** Rappels à heure fixe calculés par la page : {"alarmes":[{t, titre, texte, action}]} ; remplace les précédents. */
+    @JavascriptInterface
+    public void planifier(String plan) {
+        Coffre.sauver(h.contexte(), "plan", plan);
+        Planif.reprogrammer(h.contexte());
+    }
+
+    /** Synchronisation en arrière-plan (WorkManager) : activée tant qu'une notification est demandée. */
+    @JavascriptInterface public void synchroFond(boolean active) { Notifs.synchro(h.contexte(), active); }
+
+    @JavascriptInterface public void syncTermine() { h.syncTermine(); }
 }

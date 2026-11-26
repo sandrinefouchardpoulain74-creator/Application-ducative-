@@ -13,11 +13,11 @@ import java.util.Map;
 
 /** Une requête HTTPS vers Pronote, faite hors du fil de l'interface ; la réponse est renvoyée à la page. */
 public final class EcoleRequete implements Runnable {
-    private final MainActivity a;
+    private final Hote a;
     private final String id, methode, url, entetes, corps;
     private final boolean suivre;
 
-    EcoleRequete(MainActivity a, String id, String methode, String url, String entetes, String corps, boolean suivre) {
+    EcoleRequete(Hote a, String id, String methode, String url, String entetes, String corps, boolean suivre) {
         this.a = a; this.id = id; this.methode = methode; this.url = url; this.entetes = entetes; this.corps = corps; this.suivre = suivre;
     }
 

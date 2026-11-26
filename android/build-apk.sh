@@ -27,7 +27,7 @@ cp -r ../ecole "$OUT/assets/ecole"
 
 # 3. Code Java -> bytecode -> dex
 javac -source 8 -target 8 -Xlint:-options -encoding UTF-8 -classpath "$JAR" -d "$OUT/obj" \
-  $(find src "$OUT/gen" -name '*.java' ! -name 'Ocr*.java' ! -name 'Qr*.java')   # OCR et QR (Google) : seulement avec Gradle
+  $(find src "$OUT/gen" -name '*.java' ! -name 'Ocr*.java' ! -name 'Qr*.java' ! -name 'Sync*.java')   # OCR, QR (Google) et synchro (AndroidX) : seulement avec Gradle
 "$BT/d8" --min-api 21 --lib "$JAR" --output "$OUT" $(find "$OUT/obj" -name '*.class')
 (cd "$OUT" && zip -q -j unsigned.apk classes.dex)
 

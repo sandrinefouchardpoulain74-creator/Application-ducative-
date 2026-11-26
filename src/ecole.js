@@ -145,9 +145,11 @@
     const devoirs = dv.map(x => ({ id: x.id, m: x.subject && x.subject.name || "", c: x.backgroundColor || "", t: texteHtml(x.description), fait: !!x.done, pour: +new Date(x.deadline), pj: (x.attachments || []).length })).sort((x, y) => x.pour - y.pour);
     // notes : période en cours (onglet « Notes » de Pronote) ; les autres périodes à la demande
     const ancien = cacheLire() || {}, notes = await notesPeriode(ancien.notesPeriode || null);
-    const extra = await synchroExtra(P, s);
+    const extra = await synchroExtra(P, s), avant = JSON.parse(JSON.stringify(ancien));
     ECO.cache = Object.assign(ancien, { synchro: Date.now(), de: de, a: a, cours: cours, devoirs: devoirs }, notes, extra);
+    alertesChangements(avant, ECO.cache);
     ECO.compte.synchro = ECO.cache.synchro; coffreSauver(ECO.compte); cacheSauver();
+    planifierRappels();
   }
   // Mise en évidence : annulé, prof absent, changement de salle
   function alerteCours(c) {
@@ -212,16 +214,18 @@
       '<small id="ecSync">Dernière synchronisation : ' + (cache && cache.synchro ? new Date(cache.synchro).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) : "jamais") + '</small>' +
       '<button class="link" id="ecMaj" type="button">⟳ Actualiser</button></div>' + (msg ? '<p class="rv-vide">' + msg + '</p>' : "") +
       (cache && cache.cours ? '<div id="ecAuj">' + carteAujourdhui() + '</div>' + blocEDT() + blocEvaluations() + blocDevoirs() + blocNotes() + blocVieScolaire() : '<div class="qcard"><p class="muted">Synchronisation avec Pronote…</p></div>') +
-      '<p class="ec-avert">' + AVERT_PRONOTE + '</p>' +
+      carteRappels() + '<p class="ec-avert">' + AVERT_PRONOTE + '</p>' +
       '<button class="btn danger" id="ecOut" type="button">Se déconnecter et tout effacer</button>';
     $("ecMaj").onclick = () => actualiser();
     cpBody.querySelectorAll("[data-vue]").forEach(b => b.onclick = () => { vue.mode = b.dataset.vue; peindreConnecte(); });
     cpBody.querySelectorAll("[data-pas]").forEach(b => b.onclick = () => deplacer(+b.dataset.pas));
     const edt = $("ecEdt"); if (edt) glisser(edt, d => deplacer(d));
     tirerPourActualiser(); brancherDevoirs(); brancherNotes(); brancherEvaluations();
+    if ($("ecNotifOn")) $("ecNotifOn").onclick = () => activerNotifs(() => peindreConnecte());
     $("ecOut").onclick = () => {
       if (!confirm("Se déconnecter de Pronote et effacer toutes les données de l'onglet École sur cet appareil ?")) return;
       try { ecolePont().effacerTout(); } catch (e) {}
+      try { localStorage.removeItem(NOTIF_CLE); } catch (e) {}
       ECO.session = null; ECO.compte = null; ECO.cache = null; vue.jour = null; viewEcole();
     };
     clearInterval(ecTick); ecTick = setInterval(() => { const a = $("ecAuj"); if (!a) return clearInterval(ecTick); a.innerHTML = carteAujourdhui(); }, 30000);
@@ -274,8 +278,6 @@
         .catch(() => { liste.innerHTML = '<p class="rv-vide">Ville introuvable.</p>'; });
     };
   }
-  // Accès pour les tests automatiques (index.html#test) uniquement
-  if (location.hash === "#test") window.__ECO = { ECO: ECO, vue: vue, peindre: () => peindreConnecte() };
 
   // ----- Devoirs -----
   function texteHtml(h) { const d = document.createElement("div"); d.innerHTML = String(h || "").replace(/<(br|\/p|\/div|\/li)[^>]*>/gi, "\n$&"); return (d.textContent || "").replace(/\n{2,}/g, "\n").trim(); }
@@ -424,3 +426,95 @@
     }
     return h + '</section>';
   }
+
+  // =====================================================================
+  //  NOTIFICATIONS (Android) — réglables dans Réglages › École
+  // =====================================================================
+  const NOTIF_CLE = "jeux-ecole-notifs";
+  const NOTIF_DEF = { on: false, soir: true, heure: "19:00", veille: true, note: true, annule: true, salle: true, avant: false };
+  const notifR = () => { try { return Object.assign({}, NOTIF_DEF, JSON.parse(localStorage.getItem(NOTIF_CLE) || "{}")); } catch (e) { return Object.assign({}, NOTIF_DEF); } };
+  const notifSet = o => { try { localStorage.setItem(NOTIF_CLE, JSON.stringify(Object.assign(notifR(), o))); } catch (e) {} };
+  const notifsPossibles = () => !!(window.AndroidEcole && window.AndroidEcole.notifier);
+  // Autorisation demandée seulement quand l'élève active les rappels (Android 13+ : fenêtre du système)
+  function activerNotifs(apres) {
+    const id = "n" + Date.now();
+    window.__notifPerm = (rid, ok) => { if (rid !== id) return; notifSet({ on: !!ok }); planifierRappels(); if (apres) apres(ok); };
+    window.AndroidEcole.demanderNotif(id);
+  }
+  function carteRappels() {
+    if (!notifsPossibles() || notifR().on) return "";
+    return '<div class="qcard ec-rappel"><b>🔔 Rappels</b><p>Chaque soir : tes cours du lendemain et les devoirs à rendre ; la veille d\'une évaluation : « Révise ! » ; nouvelles notes, cours annulés, changements de salle.</p>' +
+      '<button class="btn" id="ecNotifOn" type="button">Activer les notifications</button><small>Réglables dans Réglages › École.</small></div>';
+  }
+  // Rappels à heure fixe, calculés ici à partir des données gardées, puis confiés à Android (Planif)
+  function planifierRappels() {
+    if (!notifsPossibles()) return;
+    const r = notifR(), c = cacheLire() || {}, now = Date.now(), alarmes = [];
+    if (r.on && c.cours) {
+      const [hh, mm] = (r.heure || "19:00").split(":").map(Number), evals = evaluationsAVenir();
+      for (let k = 0; k < 14; k++) {
+        const jour = debutJour(now) + k * JOUR, t = jour + (hh * 60 + mm) * 60000, dem = debutJour(jour + JOUR + 3 * 36e5);
+        if (t <= now) continue;
+        const cd = c.cours.filter(x => debutJour(x.d) === dem && !x.a), dv = (c.devoirs || []).filter(x => debutJour(x.pour) === dem && !x.fait);
+        if (r.soir && (cd.length || dv.length)) {
+          const mats = [...new Set(cd.map(x => x.m))];
+          alarmes.push({ t: t, titre: "Demain : " + (mats.length ? mats.join(", ") : "pas de cours") + " — pense à ton sac",
+            texte: (cd.length ? "Premier cours à " + H(cd[0].d) + (cd[0].s ? " (salle " + cd[0].s + ")" : "") + ". " : "") + (dv.length ? "À rendre : " + dv.map(x => x.m + " (" + x.t.split("\n")[0].slice(0, 60) + ")").join(" ; ") : "Pas de devoir à rendre."), action: "ecole" });
+        }
+        if (r.veille) evals.filter(e => debutJour(e.d) === dem).forEach((e, i) => alarmes.push({ t: t + 60000 * (i + 1), titre: "Demain : évaluation de " + e.m + ". Révise !", texte: e.quoi, action: "reviser:" + e.m + "|" + e.d, bouton: "Lancer un test de révision" }));
+      }
+      if (r.avant) c.cours.filter(x => !x.a && x.d - 6e5 > now && x.d < now + 14 * JOUR).forEach(x => alarmes.push({ t: x.d - 6e5, titre: "Dans 10 min : " + x.m, texte: [x.s ? "Salle " + x.s : "", x.p].filter(Boolean).join(" · ") || "Prochain cours", action: "ecole" }));
+    }
+    try { window.AndroidEcole.planifier(JSON.stringify({ alarmes: alarmes })); window.AndroidEcole.synchroFond(!!r.on); } catch (e) {}
+    return alarmes;
+  }
+  // Alertes après une synchronisation : nouvelles notes, cours annulés, changements de salle (une par une, selon les réglages)
+  function alertesChangements(avant, apres) {
+    const r = notifR(), l = []; if (!r.on || !notifsPossibles() || !avant.synchro) return l;
+    const cle = x => x.m + "|" + x.d, now = Date.now();
+    if (r.note && avant.notes && apres.notes && avant.notesPeriode === apres.notesPeriode) {
+      const vu = new Set(avant.notes.grades.map(g => g.m + "|" + g.d + "|" + g.v + "|" + g.com));
+      apres.notes.grades.filter(g => !vu.has(g.m + "|" + g.d + "|" + g.v + "|" + g.com)).slice(0, 5).forEach(g => l.push({ titre: "Nouvelle note en " + g.m,
+        texte: (g.v !== null ? ecFmt(g.v) + "/" + ecFmt(g.sur) : (TXT_NOTE[g.k] || "")) + (g.com ? " · " + g.com : "") + (g.moy !== null ? " · moyenne de la classe " + ecFmt(g.moy) : ""), action: "ecole" }));
+    }
+    const anciens = new Map((avant.cours || []).map(x => [cle(x), x]));
+    (apres.cours || []).filter(x => x.f > now).forEach(x => {
+      const o = anciens.get(cle(x)); if (!o) return;
+      const jour = new Date(x.d).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + " à " + H(x.d);
+      if (r.annule && x.a && !o.a) l.push({ titre: "Cours annulé : " + x.m, texte: jour + (x.st ? " · " + x.st : ""), action: "ecole" });
+      else if (r.salle && !x.a && x.s && o.s && x.s !== o.s) l.push({ titre: "Changement de salle : " + x.m, texte: jour + " · salle " + x.s + " (au lieu de " + o.s + ")", action: "ecole" });
+      else if (r.salle && !x.a && /salle/i.test(x.st) && !/salle/i.test(o.st)) l.push({ titre: "Changement de salle : " + x.m, texte: jour + (x.s ? " · salle " + x.s : ""), action: "ecole" });
+    });
+    if (l.length) try { window.AndroidEcole.notifier(JSON.stringify(l)); } catch (e) {}
+    return l;
+  }
+  // Réglages › École
+  function reglagesEcole() {
+    if (!notifsPossibles()) return "";
+    const r = notifR(), ligne = (k, t, d) => '<label class="ec-set"><span><b>' + t + '</b>' + (d ? '<small>' + d + '</small>' : "") + '</span><input type="checkbox" data-en="' + k + '"' + (r[k] ? " checked" : "") + (r.on ? "" : " disabled") + '></label>';
+    return '<section class="set-sec"><h2 class="eyebrow">École (Pronote)</h2><div class="qcard set-card">' +
+      '<label class="ec-set"><span><b>Notifications</b><small>' + (r.on ? "Activées" : "Désactivées") + ' · synchronisation toutes les 1 à 2 h, jamais la nuit</small></span><input type="checkbox" id="enOn"' + (r.on ? " checked" : "") + '></label>' +
+      ligne("soir", "Rappel du soir", "Cours du lendemain et devoirs à rendre") +
+      '<label class="ec-set"><span><b>Heure du rappel</b></span><input type="time" id="enHeure" value="' + esc(r.heure) + '"' + (r.on ? "" : " disabled") + '></label>' +
+      ligne("veille", "Veille d'évaluation", "« Demain : évaluation de… Révise ! »") + ligne("note", "Nouvelle note", "") + ligne("annule", "Cours annulé", "") + ligne("salle", "Changement de salle", "") +
+      ligne("avant", "10 minutes avant chaque cours", "Le prochain cours et la salle") + '</div></section>';
+  }
+  function brancherReglagesEcole() {
+    if (!$("enOn")) return;
+    $("enOn").onchange = () => { if ($("enOn").checked) activerNotifs(() => viewReglages()); else { notifSet({ on: false }); planifierRappels(); viewReglages(); } };
+    cpBody.querySelectorAll("[data-en]").forEach(b => b.onchange = () => { notifSet({ [b.dataset.en]: b.checked }); planifierRappels(); });
+    $("enHeure").onchange = () => { if (/^\d\d:\d\d$/.test($("enHeure").value)) { notifSet({ heure: $("enHeure").value }); planifierRappels(); } };
+  }
+  // Toucher une notification : onglet École, ou test de révision de l'évaluation
+  window.__ecoleAction = a => {
+    if (/^reviser:/.test(a)) { const [m, d] = a.slice(8).split("|"); if (!ECO.compte) ECO.compte = coffreLire(); reviserPour({ m: m, d: +d, quoi: "Évaluation" }); return; }
+    viewEcole();
+  };
+  // Synchronisation en arrière-plan : index.html#sync dans une WebView invisible (SyncWorker)
+  if (location.hash === "#sync" && window.AndroidEcole) setTimeout(() => {
+    const fin = () => { try { window.AndroidEcole.syncTermine(); } catch (e) {} };
+    ECO.compte = coffreLire(); if (!ECO.compte || !notifR().on) return fin();
+    synchroniser().then(fin, fin);
+  }, 0);
+  // Accès pour les tests automatiques (index.html#test) uniquement
+  if (location.hash === "#test") window.__ECO = { ECO: ECO, vue: vue, peindre: () => peindreConnecte(), planifier: () => planifierRappels(), alertes: (a, b) => alertesChangements(a, b) };

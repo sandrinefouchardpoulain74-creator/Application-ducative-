@@ -309,3 +309,7 @@
 .ec-chiffres b { display: block; font-size: 1.4rem; }
 .ec-li { padding: 7px 0; border-bottom: 1px solid var(--line, #e3e5ef); text-align: left; } .ec-li:last-child { border-bottom: 0; } .ec-li small { display: block; opacity: .75; }
 .ec-vie, .ec-menu { text-align: left; }
+.ec-rappel { text-align: left; } .ec-rappel p { margin: 6px 0; } .ec-rappel small { display: block; opacity: .7; margin-top: 4px; }
+.ec-set { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line, #e3e5ef); text-align: left; cursor: pointer; }
+.ec-set:last-child { border-bottom: 0; } .ec-set small { display: block; opacity: .7; font-size: .82rem; } .ec-set b { font-weight: 600; }
+.ec-set input[type=checkbox] { width: 22px; height: 22px; flex: none; accent-color: var(--brand); } .ec-set input[type=time] { font: inherit; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--line, #d9dce8); background: var(--card, #fff); color: inherit; }
