@@ -3,6 +3,6 @@ site/
 android/local.properties
 android/.gradle/
 src-tauri/target/
-src-tauri/gen/
+src-tauri/gen/schemas/
 src-tauri/icons/
 livraison/

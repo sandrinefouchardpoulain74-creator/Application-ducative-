@@ -10,6 +10,15 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Onglet École : requêtes HTTPS directes vers Pronote (sans navigateur, donc sans blocage CORS)
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
+# Coffre chiffré (AES-256-GCM) ; la clé est gardée dans le Gestionnaire d'identification de Windows
+aes-gcm = "0.10"
+rand = "0.8"
+base64 = "0.22"
+keyring = { version = "3", features = ["windows-native"] }
 
 [profile.release]
 opt-level = "s"

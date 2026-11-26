@@ -7,6 +7,20 @@
   // =====================================================================
   const AVERT_PRONOTE = "Application non officielle, sans lien avec Index-Education.";
   const ECO = { pawnote: null, session: null, compte: null, attente: {}, n: 0, etat: "" };
+  // Windows (Tauri) : mêmes fonctions que le pont Android, fournies par les commandes Rust (src-tauri/src/main.rs).
+  // Le coffre est lu une fois au démarrage (en mémoire), puis chaque écriture est chiffrée et gardée sur l'ordinateur.
+  let ECOLE_PRET = Promise.resolve();
+  if (!window.AndroidEcole && window.__TAURI__ && window.__TAURI__.core && window.__TAURI__.core.invoke) {
+    const inv = window.__TAURI__.core.invoke, coffre = {};
+    ECOLE_PRET = inv("coffre_lire_tout").then(m => { Object.assign(coffre, m || {}); }, () => {});
+    window.AndroidEcole = {
+      requete: (id, m, u, h, c, f) => inv("requete", { methode: m, url: u, entetes: h, corps: c, suivre: f })
+        .then(r => window.__ecoleRetour(id, r.statut, r.entetes, r.corps, null), e => window.__ecoleRetour(id, 0, "{}", "", String(e || "réseau indisponible"))),
+      coffreDisponible: () => true, lire: k => coffre[k] || "",
+      sauver: (k, v) => { coffre[k] = v; inv("coffre_sauver", { nom: k, valeur: v }).catch(() => {}); return true; },
+      effacerTout: () => { for (const k in coffre) delete coffre[k]; inv("coffre_effacer").catch(() => {}); }
+    };
+  }
   const ecolePont = () => window.AndroidEcole || null;
   // Requêtes HTTP de Pawnote -> pont natif (pas de CORS, pas de serveur intermédiaire)
   function ecoleFetcher(req) {
@@ -70,7 +84,8 @@
         '<p class="ec-avert">' + AVERT_PRONOTE + '</p></div>';
       return;
     }
-    // données hors ligne affichées tout de suite, puis actualisation avec Pronote
+    // données hors ligne affichées tout de suite, puis actualisation avec Pronote (Windows : coffre lu au démarrage)
+    if (!ECO.pret) { cpBody.innerHTML = '<div class="qcard"><p class="muted">Ouverture…</p></div>'; ECOLE_PRET.then(() => { ECO.pret = true; if (nav && nav.view === "ecole") viewEcole(); }); return; }
     if (!ECO.compte) ECO.compte = coffreLire();
     if (!ECO.compte) return peindreConnexion();
     peindreConnecte();
@@ -82,7 +97,7 @@
       '<div class="qcard ec-info"><p class="ec-avert">⚠️ ' + AVERT_PRONOTE + '</p><p>Ton appareil se connecte directement à Pronote : aucun serveur entre les deux, rien n\'est envoyé ailleurs. Tes identifiants sont chiffrés sur cet appareil.</p></div>' +
       '<section class="home-sec"><h2 class="eyebrow">1. Avec le QR code (conseillé)</h2><div class="qcard rv-form">' +
         '<p class="rv-full">Sur un ordinateur, ouvre Pronote, clique sur l\'icône du téléphone (en haut) puis « Générer le QR code » ; choisis un code à 4 chiffres.</p>' +
-        (qr ? '<button class="btn" id="ecQr" type="button">📷 Scanner le QR code</button>' : '<p class="muted rv-full">Le scanner de QR code n\'est pas disponible sur cet appareil : utilise ton identifiant.</p>') +
+        (qr ? '<button class="btn" id="ecQr" type="button">📷 Scanner le QR code</button>' : '<p class="muted rv-full">' + (window.__TAURI__ ? "Sur ordinateur, connecte-toi avec ton identifiant ci-dessous : le QR code sert à connecter un téléphone." : "Le scanner de QR code n\'est pas disponible sur cet appareil : utilise ton identifiant.") + '</p>') +
         '<label class="rv-l rv-full" id="ecPinL" hidden>Code à 4 chiffres<input id="ecPin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off"></label>' +
         '<button class="btn" id="ecQrGo" type="button" hidden>Se connecter</button></div></section>' +
       '<section class="home-sec"><h2 class="eyebrow">2. Avec ton identifiant Pronote</h2><div class="qcard rv-form">' +
