@@ -19,6 +19,9 @@ def preparer = tasks.register("preparerSources") {
         new File(gen, "manifest/AndroidManifest.xml").text = manifesteSource.replaceFirst(/\s+package="[^"]+"/, "")
             .replaceFirst(/\s+android:versionCode="\d+"/, "").replaceFirst(/\s+android:versionName="[^"]+"/, "")
             .replaceFirst(/\s*<uses-sdk[^>]*\/>/, "")
+            // ML Kit ajoute INTERNET et ACCESS_NETWORK_STATE : on les retire, l'appli reste sans aucun accès réseau
+            .replaceFirst(/<manifest /, '<manifest xmlns:tools="http://schemas.android.com/tools" ')
+            .replaceFirst(/(<manifest[^>]*>)/, '$1\n    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />')
         project.delete(new File(gen, "assets"))
         project.copy { from("..") { include "index.html", "maps/**", "data/**" }; into new File(gen, "assets") }
     }
@@ -35,6 +38,7 @@ android {
         targetSdk 34
         versionCode vCode
         versionName vName
+        ndk { abiFilters "arm64-v8a", "armeabi-v7a" }   // téléphones Android (32 et 64 bits) : APK plus léger
     }
     sourceSets.main {
         manifest.srcFile new File(gen, "manifest/AndroidManifest.xml")
@@ -64,6 +68,10 @@ android {
     compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
     lint { abortOnError false; checkReleaseBuilds false }
     applicationVariants.all { v -> v.outputs.all { outputFileName = "application-educative.apk" } }
+}
+dependencies {
+    // Lecture de texte sur l'appareil (« Scanner mon cours ») : modèle latin intégré à l'APK, sans connexion
+    implementation "com.google.mlkit:text-recognition:16.0.1"
 }
 // la copie de l'appli (index.html, cartes, données) se fait avant toute construction
 preBuild.dependsOn preparer

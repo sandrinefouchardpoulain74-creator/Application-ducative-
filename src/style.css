@@ -259,3 +259,4 @@
 .sc-lien { display: block; width: 100%; text-align: left; cursor: pointer; font: inherit; color: inherit; }
 .sc-lien small { display: block; opacity: .75; margin-top: 2px; }
 .sc-btns[hidden] { display: none; }
+.sc-btns .sc-file[hidden] { display: none; }

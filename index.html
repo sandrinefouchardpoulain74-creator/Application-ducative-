@@ -436,6 +436,7 @@
 .sc-lien { display: block; width: 100%; text-align: left; cursor: pointer; font: inherit; color: inherit; }
 .sc-lien small { display: block; opacity: .75; margin-top: 2px; }
 .sc-btns[hidden] { display: none; }
+.sc-btns .sc-file[hidden] { display: none; }
 
   /* =====================================================================
      THÈME « Application éducative » : s'applique par-dessus les styles existants.
@@ -8966,7 +8967,8 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     $("scM").onchange = () => { rv.mid = $("scM").value; };
     $("scTxt").oninput = () => { rv.scan = $("scTxt").value; };
     cpBody.querySelectorAll("[data-rn]").forEach(b => b.onclick = () => { rv.n = +b.dataset.rn; cpBody.querySelectorAll("[data-rn]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
-    if (window.AndroidApp && !window.AndroidOcr) {   // APK : lecture de photo pas encore disponible (ML Kit à venir) ; le texte collé marche
+    if (window.AndroidOcr) $("scPhoto").parentNode.hidden = true;   // Android : « Importer » ouvre la galerie ou l'appareil photo
+    else if (window.AndroidApp) {   // APK : lecture de photo pas encore disponible (ML Kit à venir) ; le texte collé marche
       cpBody.querySelector(".sc-btns").hidden = true;
       $("scEtat").textContent = "Sur Android, colle pour l'instant le texte de ton cours ci-dessous (la photo arrive dans une prochaine version). Rien n'est envoyé sur Internet.";
     }

@@ -1,6 +1,9 @@
 package fr.jeuxcpterminale.app;
 
 import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
+import android.webkit.WebChromeClient;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
@@ -43,6 +46,12 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         web.addJavascriptInterface(new TtsBridge(this), "AndroidTTS");
         web.addJavascriptInterface(new AppBridge(this), "AndroidApp");
         web.setWebViewClient(new LocalOnlyClient(this));
+        web.setWebChromeClient(new ChooserClient(this));   // sélecteur d'images (« Scanner mon cours »)
+        // Lecture de texte ML Kit : présente seulement dans l'APK construit par Gradle (build-apk.sh l'omet)
+        try {
+            Object ocr = Class.forName("fr.jeuxcpterminale.app.OcrBridge").getConstructor(MainActivity.class).newInstance(this);
+            web.addJavascriptInterface(ocr, "AndroidOcr");
+        } catch (Throwable t) { /* pas d'OCR : la page propose de coller le texte */ }
 
         tts = new TextToSpeech(this, this);
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
@@ -74,12 +83,39 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     }
 
     /** Prévient la page qu'une phrase est terminée (ou a échoué). */
+    // ----- Sélecteur d'images et lecture de texte -----
+    private ValueCallback<Uri[]> fichiers;
+    private static final int CHOIX = 42;
+
+    boolean choisirFichier(ValueCallback<Uri[]> cb, WebChromeClient.FileChooserParams params) {
+        if (fichiers != null) fichiers.onReceiveValue(null);
+        fichiers = cb;
+        try { startActivityForResult(params.createIntent(), CHOIX); return true; }
+        catch (Exception e) { fichiers = null; return false; }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == CHOIX && fichiers != null) {
+            fichiers.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data));
+            fichiers = null;
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
+    }
+
+    void ocrFini(String id, String texte, String erreur) {
+        web.post(new JsCall(web, "window.__ocrRetour && window.__ocrRetour[" + jsString(id) + "] && window.__ocrRetour[" + jsString(id) + "](" +
+            jsString(texte == null ? "" : texte) + "," + (erreur == null ? "null" : jsString(erreur)) + ")"));
+    }
+
     void notifyJs(String id, String type) {
         web.post(new JsCall(web, "window.__ttsEvent && window.__ttsEvent(" + jsString(id) + "," + jsString(type) + ")"));
     }
 
     static String jsString(String v) {
-        return "'" + v.replace("\\", "\\\\").replace("'", "\\'") + "'";
+        return "'" + v.replace("\\", "\\\\").replace("'", "\\'").replace("\r", "").replace("\n", "\\n")
+            .replace("\u2028", " ").replace("\u2029", " ") + "'";
     }
 
     @Override
