@@ -140,7 +140,12 @@
     const tt = await P.timetableFromIntervals(s, new Date(de), new Date(a));
     P.parseTimetable(s, tt, { withSuperposedCanceledClasses: false, withCanceledClasses: true, withPlannedClasses: true });
     const cours = tt.classes.filter(c => c.is === "lesson" || c.is === "activity").map(versCours).sort((x, y) => x.d - y.d);
-    ECO.cache = Object.assign(cacheLire() || {}, { synchro: Date.now(), de: de, a: a, cours: cours });
+    // devoirs : d'aujourd'hui à dans deux semaines
+    const dv = await P.assignmentsFromIntervals(s, new Date(debutJour(Date.now())), new Date(a));
+    const devoirs = dv.map(x => ({ id: x.id, m: x.subject && x.subject.name || "", c: x.backgroundColor || "", t: texteHtml(x.description), fait: !!x.done, pour: +new Date(x.deadline), pj: (x.attachments || []).length })).sort((x, y) => x.pour - y.pour);
+    // notes : période en cours (onglet « Notes » de Pronote) ; les autres périodes à la demande
+    const ancien = cacheLire() || {}, notes = await notesPeriode(ancien.notesPeriode || null);
+    ECO.cache = Object.assign(ancien, { synchro: Date.now(), de: de, a: a, cours: cours, devoirs: devoirs }, notes);
     ECO.compte.synchro = ECO.cache.synchro; coffreSauver(ECO.compte); cacheSauver();
   }
   // Mise en évidence : annulé, prof absent, changement de salle
@@ -205,14 +210,14 @@
       '<div class="qcard ec-compte"><b>' + esc(c.nom || "") + '</b><small>' + esc([c.classe, c.etab].filter(Boolean).join(" · ")) + '</small>' +
       '<small id="ecSync">Dernière synchronisation : ' + (cache && cache.synchro ? new Date(cache.synchro).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) : "jamais") + '</small>' +
       '<button class="link" id="ecMaj" type="button">⟳ Actualiser</button></div>' + (msg ? '<p class="rv-vide">' + msg + '</p>' : "") +
-      (cache && cache.cours ? '<div id="ecAuj">' + carteAujourdhui() + '</div>' + blocEDT() : '<div class="qcard"><p class="muted">Synchronisation avec Pronote…</p></div>') +
+      (cache && cache.cours ? '<div id="ecAuj">' + carteAujourdhui() + '</div>' + blocEDT() + blocDevoirs() + blocNotes() : '<div class="qcard"><p class="muted">Synchronisation avec Pronote…</p></div>') +
       '<p class="ec-avert">' + AVERT_PRONOTE + '</p>' +
       '<button class="btn danger" id="ecOut" type="button">Se déconnecter et tout effacer</button>';
     $("ecMaj").onclick = () => actualiser();
     cpBody.querySelectorAll("[data-vue]").forEach(b => b.onclick = () => { vue.mode = b.dataset.vue; peindreConnecte(); });
     cpBody.querySelectorAll("[data-pas]").forEach(b => b.onclick = () => deplacer(+b.dataset.pas));
     const edt = $("ecEdt"); if (edt) glisser(edt, d => deplacer(d));
-    tirerPourActualiser();
+    tirerPourActualiser(); brancherDevoirs(); brancherNotes();
     $("ecOut").onclick = () => {
       if (!confirm("Se déconnecter de Pronote et effacer toutes les données de l'onglet École sur cet appareil ?")) return;
       try { ecolePont().effacerTout(); } catch (e) {}
@@ -270,3 +275,74 @@
   }
   // Accès pour les tests automatiques (index.html#test) uniquement
   if (location.hash === "#test") window.__ECO = { ECO: ECO, vue: vue, peindre: () => peindreConnecte() };
+
+  // ----- Devoirs -----
+  function texteHtml(h) { const d = document.createElement("div"); d.innerHTML = String(h || "").replace(/<(br|\/p|\/div|\/li)[^>]*>/gi, "\n$&"); return (d.textContent || "").replace(/\n{2,}/g, "\n").trim(); }
+  function blocDevoirs() {
+    const l = (cacheLire() || {}).devoirs; if (!l) return "";
+    const dem = debutJour(Date.now()) + JOUR, finSem = lundi(Date.now()) + 7 * JOUR;
+    const grp = [["Pour aujourd'hui", x => debutJour(x.pour) < dem], ["Pour demain", x => debutJour(x.pour) === dem], ["Cette semaine", x => debutJour(x.pour) > dem && x.pour < finSem], ["Plus tard", x => x.pour >= finSem && debutJour(x.pour) > dem]];
+    const ligne = x => '<label class="ec-dv' + (x.fait ? " fait" : "") + '" style="--mc:' + (x.c || "var(--brand)") + '"><input type="checkbox" data-dv="' + esc(x.id) + '"' + (x.fait ? " checked" : "") + '>' +
+      '<span><b>' + esc(x.m) + '</b><small>Pour le ' + new Date(x.pour).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + (x.pj ? " · 📎 " + x.pj : "") + '</small><span class="ec-dv-t">' + esc(x.t).replace(/\n/g, "<br>") + '</span></span></label>';
+    const reste = l.filter(x => !x.fait).length;
+    return '<section class="home-sec"><h2 class="eyebrow ec-devoirs-titre">Devoirs · ' + reste + ' à faire</h2><div class="qcard">' +
+      (l.length ? grp.map(([t, f]) => { const g = l.filter(f); return g.length ? '<h4 class="ec-jour">' + t + '</h4>' + g.map(ligne).join("") : ""; }).join("") : '<p class="muted">Aucun devoir dans les deux prochaines semaines.</p>') + '</div></section>';
+  }
+  function brancherDevoirs() {
+    cpBody.querySelectorAll("[data-dv]").forEach(b => b.onchange = () => {
+      const x = ECO.cache.devoirs.find(d => d.id === b.dataset.dv); if (!x) return;
+      x.fait = b.checked; b.closest(".ec-dv").classList.toggle("fait", x.fait); cacheSauver();
+      // coché aussi dans Pronote (comme sur l'appli officielle) ; sans réseau, reste coché sur l'appareil
+      if (ECO.session) ECO.pawnote.assignmentStatus(ECO.session, x.id, x.fait).catch(() => {});
+      const h = cpBody.querySelector(".ec-devoirs-titre"); if (h) h.textContent = "Devoirs · " + ECO.cache.devoirs.filter(d => !d.fait).length + " à faire";
+    });
+  }
+  // ----- Notes -----
+  const valeurNote = v => !v ? null : v.kind === 0 ? v.points : null;
+  const TXT_NOTE = { 1: "Absent", 2: "Dispensé", 3: "Non noté", 4: "Inapte", 5: "Non rendu", 6: "Absent (0)", 7: "Non rendu (0)", 8: "Félicitations" };
+  const ecFmt = n => n === null || n === undefined || isNaN(n) ? "—" : String(Math.round(n * 100) / 100).replace(".", ",");
+  async function notesPeriode(nom) {
+    const P = ECO.pawnote, s = ECO.session, tab = s.user.resources[0].tabs.get(198);
+    if (!tab) return { notes: null };
+    const per = tab.periods.find(p => p.name === nom) || tab.defaultPeriod || tab.periods[0];
+    const g = await P.gradesOverview(s, per);
+    return { notesPeriode: per.name, periodes: tab.periods.map(p => p.name), notes: {
+      grades: g.grades.map(x => ({ m: x.subject && x.subject.name || "", d: +new Date(x.date), v: valeurNote(x.value), k: x.value ? x.value.kind : -1, sur: valeurNote(x.outOf) || 20, co: x.coefficient || 1, moy: valeurNote(x.average), com: x.comment || "", bonus: !!x.isBonus, opt: !!x.isOptional })).sort((a, b) => b.d - a.d),
+      matieres: g.subjectsAverages.map(x => ({ m: x.subject && x.subject.name || "", c: x.backgroundColor || "", el: valeurNote(x.student), cl: valeurNote(x.class_average), sur: valeurNote(x.outOf) || 20 })),
+      gen: valeurNote(g.overallAverage), cl: valeurNote(g.classAverage) } };
+  }
+  // évolution : moyenne (sur 20, pondérée par les coefficients) après chaque note, dans l'ordre des dates
+  function evolution(grades) {
+    const l = grades.filter(x => x.v !== null && !x.opt).slice().sort((a, b) => a.d - b.d); let sp = 0, sc = 0;
+    return l.map(x => { sp += x.v / x.sur * 20 * x.co; sc += x.co; return { d: x.d, v: sp / sc }; });
+  }
+  function courbe(pts) {
+    if (pts.length < 2) return '<p class="muted">L\'évolution apparaîtra après quelques notes.</p>';
+    const W = 320, Hh = 90, min = Math.max(0, Math.floor(Math.min(...pts.map(p => p.v)) - 1)), max = Math.min(20, Math.ceil(Math.max(...pts.map(p => p.v)) + 1));
+    const X = i => 8 + i * (W - 16) / (pts.length - 1), Y = v => 8 + (max - v) * (Hh - 16) / Math.max(1, max - min);
+    const d = pts.map((p, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(p.v).toFixed(1)).join(" "), der = pts[pts.length - 1];
+    return '<svg class="ec-courbe" viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="Évolution de la moyenne : de ' + ecFmt(pts[0].v) + ' à ' + ecFmt(der.v) + ' sur 20">' +
+      '<path d="' + d + '" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<circle cx="' + X(pts.length - 1) + '" cy="' + Y(der.v) + '" r="4" fill="currentColor"/>' +
+      '</svg>' +
+      '<p class="muted ec-aide">Moyenne après chaque note : ' + ecFmt(pts[0].v) + ' → <b>' + ecFmt(der.v) + '</b> / 20</p>';
+  }
+  function blocNotes() {
+    const c = cacheLire() || {}, n = c.notes; if (n === undefined) return "";
+    if (!n) return '<section class="home-sec"><h2 class="eyebrow">Notes</h2><div class="qcard"><p class="muted">Les notes ne sont pas consultables pour ce compte.</p></div></section>';
+    const notes = n.grades.slice(0, 8).map(x => '<div class="ec-note"><span class="ec-nv">' + (x.v !== null ? ecFmt(x.v) + '<small>/' + ecFmt(x.sur) + '</small>' : '<small>' + esc(TXT_NOTE[x.k] || "—") + '</small>') + '</span>' +
+      '<span><b>' + esc(x.m) + '</b><small>' + new Date(x.d).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) + (x.com ? " · " + esc(x.com) : "") + (x.co !== 1 ? " · coef. " + ecFmt(x.co) : "") + (x.moy !== null ? " · classe " + ecFmt(x.moy) : "") + '</small></span></div>').join("");
+    const mats = n.matieres.filter(x => x.el !== null || x.cl !== null).map(x => '<div class="ec-mat" style="--mc:' + (x.c || "var(--brand)") + '"><span>' + esc(x.m) + '</span><b>' + ecFmt(x.el) + '</b>' +
+      '<i class="ec-barre"><i style="width:' + (x.el !== null ? Math.min(100, x.el / x.sur * 100) : 0) + '%"></i></i><small>classe ' + ecFmt(x.cl) + '</small></div>').join("");
+    return '<section class="home-sec"><h2 class="eyebrow">Notes · ' + esc(c.notesPeriode || "") + '</h2>' +
+      (c.periodes && c.periodes.length > 1 ? '<div class="chips ec-vue" role="group" aria-label="Période">' + c.periodes.map(p => '<button type="button" class="fchip" data-per="' + esc(p) + '" aria-pressed="' + (p === c.notesPeriode) + '">' + esc(p) + '</button>').join("") + '</div>' : "") +
+      '<div class="qcard ec-gen"><span>Moyenne générale</span><b>' + ecFmt(n.gen) + '<small> / 20</small></b><small>Classe : ' + ecFmt(n.cl) + '</small>' + courbe(evolution(n.grades)) + '</div>' +
+      '<div class="qcard"><h4 class="ec-jour">Dernières notes</h4>' + (notes || '<p class="muted">Pas encore de note sur cette période.</p>') + '</div>' +
+      (mats ? '<div class="qcard"><h4 class="ec-jour">Moyennes par matière</h4>' + mats + '</div>' : "") + '</section>';
+  }
+  function brancherNotes() {
+    cpBody.querySelectorAll("[data-per]").forEach(b => b.onclick = () => {
+      if (!ECO.session) { peindreConnecte("Connexion nécessaire pour changer de période."); return; }
+      b.textContent = "…"; notesPeriode(b.dataset.per).then(r => { Object.assign(ECO.cache, r); cacheSauver(); peindreConnecte(); }, e => peindreConnecte(messageErreur(e)));
+    });
+  }
