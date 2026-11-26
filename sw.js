@@ -1,6 +1,6 @@
 // Service worker de la version web (GitHub Pages) — produit par build.py, ne pas modifier sw.js à la racine.
 // Tout est mis en cache à l'installation : l'appli marche ensuite sans connexion. Aucune donnée n'est envoyée.
-const CACHE = "appli-educative-0d21c04dcb8e";
+const CACHE = "appli-educative-216065a82c0d";
 const FICHIERS = [
 "index.html",
 "manifest.webmanifest",
@@ -52,7 +52,12 @@ const FICHIERS = [
 "data/snt.js",
 "data/svt.js",
 "data/techno.js",
-"data/turc.js"
+"data/turc.js",
+"ocr/fra.traineddata.gz",
+"ocr/tesseract-core-lstm.wasm.js",
+"ocr/tesseract-core-simd-lstm.wasm.js",
+"ocr/tesseract.min.js",
+"ocr/worker.min.js"
 ];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => {

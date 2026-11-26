@@ -198,7 +198,7 @@
     mats.forEach(m => (m.chapitres[niv] || []).forEach((c, i) => {
       if (!hasTest(c) || c.lazy) return;
       const motsTitre = motsDe(c.titre).filter(w => w.length >= 4 && !MOTS_VIDES.has(w) && !MOTS_COURANTS.has(w));
-      const titreOk = motsTitre.length && motsTitre.filter(dans).length / motsTitre.length >= 0.5;
+      const titreOk = motsTitre.length && motsTitre.filter(dans).length >= Math.max(1, Math.ceil(motsTitre.length * 2 / 3));   // les 2/3 des mots du titre
       const qs = [], autres = [], nn = [];
       c.questions.forEach(x => {
         const mn = motsDe(x[2]).filter(w => w.length >= 4 && !MOTS_VIDES.has(w) && !MOTS_COURANTS.has(w));
@@ -230,6 +230,10 @@
     $("scM").onchange = () => { rv.mid = $("scM").value; };
     $("scTxt").oninput = () => { rv.scan = $("scTxt").value; };
     cpBody.querySelectorAll("[data-rn]").forEach(b => b.onclick = () => { rv.n = +b.dataset.rn; cpBody.querySelectorAll("[data-rn]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
+    if (window.AndroidApp && !window.AndroidOcr) {   // APK : lecture de photo pas encore disponible (ML Kit à venir) ; le texte collé marche
+      cpBody.querySelector(".sc-btns").hidden = true;
+      $("scEtat").textContent = "Sur Android, colle pour l'instant le texte de ton cours ci-dessous (la photo arrive dans une prochaine version). Rien n'est envoyé sur Internet.";
+    }
     ["scPhoto", "scImg"].forEach(id => $(id).onchange = e => { const f = e.target.files && e.target.files[0]; if (f) lireImage(f); e.target.value = ""; });
     $("scGo").onclick = () => lancerScan({ scan: true, texte: $("scTxt").value.slice(0, 20000), niv: rv.niv, mid: $("scM").value, n: rv.n });
   }

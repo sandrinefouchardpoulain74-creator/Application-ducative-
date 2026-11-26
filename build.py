@@ -65,7 +65,8 @@ page = page.replace("/*@@SHELL@@*/", (src / "shell.js").read_text(encoding="utf-
 # Le nom du cache change avec le contenu : une nouvelle version remplace l'ancienne au lancement suivant.
 import hashlib
 fichiers = ["index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"] + \
-    ["maps/" + f.name for f in sorted((root / "maps").glob("*.js"))] + ["data/" + f.name for f in sorted(sortie.glob("*.js"))]
+    ["maps/" + f.name for f in sorted((root / "maps").glob("*.js"))] + ["data/" + f.name for f in sorted(sortie.glob("*.js"))] + \
+    ["ocr/" + f.name for f in sorted((root / "ocr").glob("*")) if f.suffix in (".js", ".gz")]
 h = hashlib.sha256()
 for f in fichiers:
     h.update(((root / "web" / f) if (root / "web" / f).exists() else (root / f)).read_bytes())

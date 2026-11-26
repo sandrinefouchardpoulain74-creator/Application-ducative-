@@ -1,0 +1,17 @@
+const { chromium } = require('playwright');
+(async () => { const S = process.argv[2]; const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 400, height: 860 } });
+  const img = await ctx.newPage(); await img.setViewportSize({ width: 900, height: 420 });
+  await img.setContent('<body style="margin:0;background:#fff;font:28px Georgia;padding:30px;line-height:1.5">Leçon : les premiers États<br>En Mésopotamie, les scribes inventent l\'écriture cunéiforme sur des tablettes d\'argile.<br>En Égypte, le pharaon gouverne ; les hiéroglyphes servent à écrire.</body>');
+  await img.screenshot({ path: S + '/cours.png' }); await img.close();
+  const p = await ctx.newPage(); const errs = [], ext = []; p.on('pageerror', e => errs.push(e.message));
+  p.on('request', r => { if (!/^http:\/\/localhost/.test(r.url()) && !/^(data|blob):/.test(r.url())) ext.push(r.url()); });
+  await p.addInitScript(() => { localStorage.setItem('jeux-profil', JSON.stringify({ onboarded: true })); });
+  await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(300);
+  await p.click('.tab[data-tab="revision"]'); await p.click('#rvScan'); await p.selectOption('#scN', '6e'); await p.waitForTimeout(200);
+  const t0 = Date.now(); await p.setInputFiles('#scImg', S + '/cours.png');
+  await p.waitForFunction(() => /Texte lu|Impossible/.test(document.getElementById('scEtat').textContent), null, { timeout: 90000 });
+  console.log('état :', await p.textContent('#scEtat'), '|', Math.round((Date.now() - t0) / 1000), 's');
+  console.log('texte lu :', (await p.inputValue('#scTxt')).replace(/\s+/g, ' '));
+  await p.click('#scGo'); await p.waitForSelector('.rv-trouve'); console.log((await p.textContent('.rv-trouve')).replace(/\s+/g, ' ').slice(0, 300));
+  await p.screenshot({ path: S + '/l10-ocr.png', fullPage: true });
+  console.log('requêtes hors du site :', ext, '| ERRORS', errs); await b.close(); })();
