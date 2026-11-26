@@ -1,6 +1,6 @@
 // Service worker de la version web (GitHub Pages) — produit par build.py, ne pas modifier sw.js à la racine.
 // Tout est mis en cache à l'installation : l'appli marche ensuite sans connexion. Aucune donnée n'est envoyée.
-const CACHE = "appli-educative-a485c6e84803";
+const CACHE = "appli-educative-0d21c04dcb8e";
 const FICHIERS = [
 "index.html",
 "manifest.webmanifest",

@@ -431,6 +431,10 @@
 .rv-mes:last-child { border-bottom: 0; }
 .rv-mes > span { flex: 1; min-width: 0; } .rv-mes small { display: block; opacity: .75; }
 .rv-mes .btn.small { width: auto; padding: 8px 12px; margin: 0; }
+.sc-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.sc-btns .sc-file { width: auto; flex: 1 1 160px; margin: 0; text-align: center; cursor: pointer; }
+.sc-lien { display: block; width: 100%; text-align: left; cursor: pointer; font: inherit; color: inherit; }
+.sc-lien small { display: block; opacity: .75; margin-top: 2px; }
 
   /* =====================================================================
      THÈME « Application éducative » : s'applique par-dessus les styles existants.
@@ -8844,6 +8848,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       (m ? '<details class="rv-ch"><summary>Ou coche des chapitres (' + esc(m.nom) + ')</summary>' + (m.chapitres[rv.niv] || []).map((c, i) => hasTest(c) ? '<label class="rv-c"><input type="checkbox" data-ck="' + m.id + "|" + i + '"' + (rv.coches.includes(m.id + "|" + i) ? " checked" : "") + '> ' + esc(c.titre) + '</label>' : "").join("") + '</details>' : "") +
       '<div class="rv-l rv-full">Nombre de questions<div class="chips" role="group" aria-label="Nombre de questions">' + [10, 20, 30].map(k => '<button type="button" class="fchip" data-rn="' + k + '" aria-pressed="' + (k === rv.n) + '">' + k + '</button>').join("") + '</div></div>' +
       '<button class="btn" id="rvGo" type="button">Chercher les questions</button><div id="rvRes" aria-live="polite"></div></div></section>' +
+      '<section class="home-sec"><h2 class="eyebrow">Scanner mon cours</h2><button class="qcard sc-lien" id="rvScan" type="button"><b>📷 Scanner mon cours</b><small>Photo, image ou texte collé : un test avec les questions de l\'appli</small></button></section>' +
       '<section class="home-sec"><h2 class="eyebrow">Mes révisions</h2><div id="rvMes"></div></section>';
     $("rvN").onchange = () => { rv.niv = $("rvN").value; rv.coches = []; viewRevision(); };
     $("rvM").onchange = () => { rv.mid = $("rvM").value; rv.coches = []; rv.txt = $("rvTxt").value; if (rv.mid) chargerMatiere(rv.mid).then(viewRevision, viewRevision); else viewRevision(); };
@@ -8851,6 +8856,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     cpBody.querySelectorAll("[data-ck]").forEach(b => b.onchange = () => { rv.coches = [...cpBody.querySelectorAll("[data-ck]:checked")].map(x => x.dataset.ck); });
     cpBody.querySelectorAll("[data-rn]").forEach(b => b.onclick = () => { rv.n = +b.dataset.rn; cpBody.querySelectorAll("[data-rn]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
     $("rvGo").onclick = () => lancerRecherche({ niv: rv.niv, mid: rv.mid, sujets: decoupe(rv.txt), coches: rv.coches.slice(), n: rv.n });
+    $("rvScan").onclick = () => viewScanner();
     peindreMes();
   }
   function lancerRecherche(cfg, direct) {
@@ -8885,7 +8891,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     const sujets = [...new Set(t.qs.map(x => x.sujet))].map(s => { const l = t.log.filter(y => y.x.sujet === s); return { s: s, n: l.length, ok: l.filter(y => y.good).length, rate: l.filter(y => !y.good) }; });
     const fiches = []; t.log.filter(y => !y.good && y.x.src && y.x.src.mid).forEach(y => { const k = y.x.src.mid + "|" + y.x.src.i; if (!fiches.some(f => f.k === k)) fiches.push({ k: k, m: MAT(y.x.src.mid), i: y.x.src.i }); });
     const cartesARevoir = [...new Set(t.log.filter(y => !y.good && y.x.src && y.x.src.carte).map(y => y.x.src.carte))];
-    cpTitle.textContent = "Mon contrôle"; cpSub.textContent = NIV(t.niv).nom + " · bilan";
+    cpTitle.textContent = t.ch.titre; cpSub.textContent = NIV(t.niv).nom + " · bilan";
     cpBody.innerHTML = '<div class="qcard"><div class="score">' + t.score + '<small> / ' + n + '</small></div><p class="muted">soit ' + String(note).replace(".", ",") + ' / 20</p></div>' +
       '<div class="qcard recap"><h3>Par sujet</h3><ul class="rv-bilan">' + sujets.map(x => '<li class="' + (x.ok === x.n ? "ok" : x.ok / x.n >= 0.5 ? "moy" : "ko") + '"><b>' + esc(x.s) + '</b> : ' + x.ok + ' / ' + x.n +
         (x.rate.length ? '<ul>' + x.rate.map(y => '<li>' + y.x.q + '<br>→ <b>' + y.x.ok + '</b></li>').join("") + '</ul>' : ' ✓') + '</li>').join("") + '</ul></div>' +
@@ -8894,7 +8900,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       '<button class="btn" id="rvAgain" type="button">Refaire un test sur les mêmes sujets</button><button class="link" id="rvBack" type="button">Retour à Révision</button>';
     cpBody.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { const f = fiches[+b.dataset.f]; viewFiche(f.m, t.niv, f.i, () => { T = t; finControle(t); }); });
     cpBody.querySelectorAll("[data-c]").forEach(b => b.onclick = () => viewCarte(b.dataset.c));
-    $("rvAgain").onclick = () => lancerRecherche(t.cfg, true);
+    $("rvAgain").onclick = () => t.cfg.scan ? lancerScan(t.cfg, true) : lancerRecherche(t.cfg, true);
     $("rvBack").onclick = () => viewRevision();
     say("Ton score : " + t.score + " sur " + n + ".");
   }
@@ -8910,8 +8916,104 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     box.innerHTML = l.length ? '<div class="qcard prog-list">' + l.map((x, j) => '<div class="rv-mes"><span><b>' + esc(x.titre.replace(/^Mon contrôle : /, "")) + '</b><small>' + NIV(x.cfg.niv).nom + (x.cfg.mid ? " · " + esc(MAT(x.cfg.mid).nom) : "") + ' · ' + new Date(x.date).toLocaleDateString("fr-FR") + ' · ' + x.cfg.n + ' questions</small></span>' +
       '<button class="btn small" type="button" data-rr="' + j + '">Refaire</button><button class="link" type="button" data-rd="' + j + '" aria-label="Supprimer">✕</button></div>').join("") + '</div>'
       : '<p class="muted">Tes tests de révision apparaîtront ici pour les refaire avant le contrôle.</p>';
-    box.querySelectorAll("[data-rr]").forEach(b => b.onclick = () => lancerRecherche(l[+b.dataset.rr].cfg, true));
+    box.querySelectorAll("[data-rr]").forEach(b => b.onclick = () => { const c = l[+b.dataset.rr].cfg; if (c.scan) lancerScan(c, true); else lancerRecherche(c, true); });
     box.querySelectorAll("[data-rd]").forEach(b => b.onclick = () => { l.splice(+b.dataset.rd, 1); lsSet(MESREV, l); peindreMes(); });
+  }
+
+  // =====================================================================
+  //  « SCANNER MON COURS » (étape 10) : texte collé, ou photo / image lue sur l'appareil (OCR hors ligne).
+  //  L'appli repère dans le texte les notions qui existent déjà dans ses questions, puis compose un test
+  //  avec les mêmes règles que « Mon contrôle ». Elle ne crée aucune question. Rien n'est envoyé.
+  // =====================================================================
+  const MOTS_COURANTS = new Set("avec dans pour plus mais comme tout tous toute toutes elle elles ils nous vous leur leurs etre avoir fait faire peut peuvent sont etait cette celui celle ceux aussi alors donc ainsi quand entre sans sous vers chez apres avant pendant depuis selon tres bien encore deja meme autre autres chaque plusieurs certains exemple exercice page question reponse".split(" ").map(racine));
+  function analyserCours(texte, niv, mid) {
+    const racines = new Set(motsDe(texte).filter(w => w.length >= 3 && !MOTS_VIDES.has(w) && !MOTS_COURANTS.has(w)));
+    const dans = w => racines.has(w);   // mot identique (au pluriel et aux accents près) : pas de rapprochement approximatif pour un texte long
+    const mats = mid ? [MAT(mid)] : matieresDe(niv), parCh = [], notions = new Map();
+    mats.forEach(m => (m.chapitres[niv] || []).forEach((c, i) => {
+      if (!hasTest(c) || c.lazy) return;
+      const motsTitre = motsDe(c.titre).filter(w => w.length >= 4 && !MOTS_VIDES.has(w) && !MOTS_COURANTS.has(w));
+      const titreOk = motsTitre.length && motsTitre.filter(dans).length / motsTitre.length >= 0.5;
+      const qs = [], autres = [], nn = [];
+      c.questions.forEach(x => {
+        const mn = motsDe(x[2]).filter(w => w.length >= 4 && !MOTS_VIDES.has(w) && !MOTS_COURANTS.has(w));
+        // 1) tous les mots de la notion sont dans le cours, ou 2) au moins deux mots précis (6 lettres et plus) de la question
+        const precis = [...new Set(motsDe(x[2] + " " + x[3] + " " + x[4] + " " + x[5][0] + " " + x[6]).filter(w => w.length >= 6 && !MOTS_COURANTS.has(w)))].filter(dans).length;
+        if ((mn.length && mn.every(dans)) || precis >= 2) { qs.push(vers(x, { mid: m.id, niv: niv, i: i })); nn.push(x[2]); }
+        else autres.push(vers(x, { mid: m.id, niv: niv, i: i }));
+      });
+      if (qs.length >= 3 || (titreOk && qs.length)) { parCh.push({ sujet: c.titre, qs: qs, autres: autres, chaps: [m.nom + " · " + c.titre], poids: qs.length + (titreOk ? 5 : 0) }); nn.forEach(n => notions.set(norm(n), n)); }
+    }));
+    parCh.sort((a, b) => b.poids - a.poids);
+    return { res: parCh.slice(0, 6), notions: [...notions.values()], mots: racines.size };
+  }
+  function viewScanner() {
+    st = null; T = null; nav = { view: "scanner" }; show("cp"); enter("revision:scan", viewScanner);
+    if (rv.niv === null) rv.niv = maClasse() || "6e";
+    cpTitle.textContent = "Scanner mon cours"; cpSub.textContent = "Photo, image ou texte : un test avec les questions de l'appli";
+    const mats = matieresDe(rv.niv);
+    cpBody.innerHTML = '<div class="qcard rv-form">' +
+      '<label class="rv-l">Classe<select id="scN">' + PROGRAMME.niveaux.map(n => '<option value="' + n.id + '"' + (n.id === rv.niv ? " selected" : "") + '>' + n.nom + '</option>').join("") + '</select></label>' +
+      '<label class="rv-l">Matière<select id="scM"><option value="">Toutes les matières</option>' + mats.map(x => '<option value="' + x.id + '"' + (x.id === rv.mid ? " selected" : "") + '>' + esc(x.nom) + '</option>').join("") + '</select></label>' +
+      '<div class="rv-l rv-full">Mon cours<div class="sc-btns"><label class="btn alt sc-file">📷 Prendre une photo<input id="scPhoto" type="file" accept="image/*" capture="environment" hidden></label>' +
+      '<label class="btn alt sc-file">🖼️ Importer une image<input id="scImg" type="file" accept="image/*" hidden></label></div>' +
+      '<p class="muted" id="scEtat" aria-live="polite">Le texte est lu sur ton appareil : rien n\'est envoyé sur Internet. Tu peux aussi coller le texte ci-dessous.</p>' +
+      '<textarea id="scTxt" rows="8" placeholder="Colle ou corrige ici le texte de ton cours…">' + esc(rv.scan || "") + '</textarea></div>' +
+      '<div class="rv-l rv-full">Nombre de questions<div class="chips" role="group" aria-label="Nombre de questions">' + [10, 20, 30].map(k => '<button type="button" class="fchip" data-rn="' + k + '" aria-pressed="' + (k === rv.n) + '">' + k + '</button>').join("") + '</div></div>' +
+      '<button class="btn" id="scGo" type="button">Trouver les questions</button><div id="rvRes" aria-live="polite"></div></div>';
+    $("scN").onchange = () => { rv.niv = $("scN").value; rv.scan = $("scTxt").value; viewScanner(); };
+    $("scM").onchange = () => { rv.mid = $("scM").value; };
+    $("scTxt").oninput = () => { rv.scan = $("scTxt").value; };
+    cpBody.querySelectorAll("[data-rn]").forEach(b => b.onclick = () => { rv.n = +b.dataset.rn; cpBody.querySelectorAll("[data-rn]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
+    ["scPhoto", "scImg"].forEach(id => $(id).onchange = e => { const f = e.target.files && e.target.files[0]; if (f) lireImage(f); e.target.value = ""; });
+    $("scGo").onclick = () => lancerScan({ scan: true, texte: $("scTxt").value.slice(0, 20000), niv: rv.niv, mid: $("scM").value, n: rv.n });
+  }
+  function lancerScan(cfg, direct) {
+    const box = $("rvRes");
+    if (sujetMots(cfg.texte).length < 3) { if (box) box.innerHTML = '<p class="rv-vide">Le texte est trop court : prends une photo plus nette ou colle davantage de texte.</p>'; return; }
+    if (box) box.innerHTML = '<p class="muted">Recherche des notions dans les questions de l\'appli…</p>';
+    const ids = cfg.mid ? [cfg.mid] : matieresDe(cfg.niv).map(m => m.id);
+    Promise.all(ids.map(id => chargerMatiere(id).catch(() => {}))).then(() => {
+      const a = analyserCours(cfg.texte, cfg.niv, cfg.mid);
+      const titre = "Scan : " + (a.res.map(r => r.sujet).slice(0, 3).join(", ") || "cours");
+      // trop peu de notions repérées : on complète avec les autres questions des mêmes chapitres (même leçon)
+      if (a.res.reduce((s, r) => s + r.qs.length, 0) < cfg.n) a.res.forEach(r => { r.qs = r.qs.concat(r.autres); });
+      const go = () => { const qs = composer(a.res, cfg.n); if (!qs.length) return; sauverRevision(cfg, titre);
+        T = { m: { nom: cfg.mid ? MAT(cfg.mid).nom : "Mon cours", id: cfg.mid || "", couleur: "#e3d4ff" }, niv: cfg.niv, ch: { titre: "Scanner mon cours" }, qs: qs, i: 0, score: 0, log: [], fin: finControle, cfg: cfg }; renderTQ(); };
+      if (direct) return go();
+      const tot = a.res.reduce((s, r) => s + r.qs.length, 0);
+      $("rvRes").innerHTML = '<div class="rv-trouve"><h3>Ce que j\'ai repéré dans ton cours</h3>' +
+        (tot ? '<p><small>Notions : ' + a.notions.slice(0, 15).map(esc).join(" · ") + (a.notions.length > 15 ? " · …" : "") + '</small></p><ul>' +
+          a.res.map(r => '<li class="ok"><b>' + esc(r.sujet) + '</b> : ' + r.qs.length + ' question' + (r.qs.length > 1 ? "s" : "") + '<br><small>' + esc(r.chaps[0]) + '</small></li>').join("") + '</ul>' +
+          '<button class="btn" id="rvStart" type="button">Lancer le test ›</button>'
+          : '<p class="rv-vide">Je n\'ai trouvé dans l\'appli aucune question sur les notions de ce texte pour cette classe. Vérifie la classe et la matière, ou corrige le texte.</p>') + '</div>';
+      if (tot) $("rvStart").onclick = go;
+    });
+  }
+  // OCR hors ligne : moteur chargé seulement au premier scan (dossier ocr/ fourni avec l'appli)
+  function lireImage(f) {
+    const etat = $("scEtat");
+    etat.textContent = "Lecture du texte sur ton appareil…";
+    chargerOcr().then(lire => lire(f, p => { if ($("scEtat")) $("scEtat").textContent = "Lecture du texte : " + Math.round(p * 100) + " %"; }))
+      .then(t => { if (!$("scTxt")) return; $("scTxt").value = ($("scTxt").value ? $("scTxt").value + "\n" : "") + t.trim(); rv.scan = $("scTxt").value;
+        $("scEtat").textContent = "Texte lu. Relis-le et corrige-le si besoin, puis touche « Trouver les questions »."; })
+      .catch(() => { if ($("scEtat")) $("scEtat").textContent = "Impossible de lire l'image sur cet appareil. Colle le texte du cours à la place."; });
+  }
+  let OCR = null;
+  function chargerOcr() {
+    if (OCR) return OCR;
+    OCR = new Promise((ok, ko) => {
+      if (window.AndroidOcr) {   // Android : ML Kit (reconnaissance de texte sur l'appareil)
+        return ok((f, prog) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => { const id = "o" + Date.now(); window.__ocrRetour = window.__ocrRetour || {};
+          window.__ocrRetour[id] = (t, err) => err ? rej(new Error(err)) : res(t); window.AndroidOcr.lire(id, String(r.result).split(",")[1]); }; r.onerror = rej; r.readAsDataURL(f); }));
+      }
+      const s = document.createElement("script"); s.src = "ocr/tesseract.min.js"; s.async = true;
+      s.onload = () => ok((f, prog) => Tesseract.recognize(f, "fra", { workerPath: "ocr/worker.min.js", corePath: "ocr/", langPath: "ocr/", gzip: true, workerBlobURL: false,
+        logger: m => { if (m.status === "recognizing text") prog(m.progress); } }).then(r => r.data.text));
+      s.onerror = () => { OCR = null; ko(new Error("ocr absent")); };
+      document.head.appendChild(s);
+    });
+    return OCR;
   }
 
   // =====================================================================
@@ -9028,7 +9130,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   }
   function updateChrome() {
     const k = CUR ? CUR.key : "home", hide = !CUR || CUR.transient || !screens.onb.hidden;
-    const tab = k === "home" ? "home" : /^(catalog|matiere:|fiche:|legacy)/.test(k) ? "matieres" : /^(jeux|train|lettres|cartes)/.test(k) ? "jeux" : k === "progres" ? "progres" : k === "revision" ? "revision" : "";
+    const tab = k === "home" ? "home" : /^(catalog|matiere:|fiche:|legacy)/.test(k) ? "matieres" : /^(jeux|train|lettres|cartes)/.test(k) ? "jeux" : k === "progres" ? "progres" : /^revision/.test(k) ? "revision" : "";
     tabbar.hidden = hide; document.body.classList.toggle("with-tabs", !hide);
     tabbar.querySelectorAll(".tab").forEach(b => { if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     $("backCp").hidden = TAB_ROOTS.includes(k);

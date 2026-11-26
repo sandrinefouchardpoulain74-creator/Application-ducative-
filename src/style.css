@@ -254,3 +254,7 @@
 .rv-mes:last-child { border-bottom: 0; }
 .rv-mes > span { flex: 1; min-width: 0; } .rv-mes small { display: block; opacity: .75; }
 .rv-mes .btn.small { width: auto; padding: 8px 12px; margin: 0; }
+.sc-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.sc-btns .sc-file { width: auto; flex: 1 1 160px; margin: 0; text-align: center; cursor: pointer; }
+.sc-lien { display: block; width: 100%; text-align: left; cursor: pointer; font: inherit; color: inherit; }
+.sc-lien small { display: block; opacity: .75; margin-top: 2px; }
