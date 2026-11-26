@@ -1,0 +1,344 @@
+# Version 1.30 (versionCode 31)
+
+**Nouveau jeu « Cartes » et voix plus naturelle.**
+
+- Jeu « Cartes » (onglet Jeux et page Géographie), hors ligne, à partir des données Natural Earth (domaine public) : Monde, Europe, Union européenne, Afrique, Asie, Amériques, Océanie, Continents et océans ; France : régions, départements (nom et numéro), préfectures, fleuves, massifs. Classes conseillées sur chaque carte.
+- Modes : Trouve sur la carte, Quel est ce pays ?, Capitales (dans les deux sens), Drapeaux, Numéros, Entraînement libre. Zoom au doigt et à la molette, jeu au clavier, couleurs adaptées aux daltoniens, mode sombre.
+- Chronomètre, pourcentage, record par carte et par mode, carte récapitulative et « Rejouer les erreurs » ; les territoires ratés reviennent plus souvent. Section « Cartes » et 5 badges dans « Mes progrès ».
+- Voix : choix automatique de la voix la plus naturelle installée (Android : voix de haute qualité, hors ligne d'abord ; navigateur : voix Natural, Neural, Google, Premium…), débit posé, lecture phrase par phrase.
+- Lecture correcte des sigles (ADN, PIB, UE…), siècles et rois (XVIIe siècle, Louis XIV), ordinaux, dates, fractions, unités (km², °C, km/h…) et symboles.
+- Réglages > Son : voix par langue avec « Écouter un exemple », vitesse, hauteur ; aide pour installer une voix plus naturelle (affichée une fois si l'appareil n'a que des voix de qualité standard).
+
+---
+
+# Version 1.29 (versionCode 30)
+
+**Toutes les langues sont terminées : catalan, créole et LSF complets de la 5e à la Terminale** (fin du lot 10).
+
+- Catalan, 36 chapitres : programme de catalan (BO n° 21 du 21 mai 2026, annexes 7 et 8). Sixième axe propre : le catalan parmi les langues du monde (5e), parmi les langues de France (4e), variations de la langue (3e), langue vivante contemporaine (2nde), parmi les langues romanes (1re), langue écrite depuis le Moyen Âge (Terminale).
+- Créole, 36 chapitres : programme de créole guadeloupéen (même BO, annexes 11 et 12), exemples en créole guadeloupéen. Sixième axe : présence du créole dans le monde, langues régionales enseignées, créoles d'outre-mer, Louisiane, Mascareignes, Haïti.
+- LSF, 36 chapitres : programme de LSF au collège (BO n° 29 du 16 juillet 2009 : description, information, argumentation, grammaire spatiale, culture sourde) et programme de LSF langue seconde au lycée (BO n° 32 du 27 août 2020, annexe 2 : « L'art de vivre ensemble », « Gestes fondateurs et mondes en mouvement », étude de la langue). Les signes sont notés en gloses (majuscules) ; les fiches expliquent la langue et sa culture, elles ne remplacent pas la pratique signée.
+- Ces trois langues sont désormais proposées à partir de la 5e.
+- 15 questions par chapitre, fiche complète, audit : 0 erreur.
+- Rien d'autre n'a changé.
+
+---
+
+# Version 1.28 (versionCode 29)
+
+**Langues régionales : breton, basque, corse et occitan complets de la 5e à la Terminale** (lot 10).
+
+- Programmes de langues vivantes régionales (BO n° 21 du 21 mai 2026) : annexes 5-6 (breton), 3-4 (basque), 9-10 (corse), 22-23 (occitan). Un chapitre par axe culturel, avec le sixième axe propre à chaque langue.
+- Breton, basque, corse, occitan : 36 chapitres chacun (5e → Terminale), soit 144 chapitres ; ces langues sont désormais proposées à partir de la 5e.
+- Occitan (exemples en languedocien, graphie classique) : se présenter, quotidien et fêtes, Calandreta, Joan de l'Ors et le Drac, vidas, espace occitan et langues sœurs ; sports traditionnels, chemins de mémoire, capitales occitanes, canal du Midi, troubadours, langues de France ; fin'amor, métiers, croisade et migrations, médias, résistances et renaissances, variétés ; toponymie et patronymie, monde roman ; diglossie, sirventés, parcs naturels, reconnaissance de la langue ; Oradour, mythes fondateurs, traduction, numérique, diaspora.
+- 15 questions par chapitre, fiche complète, audit : 0 erreur.
+- Rien d'autre n'a changé. Restent à venir : catalan, créole, LSF.
+
+---
+
+# Version 1.27 (versionCode 28)
+
+**Grec ancien : seconde et première, 12 chapitres** (lot 10).
+
+- Programme de l'enseignement optionnel de langues et cultures de l'Antiquité (BO spécial n° 1 du 22 janvier 2019) : les objets d'étude, communs au latin et au grec, sont traités ici avec des contenus grecs, sans reprendre les exemples du latin.
+- 2nde : L'homme et l'animal (Épiméthée et Prométhée, Aristote, Circé, Argos, Ésope) ; L'Homme et le divin (Delphes, la Pythie, Héraclès, l'hubris, Niobé, Charon) ; Soi-même et l'autre (le barbare, Hérodote, la xenia, Polyphème, Médée, Diogène) ; Méditerranée : voyager, explorer, découvrir (Odyssée, Argonautes, colonies grecques, Pythéas).
+- 2nde, langue (liste officielle) : 3e déclinaison (κόραξ, δαίμων, σῶμα), adjectifs de 2e classe, πᾶς, μέγας, πολύς, comparatif et superlatif, pronoms personnels ; futur et aoriste sigmatiques, aoriste thématique, aoristes usuels, présent moyen-passif, participe présent.
+- 1re : Vivre dans la cité (agora, Héliée, misthos, liturgies) ; Les dieux dans la cité (Panathénées, sacrifice, Éleusis, Asclépios) ; Masculin, féminin (Antigone, Lysistrata, Sappho, Andromaque) ; Méditerranée : conflits, influences et échanges (Troie, koinè, Alexandrie, Septante, pierre de Rosette).
+- 1re, langue (liste officielle) : parfait, οἶδα, φημί ; τεῖχος, πόλις, βασιλεύς, ἀληθής ; négations οὐ et μή, complément d'agent, participe apposé, participe aoriste, substantivation, τίς / τις, relatif ὅς.
+- 15 questions par chapitre, fiche complète, audit : 0 erreur.
+- Rien d'autre n'a changé.
+
+---
+
+# Version 1.26 (versionCode 27)
+
+**Grec ancien : collège complet (5e, 4e, 3e), 18 chapitres** (lot 10).
+
+- Programme d'enseignement de complément de langues et cultures de l'Antiquité, cycle 4 (arrêté du 8 février 2016, BO n° 11 du 17 mars 2016).
+- 5e : l'alphabet grec ; lire le grec (esprits, accents, diphtongues, ponctuation) ; les mots grecs dans le français ; légendes de fondation (Athéna et Poséidon, Thésée, Cadmos, Marseille) ; les dieux grecs et leurs noms romains ; jeux, théâtre et fêtes.
+- 4e : une langue à déclinaison (cinq cas) ; l'article ὁ, ἡ, τό ; le verbe εἰμί et la phrase simple ; l'éducation (la paideia) ; maîtres et esclaves, assemblées et votes ; puissances terrestres et maritimes (hoplites et trières).
+- 3e : les 1re et 2e déclinaisons ; le présent et l'imparfait des verbes en -ω ; Minoens et Mycéniens ; Athènes et Sparte ; des guerres médiques à Alexandre ; Socrate, Périclès, Démosthène.
+- Le plan du lycée (2nde → Terminale) est en place ; ses chapitres arrivent dans les prochaines versions.
+- 15 questions par chapitre, fiche complète, audit : 0 erreur.
+- Rien d'autre n'a changé.
+
+---
+
+# Version 1.25 (versionCode 26)
+
+**Polonais complet : 5e → Terminale, 36 chapitres** (lot 10).
+
+- Collège (5e-3e), 18 nouveaux chapitres : le BO n° 22 du 29 mai 2025 ne publie pas de programme de polonais pour le collège ; les contenus sont construits à partir du cadre commun des langues à faible diffusion (même BO, annexe 24 : axes culturels du cycle 4) et du CECRL (A1 → A2), et rien n'est présenté comme un programme officiel propre au polonais.
+- Langue : alphabet et prononciation (ą, ę, ł, ó, ż, sz, cz, rz), być et mieć, genre des noms, accord de l'adjectif, verbes en -ać, iść / jechać, locatif, instrumental (transports, métiers), accusatif et génitif après la négation, passé accordé au genre, futur avec będę, vocatif dans les lettres, impératif.
+- Culture, sans reprendre les thèmes déjà traités au lycée : légendes (Lech, Czech et Rus, Pan Twardowski, Wars et Sawa, les chevreaux de Poznań), symboles de la Pologne, sportifs, Strzelecki et Joseph Conrad, Cracovie et le hejnał, inventeurs (Łukasiewicz, Funk, Rejewski et Enigma), arts (wycinanki, Matejko, Moniuszko, Szymborska), Gdańsk et la Baltique, Łódź, Mazurie et Wieliczka, Kościuszko, Janusz Korczak, le scoutisme, Copernic et Toruń.
+- Correction : 36 rappels de cours (latin et polonais) qui laissaient deviner la réponse ont été remplacés.
+- 15 questions par chapitre, fiche complète, audit : 0 erreur.
+- Rien d'autre n'a changé.
+
+---
+
+# Version 1.24 (versionCode 25)
+
+**Latin complet : 5e → Terminale, 36 chapitres, et un entraînement latin enrichi** (lot 10).
+
+- Collège : programme d'enseignement de complément de langues et cultures de l'Antiquité (arrêté du 8 février 2016, BO n° 11 du 17 mars 2016). Prononciation, les cas et leurs fonctions, les cinq déclinaisons, les adjectifs, présent, imparfait et parfait, sum et ses composés ; civilisation : origines de Rome, famille, République, religion, César et Auguste, Empire et Gaule, vie quotidienne, étymologie.
+- Lycée : programme de l'enseignement optionnel de langues et cultures de l'Antiquité (BO spécial n° 1 du 22 janvier 2019) : les quatre objets d'étude de chaque année (2nde : L'homme et l'animal, L'Homme et le divin, Soi-même et l'autre, Méditerranée : voyager, explorer, découvrir ; 1re : Vivre dans la cité, Les dieux dans la cité, Masculin, féminin, Méditerranée : conflits, influences et échanges ; Terminale : Leçons de sagesse antique, Comprendre le monde, Inventer, créer, fabriquer, produire, Méditerranée : présence des mondes antiques).
+- Langue au lycée : subjonctif et impératif, proposition infinitive, relative et ablatif absolu (2nde) ; passif et verbes déponents, participe, gérondif et adjectif verbal (1re) ; en Terminale, deux chapitres de méthode (traduire une phrase latine ; César, Cicéron, Virgile, Ovide présentés avec nos mots).
+- Entraînement latin : 93 mots de plus (près de 250 au total) ; d'autres noms sur chaque modèle de déclinaison, y compris la 3e neutre (tempus, nomen, flumen, caput, litus), la 4e (exercitus, fructus) et la 5e (dies). Correction : l'accusatif singulier des neutres de la 3e déclinaison est bien identique au nominatif, et la consigne écrit « l'ablatif », « l'accusatif ».
+- 15 questions par chapitre, fiche complète, audit : 0 erreur.
+- Rien d'autre n'a changé.
+
+---
+
+# Version 1.23 (versionCode 24)
+
+**Turc complet : 5e → Terminale, 36 chapitres, et un entraînement turc** (lot 10).
+
+- Contenus construits à partir du cadre commun des langues à faible diffusion (BO n° 22 du 29 mai 2025, annexes 24 et 25) et du CECRL : il n'existe pas de programme officiel propre au turc, et rien n'est présenté comme tel.
+- Collège (A1 → A2) : alphabet et prononciation (ç, ğ, ı, ö, ş, ü), salutations, se présenter, nombres, date et heure, couleurs, famille, école, maison, nourriture ; harmonie vocalique, pluriel -ler/-lar, possessifs, présent en -iyor, négation, questions avec mi.
+- Lycée (A2 → B1) : cas (accusatif, datif, locatif, ablatif), passé en -di et en -miş, futur en -ecek, aoriste, comparaison, phrases plus longues ; voyages, loisirs, environnement, médias, Istanbul et la Turquie, littérature et chansons (présentées avec nos mots, sans paroles recopiées).
+- Entraînement : 300 mots courants (QCM dans les deux sens, écriture, écoute, dictée, images) et un mode « Les suffixes » (pluriel, locatif, ablatif, datif, particule mi, possessif « mon »), avec les formes calculées par l'harmonie vocalique ; les mots à exception sont écartés.
+- 15 questions par chapitre, fiche complète, audit : 0 erreur.
+- Rien d'autre n'a changé.
+
+---
+
+# Version 1.22 (versionCode 23)
+
+**Néerlandais complet (5e → Terminale, 36 chapitres) et polonais complet (2de → Terminale, 18 chapitres)** (lot 10, sixième et septième langues).
+
+- Néerlandais : programme du BO n° 22 du 29 mai 2025 (annexes 17 et 18), un chapitre par axe, avec les sixièmes axes propres au néerlandais : le rapport au corps et à la santé (5e), chez soi ailleurs (4e), le réel imaginaire (3e), symboles et sentiments nationaux (2nde), la création de richesses (1re), les choix de vie (Terminale). Pays-Bas, Flandre et Suriname.
+- Polonais : programme du BO n° 22 du 29 mai 2025 (annexe 19). Ce BO ne publie un programme de polonais que pour le lycée : le polonais est donc proposé de la 2de à la Terminale. Sixièmes axes : société polonaise et engagement(s) individuel(s) (2nde), passé polonais et formes de commémoration (1re), nature et art (Terminale).
+- Sujets sensibles (colonisation et esclavage, Shoah, relations polono-juives, Katyń, débats de société) présentés de façon factuelle.
+- 15 questions par chapitre, fiche complète, audit : 0 erreur.
+- Rien d'autre n'a changé.
+
+---
+
+# Version 1.21 (versionCode 22)
+
+**Japonais complet : 5e → Terminale, 36 chapitres** (lot 10, cinquième langue).
+
+- Programme de japonais du BO n° 22 du 29 mai 2025 (annexes 15 et 16), un chapitre par axe, avec les sixièmes axes propres au japonais : Kantō et Kansai (5e), mangas et anime (4e), les diasporas au Japon (3e), le Japon des régions (2nde), les Japonais face aux catastrophes (1re), d'Edo à Meiji (Terminale).
+- Écriture japonaise (hiragana, katakana, kanji) avec lecture en rōmaji ; sujets historiques et sensibles (bombardements atomiques, colonisation de la Corée, frontières contestées, Fukushima) présentés de façon factuelle.
+- 15 questions par chapitre, fiche complète, audit : 0 erreur.
+- Rien d'autre n'a changé.
+
+---
+
+# Version 1.20 (versionCode 21)
+
+**Hébreu complet : 5e → Terminale, 36 chapitres** (lot 10, quatrième langue).
+
+- Programme d'hébreu du BO n° 22 du 29 mai 2025 (annexes 11 et 12), un chapitre par axe, avec les sixièmes axes propres à l'hébreu : Tel Aviv-Jaffa et la plaine côtière (5e), Haïfa et le Nord (4e), Jérusalem (3e), Nation et État (2nde), la Shoah – un passé toujours présent (1re), les défis d'Israël de 1948 à nos jours (Terminale).
+- Écriture hébraïque (de droite à gauche, bien isolée dans les phrases en français) avec translittération ; sujets sensibles (conflit israélo-arabe, 7 octobre 2023, guerre à Gaza, réforme judiciaire) présentés de façon factuelle.
+- 15 questions par chapitre, fiche complète, audit : 0 erreur.
+- Rien d'autre n'a changé.
+
+---
+
+# Version 1.19 (versionCode 20)
+
+**Russe complet : 5e → Terminale, 36 chapitres** (lot 10, troisième langue).
+
+- Programme de russe du BO n° 22 du 29 mai 2025 (annexes 22 et 23), un chapitre par axe, avec les sixièmes axes propres au russe : la Russie, lieu d'échanges (5e), la Russie impériale (4e), le monde soviétique (3e), Russie-Europe (2nde), l'URSS et sa culture commune (1re), la Russie face aux défis du XXIe siècle (Terminale).
+- Alphabet cyrillique avec translittération ; sujets récents (Crimée 2014, guerre en Ukraine depuis 2022, censure) présentés de façon factuelle.
+- 15 questions par chapitre, fiche complète, audit : 0 erreur.
+- Rien d'autre n'a changé.
+
+---
+
+# Version 1.18 (versionCode 19)
+
+**Chinois complet : CP → Terminale, 68 chapitres** (lot 10, deuxième langue).
+
+- École (CP → CM2) : programmes de langues vivantes du BO n° 12 du 19 mars 2026 ; caractères simplifiés avec pinyin et tons, premiers caractères, fêtes et repères culturels.
+- Collège et lycée : programme de chinois du BO n° 22 du 29 mai 2025 (annexes 7 et 8), un chapitre par axe, avec les sixièmes axes propres au chinois : les quartiers chinois dans le monde (5e), Singapour (4e), Taïwan (3e), le monde sinophone (2nde), identités taïwanaises (1re), la Chine et le monde (Terminale). Les sujets sensibles sont présentés de façon factuelle.
+- 15 questions par chapitre, fiche complète, audit : 0 erreur.
+- Rien d'autre n'a changé : fiches, tests, entraînements, Jeu des lettres, voix et progression conservés.
+
+---
+
+# Version 1.17 (versionCode 18)
+
+**Arabe complet : CP → Terminale, 68 chapitres** (lot 10, première langue).
+
+- École (CP → CM2) : programmes de langues vivantes du BO n° 12 du 19 mars 2026 ; arabe moderne standard avec translittération, alphabet, racines, fêtes et repères culturels.
+- Collège et lycée : programme d'arabe du BO n° 22 du 29 mai 2025 (annexes 5 et 6), un chapitre par axe culturel, avec les sixièmes axes propres à l'arabe : Maghreb (5e), Égypte et Soudan (4e), Liban et Syrie (3e), Péninsule arabique (2nde), trois pays du Maghreb (1re), Égypte et Liban (Terminale).
+- Affichage : les passages en arabe insérés dans une phrase française sont isolés (Unicode) pour garder le bon ordre de lecture.
+- 15 questions par chapitre, fiche complète, audit : 0 erreur.
+- Latin : en attente du texte officiel (le site du ministère refuse le téléchargement automatique).
+- Rien d'autre n'a changé : fiches, tests, entraînements, Jeu des lettres, voix et progression conservés.
+
+---
+
+# Version 1.16 (versionCode 17)
+
+**Portugais complet : CP → Terminale, 68 chapitres** (programmes de langues vivantes, BO n° 22 du 29 mai 2025, annexes 20 et 21).
+
+- Lycée : 2nde, 1re et Terminale suivent les axes officiels du programme de portugais, avec les objets d'étude de l'annexe (Pessoa et ses hétéronymes, quilombos, Macao, Pantanal, anthropophagie, Sousa Mendes, Chico Mendes, Lisbonne 1755, Cais do Valongo, guerre coloniale, Saramago…).
+- Portugais européen, variantes brésiliennes signalées.
+- 15 questions par chapitre (5 faciles, 6 moyennes, 4 difficiles), fiche de cours complète, aucun doublon (audit : 0 erreur).
+- Rien d'autre n'a changé : fiches, tests, entraînements, Jeu des lettres, voix et progression conservés.
+
+---
+
+# Application éducative 1.15 — Lot 8c : italien du CP à la Terminale
+
+## Fait
+L'italien est entièrement rédigé : **68 chapitres**, du CP à la Terminale.
+Chaque chapitre a une fiche de cours et un test de 15 questions (5 faciles, 6 moyennes, 4 difficiles).
+
+- **École (CP → CM2)** : 28 chapitres. Saluer, compter, la famille, l'heure, Pinocchio, la Befana, découvrir l'Italie.
+  - Niveau A1.
+- **Collège (6e → 3e)** : 23 chapitres. Ce sont les axes culturels officiels, avec les objets d'étude du programme d'italien.
+  - Exemples : commedia dell'arte, città ideale, Galilée, Sanremo, Slow Food, Libera.
+  - Axes propres à l'italien : « Rome » (5e), « Florence » (4e), « Milan » (3e).
+- **Lycée (2nde → Terminale)** : 18 chapitres, les 6 axes officiels de chaque classe.
+  - Axes propres à l'italien : « La Renaissance », « Construction de l'Italie et avènement des Italiens », « De la République à l'Europe ».
+- **Source** : programme d'italien du BO n° 22 du 29 mai 2025 (annexes 13 et 14), relu dans le texte.
+  - Le titre de l'axe 2 de 5e a été aligné sur l'annexe d'italien : « Le quotidien : lieux, rythmes et saisons ».
+- **Contrôle** :
+  - 0 erreur sur 883 chapitres (13 245 questions).
+  - Un rappel trop révélateur, vu sur les captures, a été corrigé.
+- **Rien de cassé** : les tests de navigation, de réinitialisation et des anciens exercices passent sans erreur.
+- **APK 1.15** (versionCode 16) : même clé (v1 + v2), aligné sur 4 octets, `resources.arsc` stocké sans compression.
+
+## SUIVI
+- Espagnol, allemand : CP → Terminale (68/68 chacun).
+- **Italien : CP → Terminale (68/68).**
+
+## Reste
+- Portugais (même structure).
+- Latin (vérification du programme en vigueur).
+- Autres langues.
+
+---
+
+# Application éducative 1.14 — Lot 8b : allemand du CP à la Terminale
+
+## Fait
+L'allemand est entièrement rédigé : **68 chapitres**, du CP à la Terminale.
+Chaque chapitre a une fiche de cours et un test de 15 questions (5 faciles, 6 moyennes, 4 difficiles).
+
+- **École (CP → CM2)** : 28 chapitres. Saluer, compter, la famille, l'heure, raconter au passé, les contes de Grimm, les pays germanophones.
+  - Niveau A1.
+- **Collège (6e → 3e)** : 23 chapitres. Ce sont les axes culturels officiels de chaque classe.
+  - Les objets d'étude proposés par le programme sont repris : Ampelmann, Mensch ärgere dich nicht, carnaval, Vereine, Hanse.
+  - Axes propres à l'allemand : « 16 nuances d'Allemagne », « Suisse et Autriche », « Le monde franco-allemand ».
+- **Lycée (2nde → Terminale)** : 18 chapitres, les 6 axes officiels de chaque classe.
+  - Axes propres à l'allemand : « Les pays germanophones au carrefour de l'Europe », « L'Allemagne dans le monde », « Deutsch, Sprache der Dichter, Denker und Künstler ».
+- **Source** : programme d'allemand du BO n° 22 du 29 mai 2025 (annexes 1 et 2). Il a été relu dans le texte ; la source est notée dans la matière.
+- **Contrôle** :
+  - 0 erreur sur 815 chapitres (12 225 questions).
+  - Les rappels de cours ne donnent pas la réponse.
+  - Aucune bonne réponse ni aucune notion n'apparaît deux fois dans un même test.
+- **Rien de cassé** : les tests de navigation, de réinitialisation et des anciens exercices passent sans erreur.
+- **APK 1.14** (versionCode 15) : même clé (v1 + v2), aligné sur 4 octets, `resources.arsc` stocké sans compression.
+
+## SUIVI
+- Toutes les matières déjà livrées restent complètes (voir 1.13).
+- Espagnol : CP → Terminale (68/68).
+- **Allemand : CP → Terminale (68/68).**
+
+## Reste
+- Italien et portugais (même structure).
+- Latin (vérification du programme en vigueur).
+- Autres langues.
+
+---
+
+# Application éducative 1.13 — Lot 8a : espagnol du CP à la Terminale
+
+## Fait
+L'espagnol est entièrement rédigé : **68 chapitres**, du CP à la Terminale.
+Chaque chapitre a une fiche de cours et un test de 15 questions (5 faciles, 6 moyennes, 4 difficiles).
+
+- **École (CP → CM2)** : 28 chapitres de communication, de lecture-écriture et de repères culturels du monde hispanique.
+  - Niveau A1.
+  - Exemples : saluer, se présenter, la journée, raconter au passé, comprendre un texte court.
+- **Collège (6e → 3e)** : 23 chapitres. Ce sont les axes culturels officiels de chaque classe, avec leur intitulé exact.
+  - 6e : 5 axes.
+  - 5e → 3e : 6 axes, dont l'axe propre à l'espagnol (le Mexique, l'Andalousie, 1492).
+- **Lycée (2nde → Terminale)** : 18 chapitres. Ce sont les 6 axes officiels de chaque classe.
+  - Axes propres à l'espagnol : « L'Espagne au-delà des clichés », « L'espace andin, la colonne vertébrale de l'Amérique du Sud », « La richesse des métissages dans le monde hispanique ».
+- **Source** : programmes de langues vivantes du BO n° 22 du 29 mai 2025 (arrêté du 5 mai 2025).
+  - Les annexes officielles d'espagnol ont été relues dans le texte : axes, objets d'étude proposés et chiffres cités (nombre de locuteurs, 8 500 km pour les Andes, etc.).
+  - La source est notée dans le champ programme de la matière.
+- **Contrôle** :
+  - 0 erreur sur 747 chapitres (11 205 questions).
+  - Les rappels de cours ne donnent pas la réponse.
+  - Aucune bonne réponse ni aucune notion n'apparaît deux fois dans un même test.
+- **Rien de cassé** : fiches, tests, entraînements, Jeu des lettres, voix et clés de sauvegarde. Les tests de navigation et de réinitialisation ont été repassés sans erreur.
+- **APK 1.13** (versionCode 14) : signé avec la même clé (v1 + v2), aligné sur 4 octets, `resources.arsc` stocké sans compression.
+
+## SUIVI
+- Mathématiques : CP → Terminale, spécialités comprises.
+- Français : CP → 1re.
+- Histoire, géographie, EMC : CP → Terminale.
+- Sciences et technologie : CP → 6e. Technologie : 5e → 3e.
+- SVT et physique-chimie : 5e → Terminale.
+- SNT ; enseignement scientifique 1re et Terminale.
+- SES : 2nde → Terminale.
+- Spécialités : HGGSP, NSI, HLP, SI, LLCER anglais (1re et Terminale).
+- Options : DGEMC.
+- Philosophie : 17/17.
+- Anglais : CP → Terminale.
+- **Espagnol : CP → Terminale (68/68).**
+
+## Reste
+- Lot 8b : allemand. Lot 8c : italien. Lot 8d : portugais. Même structure que l'espagnol.
+- Lot 8e : latin, de la 5e à la Terminale. Le programme officiel en vigueur sera vérifié avant rédaction.
+- Lot 10 : autres langues. Les annexes officielles sont déjà téléchargées.
+
+---
+
+# Application éducative 1.12 — Lot 7 : toutes les spécialités et la DGEMC
+
+## Fait
+Toutes les spécialités de 1re et de Terminale sont désormais couvertes, ainsi que l'option DGEMC.
+Chaque chapitre a une fiche de cours et un test de 15 questions (5 faciles, 6 moyennes, 4 difficiles).
+
+- **Mathématiques** (livrées en 1.11) : 10 chapitres de spécialité en 1re et 10 en Terminale.
+- **Physique-chimie** : 11 chapitres en 1re, 13 en Terminale.
+  - Source : programmes de 2019 (BO spécial n° 1 du 22 janvier 2019 et BO spécial n° 8 du 25 juillet 2019), toujours en vigueur.
+- **SVT** : 9 chapitres en 1re, 10 en Terminale.
+  - Source : programmes de 2019.
+- **SES** : 12 chapitres en 1re, 12 en Terminale, soit une question du programme par chapitre, avec son intitulé officiel.
+  - Source : programmes de 2019.
+- **HGGSP** : les 5 thèmes de 1re et les 6 thèmes de Terminale.
+  - Source : programmes de 2019.
+- **NSI** : 10 chapitres en 1re, 10 en Terminale.
+  - Contenu : représentation des données, Web, réseaux, Python, algorithmique, structures de données, bases de données, SQL, sécurité, récursivité.
+- **HLP** : les 6 entrées de 1re (« Les pouvoirs de la parole », « Les représentations du monde ») et les 6 de Terminale (« La recherche de soi », « L'humanité en question »).
+  - Les fiches suivent le format de la philosophie.
+- **Sciences de l'ingénieur** : 8 chapitres en 1re, 7 en Terminale.
+  - Répartition selon les indications « 1e » et « Tale » du programme officiel (BO spécial n° 1 du 22 janvier 2019), relu dans le texte.
+- **LLCER anglais** : les thématiques « Imaginaires » et « Rencontres » en 1re ; « Arts et débats d'idées », « Expression et construction de soi », « Voyages, territoires, frontières » en Terminale.
+  - Les listes d'œuvres des programmes limitatifs, renouvelées régulièrement, ne sont pas reproduites.
+- **DGEMC** (option de Terminale) : l'introduction et les 8 thèmes du programme.
+  - Source : BO spécial n° 8 du 25 juillet 2019, modifié au JORF du 4 mai 2022, relu dans le texte.
+- **Correction d'affichage** : dans la SNT et la NSI, les exemples de balises HTML (`<p>`, `<a>`…) étaient invisibles à l'écran. Ils s'affichent maintenant.
+- **Contrôle** :
+  - 0 erreur sur 679 chapitres (10 185 questions).
+  - Les rappels de cours ne donnent pas la réponse.
+  - Aucune bonne réponse ni aucune notion n'apparaît deux fois dans un même test.
+- **Rien de cassé** : fiches, tests, entraînements, Jeu des lettres, voix et clés de sauvegarde. Les tests de navigation et de réinitialisation ont été repassés sans erreur.
+- **APK 1.12** (versionCode 13) : signé avec la même clé (v1 + v2), aligné sur 4 octets, `resources.arsc` stocké sans compression.
+
+## SUIVI
+- Mathématiques : CP → Terminale, spécialités comprises.
+- Français : CP → 1re.
+- Histoire, géographie, EMC : CP → Terminale.
+- Sciences et technologie : CP → 6e. Technologie : 5e → 3e.
+- SVT et physique-chimie : 5e → Terminale.
+- SNT ; enseignement scientifique 1re et Terminale.
+- SES : 2nde → Terminale.
+- Spécialités : HGGSP, NSI, HLP, SI, LLCER anglais (1re et Terminale).
+- Options : DGEMC.
+- Philosophie : 17/17.
+- Anglais : CP → Terminale.
+
+## Reste
+- Lot 8 : espagnol, allemand, italien, portugais, latin.
+- Lot 10 : autres langues.

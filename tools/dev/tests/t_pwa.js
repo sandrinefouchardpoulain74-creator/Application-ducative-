@@ -1,0 +1,17 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 400, height: 860 } }); const p = await ctx.newPage(); const errs = [];
+  p.on('pageerror', e => errs.push(e.message));
+  await p.addInitScript(() => { localStorage.setItem('jeux-profil', JSON.stringify({ onboarded: true })); });
+  await p.goto('http://localhost:8765/index.html');
+  await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(4000);
+  const nb = await p.evaluate(async () => { const ks = await caches.keys(); const c = await caches.open(ks[0]); return (await c.keys()).length; });
+  const man = await p.evaluate(() => fetch('manifest.webmanifest').then(r => r.json()).then(j => j.icons.length));
+  console.log('fichiers en cache :', nb, '| icônes du manifeste :', man);
+  await ctx.setOffline(true); await p.reload(); await p.waitForTimeout(800);
+  console.log('hors ligne, accueil visible :', await p.isVisible('#homeBody'));
+  await p.click('.tab[data-tab="matieres"]'); await p.click('.subj-card[data-m="histoire"]'); await p.waitForTimeout(800);
+  await p.click('.chap-card[data-i]'); await p.waitForTimeout(500);
+  console.log('hors ligne, fiche d\'histoire :', (await p.textContent('body')).includes('Passer le test'));
+  await p.click('.tab[data-tab="jeux"]'); await p.click('#cpScreen .jeu-card:has-text("Cartes")'); await p.click('[data-carte="monde"]'); await p.click('[data-mode="libre"]');
+  await p.waitForSelector('.carte-svg path', { timeout: 5000 }).then(() => console.log('hors ligne, carte du monde : OK')).catch(() => console.log('hors ligne, carte : ÉCHEC'));
+  console.log('ERRORS', errs); await b.close(); })();

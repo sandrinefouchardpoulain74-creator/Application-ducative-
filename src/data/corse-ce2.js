@@ -1,0 +1,72 @@
+  // ===== CORSE — CE2 (programme de langues vivantes du cycle 2, BO n° 12 du 19 mars 2026 ; niveau pré-A1 / A1) =====
+  ajouterChapitres("corse", "ce2", [
+  { theme: "Découvrir la langue", titre: "Les jours et la météo", fiche: [
+    { h: "L'essentiel", t: "Les jours : luni (lundi), marti (mardi), mercuri (mercredi), ghjovi (jeudi), venneri (vendredi), sabbatu (samedi), dumenica (dimanche). oghje veut dire aujourd'hui, eri hier et dumane demain. Pour parler du temps : « Chì tempu face ? » (quel temps fait-il ?) ; « Piove » (il pleut), « Neva » (il neige), « Ci hè u sole » (il y a du soleil), « Ci hè u ventu » (il y a du vent), « Face fretu » (il fait froid), « Face caldu » (il fait chaud). Vocabulaire du chapitre : luni (lundi) ; dumenica (dimanche) ; sabbatu (samedi) ; oghje (aujourd'hui) ; mercuri (mercredi) ; venneri (vendredi) ; eri (hier) ; dumane (demain)." },
+    { h: "Les notions clés", items: ["luni, marti, mercuri, ghjovi, venneri, sabbatu, dumenica.", "oghje, eri, dumane.", "Chì tempu face ?", "Piove ; Neva ; Ci hè u sole ; Ci hè u ventu.", "Face fretu ; Face caldu."] },
+    { h: "Le vocabulaire", pairs: [["luni", "lundi"], ["dumenica", "dimanche"], ["sabbatu", "samedi"], ["oghje", "aujourd'hui"]] },
+    { h: "Un exemple", t: "Oghje hè sabbatu. Piove è face fretu. (Aujourd'hui, c'est samedi. Il pleut et il fait froid.)" },
+    { h: "À retenir", items: ["Dire les jours.", "Dire le temps qu'il fait."] }
+  ], questions: [
+    [1, "notion", "Lundi", "Relis le vocabulaire de la fiche.", "Que veut dire « luni » ?", ["lundi", "dimanche", "samedi", "aujourd'hui"], "« luni » veut dire « lundi »."],
+    [1, "notion", "Dimanche", "Relis le vocabulaire de la fiche.", "Comment dit-on « dimanche » en corse ?", ["dumenica", "sabbatu", "oghje", "mercuri"], "En corse, « dimanche » se dit « dumenica »."],
+    [1, "notion", "Samedi", "Relis le vocabulaire de la fiche.", "Que veut dire « sabbatu » ?", ["samedi", "aujourd'hui", "mercredi", "vendredi"], "« sabbatu » veut dire « samedi »."],
+    [1, "notion", "Aujourd'hui", "Relis le vocabulaire de la fiche.", "Comment dit-on « aujourd'hui » en corse ?", ["oghje", "mercuri", "venneri", "eri"], "En corse, « aujourd'hui » se dit « oghje »."],
+    [1, "notion", "Il pleut", "Relis le vocabulaire de la fiche.", "Que veut dire « Piove » ?", ["Il pleut.", "Il neige.", "Il fait beau.", "Il y a du vent."], "piove : il pleut : un mot à retenir."],
+    [2, "notion", "Mercredi", "Relis le vocabulaire de la fiche.", "Que veut dire « mercuri » ?", ["mercredi", "vendredi", "hier", "demain"], "« mercuri » veut dire « mercredi »."],
+    [2, "notion", "Vendredi", "Relis le vocabulaire de la fiche.", "Comment dit-on « vendredi » en corse ?", ["venneri", "eri", "dumane", "luni"], "En corse, « vendredi » se dit « venneri »."],
+    [2, "notion", "Hier", "Relis le vocabulaire de la fiche.", "Que veut dire « eri » ?", ["hier", "demain", "lundi", "dimanche"], "« eri » veut dire « hier »."],
+    [2, "notion", "Demain", "Relis le vocabulaire de la fiche.", "Comment dit-on « demain » en corse ?", ["dumane", "luni", "dumenica", "sabbatu"], "En corse, « demain » se dit « dumane »."],
+    [2, "notion", "Il neige", "Relis le vocabulaire de la fiche.", "Comment dit-on « Il neige » ?", ["Neva.", "Piove.", "Face caldu.", "Ci hè u ventu."], "neva : il neige : un mot à retenir."],
+    [2, "notion", "Soleil", "Relis le vocabulaire de la fiche.", "Que veut dire « Ci hè u sole » ?", ["Il y a du soleil.", "Il y a du vent.", "Il fait nuit.", "Il y a des nuages."], "u sole, le soleil : ci hè u sole, il y a du soleil."],
+    [3, "notion", "Vent", "Relis le vocabulaire de la fiche.", "Comment dit-on « Il y a du vent » ?", ["Ci hè u ventu.", "Ci hè u sole.", "Face fretu.", "Neva."], "u ventu, le vent : un mot à retenir."],
+    [3, "notion", "Il fait froid", "Relis le vocabulaire de la fiche.", "Que veut dire « Face fretu » ?", ["Il fait froid.", "Il fait chaud.", "Il fait nuit.", "Il fait beau."], "fretu, froid ; caldu, chaud."],
+    [3, "notion", "Quel temps fait-il", "Relis le vocabulaire de la fiche.", "Que veut dire « Chì tempu face ? » ?", ["Quel temps fait-il ?", "Quelle heure est-il ?", "Quel jour sommes-nous ?", "Que fais-tu ?"], "u tempu, le temps : chì tempu face ?, quel temps fait-il ?"],
+    [3, "notion", "Il fait chaud", "Relis le vocabulaire de la fiche.", "Comment dit-on « Il fait chaud » ?", ["Face caldu.", "Face fretu.", "Piove.", "Neva."], "caldu, chaud : face caldu, il fait chaud."]
+  ] },
+  { theme: "Découvrir la langue", titre: "Les vêtements", fiche: [
+    { h: "L'essentiel", t: "Les vêtements se disent i vestiti. On porte des pantaloni (un pantalon), une gonna (une jupe), une camisgia (une chemise), un cappottu (un manteau), un cappellu (un chapeau), des scarpe (des chaussures) et des calzette (des chaussettes). « Mi vestu » veut dire je m'habille. La couleur se place après le nom : un cappottu rossu (un manteau rouge), scarpe nere (des chaussures noires). Autrefois, les bergers portaient le pilone, une grande cape de laine qui protégeait de la pluie. Vocabulaire du chapitre : vestiti (les vêtements) ; pantaloni (le pantalon) ; cappellu (le chapeau) ; scarpe (les chaussures) ; gonna (la jupe) ; camisgia (la chemise) ; cappottu (le manteau) ; calzette (les chaussettes)." },
+    { h: "Les notions clés", items: ["i vestiti : les vêtements.", "pantaloni, gonna, camisgia, cappottu, cappellu, scarpe, calzette.", "Mi vestu : je m'habille.", "un cappottu rossu, scarpe nere.", "le pilone des bergers."] },
+    { h: "Le vocabulaire", pairs: [["vestiti", "les vêtements"], ["pantaloni", "le pantalon"], ["cappellu", "le chapeau"], ["scarpe", "les chaussures"]] },
+    { h: "Un exemple", t: "Oghje mi vestu cù un cappottu rossu è scarpe nere. (Aujourd'hui, je m'habille avec un manteau rouge et des chaussures noires.)" },
+    { h: "À retenir", items: ["Nommer les vêtements.", "Dire la couleur d'un vêtement."] }
+  ], questions: [
+    [1, "notion", "Les vêtements", "Relis le vocabulaire de la fiche.", "Que veut dire « vestiti » ?", ["les vêtements", "le pantalon", "le chapeau", "les chaussures"], "« vestiti » veut dire « les vêtements »."],
+    [1, "notion", "Le pantalon", "Relis le vocabulaire de la fiche.", "Comment dit-on « le pantalon » en corse ?", ["pantaloni", "cappellu", "scarpe", "gonna"], "En corse, « le pantalon » se dit « pantaloni »."],
+    [1, "notion", "Le chapeau", "Relis le vocabulaire de la fiche.", "Que veut dire « cappellu » ?", ["le chapeau", "les chaussures", "la jupe", "la chemise"], "« cappellu » veut dire « le chapeau »."],
+    [1, "notion", "Les chaussures", "Relis le vocabulaire de la fiche.", "Comment dit-on « les chaussures » en corse ?", ["scarpe", "gonna", "camisgia", "cappottu"], "En corse, « les chaussures » se dit « scarpe »."],
+    [1, "notion", "La jupe", "Relis le vocabulaire de la fiche.", "Que veut dire « gonna » ?", ["la jupe", "la chemise", "le manteau", "les chaussettes"], "« gonna » veut dire « la jupe »."],
+    [2, "notion", "La chemise", "Relis le vocabulaire de la fiche.", "Comment dit-on « la chemise » en corse ?", ["camisgia", "cappottu", "calzette", "vestiti"], "En corse, « la chemise » se dit « camisgia »."],
+    [2, "notion", "Le manteau", "Relis le vocabulaire de la fiche.", "Que veut dire « cappottu » ?", ["le manteau", "les chaussettes", "les vêtements", "le pantalon"], "« cappottu » veut dire « le manteau »."],
+    [2, "notion", "Les chaussettes", "Relis le vocabulaire de la fiche.", "Comment dit-on « les chaussettes » en corse ?", ["calzette", "vestiti", "pantaloni", "cappellu"], "En corse, « les chaussettes » se dit « calzette »."],
+    [2, "notion", "Je m'habille", "Relis le vocabulaire de la fiche.", "Que veut dire « Mi vestu » ?", ["Je m'habille.", "Je me lave.", "Je me coiffe.", "Je me réveille."], "vestesi, s'habiller : mi vestu, je m'habille."],
+    [2, "notion", "Manteau rouge", "Relis le vocabulaire de la fiche.", "Comment dit-on « un manteau rouge » ?", ["un cappottu rossu", "un rossu cappottu", "rossu un cappottu", "un cappottu rossa"], "La couleur vient après le nom et s'accorde : un cappottu rossu."],
+    [2, "notion", "Chaussures noires", "Relis le vocabulaire de la fiche.", "Que veut dire « scarpe nere » ?", ["des chaussures noires", "des chaussures neuves", "des bottes de pluie", "des chaussons blancs"], "scarpe, les chaussures ; nere, noires (féminin pluriel)."],
+    [3, "notion", "Pilone", "Relis le vocabulaire de la fiche.", "Qu'est-ce que le pilone que portaient les bergers corses ?", ["une grande cape de laine", "un chapeau de paille", "une paire de sabots", "un bâton"], "Le pilone, épaisse cape de laine de brebis, protégeait de la pluie et du froid."],
+    [3, "notion", "Accord au féminin", "Relis le vocabulaire de la fiche.", "Pourquoi dit-on « scarpe nere » et non « scarpe neri » ?", ["scarpe est féminin pluriel : l'adjectif s'accorde", "c'est une faute", "nere veut dire neuves", "c'est le masculin"], "L'adjectif s'accorde avec le nom : neru, nera, neri, nere."],
+    [3, "notion", "Neuf", "Relis le vocabulaire de la fiche.", "Que veut dire « novu » pour un vêtement ?", ["neuf, nouveau", "noir", "sale", "trop grand"], "novu, neuf : un cappottu novu, un manteau neuf."],
+    [3, "notion", "Pluriel en -i", "Relis le vocabulaire de la fiche.", "Quel est le pluriel de « cappellu » (le chapeau) ?", ["cappelli", "cappellu", "cappelle", "cappellus"], "Les noms masculins en -u font leur pluriel en -i : u cappellu, i cappelli."]
+  ] },
+  { theme: "Culture", titre: "Fêtes, chants et danses", fiche: [
+    { h: "L'essentiel", t: "Pour les fêtes, on souhaite « Bon Natale ! » (joyeux Noël) et « Bon capu d'annu ! » (bonne année) ; la formule traditionnelle des vœux est « Pace è salute ! » (paix et santé !). « Bon anniversariu ! » : joyeux anniversaire. Le chant tient une grande place : la paghjella se chante à trois voix d'hommes ; le chjam'è rispondi est une joute où deux chanteurs improvisent ; la nanna est une berceuse. L'hymne corse est « Dio vi salvi Regina ». La cetera est un instrument à cordes traditionnel. À Sartène, la procession du Catenacciu a lieu le Vendredi saint. Vocabulaire du chapitre : ." },
+    { h: "Les notions clés", items: ["Bon Natale ! Bon capu d'annu ! Pace è salute !", "Bon anniversariu !", "paghjella, chjam'è rispondi, nanna.", "« Dio vi salvi Regina ».", "cetera ; Catenacciu à Sartène."] },
+    { h: "Le vocabulaire", pairs: [] },
+    { h: "Un exemple", t: "Bon capu d'annu, pace è salute ! (Bonne année, paix et santé !)" },
+    { h: "À retenir", items: ["Souhaiter une fête.", "Connaître les chants et traditions corses."] }
+  ], questions: [
+    [1, "notion", "Joyeux Noël", "Relis le vocabulaire de la fiche.", "Comment dit-on « Joyeux Noël » en corse ?", ["Bon Natale !", "Bon capu d'annu !", "Bona notte !", "Pace è salute !"], "Natale, Noël : bon Natale, joyeux Noël."],
+    [1, "notion", "Bonne année", "Relis le vocabulaire de la fiche.", "Que veut dire « Bon capu d'annu ! » ?", ["Bonne année !", "Bon appétit !", "Bonne nuit !", "Bonne chance !"], "u capu d'annu : le début de l'année."],
+    [1, "notion", "Paix et santé", "Relis le vocabulaire de la fiche.", "Que veut dire la formule de vœux « Pace è salute ! » ?", ["Paix et santé !", "Bon voyage !", "À demain !", "Bon courage !"], "pace, la paix ; salute, la santé."],
+    [1, "notion", "Paghjella", "Relis le vocabulaire de la fiche.", "Comment chante-t-on la paghjella ?", ["à trois voix d'hommes", "seul, avec une guitare", "en chœur d'enfants", "en sifflant"], "La paghjella, chant polyphonique à trois voix, est inscrite au patrimoine de l'UNESCO."],
+    [1, "notion", "Nanna", "Relis le vocabulaire de la fiche.", "Qu'est-ce qu'une nanna ?", ["une berceuse", "une grand-mère", "une danse", "un gâteau"], "La nanna est une berceuse chantée pour endormir les enfants."],
+    [2, "notion", "Chjam'è rispondi", "Relis le vocabulaire de la fiche.", "Qu'est-ce que le chjam'è rispondi ?", ["une joute où deux chanteurs improvisent des vers", "une course de chevaux", "une prière", "un jeu de cartes"], "« Appelle et réponds » : deux poètes se répondent en vers improvisés."],
+    [2, "notion", "Hymne corse", "Relis le vocabulaire de la fiche.", "Quel est l'hymne corse ?", ["Dio vi salvi Regina", "La Marseillaise", "Bro gozh ma zadoù", "Tri martolod"], "« Dio vi salvi Regina », ancien chant religieux, est l'hymne de la Corse depuis 1735."],
+    [2, "notion", "Cetera", "Relis le vocabulaire de la fiche.", "Qu'est-ce que la cetera ?", ["un instrument à cordes traditionnel", "une flûte", "un tambour", "une danse"], "La cetera, sorte de cistre, est un instrument à cordes métalliques."],
+    [2, "notion", "Anniversaire", "Relis le vocabulaire de la fiche.", "Comment souhaite-t-on un joyeux anniversaire en corse ?", ["Bon anniversariu !", "Bon Natale !", "Bona sera !", "Salute !"], "Bon anniversariu : joyeux anniversaire."],
+    [2, "notion", "Catenacciu", "Relis le vocabulaire de la fiche.", "Où a lieu la procession du Catenacciu, le Vendredi saint ?", ["à Sartène", "à Bastia", "à Calvi", "à Ajaccio"], "À Sartène, un pénitent encagoulé porte une lourde croix et une chaîne au pied."],
+    [2, "notion", "A cappella", "Relis le vocabulaire de la fiche.", "Avec quel instrument accompagne-t-on la paghjella ?", ["aucun : elle se chante a cappella", "la guitare", "le piano", "l'accordéon"], "La paghjella se chante sans instrument, les voix seules."],
+    [3, "notion", "UNESCO", "Relis le vocabulaire de la fiche.", "Depuis quand la paghjella est-elle inscrite au patrimoine immatériel de l'UNESCO ?", ["2009", "1900", "1755", "2024"], "La paghjella est inscrite en 2009 au patrimoine immatériel nécessitant une sauvegarde urgente."],
+    [3, "notion", "Santa di u Niolu", "Relis le vocabulaire de la fiche.", "Quelle grande foire a lieu en septembre à Casamaccioli, dans le Niolu ?", ["la Santa di u Niolu", "le Catenacciu", "le carnaval de Bastia", "la fête du brocciu"], "À la Santa di u Niolu, on entend notamment le chjam'è rispondi."],
+    [3, "notion", "I Muvrini", "Relis le vocabulaire de la fiche.", "Quel groupe a fait connaître la musique corse dans le monde entier ?", ["I Muvrini", "Kassav'", "Tri Yann", "Les Beatles"], "I Muvrini (« les petits mouflons ») chantent en corse depuis les années 1980."],
+    [3, "notion", "Noël", "Relis le vocabulaire de la fiche.", "Que veut dire « Natale » ?", ["Noël", "la naissance d'un bébé", "Pâques", "le Nouvel An"], "Natale, Noël : la fête de la naissance du Christ."]
+  ] }
+  ]);

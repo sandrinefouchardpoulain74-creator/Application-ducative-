@@ -1,0 +1,40 @@
+const { chromium } = require('playwright');
+(async () => { const S = process.argv[2]; const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 400, height: 860 }, colorScheme: 'light' });
+  const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
+  await p.addInitScript(() => { localStorage.setItem('jeux-profil', JSON.stringify({ onboarded: true })); });
+  await p.goto('file:///home/user/Application-ducative-/index.html'); await p.waitForTimeout(300);
+  const tap = id => p.evaluate(id => { const el = document.querySelector('.carte-svg .lh[data-id="' + id + '"], .carte-svg path[data-id="' + id + '"], .carte-svg circle.hit[data-id="' + id + '"]'); const o = { bubbles: true, pointerId: 1, clientX: 5, clientY: 5 }; el.dispatchEvent(new PointerEvent('pointerdown', o)); el.dispatchEvent(new PointerEvent('pointerup', o)); }, id);
+  const cons = async () => (await p.textContent('#carteConsigne')).trim();
+  const info = async () => (await p.textContent('#carteInfo')).trim();
+  async function start(carte, mode, prefs) {
+    await p.click('.tab[data-tab="jeux"]'); await p.click('#cpScreen .jeu-card:has-text("Cartes")'); await p.click('[data-carte="' + carte + '"]');
+    for (const [k, v] of prefs || []) await p.click('[data-pk="' + k + '"][data-pv="' + v + '"]');
+    await p.click('[data-mode="' + mode + '"]'); await p.waitForSelector('.carte-svg path'); await p.waitForTimeout(200);
+  }
+  const src = require('fs').readFileSync('/home/user/Application-ducative-/src/data/zz-cartes-france.js', 'utf8');
+  const tab = i => { const t = src.split('`')[i]; const o = {}; t.split('\n').forEach(l => { const q = l.split('|'); o[q[0]] = { nom: q[1], cap: q[2] }; }); return o; };
+  const REGS = tab(1), DEPS = tab(3);
+  const parNom = (T, n) => Object.keys(T).find(k => T[k].nom === n), parCap = (T, n) => Object.keys(T).find(k => T[k].cap === n);
+  await p.click('.tab[data-tab="jeux"]'); await p.click('#cpScreen .jeu-card:has-text("Cartes")'); await p.screenshot({ path: S + '/c6-choix.png', fullPage: true });
+  console.log('cartes :', await p.$$eval('[data-carte] b', x => x.map(e => e.textContent).join(' | ')));
+  // départements : modes proposés
+  await p.click('[data-carte="fr-departements"]'); console.log('modes départements :', await p.$$eval('[data-mode] b', x => x.map(e => e.textContent).join(' | ')));
+  await start('fr-departements', 'libre'); await tap('75'); await p.waitForTimeout(150); console.log('libre Paris :', await info());
+  await p.screenshot({ path: S + '/c7-france.png' });
+  await start('fr-departements', 'trouve', [['n', 10]]); const n1 = (await cons()).replace('Trouve : ', ''); await tap(parNom(DEPS, n1)); await p.waitForTimeout(200); console.log('trouve', n1, '->', await info());
+  await start('fr-departements', 'num', [['n', 10]]); const num = (await cons()).replace('Trouve le n° ', ''); await tap(num); await p.waitForTimeout(200); console.log('num', num, '->', await info());
+  await start('fr-departements', 'quel', [['n', 10], ['quel', 'qcm']]); console.log('quel dép :', await cons(), '|', await p.textContent('.ci-choix'));
+  await start('fr-departements', 'quel', [['n', 10], ['quel', 'saisie']]); const hl = await p.evaluate(() => document.querySelector('.carte-svg .hl').dataset.id);
+  await p.fill('#repIn', hl); await p.keyboard.press('Enter'); await p.waitForTimeout(150); console.log('quel saisie numéro', hl, '->', (await p.textContent('#ciRetour')).trim());
+  await start('fr-prefectures', 'cap', [['n', 10], ['cap', 'cap2pays']]); const pre = (await cons()).replace('Préfecture : ', ''); await tap(parCap(DEPS, pre)); await p.waitForTimeout(200); console.log('préfecture', pre, '->', await info());
+  await start('fr-prefectures', 'cap', [['n', 10], ['cap', 'pays2cap'], ['quel', 'qcm']]); console.log('dép→préf :', await cons(), '|', await p.textContent('.ci-choix'));
+  await start('fr-regions', 'cap', [['n', 10], ['cap', 'cap2pays']]); const cl = (await cons()).replace('Chef-lieu : ', ''); await tap(parCap(REGS, cl)); await p.waitForTimeout(200); console.log('chef-lieu', cl, '->', await info());
+  await start('fr-regions', 'quel', [['n', 10], ['quel', 'qcm']]); console.log('quel région :', await cons(), '|', await p.textContent('.ci-choix'));
+  await start('fr-fleuves', 'trouve', [['n', 0]]);
+  const FL = { Seine: 'SEINE', Loire: 'LOIRE', Garonne: 'GARONNE', 'Rhône': 'RHONE', Rhin: 'RHIN' };
+  const f1 = (await cons()).replace('Trouve : ', ''); await tap('fond-FRA'); await p.waitForTimeout(100); console.log('clic sur le fond ignoré :', await info());
+  await tap(FL[f1]); await p.waitForTimeout(200); console.log('fleuve', f1, '->', await info());
+  await p.screenshot({ path: S + '/c8-fleuves.png' });
+  await start('fr-massifs', 'quel', [['n', 0], ['quel', 'qcm']]); console.log('massif :', await cons(), '|', await p.textContent('.ci-choix'));
+  await start('fr-massifs', 'libre'); await tap('MCENTRAL'); await p.waitForTimeout(150); console.log('libre massif :', await info());
+  console.log('ERRORS', errs); await b.close(); })();

@@ -1,0 +1,151 @@
+package fr.jeuxcpterminale.app;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
+import android.webkit.WebChromeClient;
+import android.content.res.Configuration;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
+import android.os.Bundle;
+import android.speech.tts.TextToSpeech;
+import android.view.View;
+import android.webkit.ValueCallback;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+
+import java.util.Locale;
+
+/**
+ * « Application éducative » : affiche le fichier unique index.html (dans assets/), hors ligne.
+ * La WebView d'Android ne fournit pas la synthèse vocale du web : le pont « AndroidTTS » (TtsBridge)
+ * la relie au moteur de synthèse vocale du téléphone.
+ * (Pas de classe interne ni anonyme : l'outil d8 du build-tools 34 plante sur celles compilées par le JDK 21.)
+ */
+public class MainActivity extends Activity implements TextToSpeech.OnInitListener, ValueCallback<String> {
+    WebView web;
+    TextToSpeech tts;
+    volatile boolean ttsReady = false;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        web = new WebView(this);
+        // La page reste cachée derrière l'écran de démarrage (thème AppTheme) jusqu'à la fin de son chargement
+        web.setBackgroundColor(Color.TRANSPARENT);
+        web.setVisibility(View.INVISIBLE);
+        setContentView(web);
+
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);          // localStorage : progression, scores, classe choisie
+        s.setAllowFileAccess(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setTextZoom(100);
+
+        web.addJavascriptInterface(new TtsBridge(this), "AndroidTTS");
+        web.addJavascriptInterface(new AppBridge(this), "AndroidApp");
+        web.setWebViewClient(new LocalOnlyClient(this));
+        web.setWebChromeClient(new ChooserClient(this));   // sélecteur d'images (« Scanner mon cours »)
+        // Lecture de texte ML Kit : présente seulement dans l'APK construit par Gradle (build-apk.sh l'omet)
+        try {
+            Object ocr = Class.forName("fr.jeuxcpterminale.app.OcrBridge").getConstructor(MainActivity.class).newInstance(this);
+            web.addJavascriptInterface(ocr, "AndroidOcr");
+        } catch (Throwable t) { /* pas d'OCR : la page propose de coller le texte */ }
+
+        tts = new TextToSpeech(this, this);
+        if (savedInstanceState != null) web.restoreState(savedInstanceState);
+        else web.loadUrl("file:///android_asset/index.html");
+    }
+
+    /** Appelé par LocalOnlyClient quand la page est chargée : on remplace l'écran de démarrage par la page. */
+    void pageReady() {
+        if (web.getVisibility() == View.VISIBLE) return;
+        boolean night = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        int bg = Color.parseColor(night ? "#0f1220" : "#f6f7fb");
+        getWindow().setBackgroundDrawable(new ColorDrawable(bg));
+        web.setBackgroundColor(bg);
+        web.setVisibility(View.VISIBLE);
+    }
+
+    String versionName() {
+        try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return ""; }
+    }
+
+    @Override
+    public void onInit(int status) {
+        ttsReady = status == TextToSpeech.SUCCESS;
+        if (!ttsReady) return;
+        tts.setLanguage(Locale.FRANCE);
+        tts.setOnUtteranceProgressListener(new TtsListener(this));
+        // la liste des voix est prête : la page peut choisir la plus naturelle
+        web.post(new JsCall(web, "window.__ttsVoices && window.__ttsVoices()"));
+    }
+
+    /** Prévient la page qu'une phrase est terminée (ou a échoué). */
+    // ----- Sélecteur d'images et lecture de texte -----
+    private ValueCallback<Uri[]> fichiers;
+    private static final int CHOIX = 42;
+
+    boolean choisirFichier(ValueCallback<Uri[]> cb, WebChromeClient.FileChooserParams params) {
+        if (fichiers != null) fichiers.onReceiveValue(null);
+        fichiers = cb;
+        try { startActivityForResult(params.createIntent(), CHOIX); return true; }
+        catch (Exception e) { fichiers = null; return false; }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == CHOIX && fichiers != null) {
+            fichiers.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data));
+            fichiers = null;
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
+    }
+
+    void ocrFini(String id, String texte, String erreur) {
+        web.post(new JsCall(web, "window.__ocrRetour && window.__ocrRetour[" + jsString(id) + "] && window.__ocrRetour[" + jsString(id) + "](" +
+            jsString(texte == null ? "" : texte) + "," + (erreur == null ? "null" : jsString(erreur)) + ")"));
+    }
+
+    void notifyJs(String id, String type) {
+        web.post(new JsCall(web, "window.__ttsEvent && window.__ttsEvent(" + jsString(id) + "," + jsString(type) + ")"));
+    }
+
+    static String jsString(String v) {
+        return "'" + v.replace("\\", "\\\\").replace("'", "\\'").replace("\r", "").replace("\n", "\\n")
+            .replace("\u2028", " ").replace("\u2029", " ") + "'";
+    }
+
+    @Override
+    public void onBackPressed() {
+        // Le bouton « retour » du téléphone suit la navigation de l'application ; sur l'accueil, il quitte.
+        web.evaluateJavascript("window.__androidBack ? window.__androidBack() : false", this);
+    }
+
+    /** Réponse de window.__androidBack() : "true" si la page a géré le retour. */
+    @Override
+    public void onReceiveValue(String value) {
+        if (!"true".equals(value)) super.onBackPressed();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        web.saveState(outState);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (ttsReady) tts.stop();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (tts != null) tts.shutdown();
+        web.destroy();
+        super.onDestroy();
+    }
+}

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo de l'écran de démarrage : livre ouvert blanc, lignes indigo clair, marque-page ambre (marge pour le masque rond d'Android 12+) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp" android:height="160dp"
+    android:viewportWidth="640" android:viewportHeight="640">
+    <group android:translateX="64" android:translateY="64">
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M256,168c-46,-30 -108,-36 -164,-24v228c56,-12 118,-6 164,24 46,-30 108,-36 164,-24V144c-56,-12 -118,-6 -164,24z" />
+        <path android:strokeColor="#4338CA" android:strokeWidth="16" android:strokeLineCap="round"
+            android:pathData="M256,168v228" />
+        <path android:strokeColor="#A5B4FC" android:strokeWidth="16" android:strokeLineCap="round"
+            android:pathData="M130,214c32,-5 64,-1 92,12M130,264c32,-5 64,-1 92,12M290,226c28,-13 60,-17 92,-12M290,276c28,-13 60,-17 92,-12" />
+        <path android:fillColor="#F59E0B"
+            android:pathData="M352,140v84l20,-16 20,16v-86c-13,-1 -27,-1 -40,2z" />
+    </group>
+</vector>

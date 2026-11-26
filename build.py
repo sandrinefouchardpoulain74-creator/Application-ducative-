@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""Assemble le fichier unique index.html à partir de src/.
+
+  src/app.html          : page, styles et moteur existant (synthèse vocale, jeux, zoom, PWA)
+  src/style.css         : styles de la nouvelle navigation
+  src/theme.css         : thème visuel (couleurs, typographie, mode sombre) qui s'applique par-dessus
+  src/data/*.js         : LA structure de données PROGRAMME (00-structure.js), puis le contenu
+                          de chaque matière (un fichier par matière, ordre alphabétique)
+  src/app.js            : accueil, page matière, fiche de cours, test, bilan
+  src/train.js          : moteur commun « Entraînement » et exercices propres à chaque matière
+  src/cartes.js         : jeu « Cartes » (visionneuse SVG, modes de jeu) ; les cartes sont dans maps/*.js
+  src/shell.js          : navigation (pile d'écrans, onglets, retour), premier lancement, Progrès, Réglages
+
+  data/<matière>.js     : (produit) contenu des chapitres d'une matière, chargé seulement à l'ouverture de la matière ;
+                          index.html n'en garde qu'un sommaire (titres, nombre de questions). Nécessite node.
+
+Usage : python3 build.py   ->   écrit index.html et data/*.js (hors ligne, sans dépendance externe)
+"""
+import pathlib
+root = pathlib.Path(__file__).parent
+src = root / "src"
+page = (src / "app.html").read_text(encoding="utf-8")
+# Données découpées par matière (lot 9) : le contenu des chapitres de chaque matière va dans data/<matière>.js,
+# chargé seulement quand on ouvre la matière ; index.html ne garde qu'un sommaire (titre, thème, nombre de questions).
+import json, subprocess, shutil
+info = json.loads(subprocess.run(["node", str(root / "tools" / "index_donnees.js")], check=True, capture_output=True, text=True).stdout)
+bloque = {i for r in info if not r["ok"] for i in r["ids"]}          # matières qui ont un fichier non découpable
+paresseux = sorted({r["ids"][0] for r in info if r["ok"]} - bloque)
+sortie = root / "data"
+shutil.rmtree(sortie, ignore_errors=True); sortie.mkdir()
+morceaux, sommaire = [], {}
+for r in info:
+    txt = (src / "data" / r["f"]).read_text(encoding="utf-8")
+    if r["ok"] and r["ids"][0] in paresseux:
+        mid = r["ids"][0]
+        sommaire.setdefault(mid, []).extend(r["ch"])
+        (sortie / (mid + ".js")).open("a", encoding="utf-8").write(txt + "\n")
+    else:
+        morceaux.append(txt)
+for mid in paresseux:
+    f = sortie / (mid + ".js")
+    f.write_text("DONNEES_CHARGEES(" + json.dumps(mid) + ", function (ajouterChapitres) {\n" + f.read_text(encoding="utf-8") + "});\n", encoding="utf-8")
+# sommaire : des chapitres « résumés » (lazy) qui prennent la place des vrais jusqu'au chargement de la matière
+stub = []
+for mid, chs in sommaire.items():
+    par = {}
+    for niv, titre, theme, nq, fiche in chs:
+        par.setdefault(niv, []).append({"titre": titre, "theme": theme, "fiche": fiche, "questions": {"length": nq}, "lazy": 1})
+    for niv, l in par.items():
+        stub.append("ajouterChapitres(%s, %s, %s);" % (json.dumps(mid), json.dumps(niv), json.dumps(l, ensure_ascii=False, separators=(",", ":"))))
+morceaux.append("  DONNEES_A_CHARGER(%s);\n  " % json.dumps(paresseux) + "\n  ".join(stub))
+data = "\n".join(morceaux)
+page = page.replace("/*@@CSS@@*/", (src / "style.css").read_text(encoding="utf-8"))
+page = page.replace("/*@@THEME@@*/", (src / "theme.css").read_text(encoding="utf-8"))
+page = page.replace("/*@@DATA@@*/", data)
+page = page.replace("/*@@APP@@*/", (src / "app.js").read_text(encoding="utf-8"))
+page = page.replace("/*@@TRAIN@@*/", (src / "train.js").read_text(encoding="utf-8"))
+page = page.replace("/*@@REVISION@@*/", (src / "revision.js").read_text(encoding="utf-8"))
+page = page.replace("/*@@CARTES@@*/", (src / "cartes.js").read_text(encoding="utf-8"))
+import re as _re
+VERSION = _re.search(r'android:versionName="([^"]+)"', (root / "android" / "AndroidManifest.xml").read_text(encoding="utf-8")).group(1)
+page = page.replace("/*@@SHELL@@*/", (src / "shell.js").read_text(encoding="utf-8").replace("@@VERSION@@", VERSION))
+(root / "index.html").write_text(page, encoding="utf-8")
+# Version web installable (PWA, GitHub Pages) : sw.js met en cache toute l'appli pour qu'elle marche hors ligne.
+# Le nom du cache change avec le contenu : une nouvelle version remplace l'ancienne au lancement suivant.
+import hashlib
+fichiers = ["index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"] + \
+    ["maps/" + f.name for f in sorted((root / "maps").glob("*.js"))] + ["data/" + f.name for f in sorted(sortie.glob("*.js"))] + \
+    ["ocr/" + f.name for f in sorted((root / "ocr").glob("*")) if f.suffix in (".js", ".gz")]
+h = hashlib.sha256()
+for f in fichiers:
+    h.update(((root / "web" / f) if (root / "web" / f).exists() else (root / f)).read_bytes())
+sw = (src / "sw.js").read_text(encoding="utf-8").replace("@@VERSION@@", h.hexdigest()[:12]).replace("/*@@FICHIERS@@*/", json.dumps(fichiers, indent=0))
+(root / "sw.js").write_text(sw, encoding="utf-8")
+print("index.html :", len(page.encode("utf-8")) // 1024, "Ko ;", len(paresseux), "matières dans data/ :", sum(f.stat().st_size for f in sortie.glob("*.js")) // 1024, "Ko")

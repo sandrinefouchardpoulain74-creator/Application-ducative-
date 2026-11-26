@@ -1,0 +1,77 @@
+// APK « Application éducative » construit avec Gradle (Android Gradle Plugin).
+//   cd android && gradle assembleRelease      -> build/gradle/outputs/apk/release/application-educative.apk
+// Signature : variables d'environnement KEYSTORE, KS_PASS, KEY_ALIAS (secrets GitHub en CI). Jamais dans le dépôt.
+// Sans elles, l'APK release n'est pas signé (seul l'APK debug l'est, avec la clé de debug).
+plugins { id "com.android.application" version "8.7.3" }
+
+// Version : une seule source, android/AndroidManifest.xml (versionCode / versionName)
+def manifesteSource = file("AndroidManifest.xml").text
+def vCode = (manifesteSource =~ /android:versionCode="(\d+)"/)[0][1] as int
+def vName = (manifesteSource =~ /android:versionName="([^"]+)"/)[0][1]
+def gen = layout.buildDirectory.dir("genere").get().asFile
+
+// AGP 8 refuse l'attribut package dans le manifeste : on en fait une copie sans lui (le namespace le remplace)
+def preparer = tasks.register("preparerSources") {
+    inputs.file("AndroidManifest.xml"); inputs.files("../index.html"); inputs.dir("../maps"); inputs.dir("../data")
+    outputs.dir(gen)
+    doLast {
+        new File(gen, "manifest").mkdirs()
+        new File(gen, "manifest/AndroidManifest.xml").text = manifesteSource.replaceFirst(/\s+package="[^"]+"/, "")
+            .replaceFirst(/\s+android:versionCode="\d+"/, "").replaceFirst(/\s+android:versionName="[^"]+"/, "")
+            .replaceFirst(/\s*<uses-sdk[^>]*\/>/, "")
+            // ML Kit ajoute INTERNET et ACCESS_NETWORK_STATE : on les retire, l'appli reste sans aucun accès réseau
+            .replaceFirst(/<manifest /, '<manifest xmlns:tools="http://schemas.android.com/tools" ')
+            .replaceFirst(/(<manifest[^>]*>)/, '$1\n    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />')
+        project.delete(new File(gen, "assets"))
+        project.copy { from("..") { include "index.html", "maps/**", "data/**" }; into new File(gen, "assets") }
+    }
+}
+
+android {
+    namespace "fr.jeuxcpterminale.app"
+    compileSdk 34
+    buildToolsVersion "35.0.0"
+    layout.buildDirectory = file("build/gradle")
+    defaultConfig {
+        applicationId "fr.jeuxcpterminale.app"
+        minSdk 21
+        targetSdk 34
+        versionCode vCode
+        versionName vName
+        ndk { abiFilters "arm64-v8a", "armeabi-v7a" }   // téléphones Android (32 et 64 bits) : APK plus léger
+    }
+    sourceSets.main {
+        manifest.srcFile new File(gen, "manifest/AndroidManifest.xml")
+        java.srcDirs = ["src"]
+        res.srcDirs = ["res"]
+        assets.srcDirs = [new File(gen, "assets")]
+    }
+    signingConfigs {
+        release {
+            if (System.getenv("KEYSTORE")) {
+                storeFile file(System.getenv("KEYSTORE"))
+                storePassword System.getenv("KS_PASS")
+                keyAlias System.getenv("KEY_ALIAS")
+                keyPassword System.getenv("KS_PASS")
+            }
+            enableV1Signing true    // Android 5 et 6
+            enableV2Signing true
+            enableV3Signing true
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig System.getenv("KEYSTORE") ? signingConfigs.release : null
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+    lint { abortOnError false; checkReleaseBuilds false }
+    applicationVariants.all { v -> v.outputs.all { outputFileName = "application-educative.apk" } }
+}
+dependencies {
+    // Lecture de texte sur l'appareil (« Scanner mon cours ») : modèle latin intégré à l'APK, sans connexion
+    implementation "com.google.mlkit:text-recognition:16.0.1"
+}
+// la copie de l'appli (index.html, cartes, données) se fait avant toute construction
+preBuild.dependsOn preparer

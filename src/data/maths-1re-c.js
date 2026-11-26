@@ -1,0 +1,26 @@
+  // ===== MATHÉMATIQUES — 1re, tronc commun (variation exponentielle) =====
+  ajouterChapitres("maths", "1re", [
+  { theme: "Tronc commun", titre: "Suites géométriques et fonctions exponentielles", fiche: [
+    { h: "L'essentiel", t: "Une grandeur qui est multipliée chaque fois par le même nombre (taux d'évolution constant) suit une croissance ou une décroissance exponentielle. Par étapes, on la modélise par une suite géométrique ; en continu, par une fonction exponentielle x ↦ aˣ (a > 0), qui prolonge la suite géométrique aux valeurs non entières." },
+    { h: "Les notions clés", items: ["Suite géométrique de raison q > 0 : u(n + 1) = q × u(n) ; u(n) = u(0) × qⁿ.", "Évolution de t % par période : q = 1 + t.", "q > 1 : croissante ; 0 < q < 1 : décroissante.", "Fonction x ↦ aˣ : aˣ⁺ʸ = aˣ × aʸ ; a^(1/n) est la racine n-ième de a.", "Taux moyen sur n périodes : (CM global)^(1/n) − 1."] },
+    { h: "Le vocabulaire", pairs: [["suite géométrique", "on multiplie par q à chaque étape"], ["intérêts composés", "les intérêts s'ajoutent au capital et rapportent à leur tour"], ["demi-vie", "durée au bout de laquelle une quantité est divisée par 2"], ["taux moyen", "taux constant équivalent à plusieurs évolutions"]] },
+    { h: "Un exemple", t: "1 000 € placés à intérêts composés de 3 % par an : u(n) = 1 000 × 1,03ⁿ ; après 10 ans, environ 1 343,92 €." },
+    { h: "À retenir", items: ["Géométrique : on multiplie par q ; u(n) = u(0) × qⁿ.", "Taux moyen : racine n-ième du coefficient global, moins 1."] }
+  ], questions: [
+    [1, "notion", "Récurrence géométrique", "On multiplie.", "Quelle relation définit une suite géométrique de raison q ?", ["u(n + 1) = q × u(n)", "u(n + 1) = u(n) + q", "u(n + 1) = u(n) − q", "u(n + 1) = qⁿ + 1"], "Ajouter q définirait une suite arithmétique."],
+    [1, "calcul", "Terme suivant", "Multiplier par q.", "u(0) = 5 et q = 3. Que vaut u(1) ?", ["15", "8", "125", "2"], "u(1) = 3 × 5 = 15 ; 8 correspondrait à une addition."],
+    [1, "notion", "Raison d'une hausse", "1 + t.", "Une population augmente de 2 % par an. Quelle est la raison de la suite géométrique qui la modélise ?", ["1,02", "0,02", "2", "1,2"], "Augmenter de 2 %, c'est multiplier par 1 + 0,02."],
+    [1, "notion", "Décroissance exponentielle", "0 < q < 1.", "Une suite géométrique de raison 0,9 (termes positifs) est…", ["décroissante", "croissante", "constante", "négative"], "On multiplie par un nombre inférieur à 1 : les termes diminuent."],
+    [1, "notion", "Demi-vie", "Divisé par 2.", "Qu'est-ce que la demi-vie d'un élément radioactif ?", ["la durée au bout de laquelle la moitié des noyaux se sont désintégrés", "la moitié de sa masse", "la durée de vie totale", "la vitesse de désintégration"], "Après deux demi-vies, il reste un quart des noyaux."],
+    [2, "calcul", "Terme de rang n", "u(0) × qⁿ.", "u(0) = 200 et q = 1,5. Que vaut u(3) ?", ["675", "650", "300", "900"], "200 × 1,5³ = 200 × 3,375 = 675."],
+    [2, "calcul", "Intérêts composés", "Puissance.", "1 000 € à 5 % par an à intérêts composés. Quel capital après 2 ans ?", ["1 102,50 €", "1 100 €", "1 050 €", "1 010 €"], "1 000 × 1,05² = 1 102,50 € ; 1 100 € correspondrait à des intérêts simples."],
+    [2, "calcul", "Après deux demi-vies", "Diviser deux fois.", "Un échantillon contient 8 000 noyaux radioactifs. Combien en reste-t-il après deux demi-vies ?", ["2 000", "4 000", "0", "6 000"], "8 000 → 4 000 → 2 000."],
+    [2, "notion", "Propriété algébrique", "Comme les puissances.", "Pour a > 0, que vaut a² × a³ ?", ["a⁵", "a⁶", "2a³", "a"], "aˣ × aʸ = aˣ⁺ʸ, propriété admise pour les exposants réels."],
+    [2, "notion", "Croissance exponentielle et linéaire", "Comparer.", "À long terme, quelle croissance l'emporte : +100 par an ou +5 % par an (départ 1 000) ?", ["+5 % par an, car elle est exponentielle", "+100 par an, toujours", "elles restent égales", "aucune ne grandit"], "Au début, +100 l'emporte (5 % de 1 000 ne font que 50), mais l'exponentielle finit par dépasser toute croissance linéaire."],
+    [2, "calcul", "Racine n-ième", "Exposant 1/n.", "Que vaut 16^(1/2) ?", ["4", "8", "2", "256"], "L'exposant 1/2 désigne la racine carrée : 16^(1/2) = √16 = 4, et non 16/2 = 8."],
+    [3, "calcul", "Taux moyen", "Racine n-ième.", "Un prix augmente de 21 % en 2 ans. Quel est le taux annuel moyen ?", ["10 %", "10,5 %", "11 %", "21 %"], "1,21^(1/2) = 1,1 : soit 10 % par an, et non 21/2 = 10,5 %."],
+    [3, "calcul", "Problème de seuil", "Doubler.", "Un capital augmente de 15 % par an. Au bout de combien d'années a-t-il au moins doublé ?", ["5 ans", "7 ans", "4 ans", "10 ans"], "1,15⁴ ≈ 1,75 et 1,15⁵ ≈ 2,01 : il faut 5 ans."],
+    [3, "calcul", "Fraction de demi-vie", "Exposant non entier.", "Après une demi-demi-vie (la moitié d'une demi-vie), quelle fraction des noyaux reste-t-il ?", ["(1/2)^(1/2) ≈ 0,71", "1/4", "1/2", "3/4"], "On prolonge la suite géométrique de raison 1/2 à l'exposant 1/2."],
+    [3, "notion", "Épidémie et R0", "Multiplication.", "Si chaque malade contamine en moyenne 2 personnes (R0 = 2), comment évolue le nombre de nouveaux cas à chaque génération ?", ["il double : croissance exponentielle", "il augmente de 2", "il reste constant", "il diminue"], "Si R0 < 1, l'épidémie régresse."]
+  ] }
+  ]);
