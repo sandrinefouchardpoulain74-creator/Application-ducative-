@@ -1,3 +1,17 @@
+# Version 1.32 (versionCode 33)
+
+**Nouvel onglet « École » : Pronote dans l'appli (Android et Windows).**
+
+- Connexion à Pronote : QR code (Android) ou identifiant ; recherche de l'établissement autour de soi ou par ville. L'appareil se connecte directement au serveur Pronote de l'établissement, sans serveur intermédiaire ; identifiants et données chiffrés sur l'appareil (Android Keystore / Gestionnaire d'identification de Windows). Bouton « Se déconnecter et tout effacer ».
+- Aujourd'hui : cours en cours et prochain cours avec compte à rebours ; cours annulés, profs absents et changements de salle mis en évidence.
+- Emploi du temps jour et semaine (glisser pour changer), devoirs à cocher, notes (moyennes, évolution), évaluations à venir avec un bouton « Réviser » qui ouvre la Révision sur les bons chapitres, vie scolaire et cantine.
+- Hors ligne : dernières données gardées, dernière synchronisation affichée ; actualisation à l'ouverture et en tirant vers le bas.
+- Android : notifications réglables (rappel du soir, veille d'évaluation, nouvelle note, cours annulé, changement de salle, 10 min avant un cours) et synchronisation en arrière-plan économe (toutes les 1 à 2 h, jamais la nuit).
+- Bibliothèque Pawnote-LTS (équipe Papillon, GPL-3.0) : l'appli devient un logiciel libre sous licence GPL-3.0 ; code source public.
+- **Application non officielle, sans lien avec Index-Education.**
+
+---
+
 # Version 1.31 (versionCode 32)
 
 **Onglet « Révision », appli beaucoup plus rapide, version Windows.**
