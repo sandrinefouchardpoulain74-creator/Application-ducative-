@@ -1,0 +1,73 @@
+# Version Windows (installateur .exe, Tauri 2) construite à chaque Release publiée, ou à la demande.
+# Sans certificat de signature : Windows SmartScreen affiche un avertissement (voir docs/GUIDE-WINDOWS.md).
+name: Windows
+
+on:
+  release:
+    types: [published]
+  push:                      # contrôle de la construction quand la partie Windows change
+    paths: ["src-tauri/**", ".github/workflows/windows.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: ./tools/site.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: site
+          include-hidden-files: true
+
+  windows:
+    needs: site
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: site
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Version (lue dans android/AndroidManifest.xml)
+        id: v
+        shell: bash
+        run: |
+          V=$(grep -o 'versionName="[^"]*"' android/AndroidManifest.xml | cut -d'"' -f2)
+          case "$V" in *.*.*) S="$V" ;; *) S="$V.0" ;; esac
+          sed -i "s/\"version\": \"[^\"]*\"/\"version\": \"$S\"/" src-tauri/tauri.conf.json
+          echo "name=$V" >> "$GITHUB_OUTPUT"
+      - name: Icônes et installateur
+        shell: bash
+        run: |
+          npm install --no-save @tauri-apps/cli@2
+          npx tauri icon web/icons/icon-512.png
+          npx tauri build
+      - name: Renommer l'installateur
+        id: exe
+        shell: bash
+        run: |
+          F=$(ls src-tauri/target/release/bundle/nsis/*.exe | head -1)
+          cp "$F" "application-educative-${{ steps.v.outputs.name }}-windows.exe"
+          echo "file=application-educative-${{ steps.v.outputs.name }}-windows.exe" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: ${{ steps.exe.outputs.file }}
+      - name: Joindre à la Release
+        if: github.event_name == 'release'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" "${{ steps.exe.outputs.file }}" --clobber
