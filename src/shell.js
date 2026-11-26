@@ -19,7 +19,9 @@
     let ch = 0, q = 0;
     PROGRAMME.matieres.forEach(m => Object.values(m.chapitres).forEach(l => l.forEach(c => { if (hasTest(c)) { ch++; q += c.questions.length; } })));
     return '<p><b>' + plate + '</b> · ' + ch.toLocaleString("fr-FR") + ' chapitres · ' + q.toLocaleString("fr-FR") + ' questions</p>' + sig +
-      '<p><b>Confidentialité</b> : l\'appli fonctionne entièrement hors ligne. Elle n\'utilise aucune intelligence artificielle en ligne, aucun serveur, aucune publicité, et n\'envoie aucune donnée : la progression reste sur cet appareil.</p>';
+      '<p><b>Confidentialité</b> : l\'appli fonctionne hors ligne. Seul l\'onglet École se connecte à Internet, directement au serveur Pronote de ton établissement (aucun autre serveur) ; tes identifiants y sont chiffrés sur l\'appareil. Aucune intelligence artificielle en ligne, aucune publicité ; ta progression reste sur cet appareil.</p>' +
+      '<p><b>Logiciel libre</b> : licence GNU GPL version 3 ou ultérieure (tu peux l\'utiliser, l\'étudier, la modifier et la partager sous la même licence). Code source : github.com/sandrinefouchardpoulain74-creator/Application-ducative-.</p>' +
+      '<p><b>Onglet École</b> : bibliothèque Pawnote-LTS (équipe Papillon, d\'après Pawnote de LiterateInk, GPL-3.0). ' + AVERT_PRONOTE + ' PRONOTE est une marque d\'Index-Education.</p>';
   }
   const PROFIL = "jeux-profil", REGL = "jeux-reglages", JOURS = "jeux-jours-actifs", COMPT = "jeux-compteurs", NOTIONS = "jeux-notions-a-revoir";
   const profil = () => lsGet(PROFIL, {});
@@ -44,13 +46,14 @@
     matieres: SVI('<path d="M4 4.5A1.5 1.5 0 015.5 3H19v15H5.5A1.5 1.5 0 004 19.5z"/><path d="M4 19.5A1.5 1.5 0 005.5 21H19v-3"/><path d="M8 7.5h7M8 11h5"/>'),
     jeux: SVI('<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r="1" fill="currentColor"/><circle cx="17.5" cy="14" r="1" fill="currentColor"/>'),
     progres: SVI('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
+    ecole: SVI('<path d="M3 10l9-6 9 6"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/><path d="M12 7.5v.01"/>'),
     revision: SVI('<rect x="4.5" y="3.5" width="15" height="18" rx="2"/><path d="M9 3.5h6v3H9z"/><path d="M8 12l2 2 4-4M8 17.5h8"/>')
   };
 
   // ----- Pile de navigation : « retour » ramène toujours à l'écran précédent -----
   // enter(clé, fonction d'affichage, transitoire) est appelé par chaque écran. Les écrans transitoires
   // (question, bilan…) ne sont pas empilés : « retour » depuis un test ramène à la fiche.
-  const STACK = [], TAB_ROOTS = ["catalog", "revision", "jeux", "progres"];
+  const STACK = [], TAB_ROOTS = ["catalog", "revision", "ecole", "jeux", "progres"];
   let CUR = null, GOING_BACK = false;
   const IS_ANDROID = !!window.AndroidTTS, USE_HIST = !IS_ANDROID && !!(window.history && history.pushState);
   // Historique du navigateur : une seule entrée « sentinelle » tant qu'il reste un écran où revenir.
@@ -99,7 +102,7 @@
   };
 
   // ----- Barre d'onglets -----
-  const TABS = [["home", "Accueil"], ["matieres", "Matières"], ["revision", "Révision"], ["jeux", "Jeux"], ["progres", "Progrès"]];
+  const TABS = [["home", "Accueil"], ["matieres", "Matières"], ["revision", "Révision"], ["ecole", "École"], ["jeux", "Jeux"], ["progres", "Progrès"]];
   const tabbar = document.createElement("nav");
   tabbar.className = "tabbar"; tabbar.id = "tabbar"; tabbar.setAttribute("aria-label", "Navigation principale");
   tabbar.innerHTML = TABS.map(t => '<button type="button" class="tab" data-tab="' + t[0] + '">' + ICONS[t[0]] + '<span>' + t[1] + '</span></button>').join("");
@@ -107,12 +110,12 @@
   tabbar.querySelectorAll(".tab").forEach(b => b.onclick = () => goTab(b.dataset.tab));
   function goTab(t) {
     stopSay(); clearTimeout(tickT); TS = null; T = null; st = null;
-    if (t === "home") goHome(); else if (t === "matieres") viewCatalog(); else if (t === "revision") viewRevision(); else if (t === "jeux") viewJeux(); else viewProgres();
+    if (t === "home") goHome(); else if (t === "matieres") viewCatalog(); else if (t === "revision") viewRevision(); else if (t === "ecole") viewEcole(); else if (t === "jeux") viewJeux(); else viewProgres();
     window.scrollTo(0, 0);
   }
   function updateChrome() {
     const k = CUR ? CUR.key : "home", hide = !CUR || CUR.transient || !screens.onb.hidden;
-    const tab = k === "home" ? "home" : /^(catalog|matiere:|fiche:|legacy)/.test(k) ? "matieres" : /^(jeux|train|lettres|cartes)/.test(k) ? "jeux" : k === "progres" ? "progres" : /^revision/.test(k) ? "revision" : "";
+    const tab = k === "home" ? "home" : /^(catalog|matiere:|fiche:|legacy)/.test(k) ? "matieres" : /^(jeux|train|lettres|cartes)/.test(k) ? "jeux" : k === "progres" ? "progres" : /^revision/.test(k) ? "revision" : /^ecole/.test(k) ? "ecole" : "";
     tabbar.hidden = hide; document.body.classList.toggle("with-tabs", !hide);
     tabbar.querySelectorAll(".tab").forEach(b => { if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     $("backCp").hidden = TAB_ROOTS.includes(k);

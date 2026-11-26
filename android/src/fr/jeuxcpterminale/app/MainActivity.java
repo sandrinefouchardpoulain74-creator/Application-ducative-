@@ -46,12 +46,17 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         web.addJavascriptInterface(new TtsBridge(this), "AndroidTTS");
         web.addJavascriptInterface(new AppBridge(this), "AndroidApp");
         web.setWebViewClient(new LocalOnlyClient(this));
-        web.setWebChromeClient(new ChooserClient(this));   // sélecteur d'images (« Scanner mon cours »)
+        web.setWebChromeClient(new ChooserClient(this));
+        web.addJavascriptInterface(new EcoleBridge(this), "AndroidEcole");   // onglet École (Pronote)   // sélecteur d'images (« Scanner mon cours »)
         // Lecture de texte ML Kit : présente seulement dans l'APK construit par Gradle (build-apk.sh l'omet)
         try {
             Object ocr = Class.forName("fr.jeuxcpterminale.app.OcrBridge").getConstructor(MainActivity.class).newInstance(this);
             web.addJavascriptInterface(ocr, "AndroidOcr");
         } catch (Throwable t) { /* pas d'OCR : la page propose de coller le texte */ }
+        try {   // scanner de QR code (Pronote) : seulement dans l'APK construit par Gradle
+            Object qr = Class.forName("fr.jeuxcpterminale.app.QrScanner").getConstructor(MainActivity.class).newInstance(this);
+            web.addJavascriptInterface(qr, "AndroidQr");
+        } catch (Throwable t) { /* pas de scanner : connexion par identifiant */ }
 
         tts = new TextToSpeech(this, this);
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
@@ -107,6 +112,15 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     void ocrFini(String id, String texte, String erreur) {
         web.post(new JsCall(web, "window.__ocrRetour && window.__ocrRetour[" + jsString(id) + "] && window.__ocrRetour[" + jsString(id) + "](" +
             jsString(texte == null ? "" : texte) + "," + (erreur == null ? "null" : jsString(erreur)) + ")"));
+    }
+
+    void qrFini(String id, String texte, String erreur) {
+        web.post(new JsCall(web, "window.__qrRetour && window.__qrRetour(" + jsString(id) + "," + (texte == null ? "null" : jsString(texte)) + "," + (erreur == null ? "null" : jsString(erreur)) + ")"));
+    }
+
+    void ecoleFini(String id, int statut, String entetes, String corps, String erreur) {
+        web.post(new JsCall(web, "window.__ecoleRetour && window.__ecoleRetour(" + jsString(id) + "," + statut + "," + jsString(entetes) + "," +
+            jsString(corps == null ? "" : corps) + "," + (erreur == null ? "null" : jsString(erreur)) + ")"));
     }
 
     void notifyJs(String id, String type) {

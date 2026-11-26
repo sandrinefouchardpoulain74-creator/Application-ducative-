@@ -260,3 +260,16 @@
 .sc-lien small { display: block; opacity: .75; margin-top: 2px; }
 .sc-btns[hidden] { display: none; }
 .sc-btns .sc-file[hidden] { display: none; }
+/* ----- Onglet École (Pronote) ----- */
+.ec-avert { font-size: .85rem; opacity: .8; font-style: italic; }
+.ec-info h3 { margin: 0 0 6px; }
+.ec-compte b { display: block; font-size: 1.1rem; } .ec-compte small { display: block; opacity: .75; margin-top: 2px; }
+.rv-l input { font: inherit; font-weight: 400; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line, #d9dce8); background: var(--card, #fff); color: inherit; width: 100%; }
+.btn.danger { background: var(--ko, #b42318); color: #fff; }
+.tabbar .tab span { white-space: nowrap; }
+/* barre d'onglets : une seule ligne, quel que soit le nombre d'onglets (6 depuis Révision et École) */
+.tabbar { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.tabbar .tab { min-width: 0; padding-left: 2px; padding-right: 2px; }
+.tabbar .tab span { font-size: .68rem; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+@media (min-width: 900px) { .tabbar { width: 560px; } }
+.rv-l[hidden], .btn[hidden] { display: none !important; }

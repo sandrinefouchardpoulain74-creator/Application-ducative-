@@ -437,6 +437,19 @@
 .sc-lien small { display: block; opacity: .75; margin-top: 2px; }
 .sc-btns[hidden] { display: none; }
 .sc-btns .sc-file[hidden] { display: none; }
+/* ----- Onglet École (Pronote) ----- */
+.ec-avert { font-size: .85rem; opacity: .8; font-style: italic; }
+.ec-info h3 { margin: 0 0 6px; }
+.ec-compte b { display: block; font-size: 1.1rem; } .ec-compte small { display: block; opacity: .75; margin-top: 2px; }
+.rv-l input { font: inherit; font-weight: 400; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line, #d9dce8); background: var(--card, #fff); color: inherit; width: 100%; }
+.btn.danger { background: var(--ko, #b42318); color: #fff; }
+.tabbar .tab span { white-space: nowrap; }
+/* barre d'onglets : une seule ligne, quel que soit le nombre d'onglets (6 depuis Révision et École) */
+.tabbar { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.tabbar .tab { min-width: 0; padding-left: 2px; padding-right: 2px; }
+.tabbar .tab span { font-size: .68rem; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+@media (min-width: 900px) { .tabbar { width: 560px; } }
+.rv-l[hidden], .btn[hidden] { display: none !important; }
 
   /* =====================================================================
      THÈME « Application éducative » : s'applique par-dessus les styles existants.
@@ -9024,6 +9037,142 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   }
 
   // =====================================================================
+  //  ONGLET « ÉCOLE » — Pronote (étape 1 : connexion)
+  //  Bibliothèque Pawnote-LTS (@blockshub/pawnote-lts, équipe Papillon, GPL-3.0), chargée seulement ici (ecole/pawnote-lts.js).
+  //  Les requêtes partent directement de l'appareil vers le serveur Pronote de l'établissement, par le pont natif
+  //  (Android : AndroidEcole ; Windows : à venir) : un navigateur ne peut pas joindre Pronote (règle CORS).
+  //  Identifiants et jetons : chiffrés sur l'appareil (Android Keystore). Rien n'est envoyé ailleurs.
+  // =====================================================================
+  const AVERT_PRONOTE = "Application non officielle, sans lien avec Index-Education.";
+  const ECO = { pawnote: null, session: null, compte: null, attente: {}, n: 0, etat: "" };
+  const ecolePont = () => window.AndroidEcole || null;
+  // Requêtes HTTP de Pawnote -> pont natif (pas de CORS, pas de serveur intermédiaire)
+  function ecoleFetcher(req) {
+    return new Promise((ok, ko) => {
+      const id = "e" + (++ECO.n), h = {};
+      if (req.headers) { if (typeof req.headers.forEach === "function" && typeof req.headers.get === "function") req.headers.forEach((v, k) => { h[k] = v; }); else Object.assign(h, req.headers); }
+      ECO.attente[id] = { ok: ok, ko: ko };
+      ecolePont().requete(id, req.method || "GET", req.url.href || String(req.url), JSON.stringify(h), req.content || "", (req.redirect || "follow") === "follow");
+    });
+  }
+  window.__ecoleRetour = (id, statut, entetes, corps, erreur) => {
+    const p = ECO.attente[id]; if (!p) return; delete ECO.attente[id];
+    if (erreur) p.ko(new Error(erreur)); else p.ok({ status: statut, content: corps, headers: JSON.parse(entetes || "{}") });
+  };
+  function chargerPawnote() {
+    if (ECO.pawnote) return Promise.resolve(ECO.pawnote);
+    return new Promise((ok, ko) => { const s = document.createElement("script"); s.src = "ecole/pawnote-lts.js"; s.onload = () => { ECO.pawnote = window.Pawnote; ok(ECO.pawnote); }; s.onerror = () => ko(new Error("pawnote absent")); document.head.appendChild(s); });
+  }
+  // Coffre chiffré (Android Keystore) : le compte (adresse, identifiant, jeton, et mot de passe s'il a servi)
+  const coffreLire = () => { try { const v = ecolePont().lire("compte"); return v ? JSON.parse(v) : null; } catch (e) { return null; } };
+  const coffreSauver = c => { try { return ecolePont().sauver("compte", JSON.stringify(c)); } catch (e) { return false; } };
+  function appareilId() {
+    let c = null; try { c = ecolePont().lire("appareil"); } catch (e) {}
+    if (!c) { c = "appli-educative-" + Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, "0")).join(""); try { ecolePont().sauver("appareil", c); } catch (e) {} }
+    return c;
+  }
+  function messageErreur(e) {
+    const n = (e && (e.name || "")) + " " + (e && e.message || "");
+    if (/BadCredentials/.test(n)) return "Identifiant, mot de passe ou code incorrect.";
+    if (/SuspendedIP|RateLimited/.test(n)) return "Trop de tentatives : Pronote bloque provisoirement les connexions. Réessaie plus tard.";
+    if (/PageUnavailable|Unreachable/.test(n)) return "Adresse Pronote introuvable : vérifie l'adresse de ton établissement.";
+    if (/BusyPage|indisponible|réseau/i.test(n)) return "Pronote ne répond pas : vérifie ta connexion Internet.";
+    if (/Security|DoubleAuth/.test(n)) return "Ton compte demande une double authentification : connecte-toi plutôt avec le QR code.";
+    if (/AccountDisabled/.test(n)) return "Ce compte est désactivé.";
+    return "La connexion à Pronote a échoué (" + esc(String(e && e.message || e)).slice(0, 120) + ").";
+  }
+  async function apresConnexion(P, s, ref, motDePasse) {
+    const res = s.user.resources[0] || {};
+    ECO.session = s;
+    ECO.compte = { url: ref.url, kind: ref.kind, username: ref.username, token: ref.token, navigatorIdentifier: ref.navigatorIdentifier || "",
+      motDePasse: motDePasse || (ECO.compte && ECO.compte.motDePasse) || "", nom: s.user.name, classe: res.className || "", etab: res.establishmentName || "", synchro: Date.now() };
+    coffreSauver(ECO.compte);
+  }
+  async function reconnecter() {
+    const P = await chargerPawnote(), c = coffreLire(); if (!c) return false;
+    ECO.compte = c;
+    const base = { url: c.url, kind: c.kind, username: c.username, deviceUUID: appareilId(), navigatorIdentifier: c.navigatorIdentifier || undefined };
+    try { const s = P.createSessionHandle(ecoleFetcher); const r = await P.loginToken(s, Object.assign({ token: c.token }, base)); await apresConnexion(P, s, r); return true; }
+    catch (e) {
+      if (!c.motDePasse) throw e;
+      const s = P.createSessionHandle(ecoleFetcher); const r = await P.loginCredentials(s, Object.assign({ password: c.motDePasse }, base)); await apresConnexion(P, s, r, c.motDePasse); return true;
+    }
+  }
+
+  function viewEcole() {
+    st = null; T = null; nav = { view: "ecole" }; show("cp"); enter("ecole", viewEcole);
+    cpTitle.textContent = "École"; cpSub.textContent = "Pronote : emploi du temps, devoirs, notes";
+    if (!ecolePont()) {
+      cpBody.innerHTML = '<div class="qcard ec-info"><h3>Disponible dans l\'application Android ou Windows</h3>' +
+        '<p>Pronote n\'accepte pas les connexions venant d\'une page ouverte dans un navigateur : par sécurité, un navigateur interdit à une page d\'interroger un autre site (ici le serveur Pronote) si ce site ne l\'autorise pas (règle « CORS »). Les applications Android et Windows, elles, se connectent directement au serveur Pronote de ton établissement.</p>' +
+        '<p class="ec-avert">' + AVERT_PRONOTE + '</p></div>';
+      return;
+    }
+    if (ECO.session) return peindreConnecte();
+    cpBody.innerHTML = '<div class="qcard"><p class="muted">Connexion à Pronote…</p></div>';
+    reconnecter().then(ok => ok ? peindreConnecte() : peindreConnexion(), e => peindreConnexion(messageErreur(e) + " Reconnecte-toi."));
+  }
+  function peindreConnexion(msg) {
+    const qr = !!window.AndroidQr;
+    cpBody.innerHTML = (msg ? '<p class="rv-vide">' + msg + '</p>' : "") +
+      '<div class="qcard ec-info"><p class="ec-avert">⚠️ ' + AVERT_PRONOTE + '</p><p>Ton appareil se connecte directement à Pronote : aucun serveur entre les deux, rien n\'est envoyé ailleurs. Tes identifiants sont chiffrés sur cet appareil.</p></div>' +
+      '<section class="home-sec"><h2 class="eyebrow">1. Avec le QR code (conseillé)</h2><div class="qcard rv-form">' +
+        '<p class="rv-full">Sur un ordinateur, ouvre Pronote, clique sur l\'icône du téléphone (en haut) puis « Générer le QR code » ; choisis un code à 4 chiffres.</p>' +
+        (qr ? '<button class="btn" id="ecQr" type="button">📷 Scanner le QR code</button>' : '<p class="muted rv-full">Le scanner de QR code n\'est pas disponible sur cet appareil : utilise ton identifiant.</p>') +
+        '<label class="rv-l rv-full" id="ecPinL" hidden>Code à 4 chiffres<input id="ecPin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off"></label>' +
+        '<button class="btn" id="ecQrGo" type="button" hidden>Se connecter</button></div></section>' +
+      '<section class="home-sec"><h2 class="eyebrow">2. Avec ton identifiant Pronote</h2><div class="qcard rv-form">' +
+        '<label class="rv-l rv-full">Adresse Pronote de l\'établissement<input id="ecUrl" type="url" inputmode="url" placeholder="https://0000000x.index-education.net/pronote/" autocomplete="off"></label>' +
+        '<label class="rv-l">Profil<select id="ecKind"><option value="6">Élève</option><option value="7">Parent</option></select></label>' +
+        '<label class="rv-l">Identifiant<input id="ecUser" autocomplete="username"></label>' +
+        '<label class="rv-l rv-full">Mot de passe<input id="ecPass" type="password" autocomplete="current-password"></label>' +
+        '<button class="btn" id="ecGo" type="button">Se connecter</button></div></section>' +
+      '<div id="ecEtat" aria-live="polite"></div>';
+    let qrLu = null;
+    if (qr) $("ecQr").onclick = () => {
+      const id = "q" + Date.now();
+      window.__qrRetour = (rid, texte, err) => {
+        if (rid !== id) return;
+        if (err || !texte) { $("ecEtat").innerHTML = err === "annulé" ? "" : '<p class="rv-vide">Le scanner n\'a pas pu lire le QR code.</p>'; return; }
+        try { qrLu = JSON.parse(texte); if (!qrLu.url || !qrLu.jeton) throw 0; } catch (e) { qrLu = null; $("ecEtat").innerHTML = '<p class="rv-vide">Ce QR code ne vient pas de Pronote.</p>'; return; }
+        $("ecPinL").hidden = false; $("ecQrGo").hidden = false; $("ecPin").focus();
+        $("ecEtat").innerHTML = '<p class="muted">QR code lu. Tape le code à 4 chiffres choisi sur Pronote.</p>';
+      };
+      window.AndroidQr.scanner(id);
+    };
+    if (qr) $("ecQrGo").onclick = () => {
+      const pin = $("ecPin").value.trim(); if (!/^\d{4}$/.test(pin) || !qrLu) { $("ecEtat").innerHTML = '<p class="rv-vide">Le code doit avoir 4 chiffres.</p>'; return; }
+      connecter(P => { const s = P.createSessionHandle(ecoleFetcher); return P.loginQrCode(s, { deviceUUID: appareilId(), pin: pin, qr: qrLu }).then(r => [s, r, ""]); });
+    };
+    $("ecGo").onclick = () => {
+      const url = $("ecUrl").value.trim(), user = $("ecUser").value.trim(), pass = $("ecPass").value;
+      if (!/^https:\/\//i.test(url) || !user || !pass) { $("ecEtat").innerHTML = '<p class="rv-vide">Remplis l\'adresse (qui commence par https://), l\'identifiant et le mot de passe.</p>'; return; }
+      connecter(P => { const s = P.createSessionHandle(ecoleFetcher); return P.loginCredentials(s, { url: P.cleanURL(url), kind: +$("ecKind").value, username: user, password: pass, deviceUUID: appareilId() }).then(r => [s, r, pass]); });
+    };
+  }
+  function connecter(f) {
+    $("ecEtat").innerHTML = '<p class="muted">Connexion à Pronote…</p>';
+    cpBody.querySelectorAll("button").forEach(b => { b.disabled = true; });
+    chargerPawnote().then(P => f(P).then(([s, r, pass]) => apresConnexion(P, s, r, pass))).then(peindreConnecte, e => {
+      cpBody.querySelectorAll("button").forEach(b => { b.disabled = false; });
+      $("ecEtat").innerHTML = '<p class="rv-vide">' + messageErreur(e) + '</p>';
+    });
+  }
+  function peindreConnecte() {
+    const c = ECO.compte || {};
+    cpBody.innerHTML = '<div class="qcard ec-compte"><b>' + esc(c.nom || "") + '</b><small>' + esc([c.classe, c.etab].filter(Boolean).join(" · ")) + '</small>' +
+      '<small>Dernière synchronisation : ' + (c.synchro ? new Date(c.synchro).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) : "—") + '</small></div>' +
+      '<div class="qcard"><p class="muted">Connexion réussie. L\'emploi du temps, les devoirs et les notes arrivent dans les prochaines étapes.</p></div>' +
+      '<p class="ec-avert">' + AVERT_PRONOTE + '</p>' +
+      '<button class="btn danger" id="ecOut" type="button">Se déconnecter et tout effacer</button>';
+    $("ecOut").onclick = () => {
+      if (!confirm("Se déconnecter de Pronote et effacer toutes les données de l'onglet École sur cet appareil ?")) return;
+      try { ecolePont().effacerTout(); } catch (e) {}
+      ECO.session = null; ECO.compte = null; viewEcole();
+    };
+  }
+
+  // =====================================================================
   //  COQUILLE DE L'APPLICATION : navigation (pile d'écrans + historique + bouton retour Android),
   //  barre d'onglets, premier lancement, onglets Matières / Jeux / Progrès, Réglages.
   //  Nouvelles clés localStorage : jeux-profil, jeux-reglages, jeux-jours-actifs, jeux-compteurs,
@@ -9044,7 +9193,9 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     let ch = 0, q = 0;
     PROGRAMME.matieres.forEach(m => Object.values(m.chapitres).forEach(l => l.forEach(c => { if (hasTest(c)) { ch++; q += c.questions.length; } })));
     return '<p><b>' + plate + '</b> · ' + ch.toLocaleString("fr-FR") + ' chapitres · ' + q.toLocaleString("fr-FR") + ' questions</p>' + sig +
-      '<p><b>Confidentialité</b> : l\'appli fonctionne entièrement hors ligne. Elle n\'utilise aucune intelligence artificielle en ligne, aucun serveur, aucune publicité, et n\'envoie aucune donnée : la progression reste sur cet appareil.</p>';
+      '<p><b>Confidentialité</b> : l\'appli fonctionne hors ligne. Seul l\'onglet École se connecte à Internet, directement au serveur Pronote de ton établissement (aucun autre serveur) ; tes identifiants y sont chiffrés sur l\'appareil. Aucune intelligence artificielle en ligne, aucune publicité ; ta progression reste sur cet appareil.</p>' +
+      '<p><b>Logiciel libre</b> : licence GNU GPL version 3 ou ultérieure (tu peux l\'utiliser, l\'étudier, la modifier et la partager sous la même licence). Code source : github.com/sandrinefouchardpoulain74-creator/Application-ducative-.</p>' +
+      '<p><b>Onglet École</b> : bibliothèque Pawnote-LTS (équipe Papillon, d\'après Pawnote de LiterateInk, GPL-3.0). ' + AVERT_PRONOTE + ' PRONOTE est une marque d\'Index-Education.</p>';
   }
   const PROFIL = "jeux-profil", REGL = "jeux-reglages", JOURS = "jeux-jours-actifs", COMPT = "jeux-compteurs", NOTIONS = "jeux-notions-a-revoir";
   const profil = () => lsGet(PROFIL, {});
@@ -9069,13 +9220,14 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     matieres: SVI('<path d="M4 4.5A1.5 1.5 0 015.5 3H19v15H5.5A1.5 1.5 0 004 19.5z"/><path d="M4 19.5A1.5 1.5 0 005.5 21H19v-3"/><path d="M8 7.5h7M8 11h5"/>'),
     jeux: SVI('<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r="1" fill="currentColor"/><circle cx="17.5" cy="14" r="1" fill="currentColor"/>'),
     progres: SVI('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
+    ecole: SVI('<path d="M3 10l9-6 9 6"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/><path d="M12 7.5v.01"/>'),
     revision: SVI('<rect x="4.5" y="3.5" width="15" height="18" rx="2"/><path d="M9 3.5h6v3H9z"/><path d="M8 12l2 2 4-4M8 17.5h8"/>')
   };
 
   // ----- Pile de navigation : « retour » ramène toujours à l'écran précédent -----
   // enter(clé, fonction d'affichage, transitoire) est appelé par chaque écran. Les écrans transitoires
   // (question, bilan…) ne sont pas empilés : « retour » depuis un test ramène à la fiche.
-  const STACK = [], TAB_ROOTS = ["catalog", "revision", "jeux", "progres"];
+  const STACK = [], TAB_ROOTS = ["catalog", "revision", "ecole", "jeux", "progres"];
   let CUR = null, GOING_BACK = false;
   const IS_ANDROID = !!window.AndroidTTS, USE_HIST = !IS_ANDROID && !!(window.history && history.pushState);
   // Historique du navigateur : une seule entrée « sentinelle » tant qu'il reste un écran où revenir.
@@ -9124,7 +9276,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   };
 
   // ----- Barre d'onglets -----
-  const TABS = [["home", "Accueil"], ["matieres", "Matières"], ["revision", "Révision"], ["jeux", "Jeux"], ["progres", "Progrès"]];
+  const TABS = [["home", "Accueil"], ["matieres", "Matières"], ["revision", "Révision"], ["ecole", "École"], ["jeux", "Jeux"], ["progres", "Progrès"]];
   const tabbar = document.createElement("nav");
   tabbar.className = "tabbar"; tabbar.id = "tabbar"; tabbar.setAttribute("aria-label", "Navigation principale");
   tabbar.innerHTML = TABS.map(t => '<button type="button" class="tab" data-tab="' + t[0] + '">' + ICONS[t[0]] + '<span>' + t[1] + '</span></button>').join("");
@@ -9132,12 +9284,12 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   tabbar.querySelectorAll(".tab").forEach(b => b.onclick = () => goTab(b.dataset.tab));
   function goTab(t) {
     stopSay(); clearTimeout(tickT); TS = null; T = null; st = null;
-    if (t === "home") goHome(); else if (t === "matieres") viewCatalog(); else if (t === "revision") viewRevision(); else if (t === "jeux") viewJeux(); else viewProgres();
+    if (t === "home") goHome(); else if (t === "matieres") viewCatalog(); else if (t === "revision") viewRevision(); else if (t === "ecole") viewEcole(); else if (t === "jeux") viewJeux(); else viewProgres();
     window.scrollTo(0, 0);
   }
   function updateChrome() {
     const k = CUR ? CUR.key : "home", hide = !CUR || CUR.transient || !screens.onb.hidden;
-    const tab = k === "home" ? "home" : /^(catalog|matiere:|fiche:|legacy)/.test(k) ? "matieres" : /^(jeux|train|lettres|cartes)/.test(k) ? "jeux" : k === "progres" ? "progres" : /^revision/.test(k) ? "revision" : "";
+    const tab = k === "home" ? "home" : /^(catalog|matiere:|fiche:|legacy)/.test(k) ? "matieres" : /^(jeux|train|lettres|cartes)/.test(k) ? "jeux" : k === "progres" ? "progres" : /^revision/.test(k) ? "revision" : /^ecole/.test(k) ? "ecole" : "";
     tabbar.hidden = hide; document.body.classList.toggle("with-tabs", !hide);
     tabbar.querySelectorAll(".tab").forEach(b => { if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     $("backCp").hidden = TAB_ROOTS.includes(k);

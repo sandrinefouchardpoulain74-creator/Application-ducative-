@@ -12,18 +12,18 @@ def gen = layout.buildDirectory.dir("genere").get().asFile
 
 // AGP 8 refuse l'attribut package dans le manifeste : on en fait une copie sans lui (le namespace le remplace)
 def preparer = tasks.register("preparerSources") {
-    inputs.file("AndroidManifest.xml"); inputs.files("../index.html"); inputs.dir("../maps"); inputs.dir("../data")
+    inputs.file("AndroidManifest.xml"); inputs.files("../index.html"); inputs.dir("../maps"); inputs.dir("../data"); inputs.dir("../ecole")
     outputs.dir(gen)
     doLast {
         new File(gen, "manifest").mkdirs()
         new File(gen, "manifest/AndroidManifest.xml").text = manifesteSource.replaceFirst(/\s+package="[^"]+"/, "")
             .replaceFirst(/\s+android:versionCode="\d+"/, "").replaceFirst(/\s+android:versionName="[^"]+"/, "")
             .replaceFirst(/\s*<uses-sdk[^>]*\/>/, "")
-            // ML Kit ajoute INTERNET et ACCESS_NETWORK_STATE : on les retire, l'appli reste sans aucun accès réseau
+            // ML Kit ajoute ACCESS_NETWORK_STATE : retirée (INTERNET sert uniquement à l'onglet École, vers Pronote)
             .replaceFirst(/<manifest /, '<manifest xmlns:tools="http://schemas.android.com/tools" ')
-            .replaceFirst(/(<manifest[^>]*>)/, '$1\n    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />')
+            .replaceFirst(/(<manifest[^>]*>)/, '$1\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />')
         project.delete(new File(gen, "assets"))
-        project.copy { from("..") { include "index.html", "maps/**", "data/**" }; into new File(gen, "assets") }
+        project.copy { from("..") { include "index.html", "maps/**", "data/**", "ecole/**" }; into new File(gen, "assets") }
     }
 }
 
@@ -72,6 +72,8 @@ android {
 dependencies {
     // Lecture de texte sur l'appareil (« Scanner mon cours ») : modèle latin intégré à l'APK, sans connexion
     implementation "com.google.mlkit:text-recognition:16.0.1"
+    // Scanner de QR code (connexion Pronote par QR) : écran fourni par Google Play services, sans autorisation caméra
+    implementation "com.google.android.gms:play-services-code-scanner:16.1.0"
 }
 // la copie de l'appli (index.html, cartes, données) se fait avant toute construction
 preBuild.dependsOn preparer

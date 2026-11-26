@@ -40,3 +40,17 @@ Elle embarque `index.html` dans une WebView ; la voix passe par la synthèse voc
     ANDROID_HOME=/chemin/sdk ./android/build-apk.sh   # SDK : platforms;android-34 + build-tools;35.0.0
 
 Garder la même clé de signature (KEYSTORE=…) pour que les mises à jour s'installent par-dessus sans perdre la progression.
+
+## Licence
+Application éducative est un **logiciel libre** sous licence **GNU GPL version 3 ou ultérieure** (texte complet : `LICENSE.md`).
+Tu peux l'utiliser, l'étudier, la modifier et la redistribuer, à condition de garder la même licence et de fournir le code source.
+
+Composants tiers :
+- onglet École : **Pawnote-LTS** (`@blockshub/pawnote-lts` 1.6.4, équipe Papillon, d'après Pawnote de LiterateInk), GPL-3.0-or-later,
+  fichier `ecole/pawnote-lts.js` (dépendances : node-forge BSD-3-Clause, pako MIT/Zlib, html-entities MIT, @literate.ink/utilities MIT) ;
+- lecture de texte web/Windows : Tesseract (tesseract.js, Apache-2.0), dossier `ocr/` ;
+- cartes : Natural Earth (domaine public).
+
+**Onglet École : application non officielle, sans lien avec Index-Education.** PRONOTE est une marque d'Index-Education.
+L'appareil se connecte directement au serveur Pronote de l'établissement : aucun serveur intermédiaire, aucune donnée envoyée ailleurs.
+

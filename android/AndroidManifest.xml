@@ -4,6 +4,9 @@
     android:versionCode="32"
     android:versionName="1.31">
 
+    <!-- Onglet École : connexion directe au serveur Pronote de l'établissement (aucun autre serveur) -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34" />
 
     <!-- Synthèse vocale native (Android 11+ : déclarer le service TTS consulté) -->
