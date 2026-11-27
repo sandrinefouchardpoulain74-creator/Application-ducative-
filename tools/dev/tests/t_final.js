@@ -1,0 +1,15 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 400, height: 900 } }); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+  await p.addInitScript(() => { localStorage.setItem('jeux-profil', JSON.stringify({ onboarded: true, prenom:'Lina' })); localStorage.setItem('jeux-ma-classe','3e'); });
+  await p.goto('file:///home/user/Application-ducative-/index.html'); await p.waitForTimeout(500);
+  const txtAccueil = await p.textContent('body');
+  await p.click('.tab[data-tab="matieres"]'); await p.click('.subj-card[data-m="maths"]'); await p.waitForTimeout(600);
+  const txtMat = await p.textContent('#cpScreen');
+  const bad = s => ['Complet','En cours','Bientôt','prêts sur','prêt sur','en préparation','/8 chapitres','viendront au lot'].filter(w=>s.includes(w));
+  console.log('accueil - mots interdits :', bad(txtAccueil));
+  console.log('matière - mots interdits :', bad(txtMat));
+  console.log('statut badge présent ?', await p.evaluate(()=>!!document.querySelector('.statut')));
+  console.log('Sources officielles repliées ?', await p.evaluate(()=>{ const d=document.querySelector('details.refs'); return d ? !d.open : 'absent'; }));
+  console.log('compte chapitres :', await p.evaluate(()=>{ const c=document.querySelector('.lvl-count'); return c?JSON.stringify(c.textContent):''; }));
+  console.log('chapitres vides (soon) :', await p.evaluate(()=>document.querySelectorAll('.chap-card.soon').length));
+  console.log('ERRORS', errs); await b.close(); })();
