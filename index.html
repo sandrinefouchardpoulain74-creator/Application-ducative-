@@ -9117,13 +9117,16 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     return new Promise((ok, ko) => {
       const id = "e" + (++ECO.n), h = {};
       if (req.headers) { if (typeof req.headers.forEach === "function" && typeof req.headers.get === "function") req.headers.forEach((v, k) => { h[k] = v; }); else Object.assign(h, req.headers); }
-      ECO.attente[id] = { ok: ok, ko: ko };
+      const to = setTimeout(() => { if (ECO.attente[id]) { delete ECO.attente[id]; ko(new Error("réseau indisponible")); } }, 20000);
+      ECO.attente[id] = { ok: ok, ko: ko, to: to };
       ecolePont().requete(id, req.method || "GET", req.url.href || String(req.url), JSON.stringify(h), req.content || "", (req.redirect || "follow") === "follow");
     });
   }
   window.__ecoleRetour = (id, statut, entetes, corps, erreur) => {
-    const p = ECO.attente[id]; if (!p) return; delete ECO.attente[id];
-    if (erreur) p.ko(new Error(erreur)); else p.ok({ status: statut, content: corps, headers: JSON.parse(entetes || "{}") });
+    const p = ECO.attente[id]; if (!p) return; delete ECO.attente[id]; if (p.to) clearTimeout(p.to);
+    if (erreur) { p.ko(new Error(erreur)); return; }
+    let headers = {}; try { headers = JSON.parse(entetes || "{}"); } catch (e) { headers = {}; }
+    p.ok({ status: statut, content: corps, headers: headers });
   };
   function chargerPawnote() {
     if (ECO.pawnote) return Promise.resolve(ECO.pawnote);
@@ -9148,22 +9151,22 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     if (/AccountDisabled/.test(n)) return "Ce compte est désactivé.";
     return "La connexion à Pronote a échoué (" + esc(String(e && e.message || e)).slice(0, 120) + ").";
   }
-  async function apresConnexion(P, s, ref, motDePasse) {
+  async function apresConnexion(P, s, ref) {
     const res = s.user.resources[0] || {};
     ECO.session = s;
+    // aucun mot de passe gardé : seulement le jeton (renouvelé à chaque connexion)
     ECO.compte = { url: ref.url, kind: ref.kind, username: ref.username, token: ref.token, navigatorIdentifier: ref.navigatorIdentifier || "",
-      motDePasse: motDePasse || (ECO.compte && ECO.compte.motDePasse) || "", nom: s.user.name, classe: res.className || "", etab: res.establishmentName || "", synchro: Date.now() };
+      nom: s.user.name, classe: res.className || "", etab: res.establishmentName || "", synchro: Date.now() };
     coffreSauver(ECO.compte);
   }
+  // Supprime un ancien mot de passe éventuellement enregistré par une version précédente
+  function nettoyerCompte(c) { if (c && c.motDePasse !== undefined) { delete c.motDePasse; coffreSauver(c); } return c; }
   async function reconnecter() {
-    const P = await chargerPawnote(), c = coffreLire(); if (!c) return false;
+    const P = await chargerPawnote(), c = nettoyerCompte(coffreLire()); if (!c) return false;
     ECO.compte = c;
     const base = { url: c.url, kind: c.kind, username: c.username, deviceUUID: appareilId(), navigatorIdentifier: c.navigatorIdentifier || undefined };
     try { const s = P.createSessionHandle(ecoleFetcher); const r = await P.loginToken(s, Object.assign({ token: c.token }, base)); await apresConnexion(P, s, r); return true; }
-    catch (e) {
-      if (!c.motDePasse) throw e;
-      const s = P.createSessionHandle(ecoleFetcher); const r = await P.loginCredentials(s, Object.assign({ password: c.motDePasse }, base)); await apresConnexion(P, s, r, c.motDePasse); return true;
-    }
+    catch (e) { throw Object.assign(new Error("Ta session Pronote a expiré."), { expiree: true, cause: e }); }
   }
 
   function viewEcole() {
@@ -9177,7 +9180,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     }
     // données hors ligne affichées tout de suite, puis actualisation avec Pronote (Windows : coffre lu au démarrage)
     if (!ECO.pret) { cpBody.innerHTML = '<div class="qcard"><p class="muted">Ouverture…</p></div>'; ECOLE_PRET.then(() => { ECO.pret = true; if (nav && nav.view === "ecole") viewEcole(); }); return; }
-    if (!ECO.compte) ECO.compte = coffreLire();
+    if (!ECO.compte) ECO.compte = nettoyerCompte(coffreLire());
     if (!ECO.compte) return peindreConnexion();
     peindreConnecte();
     actualiser().catch(() => {});
@@ -9268,7 +9271,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   function connecter(f) {
     $("ecEtat").innerHTML = '<p class="muted">Connexion à Pronote…</p>';
     cpBody.querySelectorAll("button").forEach(b => { b.disabled = true; });
-    chargerPawnote().then(P => f(P).then(([s, r, pass]) => apresConnexion(P, s, r, pass))).then(() => { peindreConnecte(); return actualiser(); }, e => {
+    chargerPawnote().then(P => f(P).then(([s, r]) => apresConnexion(P, s, r))).then(() => { if (nav.view === "ecole") peindreConnecte(); return actualiser(); }, e => {
       cpBody.querySelectorAll("button").forEach(b => { b.disabled = false; });
       $("ecEtat").innerHTML = '<p class="rv-vide">' + messageErreur(e) + '</p>';
     });
@@ -9280,7 +9283,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   function cacheLire() { if (ECO.cache) return ECO.cache; try { const v = ecolePont().lire("cache"); ECO.cache = v ? JSON.parse(v) : null; } catch (e) { ECO.cache = null; } return ECO.cache; }
   function cacheSauver() { try { ecolePont().sauver("cache", JSON.stringify(ECO.cache)); } catch (e) {} }
   const versCours = c => ({ d: +new Date(c.startDate), f: +new Date(c.endDate), m: c.is === "lesson" ? (c.subject && c.subject.name || "Cours") : (c.title || "Activité"),
-    s: (c.classrooms || []).join(", "), p: (c.teacherNames || []).join(", "), c: c.backgroundColor || "", a: !!c.canceled, st: c.status || "", t: !!c.test, x: !!c.exempted });
+    s: (c.classrooms || []).join(", "), p: (c.teacherNames || []).join(", "), c: couleurSure(c.backgroundColor), a: !!c.canceled, st: c.status || "", t: !!c.test, x: !!c.exempted });
   async function synchroniser() {
     if (!ECO.session) await reconnecter();
     const P = ECO.pawnote, s = ECO.session, de = lundi(Date.now()), a = de + 14 * JOUR;
@@ -9289,7 +9292,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     const cours = tt.classes.filter(c => c.is === "lesson" || c.is === "activity").map(versCours).sort((x, y) => x.d - y.d);
     // devoirs : d'aujourd'hui à dans deux semaines
     const dv = await P.assignmentsFromIntervals(s, new Date(debutJour(Date.now())), new Date(a));
-    const devoirs = dv.map(x => ({ id: x.id, m: x.subject && x.subject.name || "", c: x.backgroundColor || "", t: texteHtml(x.description), fait: !!x.done, pour: +new Date(x.deadline), pj: (x.attachments || []).length })).sort((x, y) => x.pour - y.pour);
+    const devoirs = dv.map(x => ({ id: x.id, m: x.subject && x.subject.name || "", c: couleurSure(x.backgroundColor), t: texteHtml(x.description), fait: !!x.done, pour: +new Date(x.deadline), pj: (x.attachments || []).length })).sort((x, y) => x.pour - y.pour);
     // notes : période en cours (onglet « Notes » de Pronote) ; les autres périodes à la demande
     const ancien = cacheLire() || {}, notes = await notesPeriode(ancien.notesPeriode || null);
     const extra = await synchroExtra(P, s), avant = JSON.parse(JSON.stringify(ancien));
@@ -9311,7 +9314,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   const dansMin = ms => { const m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? m + " min" : Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0"); };
   function ligneCours(c, grand) {
     const al = alerteCours(c);
-    return '<div class="ec-cours' + (al ? " " + al[0] : "") + (c.a ? " annule" : "") + (grand ? " grand" : "") + '" style="--mc:' + (c.c || "var(--brand)") + '">' +
+    return '<div class="ec-cours' + (al ? " " + al[0] : "") + (c.a ? " annule" : "") + (grand ? " grand" : "") + '" style="--mc:' + (couleurSure(c.c) || "var(--brand)") + '">' +
       '<span class="ec-h">' + H(c.d) + '<small>' + H(c.f) + '</small></span><span class="ec-m"><b>' + esc(c.m) + '</b>' +
       '<small>' + [c.s ? (/^salle/i.test(c.s) ? "" : "Salle ") + esc(c.s) : "", esc(c.p)].filter(Boolean).join(" · ") + '</small>' +
       (al ? '<em class="ec-badge ' + al[0] + '">' + esc(al[1]) + '</em>' : "") + (c.t ? '<em class="ec-badge info">Évaluation</em>' : "") + '</span></div>';
@@ -9379,7 +9382,11 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   }
   function actualiser() {
     const b = $("ecMaj"); if (b) { b.disabled = true; b.textContent = "⟳ Actualisation…"; }
-    return synchroniser().then(() => peindreConnecte(), e => peindreConnecte(messageErreur(e) + " Données affichées : dernière synchronisation."));
+    return synchroniser().then(() => { if (nav.view === "ecole") peindreConnecte(); }, e => {
+      if (nav.view !== "ecole") return;
+      if (e && e.expiree) { ECO.session = null; peindreConnexion("Ta session Pronote a expiré. Reconnecte-toi (QR code, ENT ou identifiant)."); return; }
+      peindreConnecte(messageErreur(e) + " Données affichées : dernière synchronisation.");
+    });
   }
   // Gestes : glisser à gauche / à droite (emploi du temps) et tirer vers le bas en haut de page (actualiser)
   function glisser(el, f) {
@@ -9388,12 +9395,13 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     el.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
       if (Math.abs(dx) > 60 && Math.abs(dx) > 1.5 * Math.abs(dy)) f(dx < 0 ? 1 : -1); }, { passive: true });
   }
+  function ecoleDetacher() { cpBody.ontouchstart = cpBody.ontouchmove = cpBody.ontouchend = null; }
   function tirerPourActualiser() {
-    const ind = $("ecTirer"); let y0 = null, dy = 0;
-    const scr = () => window.scrollY || document.documentElement.scrollTop || 0;
-    cpBody.ontouchstart = e => { y0 = scr() <= 0 ? e.touches[0].clientY : null; dy = 0; };
-    cpBody.ontouchmove = e => { if (y0 === null) return; dy = e.touches[0].clientY - y0; ind.classList.toggle("on", dy > 80); };
-    cpBody.ontouchend = () => { if (y0 !== null && dy > 80) actualiser(); y0 = null; ind.classList.remove("on"); };
+    let y0 = null, dy = 0;
+    const scr = () => window.scrollY || document.documentElement.scrollTop || 0, ind = () => $("ecTirer");
+    cpBody.ontouchstart = e => { if (nav.view !== "ecole") return ecoleDetacher(); y0 = scr() <= 0 ? e.touches[0].clientY : null; dy = 0; };
+    cpBody.ontouchmove = e => { if (nav.view !== "ecole") return ecoleDetacher(); if (y0 === null) return; dy = e.touches[0].clientY - y0; if (ind()) ind().classList.toggle("on", dy > 80); };
+    cpBody.ontouchend = () => { if (nav.view !== "ecole") return ecoleDetacher(); if (y0 !== null && dy > 80) actualiser(); y0 = null; if (ind()) ind().classList.remove("on"); };
   }
 
   // ----- Recherche de l'établissement -----
@@ -9427,12 +9435,22 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   }
 
   // ----- Devoirs -----
-  function texteHtml(h) { const d = document.createElement("div"); d.innerHTML = String(h || "").replace(/<(br|\/p|\/div|\/li)[^>]*>/gi, "\n$&"); return (d.textContent || "").replace(/\n{2,}/g, "\n").trim(); }
+  // Texte brut d'un contenu HTML Pronote, SANS exécuter le HTML : DOMParser produit un document inerte
+  // (un <img onerror> ou un <script> venant d'un devoir n'est jamais exécuté).
+  function texteHtml(h) {
+    let txt = "";
+    const src = String(h || "").replace(/<(br|\/p|\/div|\/li)[^>]*>/gi, "\n$&");
+    try { const doc = new DOMParser().parseFromString(src, "text/html"); txt = doc.body ? doc.body.textContent || "" : ""; }
+    catch (e) { txt = src.replace(/<[^>]+>/g, " "); }
+    return txt.replace(/\n{2,}/g, "\n").trim();
+  }
+  // (7) couleur Pronote : on n'accepte qu'un code #hex ou rgb(n,n,n), sinon rien (jamais insérée telle quelle)
+  function couleurSure(c) { c = String(c || "").trim(); return /^#[0-9a-f]{3,8}$/i.test(c) || /^rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\)$/i.test(c) ? c : ""; }
   function blocDevoirs() {
     const l = (cacheLire() || {}).devoirs; if (!l) return "";
     const dem = debutJour(Date.now()) + JOUR, finSem = lundi(Date.now()) + 7 * JOUR;
     const grp = [["Pour aujourd'hui", x => debutJour(x.pour) < dem], ["Pour demain", x => debutJour(x.pour) === dem], ["Cette semaine", x => debutJour(x.pour) > dem && x.pour < finSem], ["Plus tard", x => x.pour >= finSem && debutJour(x.pour) > dem]];
-    const ligne = x => '<label class="ec-dv' + (x.fait ? " fait" : "") + '" style="--mc:' + (x.c || "var(--brand)") + '"><input type="checkbox" data-dv="' + esc(x.id) + '"' + (x.fait ? " checked" : "") + '>' +
+    const ligne = x => '<label class="ec-dv' + (x.fait ? " fait" : "") + '" style="--mc:' + (couleurSure(x.c) || "var(--brand)") + '"><input type="checkbox" data-dv="' + esc(x.id) + '"' + (x.fait ? " checked" : "") + '>' +
       '<span><b>' + esc(x.m) + '</b><small>Pour le ' + new Date(x.pour).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + (x.pj ? " · 📎 " + x.pj : "") + '</small><span class="ec-dv-t">' + esc(x.t).replace(/\n/g, "<br>") + '</span></span></label>';
     const reste = l.filter(x => !x.fait).length;
     return '<section class="home-sec"><h2 class="eyebrow ec-devoirs-titre">Devoirs · ' + reste + ' à faire</h2><div class="qcard">' +
@@ -9458,7 +9476,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     const g = await P.gradesOverview(s, per);
     return { notesPeriode: per.name, periodes: tab.periods.map(p => p.name), notes: {
       grades: g.grades.map(x => ({ m: x.subject && x.subject.name || "", d: +new Date(x.date), v: valeurNote(x.value), k: x.value ? x.value.kind : -1, sur: valeurNote(x.outOf) || 20, co: x.coefficient || 1, moy: valeurNote(x.average), com: x.comment || "", bonus: !!x.isBonus, opt: !!x.isOptional })).sort((a, b) => b.d - a.d),
-      matieres: g.subjectsAverages.map(x => ({ m: x.subject && x.subject.name || "", c: x.backgroundColor || "", el: valeurNote(x.student), cl: valeurNote(x.class_average), sur: valeurNote(x.outOf) || 20 })),
+      matieres: g.subjectsAverages.map(x => ({ m: x.subject && x.subject.name || "", c: couleurSure(x.backgroundColor), el: valeurNote(x.student), cl: valeurNote(x.class_average), sur: valeurNote(x.outOf) || 20 })),
       gen: valeurNote(g.overallAverage), cl: valeurNote(g.classAverage) } };
   }
   // évolution : moyenne (sur 20, pondérée par les coefficients) après chaque note, dans l'ordre des dates
@@ -9482,7 +9500,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     if (!n) return '<section class="home-sec"><h2 class="eyebrow">Notes</h2><div class="qcard"><p class="muted">Les notes ne sont pas consultables pour ce compte.</p></div></section>';
     const notes = n.grades.slice(0, 8).map(x => '<div class="ec-note"><span class="ec-nv">' + (x.v !== null ? ecFmt(x.v) + '<small>/' + ecFmt(x.sur) + '</small>' : '<small>' + esc(TXT_NOTE[x.k] || "—") + '</small>') + '</span>' +
       '<span><b>' + esc(x.m) + '</b><small>' + new Date(x.d).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) + (x.com ? " · " + esc(x.com) : "") + (x.co !== 1 ? " · coef. " + ecFmt(x.co) : "") + (x.moy !== null ? " · classe " + ecFmt(x.moy) : "") + '</small></span></div>').join("");
-    const mats = n.matieres.filter(x => x.el !== null || x.cl !== null).map(x => '<div class="ec-mat" style="--mc:' + (x.c || "var(--brand)") + '"><span>' + esc(x.m) + '</span><b>' + ecFmt(x.el) + '</b>' +
+    const mats = n.matieres.filter(x => x.el !== null || x.cl !== null).map(x => '<div class="ec-mat" style="--mc:' + (couleurSure(x.c) || "var(--brand)") + '"><span>' + esc(x.m) + '</span><b>' + ecFmt(x.el) + '</b>' +
       '<i class="ec-barre"><i style="width:' + (x.el !== null ? Math.min(100, x.el / x.sur * 100) : 0) + '%"></i></i><small>classe ' + ecFmt(x.cl) + '</small></div>').join("");
     return '<section class="home-sec"><h2 class="eyebrow">Notes · ' + esc(c.notesPeriode || "") + '</h2>' +
       (c.periodes && c.periodes.length > 1 ? '<div class="chips ec-vue" role="group" aria-label="Période">' + c.periodes.map(p => '<button type="button" class="fchip" data-per="' + esc(p) + '" aria-pressed="' + (p === c.notesPeriode) + '">' + esc(p) + '</button>').join("") + '</div>' : "") +
@@ -9493,7 +9511,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   function brancherNotes() {
     cpBody.querySelectorAll("[data-per]").forEach(b => b.onclick = () => {
       if (!ECO.session) { peindreConnecte("Connexion nécessaire pour changer de période."); return; }
-      b.textContent = "…"; notesPeriode(b.dataset.per).then(r => { Object.assign(ECO.cache, r); cacheSauver(); peindreConnecte(); }, e => peindreConnecte(messageErreur(e)));
+      b.textContent = "…"; notesPeriode(b.dataset.per).then(r => { Object.assign(ECO.cache, r); cacheSauver(); if (nav.view === "ecole") peindreConnecte(); }, e => { if (nav.view === "ecole") peindreConnecte(messageErreur(e)); });
     });
   }
 
@@ -9778,6 +9796,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   tabbar.querySelectorAll(".tab").forEach(b => b.onclick = () => goTab(b.dataset.tab));
   function goTab(t) {
     stopSay(); clearTimeout(tickT); TS = null; T = null; st = null;
+    if (typeof ecoleDetacher === "function") ecoleDetacher();   // onglet École : couper les gestes « tirer pour actualiser »
     if (t === "home") goHome(); else if (t === "matieres") viewCatalog(); else if (t === "revision") viewRevision(); else if (t === "ecole") viewEcole(); else if (t === "jeux") viewJeux(); else viewProgres();
     window.scrollTo(0, 0);
   }
