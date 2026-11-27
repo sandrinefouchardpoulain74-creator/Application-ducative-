@@ -18,6 +18,13 @@ public final class EcoleBridge {
         new Thread(new EcoleRequete(h, id, methode, url, entetes, corps, suivre)).start();
     }
 
+    /** Connexion par ENT / ÉduConnect : ouvre la page officielle de l'ENT (l'appli ne voit pas les identifiants). */
+    @JavascriptInterface
+    public void ouvrirEnt(String id, String casURL, String base) {
+        if (h instanceof MainActivity) { MainActivity a = (MainActivity) h; a.runOnUiThread(new EntConnexion(a, id, casURL, base)); }
+        else h.js("window.__entRetour && window.__entRetour(" + MainActivity.jsString(id) + ",null,'indisponible')");
+    }
+
     /** Position approximative pour chercher les établissements proches (seulement dans l'appli au premier plan). */
     @JavascriptInterface
     public void position(String id) {

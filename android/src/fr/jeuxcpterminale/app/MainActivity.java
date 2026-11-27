@@ -146,6 +146,10 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     }
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); lireAction(i); }
 
+    void entFini(String id, String payload, String erreur) {
+        js("window.__entRetour && window.__entRetour(" + jsString(id) + "," + (payload == null ? "null" : jsString(payload)) + "," + (erreur == null ? "null" : jsString(erreur)) + ")");
+    }
+
     void positionFinie(String id, double lat, double lon, String erreur) {
         web.post(new JsCall(web, "window.__posRetour && window.__posRetour(" + jsString(id) + "," + lat + "," + lon + "," + (erreur == null ? "null" : jsString(erreur)) + ")"));
     }
