@@ -2460,11 +2460,11 @@
     // ---------- Lot 5 : lycée, tronc commun ----------
     const ajoute = (id, txt) => { const m = PROGRAMME.matieres.find(x => x.id === id); m.programme = (m.programme ? m.programme + " " : "") + txt; };
     ajoute("francais", "Lycée (2nde et 1re) : programme de français de la voie générale et technologique, arrêté du 17 janvier 2019, BO spécial n° 1 du 22 janvier 2019. Quatre objets d'étude par classe (2nde : poésie du Moyen Âge au XVIIIe siècle, littérature d'idées et presse du XIXe au XXIe siècle, roman et récit du XVIIIe au XXIe siècle, théâtre du XVIIe au XXIe siècle ; 1re : poésie du XIXe au XXIe siècle, littérature d'idées du XVIe au XVIIIe siècle, roman et récit du Moyen Âge au XXIe siècle, théâtre du XVIIe au XXIe siècle). Étude de la langue : accords, phrase complexe, relatives et conjonctives (2nde) ; interrogation et négation (1re). Les œuvres de l'épreuve anticipée changent chaque année (note de service publiée au BO) : les chapitres travaillent les notions et les méthodes, pas une liste d'œuvres.");
-    ajoute("maths", "Lycée : seconde générale et technologique, programme de 2026 (arrêté du 26 février 2026, BO n° 14 du 2 avril 2026, à la rentrée 2026 ; il remplace celui de 2019 : valeur absolue, probabilités conditionnelles et tableaux croisés en seconde). Première générale, tronc commun : programme de mathématiques intégré à l'enseignement scientifique (même BO, rentrée 2026 ; il prépare l'épreuve anticipée de mathématiques). Les spécialités de 1re et de terminale viendront au lot 7.");
+    ajoute("maths", "Lycée : seconde générale et technologique, programme de 2026 (arrêté du 26 février 2026, BO n° 14 du 2 avril 2026, à la rentrée 2026 ; il remplace celui de 2019 : valeur absolue, probabilités conditionnelles et tableaux croisés en seconde). Première générale, tronc commun : programme de mathématiques intégré à l'enseignement scientifique (même BO, rentrée 2026 ; il prépare l'épreuve anticipée de mathématiques).");
     ajoute("emc", "Lycée : seconde « Droits, libertés et responsabilité », première « Cohésion et diversité dans une société démocratique », terminale « La vie démocratique : débat, délibération et prise de décision ».");
     ajoute("svt", "Seconde : programme de SVT de 2019 (BO spécial n° 1 du 22 janvier 2019), toujours en vigueur.");
     ajoute("pc", "Seconde : programme de physique-chimie de 2019 (BO spécial n° 1 du 22 janvier 2019), toujours en vigueur.");
-    set("ses", "programme", "Seconde : programme de sciences économiques et sociales de 2019 (BO spécial n° 1 du 22 janvier 2019), toujours en vigueur. Les spécialités de 1re et de terminale viendront au lot 7.");
+    set("ses", "programme", "Seconde : programme de sciences économiques et sociales de 2019 (BO spécial n° 1 du 22 janvier 2019), toujours en vigueur.");
     set("snt", "programme", "Programme de sciences numériques et technologie de seconde, BO spécial n° 1 du 22 janvier 2019, toujours en vigueur en 2026-2027 (une révision intégrant l'intelligence artificielle a été demandée au Conseil supérieur des programmes en juillet 2026, pour la rentrée 2027). Sept thèmes : Internet, le Web, les réseaux sociaux, les données structurées, localisation et cartographie, informatique embarquée et objets connectés, photographie numérique.");
     set("ens-sci", "programme", "Programmes d'enseignement scientifique de 1re (BO spécial n° 1 du 22 janvier 2019) et de terminale (BO spécial n° 8 du 25 juillet 2019), toujours en vigueur. 1re : une longue histoire de la matière ; le Soleil, notre source d'énergie ; la Terre, un astre singulier ; son et musique. Terminale : science, climat et société ; le futur des énergies ; une histoire du vivant. La partie mathématique de 1re forme un module distinct (voir Mathématiques 1re).");
     prevoir("francais", "2nde", ["La poésie du Moyen Âge au XVIIIe siècle", "La littérature d'idées et la presse du XIXe au XXIe siècle", "Le roman et le récit du XVIIIe au XXIe siècle", "Le théâtre du XVIIe au XXIe siècle", "Accords et relations dans la phrase complexe", "Les subordonnées relatives et conjonctives", "Méthodes : commentaire, contraction et essai"]);
@@ -7240,16 +7240,15 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     return { tests: tests, ex: ex, train: train, ready: ready, prevus: planOk ? prevus : null, statut: statut };
   }
   const byReady = (list, niv) => list.map(m => ({ m: m, r: readiness(m, niv) })).sort((a, b) => (b.r.ready - a.r.ready) || ((b.r.statut === "Complet") - (a.r.statut === "Complet")) || (b.r.tests - a.r.tests));
-  const chapLabel = r => r.prevus ? r.tests + "/" + r.prevus + " chapitres" : r.tests ? r.tests + " chapitre" + (r.tests > 1 ? "s" : "") : "";
+  const chapLabel = r => r.tests ? r.tests + " chapitre" + (r.tests > 1 ? "s" : "") : "";
   function homeCard(m, niv, rd) {
     const r = rd || readiness(m, niv), tags = [], cl = chapLabel(r);
     if (cl) tags.push(cl);
     if (r.train) tags.push("Entraînement");
     if (!r.tests && r.ex) tags.push("Exercices");
-    const st = '<span class="statut s-' + (r.statut === "Complet" ? "ok" : r.statut === "En cours" ? "wip" : "soon") + '">' + r.statut + '</span>';
     return '<button class="subj-card' + (r.ready ? "" : " soon") + '" type="button" data-m="' + m.id + '" style="--c:' + m.couleur + '">' + iconHTML(m, "sc-emoji") +
       '<span class="sc-name">' + m.nom + '</span><span class="sc-range">' + range(m) + '</span>' +
-      '<span class="sc-tags">' + st + (r.ready ? tags.map(t => '<span class="tagc">' + t + '</span>').join("") : "") + '</span></button>';
+      '<span class="sc-tags">' + (r.ready ? tags.map(t => '<span class="tagc">' + t + '</span>').join("") : "") + '</span></button>';
   }
   function openMatiere(m, niv) { chargerMatiere(m.id).catch(() => {}); mstate = { q: "", niv: niv && m.niveaux.includes(niv) ? niv : "" }; show("cp"); viewMatiere(m); }
   function resumeLast() {
@@ -7311,7 +7310,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       (m.id === "geographie" ? '<button class="row feature" id="mCartes" type="button"><span class="ico" style="--tone:var(--teal)" aria-hidden="true">🗺️</span><span><b>Cartes</b><small>Trouve les pays, les capitales et les drapeaux sur la carte</small></span><span class="chev" aria-hidden="true">›</span></button>' : "") +
       '<div class="filters"><input class="search" id="mSearch" type="search" placeholder="Rechercher un chapitre…" aria-label="Rechercher un chapitre" value="' + esc(mstate.q) + '">' +
       '<div class="chips" role="group" aria-label="Filtrer par niveau">' + ['<button type="button" class="fchip" data-n="">Tous</button>'].concat(m.niveaux.map(n => '<button type="button" class="fchip" data-n="' + n + '">' + NIV(n).nom + '</button>')).join("") + '</div></div>' +
-      '<div id="mList"></div>' + (m.programme ? '<p class="refs"><b>Programme officiel</b><br>' + m.programme + '<br>Textes complets : eduscol.education.gouv.fr</p>' : "");
+      '<div id="mList"></div>' + (m.programme ? '<details class="refs"><summary>Sources officielles</summary><p>' + m.programme + '<br>Textes complets : eduscol.education.gouv.fr</p></details>' : "");
     if ($("mTrain")) $("mTrain").onclick = () => viewTrain(m.id);
     if ($("mCartes")) $("mCartes").onclick = () => viewCartes();
     const input = $("mSearch");
@@ -7325,7 +7324,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     const match = (titre, theme) => !q || norm(titre + " " + (theme || "")).includes(q);
     let html = "", shown = 0;
     m.niveaux.filter(n => !mstate.niv || n === mstate.niv).forEach(n => {
-      const chs = (m.chapitres[n] || []).map((c, i) => ({ c: c, i: i })).filter(x => match(x.c.titre, x.c.theme));
+      const chs = (m.chapitres[n] || []).map((c, i) => ({ c: c, i: i })).filter(x => hasTest(x.c) && match(x.c.titre, x.c.theme));
       // Les anciens exercices interactifs restent accessibles tant que tous les chapitres de la classe ne sont pas écrits
       const lvlDone = m.plan[n] && (m.chapitres[n] || []).filter(hasTest).length >= m.plan[n].length;
       const old = lvlDone ? [] : legacyFor(m, n).map((x, i) => ({ x: x, i: i })).filter(o => match(o.x.ch.name));
@@ -7333,25 +7332,25 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       shown++;
       const nb = (m.chapitres[n] || []).filter(hasTest).length, pv = m.plan[n] ? Math.max(m.plan[n].length, nb) : 0;
       html += '<div class="lvl-sep"><span class="lvl-name">' + NIV(n).nom + '</span><span class="lvl-cycle">' + NIV(n).cycle + '</span>' +
-        '<span class="lvl-count' + (pv && nb >= pv ? " ok" : "") + '">' + (pv ? nb + " chapitre" + (nb > 1 ? "s" : "") + " prêt" + (nb > 1 ? "s" : "") + " sur " + pv : nb ? nb + " chapitre" + (nb > 1 ? "s" : "") + " prêt" + (nb > 1 ? "s" : "") : "") + '</span></div>';
+        '<span class="lvl-count">' + (nb ? nb + " chapitre" + (nb > 1 ? "s" : "") : "") + '</span></div>';
       if (m.notes[n] && !q) html += '<p class="lvl-note">ℹ️ ' + m.notes[n] + '</p>';
       let theme = null, cards = "";
       const flush = () => { if (cards) html += '<div class="chap-grid">' + cards + '</div>'; cards = ""; };
       chs.forEach(x => {
         const c = x.c;
         if (c.theme && c.theme !== theme) { flush(); theme = c.theme; html += '<div class="theme-label">' + c.theme + '</div>'; }
-        if (hasTest(c)) {
+        {
           const b = best[bestKey(m, n, c)];
           cards += '<button class="chap-card" type="button" data-n="' + n + '" data-i="' + x.i + '"><span class="cc-num">' + (x.i + 1) + '</span><span class="cc-title">' + c.titre + '</span>' +
             '<span class="cc-meta">📖 Fiche · ✏️ ' + c.questions.length + ' questions' + (b !== undefined ? ' · <b>meilleur : ' + b + '/' + c.questions.length + '</b>' : "") + '</span></button>';
-        } else cards += '<div class="chap-card soon"><span class="cc-num">' + (x.i + 1) + '</span><span class="cc-title">' + c.titre + '</span><span class="cc-meta">⏳ Fiche et test en préparation</span></div>';
+        }
       });
       flush();
       if (old.length) {
         html += '<div class="theme-label">Exercices interactifs' + (chs.length ? " (en attendant les fiches)" : "") + '</div><div class="chap-grid">' +
           old.map(o => '<button class="chap-card old" type="button" data-n="' + n + '" data-o="' + o.i + '"><span class="cc-num">🎯</span><span class="cc-title">' + o.x.ch.name + '</span><span class="cc-meta">Leçon + ' + o.x.ch.n + ' exercices avec indices</span></button>').join("") + '</div>';
       }
-      if (!chs.length && !old.length) html += '<p class="lvl-empty">Les fiches et les tests de ce niveau sont en préparation.</p>';
+
     });
     if (!shown) html = '<p class="lvl-empty">Aucun chapitre ne correspond à « ' + esc(mstate.q) + ' ».</p>';
     $("mList").innerHTML = html;

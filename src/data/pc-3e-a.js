@@ -8,7 +8,7 @@
     { h: "À retenir", items: ["pH < 7 acide ; 7 neutre ; > 7 basique.", "Perte d'électrons → ion positif ; gain → ion négatif."] }
   ], questions: [
     [1, "notion", "pH neutre", "Ni acide ni basique.", "Quel est le pH d'une solution neutre ?", ["7", "0", "14", "1"], "L'eau pure a un pH de 7."],
-    [1, "notion", "Solution acide", "Pensez au jus de citron.", "Que peut-on dire d'une solution de pH 3 ?", ["elle est acide", "elle est neutre", "elle est basique", "elle n'a pas de pH"], "Plus le pH est petit, plus la solution est acide."],
+    [1, "notion", "Solution acide", "Pense au jus de citron.", "Que peut-on dire d'une solution de pH 3 ?", ["elle est acide", "elle est neutre", "elle est basique", "elle n'a pas de pH"], "Plus le pH est petit, plus la solution est acide."],
     [1, "notion", "Ion", "Un atome chargé.", "Qu'est-ce qu'un ion ?", ["un atome ou un groupe d'atomes qui a gagné ou perdu des électrons", "une molécule neutre", "un noyau seul", "un électron isolé"], "Il porte alors une charge électrique."],
     [1, "notion", "Mesure du pH", "Un papier coloré.", "Avec quel outil simple peut-on mesurer le pH d'une solution ?", ["le papier pH", "le thermomètre", "le voltmètre", "la balance"], "Sa couleur indique le pH ; le pH-mètre est plus précis."],
     [1, "notion", "Solution basique", "pH supérieur à 7.", "Quelle solution est basique ?", ["l'eau savonneuse (pH ≈ 10)", "le jus de citron (pH ≈ 2)", "le vinaigre (pH ≈ 3)", "l'eau pure (pH 7)"], "Les produits ménagers comme la soude sont très basiques."],

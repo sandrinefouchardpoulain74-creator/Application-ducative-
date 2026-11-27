@@ -68,16 +68,15 @@
     return { tests: tests, ex: ex, train: train, ready: ready, prevus: planOk ? prevus : null, statut: statut };
   }
   const byReady = (list, niv) => list.map(m => ({ m: m, r: readiness(m, niv) })).sort((a, b) => (b.r.ready - a.r.ready) || ((b.r.statut === "Complet") - (a.r.statut === "Complet")) || (b.r.tests - a.r.tests));
-  const chapLabel = r => r.prevus ? r.tests + "/" + r.prevus + " chapitres" : r.tests ? r.tests + " chapitre" + (r.tests > 1 ? "s" : "") : "";
+  const chapLabel = r => r.tests ? r.tests + " chapitre" + (r.tests > 1 ? "s" : "") : "";
   function homeCard(m, niv, rd) {
     const r = rd || readiness(m, niv), tags = [], cl = chapLabel(r);
     if (cl) tags.push(cl);
     if (r.train) tags.push("Entraînement");
     if (!r.tests && r.ex) tags.push("Exercices");
-    const st = '<span class="statut s-' + (r.statut === "Complet" ? "ok" : r.statut === "En cours" ? "wip" : "soon") + '">' + r.statut + '</span>';
     return '<button class="subj-card' + (r.ready ? "" : " soon") + '" type="button" data-m="' + m.id + '" style="--c:' + m.couleur + '">' + iconHTML(m, "sc-emoji") +
       '<span class="sc-name">' + m.nom + '</span><span class="sc-range">' + range(m) + '</span>' +
-      '<span class="sc-tags">' + st + (r.ready ? tags.map(t => '<span class="tagc">' + t + '</span>').join("") : "") + '</span></button>';
+      '<span class="sc-tags">' + (r.ready ? tags.map(t => '<span class="tagc">' + t + '</span>').join("") : "") + '</span></button>';
   }
   function openMatiere(m, niv) { chargerMatiere(m.id).catch(() => {}); mstate = { q: "", niv: niv && m.niveaux.includes(niv) ? niv : "" }; show("cp"); viewMatiere(m); }
   function resumeLast() {
@@ -139,7 +138,7 @@
       (m.id === "geographie" ? '<button class="row feature" id="mCartes" type="button"><span class="ico" style="--tone:var(--teal)" aria-hidden="true">🗺️</span><span><b>Cartes</b><small>Trouve les pays, les capitales et les drapeaux sur la carte</small></span><span class="chev" aria-hidden="true">›</span></button>' : "") +
       '<div class="filters"><input class="search" id="mSearch" type="search" placeholder="Rechercher un chapitre…" aria-label="Rechercher un chapitre" value="' + esc(mstate.q) + '">' +
       '<div class="chips" role="group" aria-label="Filtrer par niveau">' + ['<button type="button" class="fchip" data-n="">Tous</button>'].concat(m.niveaux.map(n => '<button type="button" class="fchip" data-n="' + n + '">' + NIV(n).nom + '</button>')).join("") + '</div></div>' +
-      '<div id="mList"></div>' + (m.programme ? '<p class="refs"><b>Programme officiel</b><br>' + m.programme + '<br>Textes complets : eduscol.education.gouv.fr</p>' : "");
+      '<div id="mList"></div>' + (m.programme ? '<details class="refs"><summary>Sources officielles</summary><p>' + m.programme + '<br>Textes complets : eduscol.education.gouv.fr</p></details>' : "");
     if ($("mTrain")) $("mTrain").onclick = () => viewTrain(m.id);
     if ($("mCartes")) $("mCartes").onclick = () => viewCartes();
     const input = $("mSearch");
@@ -153,7 +152,7 @@
     const match = (titre, theme) => !q || norm(titre + " " + (theme || "")).includes(q);
     let html = "", shown = 0;
     m.niveaux.filter(n => !mstate.niv || n === mstate.niv).forEach(n => {
-      const chs = (m.chapitres[n] || []).map((c, i) => ({ c: c, i: i })).filter(x => match(x.c.titre, x.c.theme));
+      const chs = (m.chapitres[n] || []).map((c, i) => ({ c: c, i: i })).filter(x => hasTest(x.c) && match(x.c.titre, x.c.theme));
       // Les anciens exercices interactifs restent accessibles tant que tous les chapitres de la classe ne sont pas écrits
       const lvlDone = m.plan[n] && (m.chapitres[n] || []).filter(hasTest).length >= m.plan[n].length;
       const old = lvlDone ? [] : legacyFor(m, n).map((x, i) => ({ x: x, i: i })).filter(o => match(o.x.ch.name));
@@ -161,25 +160,25 @@
       shown++;
       const nb = (m.chapitres[n] || []).filter(hasTest).length, pv = m.plan[n] ? Math.max(m.plan[n].length, nb) : 0;
       html += '<div class="lvl-sep"><span class="lvl-name">' + NIV(n).nom + '</span><span class="lvl-cycle">' + NIV(n).cycle + '</span>' +
-        '<span class="lvl-count' + (pv && nb >= pv ? " ok" : "") + '">' + (pv ? nb + " chapitre" + (nb > 1 ? "s" : "") + " prêt" + (nb > 1 ? "s" : "") + " sur " + pv : nb ? nb + " chapitre" + (nb > 1 ? "s" : "") + " prêt" + (nb > 1 ? "s" : "") : "") + '</span></div>';
+        '<span class="lvl-count">' + (nb ? nb + " chapitre" + (nb > 1 ? "s" : "") : "") + '</span></div>';
       if (m.notes[n] && !q) html += '<p class="lvl-note">ℹ️ ' + m.notes[n] + '</p>';
       let theme = null, cards = "";
       const flush = () => { if (cards) html += '<div class="chap-grid">' + cards + '</div>'; cards = ""; };
       chs.forEach(x => {
         const c = x.c;
         if (c.theme && c.theme !== theme) { flush(); theme = c.theme; html += '<div class="theme-label">' + c.theme + '</div>'; }
-        if (hasTest(c)) {
+        {
           const b = best[bestKey(m, n, c)];
           cards += '<button class="chap-card" type="button" data-n="' + n + '" data-i="' + x.i + '"><span class="cc-num">' + (x.i + 1) + '</span><span class="cc-title">' + c.titre + '</span>' +
             '<span class="cc-meta">📖 Fiche · ✏️ ' + c.questions.length + ' questions' + (b !== undefined ? ' · <b>meilleur : ' + b + '/' + c.questions.length + '</b>' : "") + '</span></button>';
-        } else cards += '<div class="chap-card soon"><span class="cc-num">' + (x.i + 1) + '</span><span class="cc-title">' + c.titre + '</span><span class="cc-meta">⏳ Fiche et test en préparation</span></div>';
+        }
       });
       flush();
       if (old.length) {
         html += '<div class="theme-label">Exercices interactifs' + (chs.length ? " (en attendant les fiches)" : "") + '</div><div class="chap-grid">' +
           old.map(o => '<button class="chap-card old" type="button" data-n="' + n + '" data-o="' + o.i + '"><span class="cc-num">🎯</span><span class="cc-title">' + o.x.ch.name + '</span><span class="cc-meta">Leçon + ' + o.x.ch.n + ' exercices avec indices</span></button>').join("") + '</div>';
       }
-      if (!chs.length && !old.length) html += '<p class="lvl-empty">Les fiches et les tests de ce niveau sont en préparation.</p>';
+
     });
     if (!shown) html = '<p class="lvl-empty">Aucun chapitre ne correspond à « ' + esc(mstate.q) + ' ».</p>';
     $("mList").innerHTML = html;

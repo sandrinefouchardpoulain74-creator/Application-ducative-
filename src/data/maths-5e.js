@@ -34,10 +34,10 @@
     [1, "calcul", "Comparer deux négatifs", "Le plus proche de zéro est le plus grand.", "Quel est le plus grand nombre ?", ["−2", "−5", "−8", "−10"], "−2 est le plus proche de 0, donc le plus grand."],
     [1, "calcul", "Addition de même signe", "On ajoute les distances à zéro, on garde le signe.", "Combien fait (−3) + (−4) ?", ["−7", "7", "−1", "1"], "Deux négatifs : 3 + 4 = 7, signe moins : −7."],
     [1, "calcul", "Lire une température", "Sous zéro, la température est négative.", "Il fait 5 degrés sous zéro. Comment écrit-on cette température ?", ["−5 °C", "+5 °C", "5 °C", "0,5 °C"], "Sous zéro : nombre négatif, −5 °C."],
-    [1, "calcul", "Position sur la droite", "Pensez au sens dans lequel les nombres augmentent.", "Sur une droite graduée, où se trouve −3 par rapport à 0 ?", ["à gauche", "à droite", "sur le zéro", "au-dessus"], "Les nombres négatifs sont placés à gauche de l'origine."],
+    [1, "calcul", "Position sur la droite", "Pense au sens dans lequel les nombres augmentent.", "Sur une droite graduée, où se trouve −3 par rapport à 0 ?", ["à gauche", "à droite", "sur le zéro", "au-dessus"], "Les nombres négatifs sont placés à gauche de l'origine."],
     [2, "calcul", "Addition de signes contraires", "On soustrait les distances ; signe de la plus grande.", "Combien fait (−9) + 4 ?", ["−5", "5", "−13", "13"], "9 − 4 = 5 ; −9 a la plus grande distance à zéro : −5."],
     [2, "calcul", "Soustraire un négatif", "Soustraire, c'est ajouter l'opposé.", "Combien fait 3 − (−5) ?", ["8", "−2", "−8", "2"], "3 − (−5) = 3 + 5 = 8."],
-    [2, "calcul", "Écart de température", "Calculez la différence.", "Le matin il fait −4 °C, l'après-midi 7 °C. De combien la température a-t-elle augmenté ?", ["11 °C", "3 °C", "−3 °C", "−11 °C"], "7 − (−4) = 7 + 4 = 11 °C."],
+    [2, "calcul", "Écart de température", "Calcule la différence.", "Le matin il fait −4 °C, l'après-midi 7 °C. De combien la température a-t-elle augmenté ?", ["11 °C", "3 °C", "−3 °C", "−11 °C"], "7 − (−4) = 7 + 4 = 11 °C."],
     [2, "calcul", "Soustraction donnant un négatif", "Le résultat peut être sous zéro.", "Combien fait 1 − 9 ?", ["−8", "8", "10", "−10"], "1 − 9 = 1 + (−9) = −8 : le résultat est négatif car on enlève plus qu'on n'a."],
     [2, "calcul", "Ranger des relatifs", "Du plus petit au plus grand.", "Quel rangement est dans l'ordre croissant ?", ["−6 < −1 < 0 < 3", "−1 < −6 < 0 < 3", "0 < −1 < −6 < 3", "3 < 0 < −1 < −6"], "Les négatifs les plus éloignés de 0 sont les plus petits."],
     [2, "calcul", "Somme d'opposés", "Un nombre plus son opposé.", "Combien fait 12,5 + (−12,5) ?", ["0", "25", "−25", "12,5"], "La somme de deux nombres opposés est nulle."],
@@ -53,10 +53,10 @@
     { h: "Un exemple", t: "Pour comparer 2/3 et 3/4 : 2/3 = 8/12 et 3/4 = 9/12, donc 2/3 < 3/4." },
     { h: "À retenir", items: ["Même dénominateur avant d'additionner.", "Fraction d'un nombre : ÷ dénominateur, × numérateur."] }
   ], questions: [
-    [1, "calcul", "Fractions égales", "Multipliez en haut et en bas par le même nombre.", "Quelle fraction est égale à 3/5 ?", ["9/15", "6/15", "3/10", "5/3"], "3 × 3 = 9 et 5 × 3 = 15 : 9/15 = 3/5."],
-    [1, "calcul", "Écriture décimale", "Divisez le numérateur par le dénominateur.", "Quelle est l'écriture décimale de 3/4 ?", ["0,75", "0,34", "1,33", "0,43"], "3 ÷ 4 = 0,75 ; 0,34 confond la fraction avec l'écriture de ses chiffres."],
+    [1, "calcul", "Fractions égales", "Multiplie en haut et en bas par le même nombre.", "Quelle fraction est égale à 3/5 ?", ["9/15", "6/15", "3/10", "5/3"], "3 × 3 = 9 et 5 × 3 = 15 : 9/15 = 3/5."],
+    [1, "calcul", "Écriture décimale", "Divise le numérateur par le dénominateur.", "Quelle est l'écriture décimale de 3/4 ?", ["0,75", "0,34", "1,33", "0,43"], "3 ÷ 4 = 0,75 ; 0,34 confond la fraction avec l'écriture de ses chiffres."],
     [1, "calcul", "Fraction d'un nombre", "÷ dénominateur, × numérateur.", "Combien vaut 2/3 de 18 ?", ["12", "6", "27", "9"], "18 ÷ 3 = 6 ; 6 × 2 = 12."],
-    [1, "calcul", "Simplifier", "Cherchez un diviseur commun.", "Quelle est la forme irréductible de 10/15 ?", ["2/3", "5/7", "3/2", "1/3"], "10 et 15 sont divisibles par 5 : 10/15 = 2/3, qu'on ne peut plus simplifier."],
+    [1, "calcul", "Simplifier", "Cherche un diviseur commun.", "Quelle est la forme irréductible de 10/15 ?", ["2/3", "5/7", "3/2", "1/3"], "10 et 15 sont divisibles par 5 : 10/15 = 2/3, qu'on ne peut plus simplifier."],
     [1, "calcul", "Pourcentage simple", "1 % = 1/100.", "Combien vaut 1 % de 300 ?", ["3", "30", "0,3", "300"], "1 % = un centième : 300 ÷ 100 = 3 ; 30 correspondrait à 10 %."],
     [2, "calcul", "Addition avec dénominateurs multiples", "Mettez au même dénominateur.", "Combien fait 1/2 + 1/4 ?", ["3/4", "2/6", "1/6", "2/4"], "1/2 = 2/4 ; 2/4 + 1/4 = 3/4."],
     [2, "calcul", "Comparer deux fractions", "Réduisez au même dénominateur.", "Laquelle est la plus grande ?", ["5/6", "2/3", "3/4", "7/12"], "Au dénominateur 12 : 10/12, 8/12, 9/12, 7/12 ; 5/6 est la plus grande."],
@@ -65,9 +65,9 @@
     [2, "calcul", "Fraction quotient", "Le nombre qui, multiplié par 5, donne 2.", "Quel nombre complète 5 × … = 2 ?", ["2/5", "5/2", "3", "0,5"], "5 × 2/5 = 2, par définition du quotient."],
     [2, "calcul", "Pourcentage et fraction", "10 % = 1/10.", "Combien vaut 10 % de 45 ?", ["4,5", "45", "0,45", "35"], "10 % = un dixième : 45 ÷ 10 = 4,5 ; 35 serait 45 − 10."],
     [3, "calcul", "Problème de partage", "Ajoutez les parts déjà connues.", "Dans une classe, 1/3 des élèves font du foot et 1/4 du basket. Quelle fraction ne fait ni l'un ni l'autre ?", ["5/12", "7/12", "2/7", "1/12"], "1/3 + 1/4 = 4/12 + 3/12 = 7/12 ; il reste 12/12 − 7/12 = 5/12."],
-    [3, "calcul", "Placer une fraction", "Repérez les graduations en tiers.", "Entre quels entiers se trouve 10/3 ?", ["3 et 4", "2 et 3", "10 et 11", "0 et 1"], "10/3 ≈ 3,33 : entre 3 et 4."],
+    [3, "calcul", "Placer une fraction", "Repère les graduations en tiers.", "Entre quels entiers se trouve 10/3 ?", ["3 et 4", "2 et 3", "10 et 11", "0 et 1"], "10/3 ≈ 3,33 : entre 3 et 4."],
     [3, "calcul", "Écritures multiples d'un nombre", "Un même nombre a plusieurs écritures.", "Quelle écriture n'est PAS égale à 1,2 ?", ["1/2", "12/10", "6/5", "120/100"], "1/2 = 0,5 ; les autres valent 1,2."],
-    [3, "calcul", "Somme d'un entier et d'une fraction", "Écrivez l'entier comme une fraction.", "Combien fait 3 + 2/5 ?", ["17/5", "5/5", "6/5", "5/8"], "3 = 15/5 ; 15/5 + 2/5 = 17/5."]
+    [3, "calcul", "Somme d'un entier et d'une fraction", "Écris l'entier comme une fraction.", "Combien fait 3 + 2/5 ?", ["17/5", "5/5", "6/5", "5/8"], "3 = 15/5 ; 15/5 + 2/5 = 17/5."]
   ] },
   { theme: "Nombres et calculs", titre: "Calcul littéral et équations", fiche: [
     { h: "L'essentiel", t: "Une lettre peut désigner un nombre. On écrit des expressions littérales, on les calcule pour une valeur donnée, on étudie des suites de motifs et on résout des équations simples par les opérations inverses." },
@@ -81,7 +81,7 @@
     [1, "calcul", "Équation additive", "Opération inverse de l'addition.", "Quelle est la solution de x + 7 = 15 ?", ["8", "22", "105", "2"], "x = 15 − 7 = 8 ; vérification : 8 + 7 = 15."],
     [1, "calcul", "Équation multiplicative", "Opération inverse de la multiplication.", "Quelle est la solution de 3x = 21 ?", ["7", "18", "24", "63"], "x = 21 ÷ 3 = 7 ; vérification : 3 × 7 = 21."],
     [1, "calcul", "Carré", "x × x.", "Comment écrit-on x × x ?", ["x²", "2x", "xx2", "x + x"], "x × x = x² ; 2x = x + x."],
-    [2, "calcul", "Suite de motifs", "Repérez ce qui s'ajoute à chaque étape.", "Un motif compte 4 allumettes à l'étape 1, 7 à l'étape 2, 10 à l'étape 3. Combien à l'étape 5 ?", ["16", "13", "15", "20"], "+3 à chaque étape : 10, 13, puis 16 à l'étape 5 (formule 3n + 1)."],
+    [2, "calcul", "Suite de motifs", "Repère ce qui s'ajoute à chaque étape.", "Un motif compte 4 allumettes à l'étape 1, 7 à l'étape 2, 10 à l'étape 3. Combien à l'étape 5 ?", ["16", "13", "15", "20"], "+3 à chaque étape : 10, 13, puis 16 à l'étape 5 (formule 3n + 1)."],
     [2, "calcul", "Formule d'un motif", "On ajoute 3 à chaque étape, en partant de 4.", "Quelle formule donne le nombre d'allumettes à l'étape n (4, 7, 10…) ?", ["3n + 1", "4n", "n + 3", "3n + 4"], "Pour n = 1 : 3 + 1 = 4 ; pour n = 2 : 6 + 1 = 7 ; la formule convient."],
     [2, "calcul", "Tester une valeur", "Remplacez et vérifiez l'égalité.", "Le nombre 4 est-il solution de 2x + 3 = 11 ?", ["oui, car 2 × 4 + 3 = 11", "non, car 2 × 4 + 3 = 14", "non, car 4 est pair", "oui, car 4 + 3 = 11"], "2 × 4 + 3 = 8 + 3 = 11 : l'égalité est vraie."],
     [2, "calcul", "Mettre en équation", "Traduisez l'énoncé.", "Le triple d'un nombre vaut 36. Quelle équation traduit cet énoncé ?", ["3x = 36", "x + 3 = 36", "x ÷ 3 = 36", "36x = 3"], "Le triple de x s'écrit 3x."],
@@ -89,8 +89,8 @@
     [2, "calcul", "Valeur d'une expression avec carré", "x² = x × x.", "Si x = 5, combien vaut x² + 1 ?", ["26", "11", "100", "36"], "5 × 5 + 1 = 25 + 1 = 26."],
     [3, "calcul", "Résoudre un problème", "Posez l'équation puis résolvez.", "Un stylo coûte x €. 6 stylos coûtent 9 €. Combien coûte un stylo ?", ["1,50 €", "3 €", "15 €", "0,67 €"], "6x = 9 donc x = 9 ÷ 6 = 1,5."],
     [3, "calcul", "Al-Khwarizmi", "Un savant de Bagdad au IXe siècle.", "Quel mot vient du titre d'un livre d'Al-Khwarizmi ?", ["algèbre", "géométrie", "statistique", "trigonométrie"], "« Al-jabr », dans le titre de son traité, a donné le mot « algèbre »."],
-    [3, "calcul", "Expression d'un périmètre", "Additionnez les côtés.", "Un rectangle a pour longueur x + 3 et pour largeur x. Quel est son périmètre ?", ["4x + 6", "2x + 3", "x² + 3x", "4x + 3"], "2 × (x + 3) + 2 × x = 2x + 6 + 2x = 4x + 6."],
-    [3, "calcul", "Programme de calcul", "Écrivez chaque étape avec la lettre.", "Choisir x, le multiplier par 2, puis ajouter 5. Quelle expression obtient-on ?", ["2x + 5", "2(x + 5)", "x + 7", "5x + 2"], "On multiplie d'abord : 2x, puis on ajoute 5 : 2x + 5."]
+    [3, "calcul", "Expression d'un périmètre", "Additionne les côtés.", "Un rectangle a pour longueur x + 3 et pour largeur x. Quel est son périmètre ?", ["4x + 6", "2x + 3", "x² + 3x", "4x + 3"], "2 × (x + 3) + 2 × x = 2x + 6 + 2x = 4x + 6."],
+    [3, "calcul", "Programme de calcul", "Écris chaque étape avec la lettre.", "Choisir x, le multiplier par 2, puis ajouter 5. Quelle expression obtient-on ?", ["2x + 5", "2(x + 5)", "x + 7", "5x + 2"], "On multiplie d'abord : 2x, puis on ajoute 5 : 2x + 5."]
   ] },
   { theme: "Espace et géométrie", titre: "Angles, triangles et parallélogrammes", fiche: [
     { h: "L'essentiel", t: "On reconnaît les angles particuliers, on utilise la somme des angles d'un triangle, les médiatrices et le cercle circonscrit, et on identifie les parallélogrammes à partir de leurs propriétés." },
@@ -124,7 +124,7 @@
   ], questions: [
     [1, "calcul", "Coefficient", "On multiplie toujours par le même nombre.", "1 kg de tomates coûte 3 €. Combien coûtent 4 kg ?", ["12 €", "7 €", "1,33 €", "15 €"], "Coefficient 3 : 4 × 3 = 12 €."],
     [1, "calcul", "Probabilité d'un événement impossible", "Elle est nulle.", "Quelle est la probabilité d'un événement impossible ?", ["0", "1", "1/2", "100"], "Impossible : probabilité 0 ; certain : probabilité 1."],
-    [1, "calcul", "Pourcentage", "Calculez la part des voix sur le total.", "Chloé obtient 12 voix sur 24. Quel pourcentage des voix obtient-elle ?", ["50 %", "12 %", "24 %", "36 %"], "12 ÷ 24 = 0,5 = 50 %."],
+    [1, "calcul", "Pourcentage", "Calcule la part des voix sur le total.", "Chloé obtient 12 voix sur 24. Quel pourcentage des voix obtient-elle ?", ["50 %", "12 %", "24 %", "36 %"], "12 ÷ 24 = 0,5 = 50 %."],
     [1, "calcul", "Dé équilibré", "6 faces équiprobables.", "Quelle est la probabilité d'obtenir 6 avec un dé équilibré ?", ["1/6", "6", "1/2", "0"], "Une face favorable sur six possibles."],
     [1, "calcul", "Graphique de proportionnalité", "La forme de la représentation est caractéristique.", "Comment est la représentation graphique d'une situation de proportionnalité ?", ["une droite qui passe par l'origine", "une courbe en cloche", "une droite qui ne passe pas par l'origine", "un cercle"], "Points alignés avec l'origine du repère."],
     [2, "calcul", "Recette", "Passer de 4 à 6 personnes.", "Une recette pour 4 personnes demande 6 œufs. Combien d'œufs pour 2 personnes ?", ["3", "4", "12", "2"], "Deux fois moins de personnes : 6 ÷ 2 = 3 œufs."],
@@ -135,7 +135,7 @@
     [2, "calcul", "Vitesse moyenne", "Distance = vitesse × durée.", "Un cycliste roule à 20 km/h pendant 3 h. Quelle distance parcourt-il ?", ["60 km", "23 km", "6,67 km", "17 km"], "20 × 3 = 60 km : la distance est proportionnelle à la durée."],
     [3, "calcul", "Échelle", "1 cm sur la carte représente une distance réelle.", "Sur une carte au 1/100 000, 4 cm représentent…", ["4 km", "400 m", "40 km", "4 000 km"], "4 × 100 000 cm = 400 000 cm = 4 km."],
     [3, "calcul", "Probabilité presque nulle", "Évaluez sur l'échelle de 0 à 1.", "Obtenir 10 fois de suite 1 avec un dé : où placer cet événement sur l'échelle des probabilités ?", ["très proche de 0", "à 1/2", "très proche de 1", "exactement à 1"], "C'est possible mais extrêmement improbable."],
-    [3, "calcul", "Reconnaître une non-proportionnalité", "Vérifiez le coefficient.", "Âge et taille d'un enfant : 2 ans → 85 cm, 4 ans → 100 cm. Ces grandeurs sont-elles proportionnelles ?", ["non, la taille ne double pas quand l'âge double", "oui, toujours", "oui, coefficient 42,5", "on ne peut pas savoir"], "Âge × 2, mais taille × 1,18 environ : pas de proportionnalité."],
+    [3, "calcul", "Reconnaître une non-proportionnalité", "Vérifie le coefficient.", "Âge et taille d'un enfant : 2 ans → 85 cm, 4 ans → 100 cm. Ces grandeurs sont-elles proportionnelles ?", ["non, la taille ne double pas quand l'âge double", "oui, toujours", "oui, coefficient 42,5", "on ne peut pas savoir"], "Âge × 2, mais taille × 1,18 environ : pas de proportionnalité."],
     [3, "calcul", "Diagrammes de Nightingale", "Une infirmière statisticienne du XIXe siècle.", "Pourquoi Florence Nightingale est-elle connue en statistique ?", ["elle a créé des diagrammes pour montrer les causes de mortalité des soldats", "elle a inventé le calcul des probabilités", "elle a découvert les nombres premiers", "elle a mesuré la Terre"], "Ses diagrammes polaires (1858) ont convaincu d'améliorer l'hygiène des hôpitaux militaires."]
   ] },
   { theme: "Pensée informatique", titre: "Algorithmique et programmation", fiche: [
@@ -150,15 +150,15 @@
     [1, "notion", "Exécuter une formule", "Remplacez x par la valeur.", "« Demander x ; dire 3 × x − 1 ». On entre 4. Que dit le programme ?", ["11", "12", "7", "13"], "3 × 4 − 1 = 12 − 1 = 11."],
     [1, "notion", "Boucle « répéter »", "Elle répète un nombre précis de fois.", "Combien de fois est exécuté le bloc dans « répéter 8 fois » ?", ["8", "1", "9", "infiniment"], "La boucle est exécutée exactement 8 fois."],
     [1, "notion", "Paramètre", "Une valeur qu'on peut modifier.", "Dans « avancer de 50 », que représente 50 ?", ["un paramètre de l'instruction", "une boucle", "une sortie", "une erreur"], "Changer ce nombre change la distance parcourue."],
-    [2, "notion", "Prévoir un résultat", "Calculez avant d'exécuter.", "« Mettre a à 5 ; mettre a à a + 4 ; dire a ». Que dit le programme ?", ["9", "5", "4", "54"], "a vaut 5, puis 5 + 4 = 9 : la nouvelle valeur remplace l'ancienne."],
+    [2, "notion", "Prévoir un résultat", "Calcule avant d'exécuter.", "« Mettre a à 5 ; mettre a à a + 4 ; dire a ». Que dit le programme ?", ["9", "5", "4", "54"], "a vaut 5, puis 5 + 4 = 9 : la nouvelle valeur remplace l'ancienne."],
     [2, "géométrie", "Polygone régulier", "360° ÷ nombre de côtés.", "« Répéter 5 fois : avancer de 60, tourner de 72° ». Quelle figure est tracée ?", ["un pentagone régulier", "un carré", "un triangle", "un hexagone"], "5 côtés égaux et 5 × 72° = 360° : pentagone régulier."],
     [2, "notion", "Traduire une formule", "L'ordre des opérations compte.", "Quel bloc calcule correctement 2 × (x + 1) ?", ["mettre y à 2 × (x + 1)", "mettre y à 2 × x + 1", "mettre y à x + 2 × 1", "mettre y à 2 + x × 1"], "Les parenthèses doivent apparaître pour respecter la formule."],
     [2, "notion", "Modifier un programme", "Un paramètre change le résultat.", "Pour tracer un carré deux fois plus grand, que faut-il modifier dans « répéter 4 fois : avancer de 30, tourner de 90° » ?", ["remplacer 30 par 60", "remplacer 4 par 8", "remplacer 90° par 180°", "ajouter une boucle"], "Le côté double : on avance de 60."],
     [2, "notion", "Ordre d'exécution", "Les instructions s'exécutent dans l'ordre.", "« Mettre a à 2 ; dire a ; mettre a à 7 ». Que dit le programme ?", ["2", "7", "9", "rien"], "On dit a avant qu'il ne prenne la valeur 7."],
-    [2, "notion", "Nombre total d'actions", "Comptez les passages dans la boucle.", "« Répéter 6 fois : avancer de 15 ». Quelle distance totale ?", ["90", "21", "15", "6"], "6 passages de 15 : 6 × 15 = 90 ; 21 serait une addition 6 + 15."],
+    [2, "notion", "Nombre total d'actions", "Compte les passages dans la boucle.", "« Répéter 6 fois : avancer de 15 ». Quelle distance totale ?", ["90", "21", "15", "6"], "6 passages de 15 : 6 × 15 = 90 ; 21 serait une addition 6 + 15."],
     [3, "notion", "Boucle et compteur", "La valeur augmente à chaque passage.", "« Mettre n à 0 ; répéter 4 fois : ajouter 3 à n ; dire n ». Que dit le programme ?", ["12", "3", "7", "4"], "0 + 3 + 3 + 3 + 3 = 12."],
     [3, "géométrie", "Angle de rotation d'un hexagone", "Le lutin fait un tour complet.", "De combien faut-il tourner à chaque sommet pour tracer un hexagone régulier ?", ["60°", "120°", "90°", "45°"], "Le lutin fait un tour complet en 6 virages : 360° ÷ 6 = 60° (120° est l'angle intérieur)."],
-    [3, "notion", "Trouver l'erreur", "Vérifiez le nombre de répétitions.", "« Répéter 3 fois : avancer de 50, tourner de 90° » devait tracer un carré. Quelle est l'erreur ?", ["il faut répéter 4 fois", "il faut tourner de 120°", "il faut avancer de 90", "il n'y a pas d'erreur"], "Un carré a 4 côtés : la boucle doit s'exécuter 4 fois."],
-    [3, "notion", "Programme et expression", "Écrivez l'expression produite.", "« Demander x ; mettre y à x × x ; mettre y à y + x ; dire y ». Quelle expression est calculée ?", ["x² + x", "2x", "x + x + x", "x³"], "y = x × x = x², puis y = x² + x."]
+    [3, "notion", "Trouver l'erreur", "Vérifie le nombre de répétitions.", "« Répéter 3 fois : avancer de 50, tourner de 90° » devait tracer un carré. Quelle est l'erreur ?", ["il faut répéter 4 fois", "il faut tourner de 120°", "il faut avancer de 90", "il n'y a pas d'erreur"], "Un carré a 4 côtés : la boucle doit s'exécuter 4 fois."],
+    [3, "notion", "Programme et expression", "Écris l'expression produite.", "« Demander x ; mettre y à x × x ; mettre y à y + x ; dire y ». Quelle expression est calculée ?", ["x² + x", "2x", "x + x + x", "x³"], "y = x × x = x², puis y = x² + x."]
   ] }
   ]);

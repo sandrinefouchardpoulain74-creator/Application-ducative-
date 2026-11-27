@@ -101,7 +101,7 @@
     { h: "À retenir", items: ["C'est… qui / c'est… que : extraction.", "Choisir le connecteur selon la relation logique."] }
   ], questions: [
     [1, "notion", "Connecteur d'opposition", "Il marque un contraste.", "Quel connecteur exprime l'opposition ?", ["cependant", "donc", "de plus", "en effet"], "« Cependant » oppose deux idées ; « donc » marque la conséquence."],
-    [1, "notion", "Connecteur de conséquence", "Le second fait découle du premier.", "Complétez : « Il n'a pas révisé ; …, il a échoué. »", ["par conséquent", "pourtant", "en outre", "car"], "L'échec découle du manque de travail : « par conséquent » ; « pourtant » marquerait une opposition."],
+    [1, "notion", "Connecteur de conséquence", "Le second fait découle du premier.", "Complète : « Il n'a pas révisé ; …, il a échoué. »", ["par conséquent", "pourtant", "en outre", "car"], "L'échec découle du manque de travail : « par conséquent » ; « pourtant » marquerait une opposition."],
     [1, "notion", "Extraction", "On encadre l'élément mis en relief.", "Quelle phrase est emphatique ?", ["C'est Marie qui a gagné.", "Marie a gagné.", "Marie gagnera.", "Marie a-t-elle gagné ?"], "« C'est… qui » met « Marie » en relief."],
     [1, "notion", "Connecteur d'addition", "Il ajoute un argument.", "Quel connecteur ajoute un argument ?", ["de plus", "pourtant", "ainsi", "car"], "« De plus » introduit un argument supplémentaire."],
     [1, "notion", "Connecteur de cause", "Il explique.", "Quel connecteur introduit une explication, une cause ?", ["en effet", "en revanche", "enfin", "donc"], "« En effet » justifie ce qui précède."],
@@ -124,12 +124,12 @@
     { h: "À retenir", items: ["Si + imparfait → conditionnel présent.", "Si + plus-que-parfait → conditionnel passé."] }
   ], questions: [
     [1, "notion", "Subjonctif présent de aller", "Il est irrégulier.", "Quelle forme convient : « Il faut que j'… à la gare » ?", ["aille", "allais", "irai", "vais"], "Aller au subjonctif présent : que j'aille."],
-    [1, "notion", "Hypothèse au présent", "Si + imparfait.", "Complétez : « Si j'avais des ailes, je … »", ["volerais", "volerai", "vole", "volais"], "Si + imparfait entraîne le conditionnel présent."],
+    [1, "notion", "Hypothèse au présent", "Si + imparfait.", "Complète : « Si j'avais des ailes, je … »", ["volerais", "volerai", "vole", "volais"], "Si + imparfait entraîne le conditionnel présent."],
     [1, "notion", "Subjonctif après pour que", "Le but appelle le subjonctif.", "Quelle forme convient : « Je parle lentement pour que tu … » ?", ["comprennes", "comprends", "comprendras", "comprenais"], "« Pour que » est suivi du subjonctif : que tu comprennes."],
     [1, "notion", "Futur de courir", "Deux r.", "Quelle est la forme correcte au futur ?", ["je courrai", "je courirai", "je courai", "je courerai"], "Courir fait « je courrai » avec deux r."],
     [1, "notion", "Discours direct", "Paroles citées entre guillemets.", "Quelle phrase est au discours direct ?", ["Il cria : « Attention ! »", "Il cria qu'il fallait faire attention.", "Attention, il fallait faire attention !", "Il criait souvent."], "Les guillemets citent les paroles exactes."],
     [2, "notion", "Subjonctif passé", "Auxiliaire au subjonctif + participe passé.", "Quelle forme est au subjonctif passé ?", ["que j'aie terminé", "que je termine", "que j'avais terminé", "que j'aurai terminé"], "Aie (subjonctif présent d'avoir) + terminé."],
-    [2, "notion", "Irréel du passé", "Si + plus-que-parfait.", "Complétez : « Si tu m'avais prévenu, je … venu. »", ["serais", "serai", "suis", "étais"], "Si + plus-que-parfait → conditionnel passé : je serais venu."],
+    [2, "notion", "Irréel du passé", "Si + plus-que-parfait.", "Complète : « Si tu m'avais prévenu, je … venu. »", ["serais", "serai", "suis", "étais"], "Si + plus-que-parfait → conditionnel passé : je serais venu."],
     [2, "notion", "Subjonctif après avant que", "La conjonction appelle le subjonctif.", "Quelle forme convient : « Rentre avant qu'il … nuit » ?", ["fasse", "fait", "fera", "faisait"], "« Avant que » + subjonctif : qu'il fasse."],
     [2, "notion", "Discours indirect libre", "Ni guillemets, ni « que ».", "« Elle soupira. Demain, elle serait enfin libre ! » Comment sont rapportées ses pensées ?", ["au discours indirect libre", "au discours direct", "au discours indirect", "elles ne sont pas rapportées"], "Ni guillemets, ni verbe de parole, ni « que » : les pensées se fondent dans le récit."],
     [2, "notion", "Subjonctif de voir", "La forme se termine par un e muet.", "Quelle forme convient : « Il faut que je le … demain » ?", ["voie", "vois", "verrai", "voyais"], "Voir au subjonctif présent : que je voie."],
