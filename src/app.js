@@ -216,19 +216,22 @@
     T = { m: m, niv: niv, idx: idx, ch: ch, qs: qs, i: 0, score: 0, log: [] };
     renderTQ();
   }
+  const fmtScore = v => String(Math.round(v * 100) / 100).replace(".", ",");
   function renderTQ() {
     const t = T, x = t.qs[t.i], long = x.o.some(o => String(o).length > 22);
     nav = { view: "test" }; enter("test", null, true);
     cpTitle.textContent = t.ch.titre; cpSub.textContent = t.m.nom + " · " + NIV(t.niv).nom + " · question " + (t.i + 1) + " sur " + t.qs.length;
     cpBody.innerHTML = '<div class="bar"><i style="width:' + (t.i / t.qs.length * 100) + '%"></i></div>' +
-      '<div class="stats"><span>Question ' + (t.i + 1) + ' / ' + t.qs.length + '</span><span>✓ ' + t.score + ' bonne' + (t.score > 1 ? "s" : "") + ' réponse' + (t.score > 1 ? "s" : "") + '</span></div>' +
+      '<div class="stats"><span>Question ' + (t.i + 1) + ' / ' + t.qs.length + '</span><span>✓ ' + fmtScore(t.score) + ' point' + (t.score > 1 ? "s" : "") + '</span></div>' +
       '<div class="qcard"><div class="pills"><span class="pill ' + DIFF[x.d][1] + '">' + DIFF[x.d][0] + '</span>' + (TYPES[x.type] ? '<span class="pill">' + TYPES[x.type] + '</span>' : "") + '</div>' +
-      '<div class="rappel"><b>📌 Rappel de cours</b>' + x.r + '</div>' +
       '<div class="q">' + x.q + '</div>' +
+      (x.hintUsed ? '' : '<button class="link" id="hintBtn" type="button">💡 Besoin d\'un indice ?</button>') +
+      '<div class="rappel" id="tRappel"' + (x.hintUsed ? '' : ' hidden') + '><b>📌 Rappel de cours</b>' + x.r + '</div>' +
       (TTS ? '<div class="tools"><button class="listen" id="listenBtn" type="button">🔊 Écouter</button></div>' : "") +
       '<div class="opts' + (long ? " long" : "") + '">' + x.o.map((o, k) => '<button class="opt" type="button" data-k="' + k + '">' + o + '</button>').join("") + '</div>' +
       '<div class="fb" id="tFb" aria-live="polite"></div><div class="exp" id="tExp" hidden></div><div class="actions" id="tAct"></div></div>';
-    if (TTS) $("listenBtn").onclick = () => say([["Rappel : " + x.r, "fr-FR"], [x.q, "fr-FR"], ["Les réponses :", "fr-FR"]].concat(x.o.map(o => [o, "fr-FR"])), true);
+    if (TTS) $("listenBtn").onclick = () => say([[x.q, "fr-FR"], ["Les réponses :", "fr-FR"]].concat(x.o.map(o => [o, "fr-FR"])), true);
+    if ($("hintBtn")) $("hintBtn").onclick = () => { x.hintUsed = true; const r = $("tRappel"); if (r) r.hidden = false; $("hintBtn").remove(); };
     cpBody.querySelectorAll(".opt").forEach(b => b.onclick = () => answer(+b.dataset.k));
     say([[x.q, "fr-FR"]]);
   }
@@ -238,7 +241,8 @@
     const good = x.o[k] === x.ok, btns = cpBody.querySelectorAll(".opt");
     btns.forEach((b, i) => { b.disabled = true; if (x.o[i] === x.ok) b.classList.add("right"); });
     if (!good) btns[k].classList.add("wrong");
-    if (good) t.score++;
+    if (good) t.score += x.hintUsed ? 0.5 : 1;
+    const rp = $("tRappel"); if (rp) rp.hidden = false; const hb = $("hintBtn"); if (hb) hb.remove();
     t.log.push({ x: x, good: good, picked: x.o[k] });
     const msg = good ? P(["Bravo, c'est exact !", "Excellent !", "Bonne réponse !"]) : "Pas tout à fait… mais c'est en se trompant qu'on apprend !";
     $("tFb").textContent = msg;
@@ -260,8 +264,9 @@
     const miss = t.log.filter(y => !y.good), notions = [...new Set(miss.map(y => y.x.notion))];
     const msg = pct >= 0.9 ? "Remarquable : ce chapitre est maîtrisé !" : pct >= 0.7 ? "Très bon travail, encore quelques détails à consolider." : pct >= 0.5 ? "C'est un bon début : relis la fiche et retente le test." : "Pas de panique : relis la fiche tranquillement, puis réessaie. Tu vas progresser !";
     cpTitle.textContent = t.ch.titre; cpSub.textContent = t.m.nom + " · " + NIV(t.niv).nom + " · bilan";
-    cpBody.innerHTML = '<div class="qcard"><div class="stars big">' + "★".repeat(Math.max(1, Math.round(pct * 3))) + "☆".repeat(3 - Math.max(1, Math.round(pct * 3))) + '</div>' +
-      '<div class="score">' + t.score + '<small> / ' + n + '</small></div><p class="muted">soit ' + String(note).replace(".", ",") + ' / 20</p><div class="q">' + msg + '</div>' +
+    const et = pct < 1 / 3 ? 0 : pct >= 0.9 ? 3 : pct >= 0.6 ? 2 : 1;
+    cpBody.innerHTML = '<div class="qcard"><div class="stars big">' + "★".repeat(et) + "☆".repeat(3 - et) + '</div>' +
+      '<div class="score">' + fmtScore(t.score) + '<small> / ' + n + '</small></div><p class="muted">soit ' + String(note).replace(".", ",") + ' / 20</p><div class="q">' + msg + '</div>' +
       '<div class="diffs">' + byD.map(y => '<span class="pill ' + DIFF[y.d][1] + '">' + DIFF[y.d][0] + ' : ' + y.ok + '/' + y.n + '</span>').join("") + '</div></div>' +
       '<div class="qcard recap"><h3>Notions à revoir</h3>' +
       (notions.length ? '<div class="recap-box todo"><ul>' + notions.map(no => '<li><b>' + no + '</b></li>').join("") + '</ul></div>' +
@@ -272,7 +277,7 @@
     $("again").onclick = () => startTest(t.m, t.niv, t.idx);
     $("relire").onclick = () => viewFiche(t.m, t.niv, t.idx, () => { T = t; endTest(); });
     $("other").onclick = () => viewMatiere(t.m);
-    say("Ton score : " + t.score + " sur " + n + ". " + msg);
+    say("Ton score : " + fmtScore(t.score) + " sur " + n + ". " + msg);
     window.scrollTo(0, 0);
   }
   const APP_BACK = {};

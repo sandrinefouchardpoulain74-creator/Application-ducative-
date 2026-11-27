@@ -9,9 +9,10 @@
   const infoReg = id => { const r = CARTES_REGIONS[id] || {}; return { nom: r.nom || id, cap: r.cap || "", capLabel: "Chef-lieu", drapeau: "", note: "", pays: false }; };
   const infoListe = T => id => { const x = T[id] || {}; return { nom: x.nom || id, cap: "", drapeau: "", note: x.note || "", pays: false }; };
   const paysDe = co => Object.keys(CARTES_PAYS).filter(id => CARTES_PAYS[id].co.includes(co));
+  const MODES_PAYS = ["trouve", "quel", "cap", "drap", "libre"];   // pas de « num » : réservé aux départements
   const CARTES = [
     { id: "monde", titre: "Monde", sous: "Tous les pays", ico: "🌍", classes: "Collège (5e – 3e) et lycée", fichier: "monde", depart: [1080, 330],
-      jouables: () => Object.keys(CARTES_PAYS), mot: "pays" },
+      jouables: () => Object.keys(CARTES_PAYS), mot: "pays", modes: MODES_PAYS },
     { id: "fr-regions", titre: "France : régions", sous: "Les 18 régions et leurs chefs-lieux", ico: "🇫🇷", classes: "CM1 – 6e", fichier: "france-regions",
       jouables: () => Object.keys(CARTES_REGIONS), info: infoReg, mot: "région", motF: true, capNom: "Chefs-lieux", modes: ["trouve", "quel", "cap", "libre"] },
     { id: "fr-departements", titre: "France : départements", sous: "Nom et numéro des 101 départements", ico: "🔢", classes: "CM2 – 3e", fichier: "france-departements",
@@ -23,17 +24,17 @@
     { id: "fr-massifs", titre: "France : massifs montagneux", sous: "Alpes, Pyrénées, Massif central, Jura, Vosges, Ardennes", ico: "⛰️", classes: "CM1 – 6e", fichier: "france-massifs",
       jouables: () => Object.keys(CARTES_MASSIFS), info: infoListe(CARTES_MASSIFS), mot: "massif", modes: ["trouve", "quel", "libre"] },
     { id: "europe", titre: "Europe", sous: "Les pays d'Europe et leurs capitales", ico: "🇪🇺", classes: "CM2 – 3e", fichier: "monde",
-      jouables: () => paysDe("EU"), cadreDe: () => paysDe("EU").filter(x => x !== "RUS"), mot: "pays" },
+      jouables: () => paysDe("EU"), cadreDe: () => paysDe("EU").filter(x => x !== "RUS"), mot: "pays", modes: MODES_PAYS },
     { id: "ue", titre: "Union européenne", sous: "Les 27 États membres", ico: "⭐", classes: "CM2 – 3e", fichier: "monde",
-      jouables: () => CARTES_UE.slice(), mot: "pays" },
+      jouables: () => CARTES_UE.slice(), mot: "pays", modes: MODES_PAYS },
     { id: "afrique", titre: "Afrique", sous: "Les 54 pays d'Afrique", ico: "🌍", classes: "6e – 3e", fichier: "monde",
-      jouables: () => paysDe("AF"), mot: "pays" },
+      jouables: () => paysDe("AF"), mot: "pays", modes: MODES_PAYS },
     { id: "asie", titre: "Asie", sous: "Les pays d'Asie et leurs capitales", ico: "🌏", classes: "6e – 3e", fichier: "monde",
-      jouables: () => paysDe("AS"), cadreDe: () => paysDe("AS").filter(x => x !== "RUS"), mot: "pays" },
+      jouables: () => paysDe("AS"), cadreDe: () => paysDe("AS").filter(x => x !== "RUS"), mot: "pays", modes: MODES_PAYS },
     { id: "ameriques", titre: "Amériques", sous: "Amérique du Nord, centrale et du Sud", ico: "🌎", classes: "6e – 3e", fichier: "monde",
-      jouables: () => paysDe("AM"), mot: "pays" },
+      jouables: () => paysDe("AM"), mot: "pays", modes: MODES_PAYS },
     { id: "oceanie", titre: "Océanie", sous: "Australie, Nouvelle-Zélande et îles du Pacifique", ico: "🏝️", classes: "6e – 3e", fichier: "oceanie",
-      jouables: () => paysDe("OC"), cadreDe: () => paysDe("OC"), mot: "pays" },
+      jouables: () => paysDe("OC"), cadreDe: () => paysDe("OC"), mot: "pays", modes: MODES_PAYS },
     { id: "continents", titre: "Continents et océans", sous: "Les 6 continents et les 5 océans", ico: "🧒", classes: "CP – CE2", fichier: "continents",
       jouables: () => Object.keys(CARTES_CONTINENTS), info: infoListe(CARTES_CONTINENTS), mot: "continent ou océan", modes: ["trouve", "quel", "libre"] }
   ];
@@ -274,8 +275,11 @@
   const CSCORES = "jeux-cartes-scores";
   const scoreCle = (cid, mode, sub) => cid + "|" + mode + (sub ? "|" + sub : "");
   const famille = c => c.fichier === "monde" || c.fichier === "oceanie" ? "pays" : c.fichier === "france-departements" ? (c.id === "fr-prefectures" ? "pref" : "dep") : c.id;
-  function carteScores() { const x = lsGet(CSCORES, {}); x.b = x.b || {}; x.ok = x.ok || {}; x.parties = x.parties || 0; x.parfait = x.parfait || 0; return x; }
+  function carteScores() { const x = lsGet(CSCORES, {}); x.b = x.b || {}; x.ok = x.ok || {}; x.parties = x.parties || 0; x.parfait = x.parfait || 0;
+    if (x.v !== 2) { x.b = {}; x.v = 2; lsSet(CSCORES, x); }   // records d'avant 2.0 effacés : le calcul du score a été corrigé
+    return x; }
   // Enregistre une partie ; renvoie l'ancien record (ou null) et indique si le record est battu
+  const ptsCarte = e => e === 0 ? 1 : e === 1 ? 0.5 : e === 2 ? 0.25 : 0;
   function noterPartie(g, pct, temps) {
     const S = carteScores(), k = scoreCle(g.cid, g.mode, g.sub), old = S.b[k] || null;
     const mieux = !old || pct > old.p || (pct === old.p && temps < old.t);
@@ -491,8 +495,10 @@
   const carteSurClic = () => CJ && (CJ.mode === "trouve" || CJ.mode === "drap" || CJ.mode === "num" || (CJ.mode === "cap" && CJ.sub === "cap2pays"));
   function majStats() {
     if (!CJ || !$("carteStats")) { if (CJ) clearInterval(CJ.tick); return; }
-    const faits = Object.keys(CJ.res).length, bons = Object.values(CJ.res).filter(x => x > 0).length;
-    $("carteStats").innerHTML = '<span>' + Math.min(CJ.i + 1, CJ.q.length) + ' / ' + CJ.q.length + '</span><span>' + (faits ? Math.round(100 * bons / faits) : 0) + ' % de bonnes réponses</span><span>⏱ ' + fmtTemps(Date.now() - CJ.t0) + '</span>';
+    const done = Object.keys(CJ.res); let sum = 0; done.forEach(id => sum += CJ.res[id]); let seen = done.length;
+    const cur = CJ.q[CJ.i];   // question en cours non résolue : points provisoires selon le nombre d'erreurs déjà faites
+    if (cur !== undefined && CJ.res[cur] === undefined && CJ.i < CJ.q.length) { seen++; sum += ptsCarte(CJ.err); }
+    $("carteStats").innerHTML = '<span>' + Math.min(CJ.i + 1, CJ.q.length) + ' / ' + CJ.q.length + '</span><span>' + (seen ? Math.round(100 * sum / seen) : 0) + ' % de réussite</span><span>⏱ ' + fmtTemps(Date.now() - CJ.t0) + '</span>';
   }
   function question() {
     if (!CJ) return;
@@ -542,7 +548,7 @@
     if (!CJ || CJ.verrou) return;
     const id = CJ.q[CJ.i], i = CJ.info(id), ret = $("ciRetour") || $("carteInfo");
     if (ok) {
-      CJ.verrou = true; CJ.res[id] = CJ.err ? 2 : 1; srsUpdate("carte:" + CJ.mode + ":" + id, CJ.err ? "presque" : "ok");
+      CJ.verrou = true; CJ.res[id] = ptsCarte(CJ.err); srsUpdate("carte:" + CJ.mode + ":" + id, CJ.err ? "presque" : "ok");
       VIS.effacer("hl"); VIS.etat(id, CJ.err ? "ok2" : "ok1");
       const txt = CJ.mode === "cap" && CJ.sub === "pays2cap" ? i.cap + " (" + i.nom + ")" : i.nom;
       if (ret) ret.innerHTML = '<span class="bon-txt">✓ Bravo : ' + esc(txt) + '</span>';
@@ -563,7 +569,7 @@
     }
     const reste = 3 - CJ.err;
     if (ret) ret.innerHTML = '<span class="faux-txt">✗ ' + (donne ? (carteSurClic() ? "Non, ça c'est : " : "Non : ") + esc(donne) + ". " : "") + 'Encore ' + reste + ' essai' + (reste > 1 ? "s" : "") + '.</span>';
-    vibrate([20, 40, 20]);
+    majStats(); vibrate([20, 40, 20]);
   }
   function suivante() {
     if (!CJ) return;
@@ -573,10 +579,11 @@
   function finPartie() {
     CJ.fini = true; clearInterval(CJ.tick);
     const ids = CJ.q, r = CJ.res, n = ids.length;
-    const p1 = ids.filter(x => r[x] === 1).length, p2 = ids.filter(x => r[x] === 2).length, rates = ids.filter(x => !r[x]);
-    const pct = n ? Math.round(100 * (p1 + p2) / n) : 0, temps = Date.now() - CJ.t0;
+    const p1 = ids.filter(x => r[x] === 1).length, p2 = ids.filter(x => r[x] > 0 && r[x] < 1).length, rates = ids.filter(x => !r[x]);
+    let som = 0; ids.forEach(x => som += (r[x] || 0));
+    const pct = n ? Math.round(100 * som / n) : 0, temps = Date.now() - CJ.t0;
     VIS.effacer("hl"); VIS.reinit();
-    ids.forEach(x => VIS.etat(x, r[x] === 1 ? "ok1" : r[x] === 2 ? "ok2" : "rate"));
+    ids.forEach(x => VIS.etat(x, r[x] === 1 ? "ok1" : r[x] > 0 ? "ok2" : "rate"));
     $("carteConsigne").textContent = "Partie terminée : " + pct + " %";
     const rec = noterPartie(CJ, pct, temps); bump("cartesParties"); markActive();
     $("carteStats").innerHTML = '<span>' + (p1 + p2) + ' / ' + n + '</span><span>' + pct + ' % de bonnes réponses</span><span>⏱ ' + fmtTemps(temps) + '</span>';
