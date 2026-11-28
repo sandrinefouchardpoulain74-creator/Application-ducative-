@@ -112,7 +112,7 @@
       (function () {
         const evs = typeof window.ecoleEvals7j === "function" ? window.ecoleEvals7j() : [];
         return evs.length ? '<section class="home-sec" aria-label="Évaluations cette semaine"><div class="sec-head"><h2 class="eyebrow">📌 Évaluations cette semaine</h2><button class="linkish" type="button" data-tab="ecole">École ›</button></div><div class="qcard">' +
-          evs.map((e, i) => '<div class="ec-eval"><span><b>' + esc(e.m) + '</b><small>' + new Date(e.d).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + ' · ' + esc(e.quoi) + '</small></span><button class="btn small" type="button" data-rev7="' + i + '">Réviser</button></div>').join("") + '</div></section>' : "";
+          evs.map((e, i) => '<div class="ec-eval"><span><b>' + esc(e.m) + '</b><small>' + new Date(e.d).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + ' · ' + esc(e.quoi) + '</small></span>' + (e.rev === false ? '' : '<button class="btn small" type="button" data-rev7="' + i + '">Réviser</button>') + '</div>').join("") + '</div></section>' : "";
       })() +
       '<section class="home-sec" aria-label="Jeux en vedette"><div class="sec-head"><h2 class="eyebrow">Jeux en vedette</h2><button class="linkish" type="button" data-tab="jeux">Tous les jeux ›</button></div><div class="jeux-grid">' +
       JEUX_VEDETTE.map(i => jeuCard(i)).join("") + '</div></section>' +

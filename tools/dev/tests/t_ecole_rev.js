@@ -113,6 +113,51 @@ const { chromium } = require('playwright');
   });
   dire('coursPendant envoyé à Android (on:true, cours)', !!pend && pend.on === true && Array.isArray(pend.cours) && pend.cours.length >= 1, JSON.stringify(pend));
 
+  // 8) Libellés lycée réels (2nde)
+  const lyc = await p.evaluate(() => { const f = window.__ECO.matiereApp, s = window.__ECO.sansRevision; return {
+    ses: f('SC. ECONO.& SOCIALES'), ses2: f('SC. ECO & SOCIALES'), emc: f('ENS. MORAL & CIVIQUE'), emc2: f('ENS MORALE ET CIVIQUE'),
+    pc: f('PHYSIQUE-CHIMIE'), hg: f('HISTOIRE-GEOGRAPHIE'), ang: f('ANGLAIS LV1'), esp: f('ESPAGNOL LV2'), math: f('MATHEMATIQUES'), fr: f('FRANCAIS'),
+    epsR: s('ED.PHYSIQUE & SPORT.'), apR: s('AP PP'), sesR: s('SC. ECONO.& SOCIALES') }; });
+  dire('SES (SC. ECONO.& SOCIALES, SC. ECO & SOCIALES)', lyc.ses === 'ses' && lyc.ses2 === 'ses', JSON.stringify([lyc.ses, lyc.ses2]));
+  dire('EMC (ENS. MORAL & CIVIQUE, ENS MORALE ET CIVIQUE)', lyc.emc === 'emc' && lyc.emc2 === 'emc');
+  dire('PHYSIQUE-CHIMIE / HISTOIRE-GEOGRAPHIE', lyc.pc === 'pc' && lyc.hg === 'histoire');
+  dire('ANGLAIS LV1 / ESPAGNOL LV2 / MATHEMATIQUES / FRANCAIS', lyc.ang === 'anglais' && lyc.esp === 'espagnol' && lyc.math === 'maths' && lyc.fr === 'francais');
+  dire('EPS & AP sans révision (bouton masqué), SES révisable', lyc.epsR === true && lyc.apR === true && lyc.sesR === false, JSON.stringify([lyc.epsR, lyc.apR, lyc.sesR]));
+
+  // 9) Réviser sur SC. ECONO.& SOCIALES (élève de 2nde) → Révision avec SES visible + curseur
+  await p.evaluate(() => { window.__ECO.setCompte({ classe: '2nde 4' }); window.__ECO.reviserPour({ m: 'SC. ECONO.& SOCIALES', d: Date.now() + 2 * 86400000, quoi: 'DS sur le marché' }); });
+  await p.waitForSelector('#rvTxt', { timeout: 30000 });
+  const rs = await p.evaluate(() => ({ b: (document.querySelector('.rv-bandeau.ok') || {}).textContent || '', f: document.activeElement && document.activeElement.id, sel: (document.getElementById('rvM') || {}).value || '' }));
+  dire('Réviser SES → bandeau SES + curseur dans le champ', /✓/.test(rs.b) && rs.sel === 'ses' && rs.f === 'rvTxt', rs.b.trim() + ' | sel=' + rs.sel + ' | focus=' + rs.f);
+
+  // 10) Même prof, un seul cours annulé → l'autre pas étiqueté
+  const pp = await p.evaluate(() => { const al = window.__ECO.alerteCours;
+    return { ko: al({ m: 'EMC', p: 'M. Martin', a: true, st: 'Prof absent', s: '', d: 0, f: 0 }), autre: al({ m: 'Histoire-Géographie', p: 'M. Martin', a: false, st: '', s: '', d: 0, f: 0 }) }; });
+  dire('Même prof, 1 seul annulé → l\'autre non étiqueté', pp.ko && pp.ko[0] === 'ko' && pp.autre === null, JSON.stringify(pp));
+
+  // 11) Carte : cours un autre jour → titre « Prochain cours », pas « Aujourd'hui »
+  const caj = await p.evaluate(() => { const now = Date.now(); const mid = new Date(); mid.setHours(0, 0, 0, 0);
+    const d = mid.getTime() + 2 * 86400000 + 9 * 3600000, f = d + 3600000;
+    window.__ECO.setCompte({ classe: '2nde 4' }); window.__ECO.setCache({ cours: [{ d: d, f: f, m: 'SVT', s: 'B12', p: '', a: false, st: '', t: false, x: false }], synchro: now });
+    const h = window.__ECO.carteAuj(); return { auj: /<h3>Aujourd.hui<\/h3>/.test(h), proch: /Prochain cours/.test(h) }; });
+  dire('Carte : autre jour → « Prochain cours » (pas « Aujourd\'hui »)', !caj.auj && caj.proch, 'aujourdhui=' + caj.auj + ' prochain=' + caj.proch);
+
+  // 12) Moyenne générale calculée quand Pronote ne la fournit pas (gen null)
+  const moy = await p.evaluate(() => { const now = Date.now();
+    const g = (v, sur, co) => ({ m: 'Maths', d: now - co * 86400000, v: v, k: 0, sur: sur, co: co, moy: null, com: '', bonus: false, opt: false });
+    window.__ECO.setCache({ notesPeriode: 'Trimestre 1', periodes: ['Trimestre 1'], notes: { grades: [g(8, 20, 1), g(12, 20, 2), g(21, 21, 1)], matieres: [], gen: null, cl: null } });
+    const h = window.__ECO.blocNotes(); return { tiret: /<b>—/.test(h), calc: /calcul/i.test(h), svg: /ec-courbe/.test(h), titre: /Évolution de ta moyenne/.test(h), axes: (h.match(/>(0|10|20)</g) || []).length }; });
+  dire('Moyenne générale calculée (plus de « — »)', !moy.tiret && moy.calc, 'tiret=' + moy.tiret + ' calc=' + moy.calc);
+  dire('Graphique : échelle 0–20 (repères 0/10/20) + titre', moy.svg && moy.titre && moy.axes >= 3, JSON.stringify(moy));
+
+  // 13) Devoirs : un devoir à J+2 sous « (dans 2 jours) », un sans date en bas
+  const dv = await p.evaluate(() => { const mid = new Date(); mid.setHours(0, 0, 0, 0); const j0 = mid.getTime();
+    window.__ECO.setCache({ devoirs: [
+      { id: 'a', m: 'Maths', c: '', t: 'Exercices p.42', fait: false, pour: j0 + 2 * 86400000 + 36e5, pj: 0 },
+      { id: 'b', m: 'Anglais', c: '', t: 'Lire le texte', fait: false, pour: NaN, pj: 0 } ] });
+    const h = window.__ECO.blocDevoirs(); return { dans2: /dans 2 jours/.test(h), sans: /Sans date/.test(h) }; });
+  dire('Devoir à J+2 → « (dans 2 jours) » ; sans date groupé en bas', dv.dans2 && dv.sans, 'dans2=' + dv.dans2 + ' sans=' + dv.sans);
+
   dire('Aucune erreur JavaScript', errs.length === 0, errs.join(' | '));
   await b.close();
   console.log(ok ? '\nTOUT EST VERT' : '\nÉCHECS CI-DESSUS');

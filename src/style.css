@@ -300,7 +300,9 @@
 .ec-dv b { display: block; } .ec-dv small { display: block; opacity: .75; } .ec-dv-t { display: block; margin-top: 4px; font-size: .92rem; }
 .ec-dv.fait { opacity: .55; } .ec-dv.fait .ec-dv-t { text-decoration: line-through; }
 .ec-gen { text-align: left; } .ec-gen > span { font-size: .85rem; opacity: .8; } .ec-gen > b { display: block; font-size: 2rem; } .ec-gen > b small { font-size: .9rem; opacity: .7; } .ec-gen > small { display: block; opacity: .75; }
-.ec-courbe { width: 100%; height: auto; margin-top: 8px; color: var(--brand); }
+.ec-courbe { width: 100%; height: auto; margin-top: 4px; color: var(--brand); }
+.ec-courbe-t { margin: 10px 0 0; font-weight: 700; font-size: .92rem; }
+.ec-gen > small.ec-calc { font-size: .78rem; font-style: italic; opacity: .7; margin-top: 2px; }
 .ec-note { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line, #e3e5ef); text-align: left; } .ec-note:last-child { border-bottom: 0; }
 .ec-nv { min-width: 3.4em; font-size: 1.2rem; font-weight: 800; font-variant-numeric: tabular-nums; } .ec-nv small { font-size: .75rem; font-weight: 500; opacity: .7; }
 .ec-note b { display: block; } .ec-note span > small { display: block; opacity: .75; }

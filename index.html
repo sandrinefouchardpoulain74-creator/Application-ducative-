@@ -477,7 +477,9 @@
 .ec-dv b { display: block; } .ec-dv small { display: block; opacity: .75; } .ec-dv-t { display: block; margin-top: 4px; font-size: .92rem; }
 .ec-dv.fait { opacity: .55; } .ec-dv.fait .ec-dv-t { text-decoration: line-through; }
 .ec-gen { text-align: left; } .ec-gen > span { font-size: .85rem; opacity: .8; } .ec-gen > b { display: block; font-size: 2rem; } .ec-gen > b small { font-size: .9rem; opacity: .7; } .ec-gen > small { display: block; opacity: .75; }
-.ec-courbe { width: 100%; height: auto; margin-top: 8px; color: var(--brand); }
+.ec-courbe { width: 100%; height: auto; margin-top: 4px; color: var(--brand); }
+.ec-courbe-t { margin: 10px 0 0; font-weight: 700; font-size: .92rem; }
+.ec-gen > small.ec-calc { font-size: .78rem; font-style: italic; opacity: .7; margin-top: 2px; }
 .ec-note { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line, #e3e5ef); text-align: left; } .ec-note:last-child { border-bottom: 0; }
 .ec-nv { min-width: 3.4em; font-size: 1.2rem; font-weight: 800; font-variant-numeric: tabular-nums; } .ec-nv small { font-size: .75rem; font-weight: 500; opacity: .7; }
 .ec-note b { display: block; } .ec-note span > small { display: block; opacity: .75; }
@@ -7300,7 +7302,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       (function () {
         const evs = typeof window.ecoleEvals7j === "function" ? window.ecoleEvals7j() : [];
         return evs.length ? '<section class="home-sec" aria-label="Évaluations cette semaine"><div class="sec-head"><h2 class="eyebrow">📌 Évaluations cette semaine</h2><button class="linkish" type="button" data-tab="ecole">École ›</button></div><div class="qcard">' +
-          evs.map((e, i) => '<div class="ec-eval"><span><b>' + esc(e.m) + '</b><small>' + new Date(e.d).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + ' · ' + esc(e.quoi) + '</small></span><button class="btn small" type="button" data-rev7="' + i + '">Réviser</button></div>').join("") + '</div></section>' : "";
+          evs.map((e, i) => '<div class="ec-eval"><span><b>' + esc(e.m) + '</b><small>' + new Date(e.d).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + ' · ' + esc(e.quoi) + '</small></span>' + (e.rev === false ? '' : '<button class="btn small" type="button" data-rev7="' + i + '">Réviser</button>') + '</div>').join("") + '</div></section>' : "";
       })() +
       '<section class="home-sec" aria-label="Jeux en vedette"><div class="sec-head"><h2 class="eyebrow">Jeux en vedette</h2><button class="linkish" type="button" data-tab="jeux">Tous les jeux ›</button></div><div class="jeux-grid">' +
       JEUX_VEDETTE.map(i => jeuCard(i)).join("") + '</div></section>' +
@@ -9367,11 +9369,13 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   }
   function carteAujourdhui() {
     const now = Date.now(), cs = ((cacheLire() || {}).cours || []).filter(c => !c.a), enCours = cs.find(c => c.d <= now && now < c.f), proch = cs.find(c => c.d > now);
-    let h = '<div class="qcard ec-auj"><h3>Aujourd\'hui</h3>';
+    const prochMemeJour = !!(proch && debutJour(proch.d) === debutJour(now));
+    // « Aujourd'hui » seulement s'il y a un cours le jour même (en cours ou à venir aujourd'hui) ; sinon « Prochain cours ».
+    const titre = (enCours || prochMemeJour) ? "Aujourd'hui" : (proch ? "Prochain cours" : "Aujourd'hui");
+    let h = '<div class="qcard ec-auj"><h3>' + titre + '</h3>';
     if (enCours) h += '<p class="ec-lbl">En cours · fin dans <b>' + dansMin(enCours.f - now) + '</b></p>' + ligneCours(enCours, true);
     if (proch) {
-      const memeJour = debutJour(proch.d) === debutJour(now);
-      h += '<p class="ec-lbl">' + (memeJour ? "Prochain cours · dans <b>" + dansMin(proch.d - now) + "</b>" : "Prochain cours · " + new Date(proch.d).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })) + '</p>' + ligneCours(proch, true);
+      h += '<p class="ec-lbl">' + (prochMemeJour ? "Prochain cours · dans <b>" + dansMin(proch.d - now) + "</b>" : "Prochain cours · " + new Date(proch.d).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + " · " + H(proch.d)) + '</p>' + ligneCours(proch, true);
     }
     if (!enCours && !proch) h += '<p class="muted">Aucun cours à venir dans les deux prochaines semaines.</p>';
     // les changements du jour (annulations, profs absents, salles) même s'ils sont déjà passés
@@ -9494,13 +9498,27 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   function couleurSure(c) { c = String(c || "").trim(); return /^#[0-9a-f]{3,8}$/i.test(c) || /^rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\)$/i.test(c) ? c : ""; }
   function blocDevoirs() {
     const l = (cacheLire() || {}).devoirs; if (!l) return "";
-    const dem = debutJour(Date.now()) + JOUR, finSem = lundi(Date.now()) + 7 * JOUR;
-    const grp = [["Pour aujourd'hui", x => debutJour(x.pour) < dem], ["Pour demain", x => debutJour(x.pour) === dem], ["Cette semaine", x => debutJour(x.pour) > dem && x.pour < finSem], ["Plus tard", x => x.pour >= finSem && debutJour(x.pour) > dem]];
+    const j0 = debutJour(Date.now()), cap = s => s.charAt(0).toUpperCase() + s.slice(1), sansDate = x => !x.pour || isNaN(x.pour);
+    // Rangement RELATIF : le jour est toujours nommé, calculé depuis le début de journée (un lundi vu un samedi = « dans 2 jours »).
+    const grpDe = x => {
+      if (sansDate(x)) return { ord: 9e15, lab: "Sans date" };
+      const dd = Math.round((debutJour(x.pour) - j0) / JOUR);
+      if (dd <= 0) return { ord: -1, lab: "À rendre aujourd'hui" };
+      if (dd === 1) return { ord: 1, lab: "Demain" };
+      if (dd <= 7) return { ord: dd, lab: cap(new Date(x.pour).toLocaleDateString("fr-FR", { weekday: "long" })) + " (dans " + dd + " jours)" };
+      return { ord: 8e15, lab: "Plus tard" };
+    };
     const ligne = x => '<label class="ec-dv' + (x.fait ? " fait" : "") + '" style="--mc:' + (couleurSure(x.c) || "var(--brand)") + '"><input type="checkbox" data-dv="' + esc(x.id) + '"' + (x.fait ? " checked" : "") + '>' +
-      '<span><b>' + esc(x.m) + '</b><small>Pour le ' + new Date(x.pour).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + (x.pj ? " · 📎 " + x.pj : "") + '</small><span class="ec-dv-t">' + esc(x.t).replace(/\n/g, "<br>") + '</span></span></label>';
+      '<span><b>' + esc(x.m) + '</b><small>' + (sansDate(x) ? "Sans date d'échéance" : "Pour le " + new Date(x.pour).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })) + (x.pj ? " · 📎 " + x.pj : "") + '</small><span class="ec-dv-t">' + esc(x.t).replace(/\n/g, "<br>") + '</span></span></label>';
     const reste = l.filter(x => !x.fait).length;
+    // tri du plus proche au plus lointain ; les devoirs sans date passent en dernier
+    const map = new Map();
+    l.slice().sort((a, b) => (sansDate(a) - sansDate(b)) || (a.pour - b.pour)).forEach(x => {
+      const g = grpDe(x); if (!map.has(g.lab)) map.set(g.lab, { ord: g.ord, items: [] }); map.get(g.lab).items.push(x);
+    });
+    const groupes = [...map.entries()].sort((a, b) => a[1].ord - b[1].ord);
     return '<section class="home-sec"><h2 class="eyebrow ec-devoirs-titre">Devoirs · ' + reste + ' à faire</h2><div class="qcard">' +
-      (l.length ? grp.map(([t, f]) => { const g = l.filter(f); return g.length ? '<h4 class="ec-jour">' + t + '</h4>' + g.map(ligne).join("") : ""; }).join("") : '<p class="muted">Aucun devoir dans les deux prochaines semaines.</p>') + '</div></section>';
+      (l.length ? groupes.map(g => '<h4 class="ec-jour">' + esc(g[0]) + '</h4>' + g[1].items.map(ligne).join("")).join("") : '<p class="muted">Aucun devoir dans les deux prochaines semaines.</p>') + '</div></section>';
   }
   function brancherDevoirs() {
     cpBody.querySelectorAll("[data-dv]").forEach(b => b.onchange = () => {
@@ -9525,21 +9543,32 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       matieres: g.subjectsAverages.map(x => ({ m: x.subject && x.subject.name || "", c: couleurSure(x.backgroundColor), el: valeurNote(x.student), cl: valeurNote(x.class_average), sur: valeurNote(x.outOf) || 20 })),
       gen: valeurNote(g.overallAverage), cl: valeurNote(g.classAverage) } };
   }
-  // évolution : moyenne (sur 20, pondérée par les coefficients) après chaque note, dans l'ordre des dates
+  // évolution : moyenne (sur 20, pondérée par les coefficients) après chaque note, dans l'ordre des dates.
+  // Chaque note est ramenée sur 20 (x.v / x.sur * 20) avant d'être cumulée : les barèmes /21, /17,5… sont normalisés.
   function evolution(grades) {
     const l = grades.filter(x => x.v !== null && !x.opt).slice().sort((a, b) => a.d - b.d); let sp = 0, sc = 0;
     return l.map(x => { sp += x.v / x.sur * 20 * x.co; sc += x.co; return { d: x.d, v: sp / sc }; });
   }
+  // Moyenne pondérée (sur 20) d'un champ des notes (« v » = élève, « moy » = classe) : secours quand Pronote ne la fournit pas.
+  function moyPond(grades, champ) {
+    let sp = 0, sc = 0;
+    (grades || []).forEach(x => { if (!x.opt && x.v !== null && x[champ] !== null && x[champ] !== undefined) { sp += x[champ] / x.sur * 20 * x.co; sc += x.co; } });
+    return sc ? sp / sc : null;
+  }
+  // Graphique des notes : échelle fixe 0–20, repères 0/10/20, ligne à 10, un point par note, dernière valeur affichée, lisible en sombre.
   function courbe(pts) {
     if (pts.length < 2) return '<p class="muted">L\'évolution apparaîtra après quelques notes.</p>';
-    const W = 320, Hh = 90, min = Math.max(0, Math.floor(Math.min(...pts.map(p => p.v)) - 1)), max = Math.min(20, Math.ceil(Math.max(...pts.map(p => p.v)) + 1));
-    const X = i => 8 + i * (W - 16) / (pts.length - 1), Y = v => 8 + (max - v) * (Hh - 16) / Math.max(1, max - min);
-    const d = pts.map((p, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(p.v).toFixed(1)).join(" "), der = pts[pts.length - 1];
-    return '<svg class="ec-courbe" viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="Évolution de la moyenne : de ' + ecFmt(pts[0].v) + ' à ' + ecFmt(der.v) + ' sur 20">' +
-      '<path d="' + d + '" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' +
-      '<circle cx="' + X(pts.length - 1) + '" cy="' + Y(der.v) + '" r="4" fill="currentColor"/>' +
-      '</svg>' +
-      '<p class="muted ec-aide">Moyenne après chaque note : ' + ecFmt(pts[0].v) + ' → <b>' + ecFmt(der.v) + '</b> / 20</p>';
+    const W = 320, Hh = 132, L = 26, R = 10, T = 26, B = 16, pw = W - L - R, ph = Hh - T - B, der = pts[pts.length - 1];
+    const X = i => L + i * pw / (pts.length - 1), Y = v => T + (20 - Math.max(0, Math.min(20, v))) / 20 * ph;
+    const grille = [0, 10, 20].map(v => '<line x1="' + L + '" y1="' + Y(v).toFixed(1) + '" x2="' + (W - R) + '" y2="' + Y(v).toFixed(1) + '" stroke="' + (v === 10 ? "var(--muted,#8a90a6)" : "var(--line,#d9dce8)") + '" stroke-width="1"' + (v === 10 ? ' stroke-dasharray="3 3"' : '') + '/>' +
+      '<text x="' + (L - 5) + '" y="' + (Y(v) + 3.5).toFixed(1) + '" text-anchor="end" font-size="10" fill="var(--muted,#8a90a6)">' + v + '</text>').join("");
+    const d = pts.map((p, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(p.v).toFixed(1)).join(" ");
+    const dots = pts.map((p, i) => '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(p.v).toFixed(1) + '" r="' + (i === pts.length - 1 ? 4 : 2.5) + '" fill="var(--brand,#3b5bdb)"/>').join("");
+    const etiq = '<text x="' + Math.min(W - R, X(pts.length - 1) + 6).toFixed(1) + '" y="' + Math.max(T, Y(der.v) - 7).toFixed(1) + '" text-anchor="end" font-size="12" font-weight="700" fill="var(--ink,currentColor)">' + ecFmt(der.v) + '</text>';
+    return '<p class="ec-courbe-t">Évolution de ta moyenne (sur 20)</p>' +
+      '<svg class="ec-courbe" viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="Évolution de la moyenne : de ' + ecFmt(pts[0].v) + ' à ' + ecFmt(der.v) + ' sur 20">' +
+      grille + '<path d="' + d + '" fill="none" stroke="var(--brand,#3b5bdb)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' + dots + etiq + '</svg>' +
+      '<p class="muted ec-aide">de ' + ecFmt(pts[0].v) + ' à <b>' + ecFmt(der.v) + '</b> après ' + pts.length + ' note' + (pts.length > 1 ? 's' : '') + '</p>';
   }
   function blocNotes() {
     const c = cacheLire() || {}, n = c.notes; if (n === undefined) return "";
@@ -9550,7 +9579,15 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       '<i class="ec-barre"><i style="width:' + (x.el !== null ? Math.min(100, x.el / x.sur * 100) : 0) + '%"></i></i><small>classe ' + ecFmt(x.cl) + '</small></div>').join("");
     return '<section class="home-sec"><h2 class="eyebrow">Notes · ' + esc(c.notesPeriode || "") + '</h2>' +
       (c.periodes && c.periodes.length > 1 ? '<div class="chips ec-vue" role="group" aria-label="Période">' + c.periodes.map(p => '<button type="button" class="fchip" data-per="' + esc(p) + '" aria-pressed="' + (p === c.notesPeriode) + '">' + esc(p) + '</button>').join("") + '</div>' : "") +
-      '<div class="qcard ec-gen"><span>Moyenne générale</span><b>' + ecFmt(n.gen) + '<small> / 20</small></b><small>Classe : ' + ecFmt(n.cl) + '</small>' + courbe(evolution(n.grades)) + '</div>' +
+      (function () {
+        // Pronote ne fournit pas toujours la moyenne générale (fréquent au lycée) : on affiche alors celle calculée par l'appli.
+        const genCalc = n.gen === null || n.gen === undefined, clCalc = n.cl === null || n.cl === undefined;
+        const gen = genCalc ? moyPond(n.grades, "v") : n.gen, cl = clCalc ? moyPond(n.grades, "moy") : n.cl;
+        return '<div class="qcard ec-gen"><span>Moyenne générale</span><b>' + (gen !== null ? ecFmt(gen) : "—") + '<small> / 20</small></b>' +
+          '<small>Classe : ' + (cl !== null ? ecFmt(cl) : "—") + '</small>' +
+          ((genCalc && gen !== null) || (clCalc && cl !== null) ? '<small class="ec-calc">Moyenne calculée par l\'appli (Pronote ne la fournit pas)</small>' : "") +
+          courbe(evolution(n.grades)) + '</div>';
+      })() +
       '<div class="qcard"><h4 class="ec-jour">Dernières notes</h4>' + (notes || '<p class="muted">Pas encore de note sur cette période.</p>') + '</div>' +
       (mats ? '<div class="qcard"><h4 class="ec-jour">Moyennes par matière</h4>' + mats + '</div>' : "") + '</section>';
   }
@@ -9586,12 +9623,13 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     (c.cours || []).filter(x => x.t && !x.a && x.d > now).forEach(x => l.push({ m: x.m, d: x.d, quoi: x.st && !/évaluation/i.test(x.st) ? x.st : "Évaluation" }));
     (c.devoirs || []).filter(x => x.pour >= debutJour(now) && MOTS_EVAL.test(x.t)).forEach(x => l.push({ m: x.m, d: x.pour, quoi: x.t.split("\n")[0].slice(0, 120) }));
     const vu = new Set();
-    return l.sort((a, b) => a.d - b.d).filter(x => { const k = norm(x.m) + debutJour(x.d); if (vu.has(k)) return false; vu.add(k); return true; });
+    return l.sort((a, b) => a.d - b.d).filter(x => { const k = norm(x.m) + debutJour(x.d); if (vu.has(k)) return false; vu.add(k); return true; })
+      .map(x => { x.rev = !sansRevision(x.m); return x; });   // rev : matière révisable (bouton affiché) ou non (EPS, AP…)
   }
   function blocEvaluations() {
     const l = evaluationsAVenir(); if (!(cacheLire() || {}).cours) return "";
     return '<section class="home-sec"><h2 class="eyebrow">Évaluations à venir</h2><div class="qcard">' + (l.length ? l.map((x, i) => '<div class="ec-eval"><span><b>' + esc(x.m) + '</b><small>' +
-      new Date(x.d).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + ' · ' + esc(x.quoi) + '</small></span><button class="btn small" type="button" data-rev="' + i + '">Réviser</button></div>').join("")
+      new Date(x.d).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + ' · ' + esc(x.quoi) + '</small></span>' + (x.rev ? '<button class="btn small" type="button" data-rev="' + i + '">Réviser</button>' : '') + '</div>').join("")
       : '<p class="muted">Aucune évaluation annoncée dans Pronote pour les deux prochaines semaines.</p>') + '</div></section>';
   }
   function brancherEvaluations() { const l = evaluationsAVenir(); cpBody.querySelectorAll("[data-rev]").forEach(b => b.onclick = () => reviserPour(l[+b.dataset.rev])); }
@@ -9607,11 +9645,14 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     [/latin|\blca\b/, "latin"], [/grec/, "grec"], [/arabe/, "arabe"], [/chinois/, "chinois"], [/russe/, "russe"], [/japonais/, "japonais"],
     [/philo/, "philosophie"], [/\bnsi\b|num[ée]rique et sciences info/, "nsi"], [/\bsnt\b/, "snt"], [/hggsp|g[ée]opolitique/, "hggsp"],
     [/\bhlp\b|humanit[ée]s/, "hlp"], [/sciences de l ?ingenieur|\bsi\b/, "si"],
-    [/\bses\b|sciences [ée]conomiques|[ée]conomiques et sociales/, "ses"], [/\bemc\b|morale.*civique|\bcivique\b/, "emc"],
+    [/\bses\b|eco.*social|sciences [ée]conomiques|[ée]conomiques et sociales/, "ses"], [/\bemc\b|moral.*civique|\bcivique\b/, "emc"],
     [/techno/, "techno"], [/sciences/, "sciences"]];
-  // normalisation : minuscules, sans accents (norm) PUIS sans ponctuation (« & », « - », « . » -> espaces)
-  const normMat = s => norm(String(s || "")).replace(/[^a-z0-9]+/g, " ").trim();
+  // normalisation : minuscules, sans accents (norm) PUIS sans ponctuation (« . », « & », « - », « / » -> espaces),
+  // espaces multiples réduits. Les suffixes LV1/LV2 sont retirés pour ne pas gêner la reconnaissance.
+  const normMat = s => norm(String(s || "")).replace(/\blv\s*[12]\b/g, " ").replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
   const matiereApp = nom => { const n = normMat(nom); const r = MATIERES_PRONOTE.find(([re]) => re.test(n)); return r ? r[1] : ""; };
+  // Matières sans contenu dans l'appli (EPS, AP, PP, vie de classe…) : on n'y propose pas de révision (bouton masqué).
+  const sansRevision = nom => /\beps\b|sportive|\bsport\b|\bap\b|\bpp\b|accompagnement|vie de classe|vie scolaire|devoirs faits|orientation|heure de vie/.test(normMat(nom));
   function niveauApp(classe) {
     const c = norm(classe || "").replace(/\s+/g, "");
     const r = [[/^cp/, "cp"], [/^ce1/, "ce1"], [/^ce2/, "ce2"], [/^cm1/, "cm1"], [/^cm2/, "cm2"], [/^(6|six)/, "6e"], [/^(5|cinq)/, "5e"], [/^(4|quat)/, "4e"], [/^(3|trois)/, "3e"],
@@ -9744,7 +9785,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     if (!ECO.compte || !cacheLire()) return [];
     const fin = debutJour(Date.now()) + 8 * JOUR;
     _eval7 = evaluationsAVenir().filter(e => e.d < fin);
-    return _eval7.map(e => ({ m: e.m, d: e.d, quoi: e.quoi }));
+    return _eval7.map(e => ({ m: e.m, d: e.d, quoi: e.quoi, rev: e.rev }));
   };
   window.ecoleReviser = function (i) { const e = _eval7[i]; if (!e) return; if (!ECO.compte) { try { ECO.compte = coffreLire(); } catch (x) {} } reviserPour(e); };
   // ----- Point 4 : bandeau compte à rebours (dans l'appli, visible sur tous les onglets) -----
@@ -9806,7 +9847,8 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   if (location.hash === "#test") window.__ECO = { ECO: ECO, vue: vue, peindre: () => peindreConnecte(), planifier: () => planifierRappels(),
     alertes: (a, b) => alertesChangements(a, b), setCache: c => { ECO.cache = c; }, setCompte: c => { ECO.compte = c; },
     matiereApp: matiereApp, evaluationsAVenir: evaluationsAVenir, carteAujourdhui: carteAujourdhui, alerteCours: alerteCours,
-    reviserPour: reviserPour, blocEDT: blocEDT, MOTS_EVAL: MOTS_EVAL, ecBandeauTick: ecBandeauTick, planifierPendant: planifierPendant };
+    reviserPour: reviserPour, blocEDT: blocEDT, MOTS_EVAL: MOTS_EVAL, ecBandeauTick: ecBandeauTick, planifierPendant: planifierPendant,
+    blocNotes: blocNotes, blocDevoirs: blocDevoirs, sansRevision: sansRevision, carteAuj: carteAujourdhui };
   /*ECOLE-DEV-FIN*/
 
   // =====================================================================
