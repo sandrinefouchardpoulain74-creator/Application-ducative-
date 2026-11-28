@@ -5,5 +5,5 @@ cd "$(dirname "$0")/.."
 python3 build.py
 rm -rf site && mkdir -p site
 cp index.html site/
-cp -r maps data ocr ecole site/
+cp -r maps data ocr ecole qr site/
 echo "site/ prêt : $(du -sh site | cut -f1)"

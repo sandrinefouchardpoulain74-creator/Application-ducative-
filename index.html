@@ -489,6 +489,8 @@
 .ec-set { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line, #e3e5ef); text-align: left; cursor: pointer; }
 .ec-set:last-child { border-bottom: 0; } .ec-set small { display: block; opacity: .7; font-size: .82rem; } .ec-set b { font-weight: 600; }
 .ec-set input[type=checkbox] { width: 22px; height: 22px; flex: none; accent-color: var(--brand); } .ec-set input[type=time] { font: inherit; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--line, #d9dce8); background: var(--card, #fff); color: inherit; }
+.sv-qr { display: flex; justify-content: center; margin: 10px 0; } .sv-qr svg { width: 220px; max-width: 70%; height: auto; background: #fff; border-radius: 10px; padding: 8px; }
+.sc-lien small { display: block; opacity: .75; margin-top: 2px; }
 
   /* =====================================================================
      THÈME « Application éducative » : s'applique par-dessus les styles existants.
@@ -9928,7 +9930,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     return { cur: cur, best: best, set: set };
   }
   function badges(S, K) {
-    const C = lsGet(COMPT, {}), L = S.learned, langs = ["en", "es", "it", "pt", "de", "la"].filter(p => (L[p] || 0) >= 5).length;
+    const C = compteursTotal(), L = S.learned, langs = ["en", "es", "it", "pt", "de", "la"].filter(p => (L[p] || 0) >= 5).length;
     const subjects = Object.keys(S.per).length, tests = Math.max(C.tests || 0, S.testsDone);
     return [
       ["🎯", "Premier test", "Terminer un test de chapitre", tests, 1],
@@ -9948,7 +9950,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   function viewProgres() {
     st = null; T = null; nav = { view: "progres" }; show("cp"); enter("progres", viewProgres);
     cpTitle.textContent = "Mes progrès"; cpSub.textContent = "Scores, séries, badges et révisions";
-    const S = stats(), K = streaks(), B = badges(S, K), C = lsGet(COMPT, {}), N = Object.values(lsGet(NOTIONS, {})).sort((a, b) => b.t - a.t);
+    const S = stats(), K = streaks(), B = badges(S, K), C = compteursTotal(), N = Object.values(lsGet(NOTIONS, {})).sort((a, b) => b.t - a.t);
     const words = ["en", "es", "it", "pt", "de", "la"].reduce((a, p) => a + (S.learned[p] || 0), 0);
     const days = Array.from({ length: 7 }, (_, i) => { const t = Date.now() - (6 - i) * 864e5; return { on: K.set.has(ymd(t)), l: ["D", "L", "M", "M", "J", "V", "S"][new Date(t).getDay()] }; });
     const rows = Object.entries(S.per).map(([mid, g]) => {
@@ -10071,6 +10073,106 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     $("vpOk").onclick = () => d.remove(); $("vpOk").focus({ preventScroll: true });
   }
   if (TTS) onFirstSay = aideVoixUneFois;
+  // =====================================================================
+  //  SAUVEGARDE — Exporter / Importer ma progression (étape finale, point 19)
+  //  Fichier JSON versionné (et QR code si les données tiennent). Jamais Pronote ni le coffre École.
+  //  L'import FUSIONNE (ne remplace pas) : jours = réunion ; scores/records = maximum ;
+  //  révisions = la plus récente de chaque ; compteurs = par appareil puis additionnés ;
+  //  profil et réglages = la version la plus récente.
+  // =====================================================================
+  const SAUV_AT = "jeux-sauvegarde-at", SAUV_DEV = "jeux-appareil-id", SAUV_AUTRES = "jeux-compteurs-autres", SAUV_PRIM = "jeux-primaire-progression";
+  const SAUV_RECENT = [PROFIL, REGL, MYCLASS, LAST];        // « version la plus récente »
+  const SAUV_MAX = [BEST, TR_REC, SAUV_PRIM];               // « maximum »
+  function appareilUID() { let d = lsGet(SAUV_DEV, ""); if (!d) { d = "a" + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, "0")).join(""); lsSet(SAUV_DEV, d); } return d; }
+  // fusion « maximum » en profondeur (nombres : max ; objets : récursif)
+  function fusionMax(a, b) {
+    if (typeof a === "number" || typeof b === "number") return Math.max(+a || 0, +b || 0);
+    const o = Object.assign({}, a || {});
+    for (const k in (b || {})) o[k] = (k in o) ? fusionMax(o[k], b[k]) : b[k];
+    return o;
+  }
+  // objets {id:{t,…}} : garder l'entrée la plus récente (t) par id
+  function fusionRecent(a, b) {
+    const o = Object.assign({}, a || {});
+    for (const k in (b || {})) { if (!(k in o) || (b[k] && o[k] && (b[k].t || 0) > (o[k].t || 0))) o[k] = b[k]; }
+    return o;
+  }
+  // compteurs cumulés : les miens + ceux reçus des autres appareils (sans double comptage)
+  function compteursTotal() {
+    const base = lsGet(COMPT, {}), autres = lsGet(SAUV_AUTRES, {}), tot = Object.assign({}, base);
+    for (const d in autres) for (const k in autres[d]) tot[k] = (tot[k] || 0) + autres[d][k];
+    return tot;
+  }
+  function donneesSauvegarde() {
+    const data = {};
+    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
+    return { app: "application-educative", type: "progression", version: 2, at: Date.now(), dev: appareilUID(), autres: lsGet(SAUV_AUTRES, {}), data: data };
+  }
+  function importerSauvegarde(f) {
+    if (!f || f.type !== "progression" || !f.data) return { ok: false, msg: "Ce fichier n'est pas une sauvegarde de l'Application éducative." };
+    const d = f.data, at = f.at || 0, localAt = lsGet(SAUV_AT, 0), plusRecent = at >= localAt;
+    // réunion des jours actifs
+    if (d[JOURS]) lsSet(JOURS, [...new Set((lsGet(JOURS, []) || []).concat(d[JOURS]))].sort());
+    // maximum (scores, records, progression primaire)
+    SAUV_MAX.forEach(k => { if (d[k] !== undefined) lsSet(k, fusionMax(lsGet(k, {}), d[k])); });
+    // progression d'entraînement et notions : la plus récente par identifiant
+    [TR_PROG, NOTIONS].forEach(k => { if (d[k] !== undefined) lsSet(k, fusionRecent(lsGet(k, {}), d[k])); });
+    // révisions : la version la plus récente de chaque élément (par clé)
+    if (d[MESREV]) { const m = {}; (lsGet(MESREV, []) || []).concat(d[MESREV]).forEach(x => { if (!m[x.cle] || (x.date || 0) > (m[x.cle].date || 0)) m[x.cle] = x; }); lsSet(MESREV, Object.values(m).sort((a, b) => b.date - a.date).slice(0, 30)); }
+    // jeu Cartes : records au mieux, territoires vus réunis, parties/parfaits au maximum
+    if (d[CSCORES]) {
+      const a = lsGet(CSCORES, {}), b = d[CSCORES], r = { b: Object.assign({}, a.b || {}), ok: {}, parties: Math.max(a.parties || 0, b.parties || 0), parfait: Math.max(a.parfait || 0, b.parfait || 0), v: 2 };
+      for (const k in (b.b || {})) { const x = a.b && a.b[k], y = b.b[k]; r.b[k] = !x ? y : !y ? x : (y.p > x.p || (y.p === x.p && y.t < x.t)) ? y : x; }
+      const fams = new Set(Object.keys(a.ok || {}).concat(Object.keys(b.ok || {}))); fams.forEach(fam => r.ok[fam] = [...new Set((a.ok && a.ok[fam] || []).concat(b.ok && b.ok[fam] || []))]);
+      lsSet(CSCORES, r);
+    }
+    // compteurs : rangés par appareil, puis additionnés (idempotent à la ré-importation)
+    const autres = lsGet(SAUV_AUTRES, {}), moi = appareilUID();
+    if (f.dev && f.dev !== moi && d[COMPT]) autres[f.dev] = fusionMax(autres[f.dev] || {}, d[COMPT]);
+    for (const dv in (f.autres || {})) if (dv !== moi) autres[dv] = fusionMax(autres[dv] || {}, f.autres[dv]);
+    lsSet(SAUV_AUTRES, autres);
+    // profil, classe, réglages, dernière activité : la version la plus récente
+    if (plusRecent) SAUV_RECENT.forEach(k => { if (d[k] !== undefined) lsSet(k, d[k]); });
+    lsSet(SAUV_AT, Math.max(localAt, at));
+    return { ok: true };
+  }
+  // Générateur de QR code (qrcode-generator, Kazuhiko Arase, licence MIT), chargé seulement ici
+  let QRLIB = null;
+  function chargerQR() { if (QRLIB) return QRLIB; QRLIB = new Promise((ok, ko) => { const sc = document.createElement("script"); sc.src = "qr/qrcode.min.js"; sc.onload = () => ok(window.qrcode); sc.onerror = () => { QRLIB = null; ko(); }; document.head.appendChild(sc); }); return QRLIB; }
+  function utf8Bytes(s) { const u = unescape(encodeURIComponent(String(s))), a = []; for (let i = 0; i < u.length; i++) a.push(u.charCodeAt(i)); return a; }
+  function dessinerQR(id, texte) {
+    chargerQR().then(qr => { try { qr.stringToBytes = utf8Bytes; const q = qr(0, "M"); q.addData(texte); q.make(); const el = $(id); if (el) el.innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); }
+      catch (e) { const el = $(id); if (el) el.innerHTML = '<p class="muted">Données trop grandes pour un QR code : utilise le fichier.</p>'; } },
+      () => { const el = $(id); if (el) el.innerHTML = ""; });
+  }
+  function viewSauvegarde() {
+    const txt = JSON.stringify(donneesSauvegarde()), court = txt.length <= 1400;
+    cpBody.innerHTML = '<div class="qcard set-card"><h2 class="eyebrow">Ma progression</h2>' +
+      '<p class="muted">Garde ou transfère ta progression (scores, badges, séries, révisions) sous forme de fichier. Pronote et tes identifiants ne sont jamais inclus. À l\'import, les données sont <b>fusionnées</b> avec celles de cet appareil (rien n\'est écrasé).</p>' +
+      '<div class="sc-btns"><button class="btn" id="svExp" type="button">⬇️ Exporter (fichier)</button>' +
+      '<label class="btn alt sc-file">⬆️ Importer un fichier<input id="svImp" type="file" accept=".json,application/json" hidden></label>' +
+      (window.AndroidQr ? '<button class="btn alt" id="svScan" type="button">📷 Importer par QR code</button>' : "") + '</div>' +
+      '<div id="svQr">' + (court ? '<p class="muted">QR code (pour transférer vers un autre appareil sans fichier) :</p><div id="svQrImg" class="sv-qr"></div>' : '<p class="muted">Trop de données pour un QR code : utilise le fichier.</p>') + '</div>' +
+      '<div id="svEtat" aria-live="polite"></div></div>';
+    $("svExp").onclick = () => {
+      const blob = new Blob([txt], { type: "application/json" }), u = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = u; a.download = "progression-" + ymd(Date.now()) + ".json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000);
+      $("svEtat").innerHTML = '<p class="muted">✓ Fichier exporté dans tes téléchargements.</p>';
+    };
+    $("svImp").onchange = e => { const fi = e.target.files && e.target.files[0]; e.target.value = ""; if (!fi) return;
+      const r = new FileReader(); r.onload = () => appliquerImport(r.result); r.onerror = () => $("svEtat").innerHTML = '<p class="rv-vide">Lecture du fichier impossible.</p>'; r.readAsText(fi); };
+    if (window.AndroidQr) $("svScan").onclick = () => { const id = "sv" + Date.now(); window.__qrRetour = (rid, t, err) => { if (rid !== id) return; if (err || !t) { $("svEtat").innerHTML = err === "annulé" ? "" : '<p class="rv-vide">Le QR code n\'a pas pu être lu.</p>'; return; } appliquerImport(t); }; window.AndroidQr.scanner(id); };
+    if (court) dessinerQR("svQrImg", txt);
+  }
+  function appliquerImport(texte) {
+    let f = null; try { f = JSON.parse(texte); } catch (e) {}
+    if (!f) { $("svEtat").innerHTML = '<p class="rv-vide">Fichier illisible ou incomplet.</p>'; return; }
+    if (!confirm("Importer cette sauvegarde ? Elle sera fusionnée avec ta progression actuelle (rien n'est effacé).")) return;
+    const r = importerSauvegarde(f);
+    $("svEtat").innerHTML = r.ok ? '<p class="muted">✓ Progression importée et fusionnée.</p>' : '<p class="rv-vide">' + r.msg + '</p>';
+  }
+
+  if (location.hash === "#test") window.__SAUV = { donnees: donneesSauvegarde, importer: importerSauvegarde, total: compteursTotal, bump: bump };
   function viewReglages() {
     st = null; T = null; nav = { view: "reglages" }; show("cp"); enter("reglages", viewReglages);
     const r = regl(), p = profil(), cl = maClasse();
@@ -10088,6 +10190,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       '<div class="confirm" id="confirmBox" hidden role="alertdialog" aria-labelledby="cfT"><b id="cfT">Effacer toute la progression ?</b><p>Scores, étoiles, séries, badges et éléments à revoir seront supprimés définitivement. Ton prénom, ta classe et tes réglages sont conservés.</p>' +
       '<div class="cf-btns"><button class="btn alt" id="cfNo" type="button">Annuler</button><button class="btn danger" id="cfYes" type="button">Effacer</button></div></div><p class="muted" id="resetDone" hidden>✓ Progression réinitialisée.</p></div></section>' +
       (typeof reglagesEcole === "function" ? reglagesEcole() : "") +
+      '<section class="set-sec"><h2 class="eyebrow">Sauvegarde</h2><button class="qcard sc-lien" id="setSauv" type="button"><b>💾 Exporter / Importer ma progression</b><small>Fichier ou QR code · fusion, rien n\'est écrasé</small></button></section>' +
       '<section class="set-sec"><h2 class="eyebrow">À propos</h2><div class="qcard set-card about"><div class="about-head"><span class="logo" aria-hidden="true">' + LOGO_SVG + '</span><span><b>Application éducative</b><small>Version ' + APP_VERSION + ' · du CP à la Terminale · hors ligne</small></span></div>' +
       aproposVerif() +
       '<p><b>Programmes officiels</b> : Éducation nationale, Bulletin officiel et Éduscol (eduscol.education.gouv.fr). Les références précises sont rappelées en bas de chaque page matière : programmes du cycle 2 et 3 (2024-2025), histoire-géographie de cycle 3 et 4 (2015, modifiés en 2020), lycée (2019), philosophie de Terminale (BO spécial n° 8 du 25 juillet 2019).</p>' +
@@ -10095,6 +10198,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       '<p><b>Vocabulaire</b> : classement par fréquence d\'après les données wordfreq (R. Speer, corpus multi-sources).</p></div></section>';
     $("setName").oninput = () => lsSet(PROFIL, Object.assign(profil(), { prenom: $("setName").value.trim() }));
     if (typeof brancherReglagesEcole === "function") brancherReglagesEcole();
+    if ($("setSauv")) $("setSauv").onclick = () => { show("cp"); enter("sauvegarde", viewSauvegarde); cpTitle.textContent = "Ma progression"; cpSub.textContent = "Exporter ou importer"; viewSauvegarde(); };
     cpBody.querySelectorAll("[data-set]").forEach(b => b.onclick = () => {
       const k = b.dataset.set, v = b.dataset.v;
       cpBody.querySelectorAll('[data-set="' + k + '"]').forEach(x => x.setAttribute("aria-pressed", String(x === b)));

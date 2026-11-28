@@ -19,6 +19,7 @@ cp ../index.html "$OUT/assets/index.html"
 cp -r ../maps "$OUT/assets/maps"
 cp -r ../data "$OUT/assets/data"
 cp -r ../ecole "$OUT/assets/ecole"
+cp -r ../qr "$OUT/assets/qr"
 
 # 2. Ressources (nom, icônes) et manifeste
 "$BT/aapt2" compile --dir res -o "$OUT/res/res.zip"
