@@ -158,6 +158,27 @@ const { chromium } = require('playwright');
     const h = window.__ECO.blocDevoirs(); return { dans2: /dans 2 jours/.test(h), sans: /Sans date/.test(h) }; });
   dire('Devoir à J+2 → « (dans 2 jours) » ; sans date groupé en bas', dv.dans2 && dv.sans, 'dans2=' + dv.dans2 + ' sans=' + dv.sans);
 
+  // 14) HORS LIGNE : classification des erreurs (réseau vs refus de jeton)
+  const cls = await p.evaluate(() => { const r = window.__ECO.estReseau; return {
+    res1: r({ message: 'réseau indisponible' }), res2: r({ horsLigne: true }), res3: r({ message: 'fetch failed' }), res4: r({ message: 'network timeout' }),
+    auth1: r({ name: 'Unauthorized', message: 'token refused' }), auth2: r({ message: 'SuspendedIP' }), auth3: r({ name: 'BadCredentials' }) }; });
+  dire('estReseau : erreurs réseau détectées', cls.res1 && cls.res2 && cls.res3 && cls.res4, JSON.stringify(cls));
+  dire('estReseau : refus de jeton NON classé réseau', !cls.auth1 && !cls.auth2 && !cls.auth3, JSON.stringify(cls));
+
+  // 15) HORS LIGNE : réseau coupé + cache existant → on reste sur les données en cache avec bandeau, PAS l'écran de reconnexion
+  await p.evaluate(() => {
+    const mid = new Date(); mid.setHours(0, 0, 0, 0); const d = mid.getTime() + 9 * 3600000, f = d + 3600000;
+    window.AndroidEcole.sauver('compte', JSON.stringify({ nom: 'Léa', classe: '2nde 4', url: 'https://x.index-education.net/pronote/', kind: 6, username: 'lea', token: 'JETON' }));
+    window.__ECO.ECO.compte = null; window.__ECO.ECO.session = null; window.__ECO.ECO.pret = true;
+    window.__ECO.setCache({ synchro: Date.now() - 36e5, cours: [{ d: d, f: f, m: 'SVT', s: 'B12', p: '', a: false, st: '', t: false, x: false }], devoirs: [], notes: null });
+  });
+  await p.click('.tab[data-tab="ecole"]');
+  await p.waitForSelector('.ec-compte', { timeout: 30000 });
+  await p.waitForFunction(() => /Hors ligne/.test(document.body.textContent), null, { timeout: 30000 }).catch(() => {});
+  const off = await p.evaluate(() => ({ connexion: !!document.getElementById('ecGo'), compte: !!document.querySelector('.ec-compte'), banniere: /Hors ligne/.test(document.body.textContent) }));
+  dire('Hors ligne : pas renvoyé vers l\'écran de reconnexion', off.connexion === false && off.compte === true, JSON.stringify(off));
+  dire('Hors ligne : bandeau « Hors ligne · dernière synchro… »', off.banniere === true, JSON.stringify(off));
+
   dire('Aucune erreur JavaScript', errs.length === 0, errs.join(' | '));
   await b.close();
   console.log(ok ? '\nTOUT EST VERT' : '\nÉCHECS CI-DESSUS');

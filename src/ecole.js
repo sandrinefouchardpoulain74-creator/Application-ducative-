@@ -27,14 +27,14 @@
     return new Promise((ok, ko) => {
       const id = "e" + (++ECO.n), h = {};
       if (req.headers) { if (typeof req.headers.forEach === "function" && typeof req.headers.get === "function") req.headers.forEach((v, k) => { h[k] = v; }); else Object.assign(h, req.headers); }
-      const to = setTimeout(() => { if (ECO.attente[id]) { delete ECO.attente[id]; ko(new Error("réseau indisponible")); } }, 20000);
+      const to = setTimeout(() => { if (ECO.attente[id]) { delete ECO.attente[id]; ko(Object.assign(new Error("réseau indisponible"), { horsLigne: true })); } }, 20000);
       ECO.attente[id] = { ok: ok, ko: ko, to: to };
       ecolePont().requete(id, req.method || "GET", req.url.href || String(req.url), JSON.stringify(h), req.content || "", (req.redirect || "follow") === "follow");
     });
   }
   window.__ecoleRetour = (id, statut, entetes, corps, erreur) => {
     const p = ECO.attente[id]; if (!p) return; delete ECO.attente[id]; if (p.to) clearTimeout(p.to);
-    if (erreur) { p.ko(new Error(erreur)); return; }
+    if (erreur) { p.ko(Object.assign(new Error(erreur), { horsLigne: true })); return; }
     let headers = {}; try { headers = JSON.parse(entetes || "{}"); } catch (e) { headers = {}; }
     p.ok({ status: statut, content: corps, headers: headers });
   };
@@ -71,12 +71,22 @@
   }
   // Supprime un ancien mot de passe éventuellement enregistré par une version précédente
   function nettoyerCompte(c) { if (c && c.motDePasse !== undefined) { delete c.motDePasse; coffreSauver(c); } return c; }
+  // Erreur due au RÉSEAU (hors ligne, délai dépassé…) et non à un refus de Pronote : dans ce cas on garde le cache.
+  const estReseau = e => {
+    if (e && e.horsLigne) return true;
+    const n = (((e && e.name) || "") + " " + ((e && e.message) || e || "")).toLowerCase();
+    return /r[ée]seau|network|timeout|indisponible|\bfetch\b|econn|offline|internet|injoignable|unreachable/.test(n);
+  };
   async function reconnecter() {
     const P = await chargerPawnote(), c = nettoyerCompte(coffreLire()); if (!c) return false;
     ECO.compte = c;
     const base = { url: c.url, kind: c.kind, username: c.username, deviceUUID: appareilId(), navigatorIdentifier: c.navigatorIdentifier || undefined };
     try { const s = P.createSessionHandle(ecoleFetcher); const r = await P.loginToken(s, Object.assign({ token: c.token }, base)); await apresConnexion(P, s, r); return true; }
-    catch (e) { throw Object.assign(new Error("Ta session Pronote a expiré."), { expiree: true, cause: e }); }
+    catch (e) {
+      // Réseau coupé : on NE dit PAS « session expirée » (le jeton n'a pas été refusé) ; on reste hors ligne sur le cache.
+      if (estReseau(e)) throw Object.assign(new Error("Hors ligne"), { horsLigne: true, cause: e });
+      throw Object.assign(new Error("Ta session Pronote a expiré."), { expiree: true, cause: e });
+    }
   }
 
   function viewEcole() {
@@ -307,12 +317,22 @@
     };
     clearInterval(ecTick); ecTick = setInterval(() => { const a = $("ecAuj"); if (!a) return clearInterval(ecTick); a.innerHTML = carteAujourdhui(); }, 30000);
   }
+  // Bandeau d'état quand l'actualisation échoue : hors ligne (on garde le cache) ou autre erreur.
+  function bandeauEtat(e) {
+    const cache = cacheLire();
+    if (estReseau(e)) {
+      const quand = cache && cache.synchro ? new Date(cache.synchro).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) : "jamais";
+      return "📡 Hors ligne · dernière synchro " + quand + ". Emploi du temps, devoirs et notes affichés sont ceux de la dernière synchronisation.";
+    }
+    return messageErreur(e) + " Données affichées : dernière synchronisation.";
+  }
   function actualiser() {
     const b = $("ecMaj"); if (b) { b.disabled = true; b.textContent = "⟳ Actualisation…"; }
     return synchroniser().then(() => { if (nav.view === "ecole") peindreConnecte(); }, e => {
       if (nav.view !== "ecole") return;
-      if (e && e.expiree) { ECO.session = null; peindreConnexion("Ta session Pronote a expiré. Reconnecte-toi (QR code, ENT ou identifiant)."); return; }
-      peindreConnecte(messageErreur(e) + " Données affichées : dernière synchronisation.");
+      // « Session expirée » UNIQUEMENT si Pronote a refusé le jeton ; hors ligne / erreur réseau → on reste sur le cache.
+      if (e && e.expiree && !estReseau(e)) { ECO.session = null; peindreConnexion("Ta session Pronote a expiré. Reconnecte-toi (QR code, ENT ou identifiant)."); return; }
+      peindreConnecte(bandeauEtat(e));
     });
   }
   // Gestes : glisser à gauche / à droite (emploi du temps) et tirer vers le bas en haut de page (actualiser)
@@ -725,5 +745,6 @@
     alertes: (a, b) => alertesChangements(a, b), setCache: c => { ECO.cache = c; }, setCompte: c => { ECO.compte = c; },
     matiereApp: matiereApp, evaluationsAVenir: evaluationsAVenir, carteAujourdhui: carteAujourdhui, alerteCours: alerteCours,
     reviserPour: reviserPour, blocEDT: blocEDT, MOTS_EVAL: MOTS_EVAL, ecBandeauTick: ecBandeauTick, planifierPendant: planifierPendant,
-    blocNotes: blocNotes, blocDevoirs: blocDevoirs, sansRevision: sansRevision, carteAuj: carteAujourdhui };
+    blocNotes: blocNotes, blocDevoirs: blocDevoirs, sansRevision: sansRevision, carteAuj: carteAujourdhui,
+    estReseau: estReseau, actualiser: actualiser };
   /*ECOLE-DEV-FIN*/
