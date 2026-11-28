@@ -1,7 +1,7 @@
 # Version Windows (étape 6) : une fenêtre native (Tauri 2, WebView2) qui affiche la même appli que le web et l'APK.
 [package]
 name = "application-educative"
-version = "2.1.0"
+version = "2.2.0"
 edition = "2021"
 publish = false
 

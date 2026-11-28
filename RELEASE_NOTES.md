@@ -1,3 +1,14 @@
+# Version 2.2 (versionCode 36)
+
+**Onglet École : révision mieux préparée et affichage des notes/devoirs corrigé (données réelles de lycée).**
+
+- **Bouton « Réviser »** : reconnaît les libellés Pronote du lycée (SC. ECONO.& SOCIALES → SES, ENS. MORAL & CIVIQUE → EMC, PHYSIQUE-CHIMIE, HISTOIRE-GEOGRAPHIE, ANGLAIS/ESPAGNOL LV1-LV2…). Les matières sans contenu dans l'appli (EPS, AP, vie de classe) n'affichent plus le bouton.
+- **Carte du jour** : titrée « Aujourd'hui » seulement s'il y a cours le jour même ; sinon « Prochain cours » avec le vrai jour et la bonne heure (fini le cours de lundi affiché « Aujourd'hui » le week-end).
+- **Étiquettes absent/annulé** rattachées au seul cours concerné (plus de propagation à un autre cours du même professeur).
+- **Moyenne générale** : affichée même quand Pronote ne la donne pas (calculée par l'appli, pondérée par les coefficients, sur 20).
+- **Graphique des notes** refait : échelle fixe 0–20 avec repère à 10, un point par note, lisible en mode sombre.
+- **Devoirs** rangés par jour relatif (« Demain », « lundi (dans 2 jours) », « Plus tard »…), les devoirs sans date regroupés à part.
+
 # Version 2.1 (versionCode 35)
 
 **Onglet École plus utile : la révision se prépare toute seule, un compte à rebours pendant les cours.**
