@@ -13,13 +13,13 @@ OUT=build
 rm -rf "$OUT/gen" "$OUT/obj" "$OUT/res" "$OUT/assets" "$OUT"/*.apk "$OUT/classes.dex"
 mkdir -p "$OUT/gen" "$OUT/obj" "$OUT/res" "$OUT/assets"
 
-# 1. Le fichier unique de l'application devient l'asset embarqué
-python3 ../build.py
-cp ../index.html "$OUT/assets/index.html"
-cp -r ../maps "$OUT/assets/maps"
-cp -r ../data "$OUT/assets/data"
-cp -r ../ecole "$OUT/assets/ecole"
-cp -r ../qr "$OUT/assets/qr"
+# 1. Version livrée (obscurcie) -> assets embarqués
+../tools/build-release.sh
+cp ../release/index.html "$OUT/assets/index.html"
+cp -r ../release/maps "$OUT/assets/maps"
+cp -r ../release/data "$OUT/assets/data"
+cp -r ../release/ecole "$OUT/assets/ecole"
+cp -r ../release/qr "$OUT/assets/qr"
 
 # 2. Ressources (nom, icônes) et manifeste
 "$BT/aapt2" compile --dir res -o "$OUT/res/res.zip"

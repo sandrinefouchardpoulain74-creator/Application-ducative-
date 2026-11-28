@@ -54,3 +54,16 @@ Composants tiers :
 **Onglet École : application non officielle, sans lien avec Index-Education.** PRONOTE est une marque d'Index-Education.
 L'appareil se connecte directement au serveur Pronote de l'établissement : aucun serveur intermédiaire, aucune donnée envoyée ailleurs.
 
+## Version livrée (obscurcie)
+La version **lisible et commentée** reste dans ce dépôt : c'est elle qu'on modifie.
+La version **livrée** (APK, installateur Windows) est produite par une étape finale qui **minifie et obscurcit** notre code :
+
+    ./tools/build-release.sh    # build.py puis tools/release.js -> dossier release/ (obscurci)
+
+- `tools/release.js` obscurcit `index.html` et `data/*.js` (javascript-obfuscator, MIT) : noms illisibles, chaînes encodées, aplatissement du flot de contrôle, code mort, sans commentaire.
+- Restent **lisibles** dans la version livrée : le **module Pronote** `ecole/pawnote-lts.js` (Pawnote, GPL-3.0) — conformément à la licence — ainsi que `qr/`, `ocr/` (tiers-partie) et `maps/` (Natural Earth, domaine public).
+- Android : R8/ProGuard et réduction des ressources activés (`minifyEnabled`, `shrinkResources`) ; débogage WebView désactivé ; sélection de texte et menu contextuel bloqués hors champs de saisie.
+- Windows : build release optimisé (LTO), sans outils de développement.
+
+> ⚠️ **Important** : ce procédé rend le code **difficile à lire, mais pas impossible à extraire**. Une application installée sur un appareil peut toujours être décompressée et analysée. L'obscurcissement ralentit la copie, il ne l'empêche pas. De plus, l'onglet École utilise **Pawnote (GPL-3.0)** : la licence impose que le code source correspondant reste disponible si l'application est distribuée.
+

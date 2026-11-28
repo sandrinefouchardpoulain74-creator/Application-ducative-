@@ -12,7 +12,7 @@ def gen = layout.buildDirectory.dir("genere").get().asFile
 
 // AGP 8 refuse l'attribut package dans le manifeste : on en fait une copie sans lui (le namespace le remplace)
 def preparer = tasks.register("preparerSources") {
-    inputs.file("AndroidManifest.xml"); inputs.files("../index.html"); inputs.dir("../maps"); inputs.dir("../data"); inputs.dir("../ecole"); inputs.dir("../qr")
+    inputs.file("AndroidManifest.xml"); inputs.dir("../release")
     outputs.dir(gen)
     doLast {
         new File(gen, "manifest").mkdirs()
@@ -24,7 +24,7 @@ def preparer = tasks.register("preparerSources") {
             .replaceFirst(/<manifest /, '<manifest xmlns:tools="http://schemas.android.com/tools" ')
             .replaceFirst(/(<manifest[^>]*>)/, '$1\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />')
         project.delete(new File(gen, "assets"))
-        project.copy { from("..") { include "index.html", "maps/**", "data/**", "ecole/**", "qr/**" }; into new File(gen, "assets") }
+        project.copy { from("../release") { include "index.html", "maps/**", "data/**", "ecole/**", "qr/**" }; into new File(gen, "assets") }
     }
 }
 
@@ -62,7 +62,9 @@ android {
     }
     buildTypes {
         release {
-            minifyEnabled false
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
             signingConfig System.getenv("KEYSTORE") ? signingConfigs.release : null
         }
     }

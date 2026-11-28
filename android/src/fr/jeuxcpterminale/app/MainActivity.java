@@ -36,6 +36,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         web.setVisibility(View.INVISIBLE);
         setContentView(web);
 
+        WebView.setWebContentsDebuggingEnabled(false);   // pas d'inspection à distance de la page
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);          // localStorage : progression, scores, classe choisie

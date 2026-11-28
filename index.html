@@ -928,6 +928,9 @@
   .lvl-count { margin-left: auto; padding: 2px 10px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); font-size: 0.72rem; font-weight: 700; }
   .lvl-count.ok { background: var(--ok-soft); color: var(--ok); }
   .lvl-count:empty { display: none; }
+/* Durcissement : pas de sélection ni de menu contextuel, sauf dans les champs de saisie */
+* { -webkit-user-select: none; -ms-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea, [contenteditable="true"] { -webkit-user-select: text; -ms-user-select: text; user-select: text; -webkit-touch-callout: default; }
 
 </style>
 </head>

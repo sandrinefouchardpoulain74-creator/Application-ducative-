@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
-# Assemble dans site/ les fichiers affichés par la version Windows (Tauri) : appli, cartes, données, OCR.
+# Assemble dans site/ les fichiers (obscurcis) affichés par la version Windows (Tauri).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-python3 build.py
+./tools/build-release.sh
 rm -rf site && mkdir -p site
-cp index.html site/
-cp -r maps data ocr ecole qr site/
+cp -r release/* site/
 echo "site/ prêt : $(du -sh site | cut -f1)"
