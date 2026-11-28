@@ -8,7 +8,7 @@ import android.content.Intent;
 public final class AlarmeRecepteur extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent i) {
-        if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction())) Planif.reprogrammer(c);
+        if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction())) { Planif.reprogrammer(c); CoursNotif.reprogrammer(c); }
         else Planif.declencher(c);
     }
 }

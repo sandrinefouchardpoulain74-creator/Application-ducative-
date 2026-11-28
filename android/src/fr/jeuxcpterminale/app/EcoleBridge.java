@@ -66,5 +66,12 @@ public final class EcoleBridge {
     /** Synchronisation en arrière-plan (WorkManager) : activée tant qu'une notification est demandée. */
     @JavascriptInterface public void synchroFond(boolean active) { Notifs.synchro(h.contexte(), active); }
 
+    /** Notification « en cours » : {"on":bool,"cours":[{d,f,m,s}]} (cours du jour) ; gardée chiffrée, puis (re)programmée. */
+    @JavascriptInterface
+    public void coursPendant(String json) {
+        Coffre.sauver(h.contexte(), "cours_pendant", json);
+        CoursNotif.reprogrammer(h.contexte());
+    }
+
     @JavascriptInterface public void syncTermine() { h.syncTermine(); }
 }

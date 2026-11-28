@@ -7,11 +7,13 @@ const { chromium } = require('playwright');
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.addInitScript(() => {
     localStorage.setItem('jeux-profil', JSON.stringify({ onboarded: true }));
-    const coffre = {};
+    const coffre = {}; window.__pendant = null;
     window.AndroidEcole = {
       requete: (id) => window.__ecoleRetour(id, 0, '{}', '', 'réseau indisponible'),
       coffreDisponible: () => true, lire: k => coffre[k] || '',
-      sauver: (k, v) => { coffre[k] = v; return true; }, effacerTout: () => { for (const k in coffre) delete coffre[k]; }
+      sauver: (k, v) => { coffre[k] = v; return true; }, effacerTout: () => { for (const k in coffre) delete coffre[k]; },
+      notifier: () => {}, planifier: () => {}, synchroFond: () => {}, notifAutorisees: () => true,
+      coursPendant: j => { window.__pendant = j; }
     };
   });
   await p.goto('file:///home/user/Application-ducative-/index.html#test');
@@ -89,6 +91,27 @@ const { chromium } = require('playwright');
   const r2 = await p.evaluate(() => ({ choix: !!document.querySelector('.rv-bandeau.choix'), focus: document.activeElement && document.activeElement.id }));
   dire('Matière inconnue → « Choisis ta matière »', r2.choix);
   dire('… curseur sur le menu Matière', r2.focus === 'rvM', 'focus=' + r2.focus);
+
+  // 6) Point 4 : bandeau compte à rebours (cours en cours)
+  const bd = await p.evaluate(() => {
+    const now = Date.now();
+    window.__ECO.setCompte({ classe: '3A' });
+    window.__ECO.setCache({ cours: [{ d: now - 600000, f: now + 1200000, m: 'SVT', s: '203', a: false, st: '', t: false, x: false }], synchro: now });
+    try { localStorage.setItem('jeux-ecole-notifs', JSON.stringify({ bandeau: true })); } catch (e) {}
+    window.__ECO.ecBandeauTick();
+    const el = document.getElementById('ecBandeau');
+    return { visible: el && !el.hidden, txt: el ? el.textContent : '', vert: el ? el.className.indexOf('encours') >= 0 : false };
+  });
+  dire('Bandeau visible pendant un cours', bd.visible && /fin dans/.test(bd.txt), bd.txt);
+  dire('Bandeau vert (en cours)', bd.vert);
+
+  // 7) Point 5 : les cours du jour sont confiés à Android quand « pendant » est activé
+  const pend = await p.evaluate(() => {
+    try { localStorage.setItem('jeux-ecole-notifs', JSON.stringify({ on: true, pendant: true, bandeau: true })); } catch (e) {}
+    window.__pendant = null; window.__ECO.planifierPendant();
+    try { return JSON.parse(window.__pendant); } catch (e) { return null; }
+  });
+  dire('coursPendant envoyé à Android (on:true, cours)', !!pend && pend.on === true && Array.isArray(pend.cours) && pend.cours.length >= 1, JSON.stringify(pend));
 
   dire('Aucune erreur JavaScript', errs.length === 0, errs.join(' | '));
   await b.close();

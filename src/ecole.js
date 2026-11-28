@@ -535,7 +535,7 @@
   //  NOTIFICATIONS (Android) — réglables dans Réglages › École
   // =====================================================================
   const NOTIF_CLE = "jeux-ecole-notifs";
-  const NOTIF_DEF = { on: false, soir: true, heure: "19:00", veille: true, note: true, annule: true, salle: true, avant: false };
+  const NOTIF_DEF = { on: false, soir: true, heure: "19:00", veille: true, note: true, annule: true, salle: true, avant: false, bandeau: true, pendant: false };
   const notifR = () => { try { return Object.assign({}, NOTIF_DEF, JSON.parse(localStorage.getItem(NOTIF_CLE) || "{}")); } catch (e) { return Object.assign({}, NOTIF_DEF); } };
   const notifSet = o => { try { localStorage.setItem(NOTIF_CLE, JSON.stringify(Object.assign(notifR(), o))); } catch (e) {} };
   const notifsPossibles = () => !!(window.AndroidEcole && window.AndroidEcole.notifier);
@@ -570,6 +570,8 @@
       if (r.avant) c.cours.filter(x => !x.a && x.d - 6e5 > now && x.d < now + 14 * JOUR).forEach(x => alarmes.push({ t: x.d - 6e5, titre: "Dans 10 min : " + x.m, texte: [x.s ? "Salle " + x.s : "", x.p].filter(Boolean).join(" · ") || "Prochain cours", action: "ecole" }));
     }
     try { window.AndroidEcole.planifier(JSON.stringify({ alarmes: alarmes })); window.AndroidEcole.synchroFond(!!r.on); } catch (e) {}
+    planifierPendant();            // notification « en cours » (point 5)
+    if (_ecBandeau) ecBandeauTick();   // rafraîchir le bandeau tout de suite après une synchro
     return alarmes;
   }
   // Alertes après une synchronisation : nouvelles notes, cours annulés, changements de salle (une par une, selon les réglages)
@@ -601,12 +603,16 @@
       ligne("soir", "Rappel du soir", "Cours du lendemain et devoirs à rendre") +
       '<label class="ec-set"><span><b>Heure du rappel</b></span><input type="time" id="enHeure" value="' + esc(r.heure) + '"' + (r.on ? "" : " disabled") + '></label>' +
       ligne("veille", "Veille d'évaluation", "« Demain : évaluation de… Révise ! »") + ligne("note", "Nouvelle note", "") + ligne("annule", "Cours annulé", "") + ligne("salle", "Changement de salle", "") +
-      ligne("avant", "10 minutes avant chaque cours", "Le prochain cours et la salle") + '</div></section>';
+      ligne("avant", "10 minutes avant chaque cours", "Le prochain cours et la salle") +
+      ligne("pendant", "Notification pendant le cours", "Reste affichée pendant l'heure, avec le temps restant (même appli fermée)") +
+      // Le bandeau est dans l'appli : il ne dépend pas des notifications, donc jamais désactivé par « Notifications ».
+      '<label class="ec-set"><span><b>Bandeau pendant les cours</b><small>Petit compte à rebours « fin dans X » en bas de l\'écran</small></span><input type="checkbox" data-en="bandeau"' + (r.bandeau ? " checked" : "") + '></label>' +
+      '</div></section>';
   }
   function brancherReglagesEcole() {
     if (!$("enOn")) return;
     $("enOn").onchange = () => { if ($("enOn").checked) activerNotifs(() => viewReglages()); else { notifSet({ on: false }); planifierRappels(); viewReglages(); } };
-    cpBody.querySelectorAll("[data-en]").forEach(b => b.onchange = () => { notifSet({ [b.dataset.en]: b.checked }); planifierRappels(); });
+    cpBody.querySelectorAll("[data-en]").forEach(b => b.onchange = () => { notifSet({ [b.dataset.en]: b.checked }); planifierRappels(); planifierPendant(); if (typeof ecBandeauTick === "function") ecBandeauTick(); });
     $("enHeure").onchange = () => { if (/^\d\d:\d\d$/.test($("enHeure").value)) { notifSet({ heure: $("enHeure").value }); planifierRappels(); } };
   }
   // Accueil : évaluations des 7 prochains jours (déjà visibles dans l'onglet École) + lancement direct de la révision.
@@ -620,6 +626,48 @@
     return _eval7.map(e => ({ m: e.m, d: e.d, quoi: e.quoi }));
   };
   window.ecoleReviser = function (i) { const e = _eval7[i]; if (!e) return; if (!ECO.compte) { try { ECO.compte = coffreLire(); } catch (x) {} } reviserPour(e); };
+  // ----- Point 4 : bandeau compte à rebours (dans l'appli, visible sur tous les onglets) -----
+  const salleTxt = c => c.s ? " · " + (/^salle/i.test(c.s) ? "" : "salle ") + c.s : "";
+  let _ecBandeau = null;
+  function ecBandeauEl() {
+    if (_ecBandeau) return _ecBandeau;
+    const el = document.createElement("div"); el.id = "ecBandeau"; el.className = "ec-bandeau"; el.hidden = true;
+    el.setAttribute("role", "button"); el.setAttribute("tabindex", "0"); el.setAttribute("aria-live", "polite");
+    el.onclick = () => { if (typeof goTab === "function") goTab("ecole"); };
+    document.body.appendChild(el); _ecBandeau = el; return el;
+  }
+  function ecBandeauInfo() {
+    if (!ecolePont() || !notifR().bandeau) return null;
+    if (!ECO.compte) { try { ECO.compte = coffreLire(); } catch (e) {} }
+    if (!ECO.compte) return null;
+    const cs = ((cacheLire() || {}).cours || []).filter(c => !c.a), now = Date.now();
+    const enCours = cs.find(c => c.d <= now && now < c.f);
+    const tps = ms => ms <= 60000 ? Math.max(0, Math.round(ms / 1000)) + " s" : dansMin(ms);
+    if (enCours) return { cls: "encours", txt: "🟢 " + enCours.m + salleTxt(enCours) + " · fin dans " + tps(enCours.f - now) };
+    const proch = cs.find(c => c.d > now);
+    if (proch && proch.d - now <= 30 * 60000 && debutJour(proch.d) === debutJour(now))
+      return { cls: "", txt: "⏭️ Prochain : " + proch.m + salleTxt(proch) + " · dans " + tps(proch.d - now) };
+    return null;
+  }
+  function ecBandeauTick() {
+    const el = ecBandeauEl(), info = ecBandeauInfo();
+    if (!info) { if (!el.hidden) el.hidden = true; return; }
+    el.hidden = false; const cls = "ec-bandeau" + (info.cls ? " " + info.cls : "");
+    if (el.className !== cls) el.className = cls;
+    if (el.textContent !== info.txt) el.textContent = info.txt;   // textContent : données Pronote jamais interprétées comme HTML
+  }
+  // Rafraîchi chaque seconde (lecture du cache, aucune requête ; la WebView est gelée quand l'appli est en arrière-plan).
+  if (ecolePont()) ECOLE_PRET.then(() => { ecBandeauTick(); setInterval(ecBandeauTick, 1000); });
+
+  // ----- Point 5 : notification « en cours » (Android, ongoing) — confie à Android les cours du jour -----
+  function planifierPendant() {
+    const pont = ecolePont(); if (!pont || typeof pont.coursPendant !== "function") return;
+    const r = notifR(), c = cacheLire() || {}, now = Date.now();
+    const cours = (c.cours || []).filter(x => !x.a && x.f > now && x.d < now + JOUR)
+      .map(x => ({ d: x.d, f: x.f, m: x.m, s: x.s || "" }));
+    try { pont.coursPendant(JSON.stringify({ on: !!(r.on && r.pendant), cours: cours })); } catch (e) {}
+  }
+
   // Toucher une notification : onglet École, ou test de révision de l'évaluation
   window.__ecoleAction = a => {
     if (/^reviser:/.test(a)) { const [m, d] = a.slice(8).split("|"); if (!ECO.compte) ECO.compte = coffreLire(); reviserPour({ m: m, d: +d, quoi: "Évaluation" }); return; }
@@ -637,5 +685,5 @@
   if (location.hash === "#test") window.__ECO = { ECO: ECO, vue: vue, peindre: () => peindreConnecte(), planifier: () => planifierRappels(),
     alertes: (a, b) => alertesChangements(a, b), setCache: c => { ECO.cache = c; }, setCompte: c => { ECO.compte = c; },
     matiereApp: matiereApp, evaluationsAVenir: evaluationsAVenir, carteAujourdhui: carteAujourdhui, alerteCours: alerteCours,
-    reviserPour: reviserPour, blocEDT: blocEDT, MOTS_EVAL: MOTS_EVAL };
+    reviserPour: reviserPour, blocEDT: blocEDT, MOTS_EVAL: MOTS_EVAL, ecBandeauTick: ecBandeauTick, planifierPendant: planifierPendant };
   /*ECOLE-DEV-FIN*/

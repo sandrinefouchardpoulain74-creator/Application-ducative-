@@ -313,6 +313,13 @@
   .tab[aria-current="page"] .ic { background: var(--brand-soft); border-radius: 999px; padding: 2px 8px; width: min(40px, calc(100% - 16px)); box-sizing: content-box; height: 22px; }
   .tab:active { transform: scale(.96); }
   @media (min-width: 900px) { .tabbar { left: 50%; right: auto; transform: translateX(-50%); bottom: 12px; width: 560px; border: 1px solid var(--line); border-radius: 20px; padding-bottom: 6px; box-shadow: var(--sh-3); } }
+  /* Bandeau compte à rebours « fin dans X » (onglet École) : fin, discret, juste au-dessus de la barre d'onglets */
+  .ec-bandeau { position: fixed; left: 8px; right: 8px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 49;
+    margin: 0 auto; max-width: 544px; padding: 7px 14px; border-radius: 999px; font-size: .86rem; font-weight: 700;
+    text-align: center; color: #fff; background: var(--brand); box-shadow: 0 4px 14px rgba(20, 26, 60, .22); cursor: pointer; }
+  .ec-bandeau.encours { background: var(--ok, #2e7d32); }
+  .ec-bandeau[hidden] { display: none; }
+  @media (min-width: 900px) { .ec-bandeau { bottom: 86px; max-width: 560px; } }
 
   /* Accueil court */
   .home-tools .js-settings { width: 40px; }

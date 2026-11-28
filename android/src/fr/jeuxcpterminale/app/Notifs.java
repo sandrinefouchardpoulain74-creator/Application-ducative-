@@ -16,6 +16,8 @@ import org.json.JSONObject;
 /** Notifications de l'onglet École (canal « École »). Toucher une notification ouvre l'appli sur l'onglet École ou sur la Révision. */
 public final class Notifs {
     static final String CANAL = "ecole";
+    static final String CANAL_COURS = "cours";     // notification « en cours » (ongoing), canal séparé : désactivable à part
+    static final int ID_PENDANT = 0x7C0;           // identifiant fixe de la notification pendant le cours
     private Notifs() { }
 
     static boolean autorisees(Context c) {
@@ -57,6 +59,27 @@ public final class Notifs {
         return PendingIntent.getActivity(c, code, i, PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0));
     }
 
+    /** Notification « en cours » (ongoing) : reste affichée pendant l'heure de cours, canal séparé « Pendant le cours »,
+     *  faible importance (sans son), mise à jour chaque minute par CoursNotif. */
+    static void pendant(Context c, String titre, String texte) {
+        if (!autorisees(c)) return;
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CANAL_COURS) == null) {
+            NotificationChannel ch = new NotificationChannel(CANAL_COURS, "Pendant le cours", NotificationManager.IMPORTANCE_LOW);
+            ch.setDescription("Affiche le cours en cours et le temps restant ; désactivable ici sans couper les autres rappels");
+            nm.createNotificationChannel(ch);
+        }
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CANAL_COURS) : new Notification.Builder(c);
+        b.setSmallIcon(R.drawable.ic_notif).setContentTitle(titre).setContentText(texte).setOngoing(true)
+            .setOnlyAlertOnce(true).setContentIntent(ouvrir(c, "ecole", ID_PENDANT));
+        if (Build.VERSION.SDK_INT >= 21) b.setVisibility(Notification.VISIBILITY_PUBLIC);
+        nm.notify(ID_PENDANT, b.build());
+    }
+
+    static void annulerPendant(Context c) {
+        ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(ID_PENDANT);
+    }
+
     /** Active ou arrête la synchronisation en arrière-plan (SyncWorker, WorkManager : présent seulement dans l'APK Gradle). */
     static void synchro(Context c, boolean active) {
         try { Class.forName("fr.jeuxcpterminale.app.SyncWorker").getDeclaredMethod("programmer", Context.class, boolean.class).invoke(null, c, active); }
@@ -66,6 +89,7 @@ public final class Notifs {
     /** « Se déconnecter et tout effacer » : plus de rappel, plus de synchronisation, notifications retirées. */
     static void annulerTout(Context c) {
         Planif.annuler(c);
+        CoursNotif.annuler(c);
         synchro(c, false);
         ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).cancelAll();
     }

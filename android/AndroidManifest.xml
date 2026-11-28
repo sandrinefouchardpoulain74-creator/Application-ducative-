@@ -46,5 +46,7 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
+        <!-- Minuterie de la notification « en cours » (point 5) : interne, jamais déclenchée par une autre appli -->
+        <receiver android:name=".CoursRecepteur" android:exported="false" />
     </application>
 </manifest>
