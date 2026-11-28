@@ -1,3 +1,14 @@
+# Version 2.1 (versionCode 35)
+
+**Onglet École plus utile : la révision se prépare toute seule, un compte à rebours pendant les cours.**
+
+- **Bouton « Réviser »** : ouvre la Révision avec la bonne classe, la matière déjà sélectionnée (bandeau « Matière : SVT ✓ ») et le thème pré-rempli (titre de l'évaluation + dernières séances) — le curseur est placé dans le champ, il n'y a plus qu'à compléter. Plus de matières reconnues depuis les libellés Pronote (SC. VIE & TERRE, PHYS-CHIMIE, HIST-GEO, ENS. MORALE & CIVIQUE, ANGLAIS LV1/LV2…).
+- **Rappels de révision** : davantage de mots repérés (TP évalué/noté, DS, interro, exposé noté, oral…), bouton « Réviser » dans la notification de la veille, et **évaluations des 7 prochains jours mises en avant sur l'accueil**.
+- **Étiquettes d'emploi du temps** (absent / annulé / changement de salle) rattachées au bon cours, même en cas de cours superposés.
+- **Bandeau compte à rebours** pendant les cours (« fin dans X »), visible sur tous les onglets, et pendant l'intercours (« prochain cours dans X »).
+- **Notification « en cours »** (Android, optionnelle, désactivée par défaut) : reste affichée pendant l'heure avec le temps restant, même appli fermée.
+- Protection renforcée : les accès de développement (#audit, #test) sont retirés de la version livrée.
+
 # Version 2.0 (versionCode 34)
 
 **Version finale : jeux corrigés, onglet École plus complet et plus sûr, sauvegarde de la progression.**
