@@ -31,7 +31,7 @@
     { h: "À retenir", items: ["ln est définie seulement pour x > 0.", "Produit → somme ; dérivée 1/x."] }
   ], questions: [
     [1, "notion", "Ensemble de définition de ln", "Les nombres autorisés.", "Sur quel ensemble la fonction ln est-elle définie ?", ["]0 ; +∞[", "ℝ", "[0 ; +∞[", "]−∞ ; 0["], "On ne peut prendre le logarithme que d'un nombre strictement positif."],
-    [1, "calcul", "ln(1)", "L'exponentielle de 0.", "Que vaut ln(1) ?", ["0", "1", "e", "−1"], "e⁰ = 1, donc ln(1) = 0."],
+    [1, "calcul", "ln(1)", "ln est la fonction réciproque de l'exponentielle : « e à quelle puissance donne 1 ? »", "Que vaut ln(1) ?", ["0", "1", "e", "−1"], "e⁰ = 1, donc ln(1) = 0."],
     [1, "notion", "Réciproque de l'exponentielle", "Défaire l'autre.", "De quelle fonction ln est-elle la réciproque ?", ["de la fonction exponentielle", "de la fonction carré", "de la fonction inverse", "de la fonction racine"], "e^(ln x) = x et ln(eˣ) = x."],
     [1, "notion", "Propriété du produit", "Produit et somme.", "À quoi est égal ln(ab) pour a > 0 et b > 0 ?", ["ln a + ln b", "ln a × ln b", "ln a − ln b", "a ln b"], "C'est la propriété fondamentale du logarithme."],
     [1, "notion", "Sens de variation de ln", "Le signe de 1/x.", "Comment varie la fonction ln sur son ensemble de définition ?", ["elle est strictement croissante", "elle est décroissante", "elle est constante", "elle change de sens en 1"], "Sa dérivée 1/x est strictement positive pour tout x > 0."],

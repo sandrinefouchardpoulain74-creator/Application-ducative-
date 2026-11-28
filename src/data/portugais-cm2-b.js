@@ -42,7 +42,7 @@
     [2, "notion", "Et toi ?", "Relancer.", "Que veut dire « E tu? » à la fin d'un message ?", ["Et toi ?", "Et lui ?", "Et après ?", "Et alors ?"], "E tu? relance l'échange."],
     [2, "notion", "Écrire « cœur »", "Cédille.", "Comment écrit-on correctement « le cœur » ?", ["o coração", "o coracão", "o corasão", "o coraçao"], "Cédille sur le c et tilde sur le a."],
     [3, "notion", "Description", "Écrire juste.", "Quelle phrase décrit correctement une amie ?", ["A minha amiga é alta e tem o cabelo encaracolado.", "A minha amiga tem alta e é o cabelo encaracolado.", "O minha amigo é alto e cabelo.", "A minha amiga é o cabelo."], "Ser pour la taille, ter pour les cheveux."],
-    [3, "notion", "Accent", "Avó.", "Quel mot signifie « grand-mère » ?", ["avó", "avô", "avo", "avõ"], "Avô (accent circonflexe) = grand-père."],
+    [3, "notion", "Accent", "L'accent aigu (ó) marque la grand-mère ; l'accent circonflexe (ô) marque le grand-père.", "Quel mot signifie « grand-mère » ?", ["avó", "avô", "avo", "avõ"], "Avô (accent circonflexe) = grand-père."],
     [3, "notion", "Courriel", "Numérique.", "Comment dit-on « le courriel » au Portugal ?", ["o e-mail (o correio eletrónico)", "a carta de papel", "o telegrama", "o selo"], "Au Brésil : o e-mail ; o selo = le timbre."],
     [3, "notion", "Réponds-moi", "Impératif.", "Que veut dire « Escreve-me depressa! » ?", ["Écris-moi vite !", "Je t'écris bientôt.", "Ne m'écris pas.", "Lis ma lettre."], "Escreve = écris ; me = moi ; depressa = vite."]
   ] },

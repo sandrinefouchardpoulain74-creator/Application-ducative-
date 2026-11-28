@@ -181,7 +181,7 @@ DONNEES_CHARGEES("si", function (ajouterChapitres) {
     { h: "Un exemple", t: "Deux résistances de 1 kΩ et 2 kΩ en série sous 9 V : I = 9 / 3 000 = 3 mA ; la tension aux bornes de la résistance de 2 kΩ vaut 2 000 × 0,003 = 6 V." },
     { h: "À retenir", items: ["Loi des nœuds, loi des mailles, loi d'Ohm.", "Série : on additionne ; parallèle : on additionne les inverses."] }
   ], questions: [
-    [1, "notion", "Loi d'Ohm", "U, R, I.", "Quelle relation exprime la loi d'Ohm ?", ["U = R × I", "U = R / I", "U = I / R", "P = R × U"], "Elle s'applique aux conducteurs ohmiques."],
+    [1, "notion", "Loi d'Ohm", "La tension est égale au produit de la résistance par l'intensité.", "Quelle relation exprime la loi d'Ohm ?", ["U = R × I", "U = R / I", "U = I / R", "P = R × U"], "Elle s'applique aux conducteurs ohmiques."],
     [1, "notion", "Unité de résistance", "Symbole Ω.", "En quelle unité mesure-t-on une résistance électrique ?", ["l'ohm", "le volt", "l'ampère", "le watt"], "Son symbole est la lettre grecque oméga."],
     [1, "notion", "Nœud", "Point de jonction.", "Qu'est-ce qu'un nœud dans un circuit ?", ["un point où se rejoignent au moins trois conducteurs", "une boucle fermée", "un générateur", "un interrupteur ouvert"], "Le courant s'y partage."],
     [1, "notion", "Maille", "Comme un filet.", "Qu'est-ce qu'une maille ?", ["un chemin fermé dans un circuit", "un point de jonction", "un fil isolé", "une pile"], "On peut la parcourir en revenant au point de départ."],

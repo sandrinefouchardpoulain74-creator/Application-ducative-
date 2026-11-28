@@ -30,7 +30,7 @@
     { h: "Un exemple", t: "ハチ公は しぶや駅で 毎日 先生を 待っていました。(Hachikō wa Shibuya-eki de mainichi sensei o matte imashita.) Hachikō attendait chaque jour le professeur à la gare de Shibuya." },
     { h: "À retenir", items: ["Musashi ; Hachikō à Shibuya.", "Ukiyo-e : Hokusai, Hiroshige."] }
   ], questions: [
-    [1, "notion", "Chien", "Inu.", "Comment dit-on « chien » ?", ["犬 (inu)", "猫 (neko)", "鳥 (tori)", "魚 (sakana)"], "猫 = chat ; 鳥 = oiseau ; 魚 = poisson."],
+    [1, "notion", "Chien", "Animal domestique qui aboie ; à ne pas confondre avec 猫 (chat) ou 鳥 (oiseau).", "Comment dit-on « chien » ?", ["犬 (inu)", "猫 (neko)", "鳥 (tori)", "魚 (sakana)"], "猫 = chat ; 鳥 = oiseau ; 魚 = poisson."],
     [1, "notion", "Gare", "Eki.", "Que veut dire « 駅 » (eki) ?", ["gare", "aéroport", "port", "rue"], "しぶや駅 = gare de Shibuya."],
     [1, "notion", "Vague", "Nami.", "Que veut dire « 波 » (nami) ?", ["vague", "nuage", "neige", "vent"], "La Grande Vague de Hokusai est mondialement connue."],
     [1, "notion", "Hachikō", "Statue.", "Où se trouve la statue du chien Hachikō ?", ["devant la gare de Shibuya, à Tōkyō", "à Kyōto, devant un temple", "au sommet du mont Fuji", "à Paris"], "C'est un lieu de rendez-vous très connu."],

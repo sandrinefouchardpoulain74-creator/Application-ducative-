@@ -12,15 +12,15 @@
     [1, "notion", "Oui et non", "Evet.", "Que veut dire « evet » ?", ["oui", "non", "peut-être", "bonjour"], "evet = oui ; hayır = non."],
     [1, "notion", "Lettre ş", "Prononciation.", "Comment se prononce la lettre turque « ş » ?", ["comme « ch » dans « chat »", "comme « s » dans « sac »", "comme « z »", "elle ne se prononce pas"], "şeker = sucre se dit « chéker »."],
     [1, "notion", "Je m'appelle", "Comprendre.", "Que veut dire « Benim adım Elif » ?", ["je m'appelle Elif", "Elif est mon amie", "j'habite chez Elif", "Elif est ma mère"], "ad = nom ; adım = mon nom."],
-    [2, "notion", "Lettre ç", "Tch.", "Comment se prononce « ç », comme dans « çay » (le thé) ?", ["[tch]", "[s]", "[k]", "[ch]"], "çay se dit « tchaï »."],
-    [2, "notion", "Le c se lit dj", "Dj.", "Comment se prononce la lettre « c » en turc, comme dans « cami » (mosquée) ?", ["[dj]", "[k]", "[s]", "[ch]"], "cami se dit « djami »."],
+    [2, "notion", "Lettre ç", "Comme le début de « tchèque » ou de « match » : « çay » se dit « …aï ».", "Comment se prononce « ç », comme dans « çay » (le thé) ?", ["[tch]", "[s]", "[k]", "[ch]"], "çay se dit « tchaï »."],
+    [2, "notion", "Le c se lit dj", "Comme le « j » anglais de « jam » : « cami » se dit « …ami ».", "Comment se prononce la lettre « c » en turc, comme dans « cami » (mosquée) ?", ["[dj]", "[k]", "[s]", "[ch]"], "cami se dit « djami »."],
     [2, "notion", "Lettre ı", "Sans point.", "Quelle est la particularité du « ı » sans point, comme dans « kız » (fille) ?", ["c'est une voyelle différente du « i » avec point, un son entre « i » et « e »", "c'est une faute d'orthographe", "il ne se prononce jamais", "c'est une majuscule"], "Les deux lettres i et ı sont distinctes, en minuscule comme en majuscule (İ / I)."],
     [2, "notion", "Lettre ğ", "G doux.", "Que fait la lettre « ğ » (yumuşak g), comme dans « dağ » (montagne) ?", ["elle ne se prononce presque pas et allonge la voyelle qui précède", "elle se prononce comme un « g » dur", "elle se prononce « j »", "elle commence beaucoup de mots"], "Aucun mot turc ne commence par ğ."],
     [2, "notion", "Comment vas-tu", "Nasılsın.", "Que veut dire « Nasılsın? » ?", ["comment vas-tu ?", "comment t'appelles-tu ?", "quel âge as-tu ?", "où habites-tu ?"], "Réponse : « İyiyim, teşekkür ederim » (je vais bien, merci)."],
     [2, "notion", "Réforme de 1928", "Alphabet.", "Depuis quand le turc s'écrit-il en alphabet latin ?", ["depuis la réforme de 1928", "depuis toujours", "depuis 2000", "depuis le XVe siècle"], "Il s'écrivait auparavant avec l'alphabet arabe."],
     [3, "notion", "Au revoir", "Deux formules.", "Que dit la personne qui RESTE quand quelqu'un s'en va ?", ["Güle güle", "Hoşça kal", "Günaydın", "Merhaba"], "Celui qui part dit « Hoşça kal » ; celui qui reste répond « Güle güle »."],
     [3, "notion", "Lettre ö", "Eu.", "Comment se prononce le « ö » de « göz » (l'œil) ?", ["comme « eu » dans « feu »", "comme « o » dans « mot »", "comme « ou »", "comme « a »"], "Le « ü » se prononce, lui, comme le « u » français."],
-    [3, "notion", "Nombre de lettres", "29.", "Combien de lettres compte l'alphabet turc ?", ["29", "26", "33", "22"], "Il n'a ni q, ni w, ni x, mais ajoute ç, ğ, ı, ö, ş, ü."],
+    [3, "notion", "Nombre de lettres", "L'alphabet latin privé de q, w, x, mais enrichi de ç, ğ, ı, ö, ş, ü (quelques lettres de plus que le français).", "Combien de lettres compte l'alphabet turc ?", ["29", "26", "33", "22"], "Il n'a ni q, ni w, ni x, mais ajoute ç, ğ, ı, ö, ş, ü."],
     [3, "notion", "Bonjour du matin", "Günaydın.", "Quand dit-on « Günaydın » ?", ["le matin, pour dire bonjour", "le soir, pour dire bonne nuit", "en partant", "pour remercier"], "gün = jour ; aydın = clair, lumineux."]
   ] },
   { theme: "Axe 2 · Le quotidien : lieux, rythmes, saisons", titre: "Les nombres, la date et l'heure", fiche: [
@@ -30,10 +30,10 @@
     { h: "Un exemple", t: "Bugün Cuma. Saat dört buçuk. Ben on üç yaşındayım. (Aujourd'hui, c'est vendredi. Il est quatre heures et demie. J'ai treize ans.)" },
     { h: "À retenir", items: ["Nombres réguliers : dizaine + unité.", "Jours, saisons, heure, âge."] }
   ], questions: [
-    [1, "notion", "Trois", "Üç.", "Comment dit-on « trois » en turc ?", ["üç", "iki", "beş", "on"], "bir, iki, üç = un, deux, trois."],
+    [1, "notion", "Trois", "Compte : bir, iki, … ; c'est le nombre juste après deux.", "Comment dit-on « trois » en turc ?", ["üç", "iki", "beş", "on"], "bir, iki, üç = un, deux, trois."],
     [1, "notion", "Dix", "On.", "Que veut dire « on » en turc ?", ["dix", "un", "cent", "zéro"], "On bir = onze (« dix un »)."],
     [1, "notion", "Dimanche", "Pazar.", "Que veut dire « Pazar » ?", ["dimanche", "lundi", "samedi", "vendredi"], "Pazartesi = lundi (« après dimanche »)."],
-    [1, "notion", "Été", "Yaz.", "Comment dit-on « l'été » ?", ["yaz", "kış", "ilkbahar", "sonbahar"], "kış = hiver ; ilkbahar = printemps."],
+    [1, "notion", "Été", "La saison chaude ; kış = hiver, ilkbahar = printemps, sonbahar = automne.", "Comment dit-on « l'été » ?", ["yaz", "kış", "ilkbahar", "sonbahar"], "kış = hiver ; ilkbahar = printemps."],
     [1, "notion", "Quelle heure", "Saat kaç.", "Que veut dire « Saat kaç? » ?", ["quelle heure est-il ?", "quel âge as-tu ?", "quel jour sommes-nous ?", "combien ça coûte ?"], "saat = heure, montre ; kaç = combien."],
     [2, "notion", "Onze", "Composer.", "Comment dit-on « onze » ?", ["on bir", "bir on", "yirmi", "on iki"], "On dit « dix un » : on bir."],
     [2, "notion", "Vingt", "Yirmi.", "Que veut dire « yirmi » ?", ["vingt", "trente", "douze", "deux"], "otuz = trente ; kırk = quarante."],

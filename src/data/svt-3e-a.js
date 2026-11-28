@@ -9,7 +9,7 @@
   ], questions: [
     [1, "notion", "Nombre de chromosomes", "23 paires.", "Combien de chromosomes contient une cellule humaine (hors gamètes) ?", ["46", "23", "92", "12"], "23 paires, soit 46 chromosomes."],
     [1, "notion", "ADN", "La molécule de l'hérédité.", "De quelle molécule sont formés les chromosomes ?", ["l'ADN", "le glucose", "l'eau", "le dioxyde de carbone"], "L'ADN porte l'information génétique."],
-    [1, "notion", "Chromosomes sexuels", "XX ou XY.", "Quels chromosomes sexuels possède généralement un homme ?", ["XY", "XX", "YY", "XXX"], "La femme possède généralement deux chromosomes X."],
+    [1, "notion", "Chromosomes sexuels", "La femme possède généralement deux chromosomes identiques ; l'homme en a un différent.", "Quels chromosomes sexuels possède généralement un homme ?", ["XY", "XX", "YY", "XXX"], "La femme possède généralement deux chromosomes X."],
     [1, "notion", "Gène", "Elle code un caractère.", "Qu'est-ce qu'un gène ?", ["une portion d'ADN qui détermine un caractère", "une cellule entière", "un organe", "un microbe"], "L'être humain possède environ 20 000 gènes."],
     [1, "notion", "Localisation", "Une structure centrale de la cellule, bien visible au microscope.", "Où se trouvent les chromosomes dans une cellule ?", ["dans le noyau", "dans la membrane", "dans le sang uniquement", "hors de la cellule"], "Chaque noyau contient la totalité de l'information génétique."],
     [2, "notion", "Gamètes", "La moitié des chromosomes.", "Combien de chromosomes contient un gamète humain ?", ["23", "46", "92", "0"], "La méiose divise par deux le nombre de chromosomes."],

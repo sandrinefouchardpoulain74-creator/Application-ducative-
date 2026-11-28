@@ -21,7 +21,7 @@
     [3, "calcul", "Intersection d'intervalles", "Les deux à la fois.", "Que vaut [1 ; 6] ∩ ]4 ; 9] ?", ["]4 ; 6]", "[1 ; 9]", "[4 ; 6]", "]6 ; 9]"], "Les nombres communs sont strictement supérieurs à 4 et au plus 6."],
     [3, "calcul", "Équation avec valeur absolue", "Deux solutions.", "Quelles sont les solutions de |x + 1| = 3 ?", ["x = 2 ou x = −4", "x = 2 seulement", "x = −2 ou x = 4", "aucune"], "x est à une distance 3 de −1 : x = −1 + 3 = 2 ou x = −1 − 3 = −4."],
     [3, "calcul", "Chiffres significatifs", "Adapter la précision.", "Une longueur vaut 0,004 527 m. Quel est son arrondi à 2 chiffres significatifs ?", ["0,0045 m", "0,00 m", "0,005 m", "0,0046 m"], "Les zéros de tête ne comptent pas : 4 et 5 sont significatifs ; le 2 suivant fait arrondir à 0,0045."],
-    [3, "notion", "Racine carrée et valeur absolue", "√(a²).", "Pour tout réel a, que vaut √(a²) ?", ["|a|", "a", "−a", "a²"], "Par exemple √((−3)²) = √9 = 3 = |−3|, et non −3."]
+    [3, "notion", "Racine carrée et valeur absolue", "Un carré n'est jamais négatif ; la racine d'un carré redonne donc toujours un résultat positif, même quand le réel de départ est négatif.", "Pour tout réel a, que vaut √(a²) ?", ["|a|", "a", "−a", "a²"], "Par exemple √((−3)²) = √9 = 3 = |−3|, et non −3."]
   ] },
   { theme: "Nombres et calculs, algèbre", titre: "Multiples, diviseurs et fractions", fiche: [
     { h: "L'essentiel", t: "Un entier a est multiple d'un entier b s'il existe un entier k tel que a = kb ; on dit aussi que b divise a. Un nombre pair est un multiple de 2, un nombre impair s'écrit 2k + 1. Ces notions permettent de démontrer des propriétés et de rendre des fractions irréductibles." },

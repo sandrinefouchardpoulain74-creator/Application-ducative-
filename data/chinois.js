@@ -449,7 +449,7 @@ DONNEES_CHARGEES("chinois", function (ajouterChapitres) {
     [1, "notion", "Invention", "Fāmíng.", "Que veut dire « 发明 » (fāmíng) ?", ["invention, inventer", "découverte d'un pays", "science", "machine"], "四大发明 = les quatre grandes inventions."],
     [1, "notion", "Boussole", "Aiguille du sud.", "Que veut dire « 指南针 » (zhǐnánzhēn) ?", ["boussole", "horloge", "loupe", "règle"], "Mot à mot : « aiguille qui montre le sud »."],
     [1, "notion", "Science et technologie", "Kējì.", "Que veut dire « 科技 » (kējì) ?", ["science et technologie", "histoire", "littérature", "sport"], "科学 = science ; 技术 = technique."],
-    [1, "notion", "Papier", "Cai Lun.", "Qui a amélioré la fabrication du papier vers l'an 105 ?", ["Cai Lun (蔡伦)", "Bi Sheng (毕昇)", "Zhang Heng (张衡)", "Confucius (孔子)"], "Il utilisait écorces, chiffons et vieux filets."],
+    [1, "notion", "Papier", "Fonctionnaire de la dynastie Han ; il utilisait écorces, chiffons et vieux filets de pêche.", "Qui a amélioré la fabrication du papier vers l'an 105 ?", ["Cai Lun (蔡伦)", "Bi Sheng (毕昇)", "Zhang Heng (张衡)", "Confucius (孔子)"], "Il utilisait écorces, chiffons et vieux filets."],
     [1, "notion", "Lune", "Vocabulaire du chapitre.", "Comment dit-on « la Lune » (l'astre) en langage scientifique ?", ["月球 (yuèqiú)", "月亮 (yuèliang)", "太阳 (tàiyáng)", "地球 (dìqiú)"], "地球 = la Terre ; 月亮 est le mot courant."],
     [2, "notion", "Caractères mobiles", "Imprimerie.", "Qui a inventé l'imprimerie à caractères mobiles au XIe siècle ?", ["Bi Sheng (毕昇)", "Cai Lun (蔡伦)", "Gutenberg", "Zhang Qian (张骞)"], "Ses caractères étaient en argile cuite, bien avant Gutenberg."],
     [2, "notion", "Sismoscope", "Séismes.", "Qu'a construit Zhang Heng (张衡) en 132 ?", ["un instrument qui détectait les tremblements de terre", "une boussole", "un télescope", "une horloge à eau"], "Des billes tombaient de bouches de dragons selon la direction du séisme."],
@@ -795,7 +795,7 @@ DONNEES_CHARGEES("chinois", function (ajouterChapitres) {
     [1, "notion", "Premier astronaute", "2003.", "Qui fut le premier astronaute chinois, en 2003 ?", ["Yang Liwei (杨利伟)", "Yao Ming (姚明)", "Confucius (孔子)", "Lang Lang (郎朗)"], "Il a volé à bord de Shenzhou 5."],
     [2, "notion", "Nom de famille", "Xìng.", "Que veut dire « 我姓王 » ?", ["Mon nom de famille est Wang.", "Je m'appelle Xiaowang.", "Je suis roi.", "J'habite chez les Wang."], "姓 (xìng) = avoir pour nom de famille."],
     [2, "notion", "Question polie", "Guì.", "Que veut dire « 您贵姓？» ?", ["Quel est votre nom de famille ? (poli)", "Quel âge avez-vous ?", "Combien ça coûte ?", "D'où venez-vous ?"], "贵 (guì) = précieux, honorable."],
-    [2, "notion", "Adulte femme", "Āyí.", "Comment un enfant appelle-t-il poliment une femme adulte, amie de ses parents ?", ["阿姨 (āyí)", "妹妹 (mèimei)", "奶奶 (nǎinai) toujours", "同学 (tóngxué)"], "Pour un homme, on dit 叔叔 (shūshu)."],
+    [2, "notion", "Adulte femme", "Terme affectueux, de type « tata » ; pour un homme, on dirait 叔叔 (shūshu).", "Comment un enfant appelle-t-il poliment une femme adulte, amie de ses parents ?", ["阿姨 (āyí)", "妹妹 (mèimei)", "奶奶 (nǎinai) toujours", "同学 (tóngxué)"], "Pour un homme, on dit 叔叔 (shūshu)."],
     [2, "notion", "Romancière", "Voyageuse.", "Qui était San Mao (三毛) ?", ["une romancière qui a raconté sa vie dans le Sahara", "une astronaute", "une impératrice", "une héroïne de dessin animé"], "Ses récits de voyage ont été très lus dans le monde chinois."],
     [2, "notion", "Noms fréquents", "Familles.", "Lequel de ces noms est un nom de famille chinois très répandu ?", ["李 (Lǐ)", "Martin", "Smith", "Ali"], "王, 李 et 张 sont les plus portés."],
     [2, "notion", "Madame", "Nǚshì.", "Que veut dire « 女士 » (nǚshì) ?", ["madame", "mademoiselle (enfant)", "maîtresse", "reine"], "女 (nǚ) = femme ; 先生 = monsieur."],
@@ -898,7 +898,7 @@ DONNEES_CHARGEES("chinois", function (ajouterChapitres) {
     [3, "notion", "Là-bas", "Nà shì.", "Que veut dire « 那是老师的桌子 » ?", ["Là-bas, c'est le bureau du professeur.", "Voici mon bureau.", "Le professeur est absent.", "La table est cassée."], "那 (nà) = cela, là-bas ; 这 (zhè) = ceci."],
     [3, "notion", "Chambre", "Fángjiān.", "Que veut dire « 房间 » (fángjiān) ?", ["chambre, pièce", "maison entière", "cuisine", "jardin"], "我的房间 = ma chambre ; 间 sert à compter les pièces."],
     [3, "notion", "Cartable", "Sac à livres.", "Que veut dire « 书包 » (shūbāo) ?", ["cartable", "bibliothèque", "librairie", "dictionnaire"], "包 (bāo) = sac ; 书 (shū) = livre."],
-    [3, "notion", "Étudier", "Xué.", "Quel caractère, présent dans 学校 et 学生, veut dire « étudier » ?", ["学 (xué)", "校 (xiào)", "生 (shēng)", "书 (shū)"], "学 apparaît dans beaucoup de mots liés à l'école."]
+    [3, "notion", "Étudier", "C'est le caractère commun à 学校 (école) et 学生 (élève).", "Quel caractère, présent dans 学校 et 学生, veut dire « étudier » ?", ["学 (xué)", "校 (xiào)", "生 (shēng)", "书 (shū)"], "学 apparaît dans beaucoup de mots liés à l'école."]
   ] },
   { theme: "Communiquer", titre: "Les aliments et les goûts", fiche: [
     { h: "L'essentiel", t: "Pour dire ce qu'on aime : « 我喜欢… » (wǒ xǐhuan…, j'aime) ; ce qu'on n'aime pas : « 我不喜欢… » (wǒ bù xǐhuan…). Aliments : 米饭 (mǐfàn) riz, 面条 (miàntiáo) nouilles, 苹果 (píngguǒ) pomme, 香蕉 (xiāngjiāo) banane ; boissons : 水 (shuǐ) eau, 牛奶 (niúnǎi) lait, 茶 (chá) thé. Le thé vient de Chine. On mange avec des baguettes (筷子, kuàizi). « 好吃 » (hǎochī) veut dire « c'est bon »." },
@@ -908,7 +908,7 @@ DONNEES_CHARGEES("chinois", function (ajouterChapitres) {
     { h: "À retenir", items: ["喜欢 / 不喜欢 ; 吃 / 喝.", "好吃 = c'est bon."] }
   ], questions: [
     [1, "notion", "Aimer", "Goûts.", "Que veut dire « 我喜欢 » (wǒ xǐhuan) ?", ["j'aime", "je mange", "je bois", "je veux"], "我喜欢猫 = j'aime les chats."],
-    [1, "notion", "Manger", "Chī.", "Comment dit-on « manger » ?", ["吃 (chī)", "喝 (hē)", "看 (kàn)", "说 (shuō)"], "吃饭 (chīfàn) = manger, prendre un repas."],
+    [1, "notion", "Manger", "Verbe de base ; on le retrouve dans 吃饭 (prendre un repas).", "Comment dit-on « manger » ?", ["吃 (chī)", "喝 (hē)", "看 (kàn)", "说 (shuō)"], "吃饭 (chīfàn) = manger, prendre un repas."],
     [1, "notion", "Boire", "Hē.", "Que veut dire « 喝 » (hē) ?", ["boire", "manger", "dormir", "lire"], "喝水 = boire de l'eau."],
     [1, "notion", "Riz", "Plat de base.", "Que veut dire « 米饭 » (mǐfàn) ?", ["riz cuit", "nouilles", "pain", "soupe"], "Le riz est très consommé dans le sud de la Chine."],
     [1, "notion", "Eau", "Boisson.", "Comment dit-on « eau » ?", ["水 (shuǐ)", "茶 (chá)", "奶 (nǎi)", "汤 (tāng)"], "Le caractère 水 rappelle l'eau qui coule."],
@@ -954,7 +954,7 @@ DONNEES_CHARGEES("chinois", function (ajouterChapitres) {
     { h: "À retenir", items: ["元宵节 : lanternes, devinettes, 汤圆.", "端午节 : bateaux-dragons, 粽子, Qu Yuan."] }
   ], questions: [
     [1, "notion", "Fête", "Jié.", "Que veut dire « 节 » (jié) dans le nom des fêtes ?", ["fête", "lune", "bateau", "famille"], "春节, 中秋节, 端午节 : toutes contiennent 节."],
-    [1, "notion", "Bonheur", "Caractère porte-bonheur.", "Que veut dire le caractère « 福 » (fú) ?", ["bonheur", "argent", "dragon", "printemps"], "On le colle sur les portes au Nouvel An."],
+    [1, "notion", "Bonheur", "On le colle à l'envers sur les portes au Nouvel An chinois (jeu de mots avec « arriver »).", "Que veut dire le caractère « 福 » (fú) ?", ["bonheur", "argent", "dragon", "printemps"], "On le colle sur les portes au Nouvel An."],
     [1, "notion", "Lanternes", "Fin du Nouvel An.", "Quelle fête clôt les fêtes du Nouvel An chinois ?", ["la fête des Lanternes (元宵节)", "la fête des Bateaux-dragons", "la fête de la mi-automne", "la fête nationale"], "Elle a lieu le 15e jour du premier mois lunaire."],
     [1, "notion", "Bateaux-dragons", "Sur l'eau.", "Que fait-on pendant la fête des Bateaux-dragons (端午节) ?", ["des courses de bateaux-dragons", "des courses de chevaux", "des batailles de neige", "des feux de camp"], "Les rameurs suivent le rythme d'un tambour."],
     [1, "notion", "Zongzi", "Riz.", "Que sont les « 粽子 » (zòngzi) ?", ["du riz gluant enveloppé dans des feuilles de bambou", "des gâteaux de lune", "des raviolis", "des nouilles longues"], "On les mange pour la fête des Bateaux-dragons."],
@@ -1328,7 +1328,7 @@ DONNEES_CHARGEES("chinois", function (ajouterChapitres) {
     [2, "notion", "Dans", "Lǐ.", "Que veut dire « 里 » (li) dans « 房间里 » ?", ["dans, à l'intérieur", "dessus", "à côté", "devant"], "房间里 = dans la chambre."],
     [2, "notion", "Étage", "Lóu.", "Que veut dire « 我家在五楼 » ?", ["J'habite au cinquième étage.", "J'ai cinq maisons.", "Ma maison a cinq ans.", "J'habite rue cinq."], "楼 (lóu) = immeuble, étage."],
     [2, "notion", "Ruelles de Pékin", "Hútòng.", "Que sont les « 胡同 » (hútòng) à Pékin ?", ["des ruelles traditionnelles bordées de maisons basses", "des gratte-ciel", "des autoroutes", "des parcs d'attractions"], "Beaucoup ont été détruites, d'autres sont protégées."],
-    [2, "notion", "Spécificatif courant", "Gè.", "Quel est le spécificatif le plus courant en chinois ?", ["个 (gè)", "张 (zhāng)", "把 (bǎ)", "只 (zhī)"], "一个人 = une personne ; 一个苹果 = une pomme."],
+    [2, "notion", "Spécificatif courant", "Le classificateur passe-partout : 一个人 (une personne), 一个苹果 (une pomme).", "Quel est le spécificatif le plus courant en chinois ?", ["个 (gè)", "张 (zhāng)", "把 (bǎ)", "只 (zhī)"], "一个人 = une personne ; 一个苹果 = une pomme."],
     [3, "notion", "Cour carrée", "Sìhéyuàn.", "Qu'est-ce qu'un « 四合院 » (sìhéyuàn) ?", ["une maison traditionnelle avec des bâtiments autour d'une cour", "une tour de garde", "un temple bouddhiste", "un marché couvert"], "四 = quatre : quatre bâtiments autour de la cour."],
     [3, "notion", "Chaise", "Bǎ.", "Comment dit-on « une chaise » avec le bon spécificatif ?", ["一把椅子 (yì bǎ yǐzi)", "一张椅子 (yì zhāng yǐzi)", "一只椅子 (yì zhī yǐzi)", "一本椅子 (yì běn yǐzi)"], "把 s'emploie pour les objets qu'on saisit : chaise, parapluie, couteau."],
     [3, "notion", "Sur", "Shàng.", "Que veut dire « 书在桌子上 » ?", ["Le livre est sur la table.", "Le livre est sous la table.", "Le livre est dans le sac.", "La table est sur le livre."], "在 + lieu + 上 = sur ; 下 = sous."],
@@ -1611,7 +1611,7 @@ DONNEES_CHARGEES("chinois", function (ajouterChapitres) {
     [1, "notion", "Mémorial", "Jìniànguǎn.", "Que veut dire « 纪念馆 » (jìniànguǎn) ?", ["mémorial, musée commémoratif", "bibliothèque", "école", "hôtel de ville"], "纪念 = commémorer ; 馆 = bâtiment."],
     [1, "notion", "Thé", "Boisson nationale.", "Comment dit-on « thé » ?", ["茶 (chá)", "酒 (jiǔ)", "水 (shuǐ)", "汤 (tāng)"], "茶馆 = maison de thé ; 茶叶 = feuilles de thé."],
     [1, "notion", "Voix passive", "Bèi.", "Que montre « 被 » (bèi) dans « 老房子被拆了 » ?", ["la voix passive : les vieilles maisons ont été démolies", "le futur", "une question", "un ordre"], "被 + verbe = être + participe passé."],
-    [2, "notion", "Classique du thé", "Lu Yu.", "Qui a écrit le « Classique du thé » (茶经) au VIIIe siècle ?", ["Lu Yu (陆羽)", "Li Bai (李白)", "Confucius (孔子)", "Lu Xun (鲁迅)"], "C'est le premier traité consacré au thé."],
+    [2, "notion", "Classique du thé", "Auteur du tout premier traité consacré au thé, sous la dynastie Tang.", "Qui a écrit le « Classique du thé » (茶经) au VIIIe siècle ?", ["Lu Yu (陆羽)", "Li Bai (李白)", "Confucius (孔子)", "Lu Xun (鲁迅)"], "C'est le premier traité consacré au thé."],
     [2, "notion", "UNESCO du thé", "2022.", "Quelle reconnaissance les savoir-faire du thé chinois ont-ils reçue en 2022 ?", ["une inscription au patrimoine immatériel de l'UNESCO", "un prix Nobel", "une médaille olympique", "aucune"], "Elle concerne la culture et la transformation du thé."],
     [2, "notion", "Nankin", "Relis l'essentiel de la fiche.", "Que rappelle le Mémorial de Nankin ?", ["le massacre de civils chinois par l'armée japonaise en décembre 1937", "la fondation de la ville", "une victoire sportive", "l'arrivée de Marco Polo"], "C'est un lieu majeur de la mémoire nationale."],
     [2, "notion", "Héros du peuple", "Relis l'essentiel de la fiche.", "Où se trouve le Monument aux héros du peuple ?", ["place Tiananmen, à Pékin", "à Shanghai", "à Hong Kong", "à Xi'an"], "人民英雄纪念碑 a été inauguré en 1958."],

@@ -54,7 +54,7 @@
     { h: "À retenir", items: ["Tel-Aviv 1909 ; Ville blanche (UNESCO 2003).", "Jaffa ; plages."] }
   ], questions: [
     [1, "notion", "Ville", "Ir.", "Que veut dire « עיר » (ir) ?", ["ville", "village", "pays", "rue"], "ירושלים עיר הקודש = Jérusalem, la ville sainte."],
-    [1, "notion", "Mer", "Yam.", "Comment dit-on « mer » ?", ["ים (yam)", "נהר (nahar)", "אגם (agam)", "מים (mayim)"], "מים = eau ; נהר = rivière."],
+    [1, "notion", "Mer", "Pense à la mer Méditerranée (⁨הים התיכון⁩) ; à distinguer de ⁨מים⁩ (eau).", "Comment dit-on « mer » ?", ["ים (yam)", "נהר (nahar)", "אגם (agam)", "מים (mayim)"], "מים = eau ; נהר = rivière."],
     [1, "notion", "Plage", "Hof.", "Que veut dire « חוף » (hof) ?", ["plage, côte", "port", "bateau", "sable"], "חוף הים = le bord de mer."],
     [1, "notion", "Port", "Namal.", "Que veut dire « נמל » (namal) ?", ["port", "phare", "marché", "musée"], "נמל יפו = le port de Jaffa."],
     [1, "notion", "Fondation", "Relis l'essentiel de la fiche.", "En quelle année Tel-Aviv a-t-elle été fondée ?", ["1909", "1948", "1800", "1967"], "Ce fut d'abord un quartier près de Jaffa."],

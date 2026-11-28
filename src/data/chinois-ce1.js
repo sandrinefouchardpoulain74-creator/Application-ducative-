@@ -44,7 +44,7 @@
     [3, "notion", "Là-bas", "Nà shì.", "Que veut dire « 那是老师的桌子 » ?", ["Là-bas, c'est le bureau du professeur.", "Voici mon bureau.", "Le professeur est absent.", "La table est cassée."], "那 (nà) = cela, là-bas ; 这 (zhè) = ceci."],
     [3, "notion", "Chambre", "Fángjiān.", "Que veut dire « 房间 » (fángjiān) ?", ["chambre, pièce", "maison entière", "cuisine", "jardin"], "我的房间 = ma chambre ; 间 sert à compter les pièces."],
     [3, "notion", "Cartable", "Sac à livres.", "Que veut dire « 书包 » (shūbāo) ?", ["cartable", "bibliothèque", "librairie", "dictionnaire"], "包 (bāo) = sac ; 书 (shū) = livre."],
-    [3, "notion", "Étudier", "Xué.", "Quel caractère, présent dans 学校 et 学生, veut dire « étudier » ?", ["学 (xué)", "校 (xiào)", "生 (shēng)", "书 (shū)"], "学 apparaît dans beaucoup de mots liés à l'école."]
+    [3, "notion", "Étudier", "C'est le caractère commun à 学校 (école) et 学生 (élève).", "Quel caractère, présent dans 学校 et 学生, veut dire « étudier » ?", ["学 (xué)", "校 (xiào)", "生 (shēng)", "书 (shū)"], "学 apparaît dans beaucoup de mots liés à l'école."]
   ] },
   { theme: "Communiquer", titre: "Les aliments et les goûts", fiche: [
     { h: "L'essentiel", t: "Pour dire ce qu'on aime : « 我喜欢… » (wǒ xǐhuan…, j'aime) ; ce qu'on n'aime pas : « 我不喜欢… » (wǒ bù xǐhuan…). Aliments : 米饭 (mǐfàn) riz, 面条 (miàntiáo) nouilles, 苹果 (píngguǒ) pomme, 香蕉 (xiāngjiāo) banane ; boissons : 水 (shuǐ) eau, 牛奶 (niúnǎi) lait, 茶 (chá) thé. Le thé vient de Chine. On mange avec des baguettes (筷子, kuàizi). « 好吃 » (hǎochī) veut dire « c'est bon »." },
@@ -54,7 +54,7 @@
     { h: "À retenir", items: ["喜欢 / 不喜欢 ; 吃 / 喝.", "好吃 = c'est bon."] }
   ], questions: [
     [1, "notion", "Aimer", "Goûts.", "Que veut dire « 我喜欢 » (wǒ xǐhuan) ?", ["j'aime", "je mange", "je bois", "je veux"], "我喜欢猫 = j'aime les chats."],
-    [1, "notion", "Manger", "Chī.", "Comment dit-on « manger » ?", ["吃 (chī)", "喝 (hē)", "看 (kàn)", "说 (shuō)"], "吃饭 (chīfàn) = manger, prendre un repas."],
+    [1, "notion", "Manger", "Verbe de base ; on le retrouve dans 吃饭 (prendre un repas).", "Comment dit-on « manger » ?", ["吃 (chī)", "喝 (hē)", "看 (kàn)", "说 (shuō)"], "吃饭 (chīfàn) = manger, prendre un repas."],
     [1, "notion", "Boire", "Hē.", "Que veut dire « 喝 » (hē) ?", ["boire", "manger", "dormir", "lire"], "喝水 = boire de l'eau."],
     [1, "notion", "Riz", "Plat de base.", "Que veut dire « 米饭 » (mǐfàn) ?", ["riz cuit", "nouilles", "pain", "soupe"], "Le riz est très consommé dans le sud de la Chine."],
     [1, "notion", "Eau", "Boisson.", "Comment dit-on « eau » ?", ["水 (shuǐ)", "茶 (chá)", "奶 (nǎi)", "汤 (tāng)"], "Le caractère 水 rappelle l'eau qui coule."],
@@ -100,7 +100,7 @@
     { h: "À retenir", items: ["元宵节 : lanternes, devinettes, 汤圆.", "端午节 : bateaux-dragons, 粽子, Qu Yuan."] }
   ], questions: [
     [1, "notion", "Fête", "Jié.", "Que veut dire « 节 » (jié) dans le nom des fêtes ?", ["fête", "lune", "bateau", "famille"], "春节, 中秋节, 端午节 : toutes contiennent 节."],
-    [1, "notion", "Bonheur", "Caractère porte-bonheur.", "Que veut dire le caractère « 福 » (fú) ?", ["bonheur", "argent", "dragon", "printemps"], "On le colle sur les portes au Nouvel An."],
+    [1, "notion", "Bonheur", "On le colle à l'envers sur les portes au Nouvel An chinois (jeu de mots avec « arriver »).", "Que veut dire le caractère « 福 » (fú) ?", ["bonheur", "argent", "dragon", "printemps"], "On le colle sur les portes au Nouvel An."],
     [1, "notion", "Lanternes", "Fin du Nouvel An.", "Quelle fête clôt les fêtes du Nouvel An chinois ?", ["la fête des Lanternes (元宵节)", "la fête des Bateaux-dragons", "la fête de la mi-automne", "la fête nationale"], "Elle a lieu le 15e jour du premier mois lunaire."],
     [1, "notion", "Bateaux-dragons", "Sur l'eau.", "Que fait-on pendant la fête des Bateaux-dragons (端午节) ?", ["des courses de bateaux-dragons", "des courses de chevaux", "des batailles de neige", "des feux de camp"], "Les rameurs suivent le rythme d'un tambour."],
     [1, "notion", "Zongzi", "Riz.", "Que sont les « 粽子 » (zòngzi) ?", ["du riz gluant enveloppé dans des feuilles de bambou", "des gâteaux de lune", "des raviolis", "des nouilles longues"], "On les mange pour la fête des Bateaux-dragons."],

@@ -53,7 +53,7 @@
     { h: "Un exemple", t: "— Evinizde bahçe var mı? — Hayır, bahçe yok ama büyük bir balkon var. (— Y a-t-il un jardin chez vous ? — Non, il n'y a pas de jardin, mais il y a un grand balcon.)" },
     { h: "À retenir", items: ["Pièces de la maison ; vie de quartier.", "var / yok ; -de / -da."] }
   ], questions: [
-    [1, "notion", "Maison", "Ev.", "Comment dit-on « la maison » ?", ["ev", "oda", "okul", "bahçe"], "ev = maison ; evde = à la maison."],
+    [1, "notion", "Maison", "Mot très court ; avec le suffixe « …de » il signifie « à la maison ». oda = pièce, okul = école.", "Comment dit-on « la maison » ?", ["ev", "oda", "okul", "bahçe"], "ev = maison ; evde = à la maison."],
     [1, "notion", "Chambre", "Oda.", "Que veut dire « oda » ?", ["la pièce, la chambre", "la porte", "l'eau", "l'ordinateur"], "Yatak odası = chambre à coucher."],
     [1, "notion", "Cuisine", "Mutfak.", "Que veut dire « mutfak » ?", ["la cuisine (pièce)", "la salle de bains", "le salon", "le garage"], "mutfakta = dans la cuisine."],
     [1, "notion", "Il y a", "Var.", "Que veut dire « var » ?", ["il y a", "il n'y a pas", "non", "où"], "Bahçe var = il y a un jardin."],

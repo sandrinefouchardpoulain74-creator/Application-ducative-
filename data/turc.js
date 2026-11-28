@@ -107,7 +107,7 @@ DONNEES_CHARGEES("turc", function (ajouterChapitres) {
     [1, "notion", "Différent", "Farklı.", "Que veut dire « farklı » ?", ["différent", "pareil", "facile", "fatigué"], "aynı = même, pareil."],
     [1, "notion", "Plus", "Daha.", "Que veut dire « daha » dans une comparaison ?", ["plus", "moins", "très", "aussi"], "daha büyük = plus grand."],
     [1, "notion", "Le plus", "En.", "Que veut dire « en büyük » ?", ["le plus grand", "plus grand", "très grand", "assez grand"], "en = le plus (superlatif)."],
-    [1, "notion", "Provinces", "81.", "Combien de provinces (il) compte la Turquie ?", ["81", "13", "50", "101"], "Chaque province a un numéro, utilisé notamment sur les plaques d'immatriculation."],
+    [1, "notion", "Provinces", "Autant que de numéros sur les plaques d'immatriculation turques (un peu plus de 80).", "Combien de provinces (il) compte la Turquie ?", ["81", "13", "50", "101"], "Chaque province a un numéro, utilisé notamment sur les plaques d'immatriculation."],
     [1, "notion", "Ville la plus peuplée", "Une ville à cheval sur deux continents.", "Quelle est la première ville de Turquie par sa population ?", ["Istanbul", "Ankara", "Izmir", "Konya"], "Istanbul compte plus de 15 millions d'habitants ; Ankara est la capitale."],
     [2, "notion", "Comparatif", "-den daha.", "Comment dit-on « Mon frère est plus grand que moi » ?", ["Kardeşim benden daha uzun.", "Kardeşim bende daha uzun.", "Kardeşim bana daha uzun.", "Kardeşim ben daha uzun."], "On met à l'ablatif l'élément comparé : benden (que moi)."],
     [2, "notion", "Superlatif", "En yüksek.", "Que veut dire « Türkiye'nin en yüksek dağı » ?", ["la plus haute montagne de Turquie", "une haute montagne de Turquie", "la montagne la plus basse", "toutes les montagnes de Turquie"], "Il s'agit du mont Ararat (Ağrı Dağı)."],
@@ -376,7 +376,7 @@ DONNEES_CHARGEES("turc", function (ajouterChapitres) {
     [1, "notion", "Invité", "Misafir.", "Que veut dire « misafir » ?", ["l'invité", "l'ami d'enfance", "le voisin", "le voyageur pressé"], "Misafirperverlik = hospitalité."],
     [1, "notion", "Ami", "Vocabulaire du chapitre.", "Comment dit-on « l'ami » ?", ["arkadaş", "kardeş", "komşu", "misafir"], "En iyi arkadaşım = mon meilleur ami."],
     [1, "notion", "Où", "Nerede.", "Que veut dire « nerede » ?", ["où", "quand", "qui", "comment"], "Okul nerede? = où est l'école ?"],
-    [1, "notion", "Qui", "Kim.", "Comment dit-on « qui ? » ?", ["kim", "ne", "kaç", "hangi"], "Bu kim? = qui est-ce ?"],
+    [1, "notion", "Qui", "Mot interrogatif réservé aux personnes : « Bu … ? » = « … est-ce ? ».", "Comment dit-on « qui ? » ?", ["kim", "ne", "kaç", "hangi"], "Bu kim? = qui est-ce ?"],
     [1, "notion", "D'où es-tu", "Comprendre.", "Que veut dire « Nerelisin? » ?", ["d'où es-tu ?", "où vas-tu ?", "qui es-tu ?", "quel âge as-tu ?"], "Réponse : İstanbulluyum, Ankaralıyım…"],
     [2, "notion", "Quand", "Ne zaman.", "Que veut dire « ne zaman » ?", ["quand", "pourquoi", "combien", "comment"], "zaman = le temps ; ne zaman = « quel temps »."],
     [2, "notion", "Pourquoi", "Vocabulaire du chapitre.", "Comment dit-on « pourquoi ? » ?", ["neden (ou niçin)", "nasıl", "nerede", "hangi"], "Réponse avec « çünkü » (parce que)."],
@@ -420,7 +420,7 @@ DONNEES_CHARGEES("turc", function (ajouterChapitres) {
     { h: "À retenir", items: ["Carrefour ; route de la soie.", "Émigration vers l'Europe ; gurbet."] }
   ], questions: [
     [1, "notion", "Voyage", "Yolculuk.", "Que veut dire « yolculuk » ?", ["le voyage", "la route", "la valise", "le guide"], "yol = la route ; yolcu = le voyageur."],
-    [1, "notion", "Migration", "Göç.", "Comment dit-on « la migration » ?", ["göç", "göz", "gök", "gün"], "göç etmek = émigrer."],
+    [1, "notion", "Migration", "On le retrouve dans « … etmek » (émigrer) ; attention à ne pas confondre avec göz (œil).", "Comment dit-on « la migration » ?", ["göç", "göz", "gök", "gün"], "göç etmek = émigrer."],
     [1, "notion", "Pays", "Ülke.", "Que veut dire « ülke » ?", ["le pays", "la ville", "l'île", "la région"], "Hangi ülkeden geliyorsun? = de quel pays viens-tu ?"],
     [1, "notion", "Étranger", "Yabancı.", "Que veut dire « yabancı » ?", ["étranger (personne ou chose)", "voyageur", "voisin", "touriste"], "Yabancı dil = langue étrangère."],
     [1, "notion", "Allemand", "Almanca.", "Que veut dire « Almanca » ?", ["la langue allemande", "l'Allemagne", "un Allemand", "Berlin"], "Almanya = l'Allemagne ; Alman = un Allemand."],
@@ -493,7 +493,7 @@ DONNEES_CHARGEES("turc", function (ajouterChapitres) {
     { h: "À retenir", items: ["Anatolie et Thrace ; Ankara.", "Cappadoce ; Ararat ; lac de Van."] }
   ], questions: [
     [1, "notion", "Montagne", "Dağ.", "Que veut dire « dağ » ?", ["la montagne", "le lac", "la mer", "la plaine"], "Ağrı Dağı = le mont Ararat."],
-    [1, "notion", "Lac", "Göl.", "Comment dit-on « le lac » ?", ["göl", "deniz", "nehir", "dağ"], "Van Gölü = le lac de Van."],
+    [1, "notion", "Lac", "Pense au célèbre Van Gölü ; deniz = mer, nehir = rivière, dağ = montagne.", "Comment dit-on « le lac » ?", ["göl", "deniz", "nehir", "dağ"], "Van Gölü = le lac de Van."],
     [1, "notion", "Ville", "Şehir.", "Que veut dire « şehir » ?", ["la ville", "le village", "le pays", "la rue"], "şehir = ville ; köy = village."],
     [1, "notion", "Capitale", "Relis l'essentiel de la fiche.", "Quelle est la capitale de la Turquie ?", ["Ankara", "Istanbul", "Izmir", "Antalya"], "Istanbul est la plus grande ville, mais pas la capitale."],
     [1, "notion", "Montgolfières", "Comprendre.", "Que veut dire « Kapadokya'da balonlar gökyüzünde uçuyor » ?", ["en Cappadoce, des montgolfières volent dans le ciel", "en Cappadoce, il pleut", "les ballons sont interdits en Cappadoce", "les enfants jouent au ballon"], "balon = ballon, montgolfière ; gökyüzü = ciel."],
@@ -565,7 +565,7 @@ DONNEES_CHARGEES("turc", function (ajouterChapitres) {
     { h: "Un exemple", t: "— Evinizde bahçe var mı? — Hayır, bahçe yok ama büyük bir balkon var. (— Y a-t-il un jardin chez vous ? — Non, il n'y a pas de jardin, mais il y a un grand balcon.)" },
     { h: "À retenir", items: ["Pièces de la maison ; vie de quartier.", "var / yok ; -de / -da."] }
   ], questions: [
-    [1, "notion", "Maison", "Ev.", "Comment dit-on « la maison » ?", ["ev", "oda", "okul", "bahçe"], "ev = maison ; evde = à la maison."],
+    [1, "notion", "Maison", "Mot très court ; avec le suffixe « …de » il signifie « à la maison ». oda = pièce, okul = école.", "Comment dit-on « la maison » ?", ["ev", "oda", "okul", "bahçe"], "ev = maison ; evde = à la maison."],
     [1, "notion", "Chambre", "Oda.", "Que veut dire « oda » ?", ["la pièce, la chambre", "la porte", "l'eau", "l'ordinateur"], "Yatak odası = chambre à coucher."],
     [1, "notion", "Cuisine", "Mutfak.", "Que veut dire « mutfak » ?", ["la cuisine (pièce)", "la salle de bains", "le salon", "le garage"], "mutfakta = dans la cuisine."],
     [1, "notion", "Il y a", "Var.", "Que veut dire « var » ?", ["il y a", "il n'y a pas", "non", "où"], "Bahçe var = il y a un jardin."],
@@ -670,15 +670,15 @@ DONNEES_CHARGEES("turc", function (ajouterChapitres) {
     [1, "notion", "Oui et non", "Evet.", "Que veut dire « evet » ?", ["oui", "non", "peut-être", "bonjour"], "evet = oui ; hayır = non."],
     [1, "notion", "Lettre ş", "Prononciation.", "Comment se prononce la lettre turque « ş » ?", ["comme « ch » dans « chat »", "comme « s » dans « sac »", "comme « z »", "elle ne se prononce pas"], "şeker = sucre se dit « chéker »."],
     [1, "notion", "Je m'appelle", "Comprendre.", "Que veut dire « Benim adım Elif » ?", ["je m'appelle Elif", "Elif est mon amie", "j'habite chez Elif", "Elif est ma mère"], "ad = nom ; adım = mon nom."],
-    [2, "notion", "Lettre ç", "Tch.", "Comment se prononce « ç », comme dans « çay » (le thé) ?", ["[tch]", "[s]", "[k]", "[ch]"], "çay se dit « tchaï »."],
-    [2, "notion", "Le c se lit dj", "Dj.", "Comment se prononce la lettre « c » en turc, comme dans « cami » (mosquée) ?", ["[dj]", "[k]", "[s]", "[ch]"], "cami se dit « djami »."],
+    [2, "notion", "Lettre ç", "Comme le début de « tchèque » ou de « match » : « çay » se dit « …aï ».", "Comment se prononce « ç », comme dans « çay » (le thé) ?", ["[tch]", "[s]", "[k]", "[ch]"], "çay se dit « tchaï »."],
+    [2, "notion", "Le c se lit dj", "Comme le « j » anglais de « jam » : « cami » se dit « …ami ».", "Comment se prononce la lettre « c » en turc, comme dans « cami » (mosquée) ?", ["[dj]", "[k]", "[s]", "[ch]"], "cami se dit « djami »."],
     [2, "notion", "Lettre ı", "Sans point.", "Quelle est la particularité du « ı » sans point, comme dans « kız » (fille) ?", ["c'est une voyelle différente du « i » avec point, un son entre « i » et « e »", "c'est une faute d'orthographe", "il ne se prononce jamais", "c'est une majuscule"], "Les deux lettres i et ı sont distinctes, en minuscule comme en majuscule (İ / I)."],
     [2, "notion", "Lettre ğ", "G doux.", "Que fait la lettre « ğ » (yumuşak g), comme dans « dağ » (montagne) ?", ["elle ne se prononce presque pas et allonge la voyelle qui précède", "elle se prononce comme un « g » dur", "elle se prononce « j »", "elle commence beaucoup de mots"], "Aucun mot turc ne commence par ğ."],
     [2, "notion", "Comment vas-tu", "Nasılsın.", "Que veut dire « Nasılsın? » ?", ["comment vas-tu ?", "comment t'appelles-tu ?", "quel âge as-tu ?", "où habites-tu ?"], "Réponse : « İyiyim, teşekkür ederim » (je vais bien, merci)."],
     [2, "notion", "Réforme de 1928", "Alphabet.", "Depuis quand le turc s'écrit-il en alphabet latin ?", ["depuis la réforme de 1928", "depuis toujours", "depuis 2000", "depuis le XVe siècle"], "Il s'écrivait auparavant avec l'alphabet arabe."],
     [3, "notion", "Au revoir", "Deux formules.", "Que dit la personne qui RESTE quand quelqu'un s'en va ?", ["Güle güle", "Hoşça kal", "Günaydın", "Merhaba"], "Celui qui part dit « Hoşça kal » ; celui qui reste répond « Güle güle »."],
     [3, "notion", "Lettre ö", "Eu.", "Comment se prononce le « ö » de « göz » (l'œil) ?", ["comme « eu » dans « feu »", "comme « o » dans « mot »", "comme « ou »", "comme « a »"], "Le « ü » se prononce, lui, comme le « u » français."],
-    [3, "notion", "Nombre de lettres", "29.", "Combien de lettres compte l'alphabet turc ?", ["29", "26", "33", "22"], "Il n'a ni q, ni w, ni x, mais ajoute ç, ğ, ı, ö, ş, ü."],
+    [3, "notion", "Nombre de lettres", "L'alphabet latin privé de q, w, x, mais enrichi de ç, ğ, ı, ö, ş, ü (quelques lettres de plus que le français).", "Combien de lettres compte l'alphabet turc ?", ["29", "26", "33", "22"], "Il n'a ni q, ni w, ni x, mais ajoute ç, ğ, ı, ö, ş, ü."],
     [3, "notion", "Bonjour du matin", "Günaydın.", "Quand dit-on « Günaydın » ?", ["le matin, pour dire bonjour", "le soir, pour dire bonne nuit", "en partant", "pour remercier"], "gün = jour ; aydın = clair, lumineux."]
   ] },
   { theme: "Axe 2 · Le quotidien : lieux, rythmes, saisons", titre: "Les nombres, la date et l'heure", fiche: [
@@ -688,10 +688,10 @@ DONNEES_CHARGEES("turc", function (ajouterChapitres) {
     { h: "Un exemple", t: "Bugün Cuma. Saat dört buçuk. Ben on üç yaşındayım. (Aujourd'hui, c'est vendredi. Il est quatre heures et demie. J'ai treize ans.)" },
     { h: "À retenir", items: ["Nombres réguliers : dizaine + unité.", "Jours, saisons, heure, âge."] }
   ], questions: [
-    [1, "notion", "Trois", "Üç.", "Comment dit-on « trois » en turc ?", ["üç", "iki", "beş", "on"], "bir, iki, üç = un, deux, trois."],
+    [1, "notion", "Trois", "Compte : bir, iki, … ; c'est le nombre juste après deux.", "Comment dit-on « trois » en turc ?", ["üç", "iki", "beş", "on"], "bir, iki, üç = un, deux, trois."],
     [1, "notion", "Dix", "On.", "Que veut dire « on » en turc ?", ["dix", "un", "cent", "zéro"], "On bir = onze (« dix un »)."],
     [1, "notion", "Dimanche", "Pazar.", "Que veut dire « Pazar » ?", ["dimanche", "lundi", "samedi", "vendredi"], "Pazartesi = lundi (« après dimanche »)."],
-    [1, "notion", "Été", "Yaz.", "Comment dit-on « l'été » ?", ["yaz", "kış", "ilkbahar", "sonbahar"], "kış = hiver ; ilkbahar = printemps."],
+    [1, "notion", "Été", "La saison chaude ; kış = hiver, ilkbahar = printemps, sonbahar = automne.", "Comment dit-on « l'été » ?", ["yaz", "kış", "ilkbahar", "sonbahar"], "kış = hiver ; ilkbahar = printemps."],
     [1, "notion", "Quelle heure", "Saat kaç.", "Que veut dire « Saat kaç? » ?", ["quelle heure est-il ?", "quel âge as-tu ?", "quel jour sommes-nous ?", "combien ça coûte ?"], "saat = heure, montre ; kaç = combien."],
     [2, "notion", "Onze", "Composer.", "Comment dit-on « onze » ?", ["on bir", "bir on", "yirmi", "on iki"], "On dit « dix un » : on bir."],
     [2, "notion", "Vingt", "Yirmi.", "Que veut dire « yirmi » ?", ["vingt", "trente", "douze", "deux"], "otuz = trente ; kırk = quarante."],
@@ -741,7 +741,7 @@ DONNEES_CHARGEES("turc", function (ajouterChapitres) {
     [1, "notion", "Communication", "İletişim.", "Que veut dire « iletişim » ?", ["la communication", "l'électricité", "la lettre", "l'édition"], "İletişim bilgileri = coordonnées."],
     [1, "notion", "Presse", "Vocabulaire du chapitre.", "Comment dit-on « la presse » ?", ["basın", "baskı", "basit", "başkan"], "basın = la presse ; başkan = président."],
     [1, "notion", "Liberté", "Özgürlük.", "Que veut dire « özgürlük » ?", ["la liberté", "l'égalité", "la fraternité", "la justice"], "Basın özgürlüğü = liberté de la presse."],
-    [1, "notion", "Tu et vous", "Sen, siz.", "Quel pronom emploie-t-on pour vouvoyer quelqu'un ?", ["siz", "sen", "o", "biz"], "biz = nous ; o = il, elle."],
+    [1, "notion", "Tu et vous", "Pronom de politesse (aussi le pluriel) ; sen est le tutoiement, biz = nous, o = il/elle.", "Quel pronom emploie-t-on pour vouvoyer quelqu'un ?", ["siz", "sen", "o", "biz"], "biz = nous ; o = il, elle."],
     [1, "notion", "Courriel formel", "Comprendre.", "Que veut dire « Sayın Kaya » au début d'un courriel ?", ["Monsieur (ou Madame) Kaya", "Salut Kaya", "Cher ami Kaya", "Au revoir Kaya"], "Sayın = formule de politesse formelle."],
     [2, "notion", "Saygılarımla", "Fin de lettre.", "Comment termine-t-on un courriel formel en turc ?", ["Saygılarımla", "Görüşürüz", "Hoşça kal", "Afiyet olsun"], "Saygılarımla = avec mes respects."],
     [2, "notion", "Discours rapporté", "Dedi ki.", "Que veut dire « Öğretmen dedi ki: yarın sınav var » ?", ["le professeur a dit : demain, il y a un examen", "le professeur demande s'il y a un examen", "il n'y a pas d'examen demain", "le professeur est absent demain"], "dedi ki = il a dit que (introduit les paroles)."],

@@ -12,7 +12,7 @@
     [1, "calcul", "Intégrale d'une constante", "Un rectangle.", "Que vaut ∫₀³ 2 dx ?", ["6", "2", "3", "5"], "C'est l'aire d'un rectangle de largeur 3 et de hauteur 2."],
     [1, "notion", "Bornes égales", "Domaine sans largeur.", "Que vaut ∫ₐᵃ f(x) dx ?", ["0", "f(a)", "1", "a"], "F(a) − F(a) = 0 : le domaine est réduit à un segment."],
     [1, "notion", "Positivité de l'intégrale", "Une aire.", "Si f ≥ 0 sur [a ; b] avec a ≤ b, quel est le signe de ∫ₐᵇ f(x) dx ?", ["positif ou nul", "négatif", "toujours nul", "on ne peut pas savoir"], "C'est une aire, donc un nombre positif ou nul."],
-    [2, "calcul", "Intégrale de x", "Primitive x²/2.", "Que vaut ∫₀² x dx ?", ["2", "4", "1", "8"], "[x²/2] de 0 à 2 = 4/2 − 0 = 2."],
+    [2, "calcul", "Intégrale de x", "Trouve d'abord une primitive de x, puis fais la différence de ses valeurs aux deux bornes.", "Que vaut ∫₀² x dx ?", ["2", "4", "1", "8"], "[x²/2] de 0 à 2 = 4/2 − 0 = 2."],
     [2, "calcul", "Unité d'aire", "Rectangle construit sur les unités des axes.", "Dans un repère, l'unité vaut 2 cm sur chaque axe. Combien vaut une unité d'aire ?", ["4 cm²", "2 cm²", "1 cm²", "8 cm²"], "L'unité d'aire est l'aire du rectangle de côtés 2 cm et 2 cm : 2 × 2 = 4 cm²."],
     [2, "notion", "Relation de Chasles", "Découper l'intervalle.", "Que vaut ∫₀¹ f + ∫₁³ f ?", ["∫₀³ f", "∫₁³ f − ∫₀¹ f", "∫₀¹ f × ∫₁³ f", "0"], "La relation de Chasles permet d'additionner les intégrales sur des intervalles consécutifs."],
     [2, "notion", "Linéarité", "Sortir une constante.", "À quoi est égal ∫ₐᵇ 5f(x) dx ?", ["5 ∫ₐᵇ f(x) dx", "∫ₐᵇ f(x) dx + 5", "∫ₐᵇ f(x) dx / 5", "5f(b) − 5f(a)"], "Une constante multiplicative sort de l'intégrale."],

@@ -231,7 +231,7 @@ DONNEES_CHARGEES("ses", function (ajouterChapitres) {
     { h: "Un exemple", t: "Aux élections européennes, l'abstention dépasse souvent 50 % ; elle est plus forte chez les jeunes et les moins diplômés, et plus faible à l'élection présidentielle." },
     { h: "À retenir", items: ["Le vote est à la fois individuel et socialement déterminé.", "Abstention en hausse ; volatilité croissante."] }
   ], questions: [
-    [1, "notion", "Vote des femmes", "Ordonnance de 1944.", "En quelle année les Françaises ont-elles obtenu le droit de vote ?", ["1944", "1848", "1974", "1789"], "Elles votent pour la première fois en 1945."],
+    [1, "notion", "Vote des femmes", "Ordonnance du Gouvernement provisoire, à la Libération ; elles votent pour la première fois l'année suivante.", "En quelle année les Françaises ont-elles obtenu le droit de vote ?", ["1944", "1848", "1974", "1789"], "Elles votent pour la première fois en 1945."],
     [1, "notion", "Abstention", "Différent du vote blanc.", "Qu'est-ce que l'abstention ?", ["le fait pour un électeur inscrit de ne pas voter", "voter blanc", "voter deux fois", "être candidat"], "Le vote blanc est compté à part depuis 2014."],
     [1, "notion", "Majorité électorale", "Abaissement.", "Depuis 1974, à quel âge peut-on voter en France ?", ["18 ans", "21 ans", "16 ans", "25 ans"], "La majorité a été abaissée de 21 à 18 ans."],
     [1, "notion", "Suffrage universel masculin", "Deuxième République.", "En quelle année le suffrage universel masculin est-il instauré en France ?", ["1848", "1944", "1958", "1789"], "Il est mis en place sous la Deuxième République."],

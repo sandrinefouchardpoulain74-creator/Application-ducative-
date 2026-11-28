@@ -178,7 +178,7 @@ DONNEES_CHARGEES("hebreu", function (ajouterChapitres) {
     { h: "À retenir", items: ["Juif nouveau ; pionnier.", "Hébreu recréé ; kibboutz ; fêtes réinventées."] }
   ], questions: [
     [1, "notion", "Pionnier", "Haloutz.", "Que veut dire « חלוץ » (haloutz) ?", ["pionnier", "soldat", "rabbin", "marchand"], "Le mot désigne aussi l'avant-centre au football."],
-    [1, "notion", "Arbre", "Ets.", "Comment dit-on « arbre » ?", ["עץ (ets)", "פרח (péra'h)", "עלה (alé)", "גן (gan)"], "עץ = arbre ; עצים = arbres (pluriel)."],
+    [1, "notion", "Arbre", "Mot court de deux lettres ; son pluriel est ⁨עצים⁩ (etsim).", "Comment dit-on « arbre » ?", ["עץ (ets)", "פרח (péra'h)", "עלה (alé)", "גן (gan)"], "עץ = arbre ; עצים = arbres (pluriel)."],
     [1, "notion", "Fête des arbres", "Tou Bichvat.", "Que fait-on à Tou Bichvat ?", ["on plante des arbres", "on allume des bougies", "on se déguise", "on jeûne"], "C'est le « Nouvel An des arbres »."],
     [1, "notion", "Planter des arbres", "Comprendre.", "Que veut dire « הילדים שותלים עצים » ?", ["les enfants plantent des arbres", "les enfants coupent des arbres", "les enfants grimpent aux arbres", "les enfants dessinent des arbres"], "שותלים = (ils) plantent ; עצים = arbres."],
     [1, "notion", "Égalité", "Chivyon.", "Que veut dire « שוויון » (chivyon) ?", ["égalité", "liberté", "fraternité", "travail"], "C'était une valeur fondatrice du kibboutz."],
@@ -639,7 +639,7 @@ DONNEES_CHARGEES("hebreu", function (ajouterChapitres) {
     { h: "À retenir", items: ["Tel-Aviv 1909 ; Ville blanche (UNESCO 2003).", "Jaffa ; plages."] }
   ], questions: [
     [1, "notion", "Ville", "Ir.", "Que veut dire « עיר » (ir) ?", ["ville", "village", "pays", "rue"], "ירושלים עיר הקודש = Jérusalem, la ville sainte."],
-    [1, "notion", "Mer", "Yam.", "Comment dit-on « mer » ?", ["ים (yam)", "נהר (nahar)", "אגם (agam)", "מים (mayim)"], "מים = eau ; נהר = rivière."],
+    [1, "notion", "Mer", "Pense à la mer Méditerranée (⁨הים התיכון⁩) ; à distinguer de ⁨מים⁩ (eau).", "Comment dit-on « mer » ?", ["ים (yam)", "נהר (nahar)", "אגם (agam)", "מים (mayim)"], "מים = eau ; נהר = rivière."],
     [1, "notion", "Plage", "Hof.", "Que veut dire « חוף » (hof) ?", ["plage, côte", "port", "bateau", "sable"], "חוף הים = le bord de mer."],
     [1, "notion", "Port", "Namal.", "Que veut dire « נמל » (namal) ?", ["port", "phare", "marché", "musée"], "נמל יפו = le port de Jaffa."],
     [1, "notion", "Fondation", "Relis l'essentiel de la fiche.", "En quelle année Tel-Aviv a-t-elle été fondée ?", ["1909", "1948", "1800", "1967"], "Ce fut d'abord un quartier près de Jaffa."],

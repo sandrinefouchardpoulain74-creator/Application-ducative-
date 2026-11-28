@@ -54,7 +54,7 @@
     { h: "À retenir", items: ["Anatolie et Thrace ; Ankara.", "Cappadoce ; Ararat ; lac de Van."] }
   ], questions: [
     [1, "notion", "Montagne", "Dağ.", "Que veut dire « dağ » ?", ["la montagne", "le lac", "la mer", "la plaine"], "Ağrı Dağı = le mont Ararat."],
-    [1, "notion", "Lac", "Göl.", "Comment dit-on « le lac » ?", ["göl", "deniz", "nehir", "dağ"], "Van Gölü = le lac de Van."],
+    [1, "notion", "Lac", "Pense au célèbre Van Gölü ; deniz = mer, nehir = rivière, dağ = montagne.", "Comment dit-on « le lac » ?", ["göl", "deniz", "nehir", "dağ"], "Van Gölü = le lac de Van."],
     [1, "notion", "Ville", "Şehir.", "Que veut dire « şehir » ?", ["la ville", "le village", "le pays", "la rue"], "şehir = ville ; köy = village."],
     [1, "notion", "Capitale", "Relis l'essentiel de la fiche.", "Quelle est la capitale de la Turquie ?", ["Ankara", "Istanbul", "Izmir", "Antalya"], "Istanbul est la plus grande ville, mais pas la capitale."],
     [1, "notion", "Montgolfières", "Comprendre.", "Que veut dire « Kapadokya'da balonlar gökyüzünde uçuyor » ?", ["en Cappadoce, des montgolfières volent dans le ciel", "en Cappadoce, il pleut", "les ballons sont interdits en Cappadoce", "les enfants jouent au ballon"], "balon = ballon, montgolfière ; gökyüzü = ciel."],

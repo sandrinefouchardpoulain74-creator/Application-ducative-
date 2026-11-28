@@ -10,7 +10,7 @@
     [1, "notion", "Invité", "Misafir.", "Que veut dire « misafir » ?", ["l'invité", "l'ami d'enfance", "le voisin", "le voyageur pressé"], "Misafirperverlik = hospitalité."],
     [1, "notion", "Ami", "Vocabulaire du chapitre.", "Comment dit-on « l'ami » ?", ["arkadaş", "kardeş", "komşu", "misafir"], "En iyi arkadaşım = mon meilleur ami."],
     [1, "notion", "Où", "Nerede.", "Que veut dire « nerede » ?", ["où", "quand", "qui", "comment"], "Okul nerede? = où est l'école ?"],
-    [1, "notion", "Qui", "Kim.", "Comment dit-on « qui ? » ?", ["kim", "ne", "kaç", "hangi"], "Bu kim? = qui est-ce ?"],
+    [1, "notion", "Qui", "Mot interrogatif réservé aux personnes : « Bu … ? » = « … est-ce ? ».", "Comment dit-on « qui ? » ?", ["kim", "ne", "kaç", "hangi"], "Bu kim? = qui est-ce ?"],
     [1, "notion", "D'où es-tu", "Comprendre.", "Que veut dire « Nerelisin? » ?", ["d'où es-tu ?", "où vas-tu ?", "qui es-tu ?", "quel âge as-tu ?"], "Réponse : İstanbulluyum, Ankaralıyım…"],
     [2, "notion", "Quand", "Ne zaman.", "Que veut dire « ne zaman » ?", ["quand", "pourquoi", "combien", "comment"], "zaman = le temps ; ne zaman = « quel temps »."],
     [2, "notion", "Pourquoi", "Vocabulaire du chapitre.", "Comment dit-on « pourquoi ? » ?", ["neden (ou niçin)", "nasıl", "nerede", "hangi"], "Réponse avec « çünkü » (parce que)."],
@@ -54,7 +54,7 @@
     { h: "À retenir", items: ["Carrefour ; route de la soie.", "Émigration vers l'Europe ; gurbet."] }
   ], questions: [
     [1, "notion", "Voyage", "Yolculuk.", "Que veut dire « yolculuk » ?", ["le voyage", "la route", "la valise", "le guide"], "yol = la route ; yolcu = le voyageur."],
-    [1, "notion", "Migration", "Göç.", "Comment dit-on « la migration » ?", ["göç", "göz", "gök", "gün"], "göç etmek = émigrer."],
+    [1, "notion", "Migration", "On le retrouve dans « … etmek » (émigrer) ; attention à ne pas confondre avec göz (œil).", "Comment dit-on « la migration » ?", ["göç", "göz", "gök", "gün"], "göç etmek = émigrer."],
     [1, "notion", "Pays", "Ülke.", "Que veut dire « ülke » ?", ["le pays", "la ville", "l'île", "la région"], "Hangi ülkeden geliyorsun? = de quel pays viens-tu ?"],
     [1, "notion", "Étranger", "Yabancı.", "Que veut dire « yabancı » ?", ["étranger (personne ou chose)", "voyageur", "voisin", "touriste"], "Yabancı dil = langue étrangère."],
     [1, "notion", "Allemand", "Almanca.", "Que veut dire « Almanca » ?", ["la langue allemande", "l'Allemagne", "un Allemand", "Berlin"], "Almanya = l'Allemagne ; Alman = un Allemand."],

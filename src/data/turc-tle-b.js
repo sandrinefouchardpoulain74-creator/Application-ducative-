@@ -10,7 +10,7 @@
     [1, "notion", "Communication", "İletişim.", "Que veut dire « iletişim » ?", ["la communication", "l'électricité", "la lettre", "l'édition"], "İletişim bilgileri = coordonnées."],
     [1, "notion", "Presse", "Vocabulaire du chapitre.", "Comment dit-on « la presse » ?", ["basın", "baskı", "basit", "başkan"], "basın = la presse ; başkan = président."],
     [1, "notion", "Liberté", "Özgürlük.", "Que veut dire « özgürlük » ?", ["la liberté", "l'égalité", "la fraternité", "la justice"], "Basın özgürlüğü = liberté de la presse."],
-    [1, "notion", "Tu et vous", "Sen, siz.", "Quel pronom emploie-t-on pour vouvoyer quelqu'un ?", ["siz", "sen", "o", "biz"], "biz = nous ; o = il, elle."],
+    [1, "notion", "Tu et vous", "Pronom de politesse (aussi le pluriel) ; sen est le tutoiement, biz = nous, o = il/elle.", "Quel pronom emploie-t-on pour vouvoyer quelqu'un ?", ["siz", "sen", "o", "biz"], "biz = nous ; o = il, elle."],
     [1, "notion", "Courriel formel", "Comprendre.", "Que veut dire « Sayın Kaya » au début d'un courriel ?", ["Monsieur (ou Madame) Kaya", "Salut Kaya", "Cher ami Kaya", "Au revoir Kaya"], "Sayın = formule de politesse formelle."],
     [2, "notion", "Saygılarımla", "Fin de lettre.", "Comment termine-t-on un courriel formel en turc ?", ["Saygılarımla", "Görüşürüz", "Hoşça kal", "Afiyet olsun"], "Saygılarımla = avec mes respects."],
     [2, "notion", "Discours rapporté", "Dedi ki.", "Que veut dire « Öğretmen dedi ki: yarın sınav var » ?", ["le professeur a dit : demain, il y a un examen", "le professeur demande s'il y a un examen", "il n'y a pas d'examen demain", "le professeur est absent demain"], "dedi ki = il a dit que (introduit les paroles)."],

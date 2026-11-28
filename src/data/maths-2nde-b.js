@@ -10,7 +10,7 @@
     [1, "calcul", "Produit de puissances", "On ajoute les exposants.", "Que vaut 10³ × 10⁴ ?", ["10⁷", "10¹²", "100⁷", "10¹"], "aⁿ × aᵐ = aⁿ⁺ᵐ : 3 + 4 = 7."],
     [1, "calcul", "Exposant négatif", "Un inverse.", "Que vaut 2⁻³ ?", ["1/8", "−8", "−6", "8"], "2⁻³ = 1/2³ = 1/8 : un exposant négatif donne un inverse, pas un nombre négatif."],
     [1, "calcul", "Racine d'un produit", "√(ab) = √a√b.", "Que vaut √(4 × 9) ?", ["6", "13", "36", "√13"], "√4 × √9 = 2 × 3 = 6."],
-    [1, "calcul", "Exposant nul", "Toujours 1.", "Que vaut 5⁰ ?", ["1", "0", "5", "−5"], "Pour tout a ≠ 0, a⁰ = 1."],
+    [1, "calcul", "Exposant nul", "Toute puissance d'exposant zéro (base non nulle) donne le même résultat, quel que soit le nombre.", "Que vaut 5⁰ ?", ["1", "0", "5", "−5"], "Pour tout a ≠ 0, a⁰ = 1."],
     [1, "notion", "Ajouter à une inégalité", "Le sens est conservé.", "Si a < b, que peut-on dire de a + 3 et b + 3 ?", ["a + 3 < b + 3", "a + 3 > b + 3", "a + 3 = b + 3", "on ne peut rien dire"], "Ajouter un même nombre conserve le sens de l'inégalité."],
     [2, "notion", "Multiplier par un négatif", "Le sens change.", "Si a < b, que peut-on dire de −2a et −2b ?", ["−2a > −2b", "−2a < −2b", "−2a = −2b", "on ne peut rien dire"], "Multiplier par un nombre négatif inverse le sens."],
     [2, "calcul", "Simplifier une racine", "Un carré parfait.", "Quelle est l'écriture simplifiée de √50 ?", ["5√2", "25√2", "2√5", "10√5"], "√50 = √(25 × 2) = √25 × √2 = 5√2."],

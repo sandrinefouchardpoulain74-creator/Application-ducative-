@@ -32,7 +32,7 @@ DONNEES_CHARGEES("polonais", function (ajouterChapitres) {
     { h: "À retenir", items: ["Białowieża ; Oder.", "Nature en ville ; fin de l'anthropocène ?"] }
   ], questions: [
     [1, "notion", "Nature", "Przyroda.", "Que veut dire « przyroda » ?", ["la nature", "le printemps", "la route", "le voyage"], "Ochrona przyrody = protection de la nature."],
-    [1, "notion", "Forêt", "Las.", "Comment dit-on « la forêt » ?", ["las", "łąka", "góra", "morze"], "łąka = prairie ; góra = montagne ; morze = mer."],
+    [1, "notion", "Forêt", "Les autres : łąka = prairie, góra = montagne, morze = mer. Reste le mot, court, pour la forêt.", "Comment dit-on « la forêt » ?", ["las", "łąka", "góra", "morze"], "łąka = prairie ; góra = montagne ; morze = mer."],
     [1, "notion", "Rivière", "Rzeka.", "Que veut dire « rzeka » ?", ["la rivière, le fleuve", "la rue", "la main", "le riz"], "Wisła to najdłuższa rzeka w Polsce."],
     [1, "notion", "Bison", "Żubr.", "Que veut dire « żubr » ?", ["le bison d'Europe", "le loup", "l'ours", "le cerf"], "C'est le plus grand mammifère terrestre d'Europe."],
     [1, "notion", "Bisons de Białowieża", "Comprendre.", "Que veut dire « W Puszczy Białowieskiej żyją żubry » ?", ["dans la forêt de Białowieża vivent des bisons", "la forêt de Białowieża a disparu", "les bisons vivent en ville", "on chasse les bisons"], "puszcza = forêt primaire ; żyć = vivre."],

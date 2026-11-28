@@ -33,7 +33,7 @@
     [1, "notion", "Différent", "Farklı.", "Que veut dire « farklı » ?", ["différent", "pareil", "facile", "fatigué"], "aynı = même, pareil."],
     [1, "notion", "Plus", "Daha.", "Que veut dire « daha » dans une comparaison ?", ["plus", "moins", "très", "aussi"], "daha büyük = plus grand."],
     [1, "notion", "Le plus", "En.", "Que veut dire « en büyük » ?", ["le plus grand", "plus grand", "très grand", "assez grand"], "en = le plus (superlatif)."],
-    [1, "notion", "Provinces", "81.", "Combien de provinces (il) compte la Turquie ?", ["81", "13", "50", "101"], "Chaque province a un numéro, utilisé notamment sur les plaques d'immatriculation."],
+    [1, "notion", "Provinces", "Autant que de numéros sur les plaques d'immatriculation turques (un peu plus de 80).", "Combien de provinces (il) compte la Turquie ?", ["81", "13", "50", "101"], "Chaque province a un numéro, utilisé notamment sur les plaques d'immatriculation."],
     [1, "notion", "Ville la plus peuplée", "Une ville à cheval sur deux continents.", "Quelle est la première ville de Turquie par sa population ?", ["Istanbul", "Ankara", "Izmir", "Konya"], "Istanbul compte plus de 15 millions d'habitants ; Ankara est la capitale."],
     [2, "notion", "Comparatif", "-den daha.", "Comment dit-on « Mon frère est plus grand que moi » ?", ["Kardeşim benden daha uzun.", "Kardeşim bende daha uzun.", "Kardeşim bana daha uzun.", "Kardeşim ben daha uzun."], "On met à l'ablatif l'élément comparé : benden (que moi)."],
     [2, "notion", "Superlatif", "En yüksek.", "Que veut dire « Türkiye'nin en yüksek dağı » ?", ["la plus haute montagne de Turquie", "une haute montagne de Turquie", "la montagne la plus basse", "toutes les montagnes de Turquie"], "Il s'agit du mont Ararat (Ağrı Dağı)."],

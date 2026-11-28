@@ -354,7 +354,7 @@ DONNEES_CHARGEES("portugais", function (ajouterChapitres) {
     [2, "notion", "Indépendance angolaise", "Agostinho Neto.", "Quel jour l'Angola est-il devenu indépendant ?", ["le 11 novembre 1975", "le 25 avril 1974", "le 7 septembre 1822", "le 1er janvier 2000"], "Agostinho Neto en devient le premier président."],
     [2, "notion", "Leader de la libération", "Guinée-Bissau.", "Quel leader a dirigé la lutte de libération de la Guinée-Bissau et du Cap-Vert ?", ["Amílcar Cabral", "Samora Machel", "Nelson Mandela", "Agostinho Neto"], "Il a été assassiné en 1973, peu avant l'indépendance."],
     [2, "notion", "Écrivain mozambicain", "Prix Camões 2013.", "Quel écrivain mozambicain, auteur de « Terre somnambule », est célèbre dans le monde lusophone ?", ["Mia Couto", "Pepetela", "José Saramago", "Jorge Amado"], "Il a reçu le prix Camões en 2013."],
-    [2, "notion", "Archipel", "Dix îles.", "Combien d'îles compte l'archipel du Cap-Vert ?", ["dix", "deux", "cinquante", "cent"], "Dix îles, dont neuf sont habitées."],
+    [2, "notion", "Archipel", "Un archipel d'une dizaine d'îles, dont neuf sont habitées.", "Combien d'îles compte l'archipel du Cap-Vert ?", ["dix", "deux", "cinquante", "cent"], "Dix îles, dont neuf sont habitées."],
     [2, "notion", "Comprendre", "Lecture.", "Que veut dire « Moçambique tornou-se independente em 1975 » ?", ["Le Mozambique est devenu indépendant en 1975.", "Le Mozambique a été colonisé en 1975.", "Le Mozambique est une île.", "Le Mozambique a changé de nom."], "Tornar-se = devenir."],
     [2, "notion", "Ville culturelle", "Cap-Vert.", "Quelle ville de l'île de São Vicente est la capitale culturelle du Cap-Vert ?", ["Mindelo", "Praia", "Luanda", "Bissau"], "Cesária Évora y est née."],
     [3, "notion", "Premier président", "Mozambique.", "Qui fut le premier président du Mozambique indépendant ?", ["Samora Machel", "Amílcar Cabral", "Agostinho Neto", "Mia Couto"], "Il dirigeait le FRELIMO."],
@@ -1288,7 +1288,7 @@ DONNEES_CHARGEES("portugais", function (ajouterChapitres) {
     [2, "notion", "Et toi ?", "Relancer.", "Que veut dire « E tu? » à la fin d'un message ?", ["Et toi ?", "Et lui ?", "Et après ?", "Et alors ?"], "E tu? relance l'échange."],
     [2, "notion", "Écrire « cœur »", "Cédille.", "Comment écrit-on correctement « le cœur » ?", ["o coração", "o coracão", "o corasão", "o coraçao"], "Cédille sur le c et tilde sur le a."],
     [3, "notion", "Description", "Écrire juste.", "Quelle phrase décrit correctement une amie ?", ["A minha amiga é alta e tem o cabelo encaracolado.", "A minha amiga tem alta e é o cabelo encaracolado.", "O minha amigo é alto e cabelo.", "A minha amiga é o cabelo."], "Ser pour la taille, ter pour les cheveux."],
-    [3, "notion", "Accent", "Avó.", "Quel mot signifie « grand-mère » ?", ["avó", "avô", "avo", "avõ"], "Avô (accent circonflexe) = grand-père."],
+    [3, "notion", "Accent", "L'accent aigu (ó) marque la grand-mère ; l'accent circonflexe (ô) marque le grand-père.", "Quel mot signifie « grand-mère » ?", ["avó", "avô", "avo", "avõ"], "Avô (accent circonflexe) = grand-père."],
     [3, "notion", "Courriel", "Numérique.", "Comment dit-on « le courriel » au Portugal ?", ["o e-mail (o correio eletrónico)", "a carta de papel", "o telegrama", "o selo"], "Au Brésil : o e-mail ; o selo = le timbre."],
     [3, "notion", "Réponds-moi", "Impératif.", "Que veut dire « Escreve-me depressa! » ?", ["Écris-moi vite !", "Je t'écris bientôt.", "Ne m'écris pas.", "Lis ma lettre."], "Escreve = écris ; me = moi ; depressa = vite."]
   ] },

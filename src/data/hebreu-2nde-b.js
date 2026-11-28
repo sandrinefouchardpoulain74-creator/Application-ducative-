@@ -31,7 +31,7 @@
     { h: "À retenir", items: ["Juif nouveau ; pionnier.", "Hébreu recréé ; kibboutz ; fêtes réinventées."] }
   ], questions: [
     [1, "notion", "Pionnier", "Haloutz.", "Que veut dire « חלוץ » (haloutz) ?", ["pionnier", "soldat", "rabbin", "marchand"], "Le mot désigne aussi l'avant-centre au football."],
-    [1, "notion", "Arbre", "Ets.", "Comment dit-on « arbre » ?", ["עץ (ets)", "פרח (péra'h)", "עלה (alé)", "גן (gan)"], "עץ = arbre ; עצים = arbres (pluriel)."],
+    [1, "notion", "Arbre", "Mot court de deux lettres ; son pluriel est ⁨עצים⁩ (etsim).", "Comment dit-on « arbre » ?", ["עץ (ets)", "פרח (péra'h)", "עלה (alé)", "גן (gan)"], "עץ = arbre ; עצים = arbres (pluriel)."],
     [1, "notion", "Fête des arbres", "Tou Bichvat.", "Que fait-on à Tou Bichvat ?", ["on plante des arbres", "on allume des bougies", "on se déguise", "on jeûne"], "C'est le « Nouvel An des arbres »."],
     [1, "notion", "Planter des arbres", "Comprendre.", "Que veut dire « הילדים שותלים עצים » ?", ["les enfants plantent des arbres", "les enfants coupent des arbres", "les enfants grimpent aux arbres", "les enfants dessinent des arbres"], "שותלים = (ils) plantent ; עצים = arbres."],
     [1, "notion", "Égalité", "Chivyon.", "Que veut dire « שוויון » (chivyon) ?", ["égalité", "liberté", "fraternité", "travail"], "C'était une valeur fondatrice du kibboutz."],

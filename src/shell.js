@@ -588,9 +588,13 @@
     const faits = (m.chapitres[n] || []).filter(hasTest).length;
     SUIVI.push({ matiere: m.nom, id: m.id, classe: NIV(n).nom, niveau: n, faits: faits, prevus: m.plan[n] ? Math.max(m.plan[n].length, faits) : null });
   }));
-  // Contrôles automatiques (outil tools/audit.js) : ouvrir index.html#audit expose les données en lecture
+  // Contrôles automatiques (outil tools/audit.js) : ouvrir index.html#audit expose les données en lecture.
+  // Ce bloc n'existe QUE dans la version de developpement : tools/release.js le supprime entre les deux
+  // reperes ci-dessous, donc l'APK et le .exe distribues n'exposent jamais cette variable de diagnostic.
+  /*AUDIT-DEV-DEBUT*/
   if (location.hash === "#audit") chargerTout().then(() => window.__AUDIT = { PROGRAMME: PROGRAMME, LEVELS: LEVELS, TRAIN: TRAIN, SUIVI: SUIVI, hasTest: hasTest, legacyFor: legacyFor,
     banques: { EN: EN, IRR: EN_IRRV, LV: LV, LAW: LAW, HD: HD, HP: HP, GP: GP, GF: GF, SV: SV, CIT: PC, DICTEE: lines(FR_DICTEE), HOM: HOM, PLUR: PLUR, FEM: FEM } });
+  /*AUDIT-DEV-FIN*/
 
   // ----- Démarrage -----
   (function seedDays() {

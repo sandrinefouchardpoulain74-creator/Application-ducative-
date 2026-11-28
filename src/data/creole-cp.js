@@ -31,7 +31,7 @@
     { h: "À retenir", items: ["Compter jusqu'à dix.", "Placer la couleur après le nom."] }
   ], questions: [
     [1, "notion", "Un", "Relis le vocabulaire de la fiche.", "Que veut dire « yonn » ?", ["un", "deux", "trois", "rouge"], "« yonn » veut dire « un »."],
-    [1, "notion", "Deux", "Relis le vocabulaire de la fiche.", "Comment dit-on « deux » en créole ?", ["dé", "twa", "wouj", "nwè"], "En créole, « deux » se dit « dé »."],
+    [1, "notion", "Deux", "Relis bien ta fiche : le nombre « deux » ressemble au français mais en plus court.", "Comment dit-on « deux » en créole ?", ["dé", "twa", "wouj", "nwè"], "En créole, « deux » se dit « dé »."],
     [1, "notion", "Trois", "Relis le vocabulaire de la fiche.", "Que veut dire « twa » ?", ["trois", "rouge", "noir", "cinq"], "« twa » veut dire « trois »."],
     [1, "notion", "Rouge", "Relis le vocabulaire de la fiche.", "Comment dit-on « rouge » en créole ?", ["wouj", "nwè", "senk", "dis"], "En créole, « rouge » se dit « wouj »."],
     [1, "notion", "Noir", "Relis le vocabulaire de la fiche.", "Que veut dire « nwè » ?", ["noir", "cinq", "dix", "blanc"], "« nwè » veut dire « noir »."],

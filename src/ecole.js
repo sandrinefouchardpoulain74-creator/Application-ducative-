@@ -98,6 +98,14 @@
   function peindreConnexion(msg) {
     const qr = !!window.AndroidQr, pont = ecolePont(), ent = !!(pont && pont.ouvrirEnt);
     const etat = t => { const b = $("ecEtat"); if (b) b.innerHTML = t ? '<p class="' + (/…|Ouverture|Vérif/.test(t) ? "muted" : "rv-vide") + '">' + t + '</p>' : ""; };
+    // Comme etat(), mais avec un bouton de repli vers le QR code (le QR marche avec tous les ENT).
+    const etatQr = t => {
+      const b = $("ecEtat"); if (!b) return;
+      b.innerHTML = '<p class="rv-vide">' + t + '</p>' +
+        (qr ? '<button class="btn" id="ecReplQr" type="button">📷 Utiliser le QR code à la place</button>'
+            : '<p class="muted">Sur un ordinateur : ouvre Pronote via ton ENT dans ton navigateur, puis « Générer le QR code ».</p>');
+      const r = $("ecReplQr"); if (r) r.onclick = () => { const q = $("ecQr"); if (q) { q.scrollIntoView({ block: "center" }); q.click(); } };
+    };
     cpBody.innerHTML = (msg ? '<p class="rv-vide">' + msg + '</p>' : "") +
       '<div class="qcard ec-info"><p class="ec-avert">⚠️ ' + AVERT_PRONOTE + '</p><p>Ton appareil se connecte directement à Pronote : aucun serveur entre les deux, rien n\'est envoyé ailleurs. Tes identifiants sont chiffrés sur cet appareil.</p></div>' +
       '<section class="home-sec"><h2 class="eyebrow">Mon établissement</h2><div class="qcard rv-form">' +
@@ -137,7 +145,7 @@
       const pin = $("ecPin").value.trim(); if (!/^\d{4}$/.test(pin) || !qrLu) { etat("Le code doit avoir 4 chiffres."); return; }
       connecter(P => { const s = P.createSessionHandle(ecoleFetcher); return P.loginQrCode(s, { deviceUUID: appareilId(), pin: pin, qr: qrLu }).then(r => [s, r, ""]); });
     };
-    if (ent && $("ecEnt")) $("ecEnt").onclick = () => connecterEnt(etat);
+    if (ent && $("ecEnt")) $("ecEnt").onclick = () => connecterEnt(etat, etatQr);
     brancherRecherche();
     $("ecGo").onclick = () => {
       const url = $("ecUrl").value.trim(), user = $("ecUser").value.trim(), pass = $("ecPass").value;
@@ -154,7 +162,8 @@
   function instancePronote(url) { return chargerPawnote().then(P => P.instance(P.cleanURL(url), ecoleFetcher)); }
   // Connexion par ENT / ÉduConnect : l'élève s'authentifie sur la page officielle de l'ENT (l'appli ne voit pas ses
   // identifiants), puis on récupère le jeton de connexion de l'appli mobile Pronote et on se connecte par loginToken.
-  function connecterEnt(etat) {
+  function connecterEnt(etat, etatQr) {
+    etatQr = etatQr || etat;
     const url = ($("ecUrl") && $("ecUrl").value.trim()) || "";
     if (!/^https:\/\//i.test(url)) { etat("Choisis d'abord ton établissement (adresse en https://)."); return; }
     etat("Vérification de l'établissement…");
@@ -162,10 +171,13 @@
       if (!inst || !inst.casURL) { etat("Cet établissement ne passe pas par un ENT : connecte-toi avec ton identifiant Pronote (section 3)."); return; }
       etat("Ouverture de la page de ton ENT… connecte-toi sur la page officielle.");
       ouvrirEntNatif(inst.casURL, inst, url).then(j => {
-        if (!j || !j.token) { etat("La connexion ENT n'a pas abouti. Essaie plutôt le QR code."); return; }
+        // Pas de jeton : l'ENT de l'établissement n'a pas été reconnu par la connexion automatique.
+        if (!j || !j.token) { etatQr("Impossible de terminer la connexion avec cet ENT : il n'a pas été reconnu automatiquement. Le QR code, lui, fonctionne avec tous les établissements (y compris ENT / ÉduConnect)."); return; }
         connecter(P => { const s = P.createSessionHandle(ecoleFetcher); return P.loginToken(s, { url: P.cleanURL(url), kind: +$("ecKind").value, username: j.username, token: j.token, deviceUUID: appareilId(), navigatorIdentifier: j.navigatorIdentifier }).then(r => [s, r, ""]); });
-      }, () => etat("La connexion ENT a été annulée ou a échoué. Tu peux utiliser le QR code."));
-    }, e => etat(messageErreur(e)));
+      }, err => etatQr(err === "annulé" || err === "annule"
+        ? "Connexion ENT annulée. Tu peux réessayer, ou utiliser le QR code."
+        : "La connexion avec cet ENT n'a pas abouti (ENT non reconnu ou page inaccessible). Essaie le QR code : il marche avec tous les établissements."));
+    }, e => etatQr(messageErreur(e) + " Si ton établissement passe par un ENT, le QR code reste la méthode la plus sûre."));
   }
   // Ouvre l'ENT dans une page native (Android : AndroidEcole.ouvrirEnt ; Windows : commande Tauri) et renvoie le jeton
   function ouvrirEntNatif(casURL, inst, url) {
