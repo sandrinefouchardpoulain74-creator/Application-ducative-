@@ -1,3 +1,17 @@
+# Version 2.0 (versionCode 34)
+
+**Version finale : jeux corrigés, onglet École plus complet et plus sûr, sauvegarde de la progression.**
+
+- **Jeux Cartes** : score corrigé — 1 point du premier coup, 0,5 après une erreur, 0,25 après deux, 0 si raté ; le pourcentage baisse dès la première erreur. Plus de mode « Numéros » sur les cartes de pays.
+- **Tests** : le rappel de cours ne s'affiche plus d'office — un bouton « 💡 Indice » le montre (la question compte alors 0,5 point). Un test tout faux donne 0 étoile.
+- **École (Pronote)** : connexion par QR code, par **ENT / ÉduConnect** (page officielle de l'ENT, l'appli ne voit jamais les identifiants) ou par identifiant. Onglet plus sûr : contenus Pronote lus sans risque, mot de passe plus jamais stocké (jeton seul), session expirée gérée.
+- **Ma progression** : Réglages › Sauvegarde — exporter / importer (fichier ou QR code), avec **fusion** (rien n'est écrasé) entre deux appareils. Pronote n'est jamais inclus.
+- **Finitions** : interface sans mention de chantier, tutoiement, « Sources officielles » repliées, barre d'onglets soignée.
+- Contenu : 1 753 chapitres, 26 295 questions, audit 0 erreur.
+- **Onglet École : application non officielle, sans lien avec Index-Education.** Logiciel libre (GPL-3.0).
+
+---
+
 # Version 1.32 (versionCode 33)
 
 **Nouvel onglet « École » : Pronote dans l'appli (Android et Windows).**
