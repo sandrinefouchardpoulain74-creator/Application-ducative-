@@ -310,9 +310,9 @@
   .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 56px; padding: 6px 4px; border: 0; border-radius: 12px; background: none; color: var(--muted); font-size: 0.72rem; font-weight: 600; cursor: pointer; }
   .tab .ic { width: 24px; height: 24px; }
   .tab[aria-current="page"] { color: var(--brand-ink); }
-  .tab[aria-current="page"] .ic { background: var(--brand-soft); border-radius: 999px; padding: 2px 14px; width: 52px; box-sizing: content-box; height: 22px; }
+  .tab[aria-current="page"] .ic { background: var(--brand-soft); border-radius: 999px; padding: 2px 8px; width: min(40px, calc(100% - 16px)); box-sizing: content-box; height: 22px; }
   .tab:active { transform: scale(.96); }
-  @media (min-width: 900px) { .tabbar { left: 50%; right: auto; transform: translateX(-50%); bottom: 12px; width: 480px; border: 1px solid var(--line); border-radius: 20px; padding-bottom: 6px; box-shadow: var(--sh-3); } }
+  @media (min-width: 900px) { .tabbar { left: 50%; right: auto; transform: translateX(-50%); bottom: 12px; width: 560px; border: 1px solid var(--line); border-radius: 20px; padding-bottom: 6px; box-shadow: var(--sh-3); } }
 
   /* Accueil court */
   .home-tools .js-settings { width: 40px; }

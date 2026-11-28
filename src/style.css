@@ -271,7 +271,6 @@
 .tabbar { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .tabbar .tab { min-width: 0; padding-left: 2px; padding-right: 2px; }
 .tabbar .tab span { font-size: .68rem; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-@media (min-width: 900px) { .tabbar { width: 560px; } }
 .rv-l[hidden], .btn[hidden] { display: none !important; }
 .ec-auj h3 { margin: 0 0 4px; } .ec-lbl { margin: 10px 0 4px; font-size: .85rem; opacity: .8; }
 .ec-cours { display: flex; gap: 10px; padding: 8px 10px; margin: 6px 0; border-radius: 12px; border-left: 5px solid var(--mc); background: var(--surface-2, rgba(0,0,0,.03)); }
