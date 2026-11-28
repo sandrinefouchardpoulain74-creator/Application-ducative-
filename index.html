@@ -416,7 +416,12 @@
 .voix-pop-c .btn { width: 100%; margin-top: 8px; }
 /* ----- Onglet Révision : « Mon contrôle » ----- */
 .rv-form { display: grid; gap: 12px; }
-@media (min-width: 560px) { .rv-form { grid-template-columns: 1fr 1fr; } .rv-form .rv-full, .rv-form .btn, .rv-form #rvRes, .rv-form .rv-ch { grid-column: 1 / -1; } }
+@media (min-width: 560px) { .rv-form { grid-template-columns: 1fr 1fr; } .rv-form .rv-full, .rv-form .btn, .rv-form #rvRes, .rv-form .rv-ch, .rv-form .rv-bandeau { grid-column: 1 / -1; } }
+.rv-bandeau { padding: 10px 14px; border-radius: 12px; font-weight: 600; border-left: 5px solid; }
+.rv-bandeau.ok { background: var(--ok-bg, rgba(46,125,50,.1)); border-color: var(--ok, #2e7d32); color: var(--ok, #2e7d32); }
+.rv-bandeau.choix { background: rgba(217,119,6,.12); border-color: #d97706; color: #b45309; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rv-bandeau.choix { color: #fbbf24; } }
+:root[data-theme="dark"] .rv-bandeau.choix { color: #fbbf24; }
 .rv-l { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: .92rem; }
 .rv-l select, .rv-l textarea { font: inherit; font-weight: 400; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line, #d9dce8); background: var(--card, #fff); color: inherit; width: 100%; }
 .rv-ch summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
@@ -7285,6 +7290,11 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       (!cl ? '<section class="home-sec first" aria-label="Ma classe"><h2 class="eyebrow">Choisis ta classe</h2><div class="chips wrap" role="group" aria-label="Choisir ma classe">' +
         PROGRAMME.niveaux.map(n => '<button type="button" class="fchip" data-cl="' + n.id + '">' + n.nom + '</button>').join("") + '</div></section>' : "") +
       (last && (last.kind === "lettres" || MAT(last.mid)) ? '<button class="resume" id="resumeBtn" type="button"><span class="rs-ico" aria-hidden="true">▶</span><span class="rs-txt"><small>Reprendre</small><b>' + esc(last.label) + '</b><small>' + esc(last.sub || "") + '</small></span><span class="chev" aria-hidden="true">›</span></button>' : "") +
+      (function () {
+        const evs = typeof window.ecoleEvals7j === "function" ? window.ecoleEvals7j() : [];
+        return evs.length ? '<section class="home-sec" aria-label="Évaluations cette semaine"><div class="sec-head"><h2 class="eyebrow">📌 Évaluations cette semaine</h2><button class="linkish" type="button" data-tab="ecole">École ›</button></div><div class="qcard">' +
+          evs.map((e, i) => '<div class="ec-eval"><span><b>' + esc(e.m) + '</b><small>' + new Date(e.d).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + ' · ' + esc(e.quoi) + '</small></span><button class="btn small" type="button" data-rev7="' + i + '">Réviser</button></div>').join("") + '</div></section>' : "";
+      })() +
       '<section class="home-sec" aria-label="Jeux en vedette"><div class="sec-head"><h2 class="eyebrow">Jeux en vedette</h2><button class="linkish" type="button" data-tab="jeux">Tous les jeux ›</button></div><div class="jeux-grid">' +
       JEUX_VEDETTE.map(i => jeuCard(i)).join("") + '</div></section>' +
       (cl ? '<section class="home-sec" aria-label="Mes matières"><div class="sec-head"><h2 class="eyebrow">Mes matières · ' + NIV(cl).nom + '</h2></div><div class="subj-grid">' + mine.map(x => homeCard(x.m, cl, x.r)).join("") + '</div>' +
@@ -7295,6 +7305,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     hb.querySelectorAll("[data-cl]").forEach(b => b.onclick = () => { lsSet(MYCLASS, b.dataset.cl); renderHome(); });
     hb.querySelectorAll("[data-j]").forEach(b => b.onclick = () => openJeu(JEUX[+b.dataset.j]));
     hb.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => goTab(b.dataset.tab));
+    hb.querySelectorAll("[data-rev7]").forEach(b => b.onclick = () => { if (typeof window.ecoleReviser === "function") window.ecoleReviser(+b.dataset.rev7); });
     if ($("chgClass")) $("chgClass").onclick = () => viewReglages();
     if ($("resumeBtn")) $("resumeBtn").onclick = resumeLast;
   }
@@ -8810,7 +8821,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   //  sans doublon de notion, puis un bilan par sujet avec les fiches à relire. Rien n'est inventé, rien n'est envoyé.
   // =====================================================================
   const MESREV = "jeux-mes-revisions";
-  const rv = { mid: "", niv: null, txt: "", n: 20, coches: [], res: null };
+  const rv = { mid: "", niv: null, txt: "", n: 20, coches: [], res: null, ecoleFlash: "", focusTxt: false };
   const MOTS_VIDES = new Set("le la les l de des du d un une et en a au aux sur pour par avec dans ou mes mon ma ta ton tes son sa ses ce cette ces qui que quoi est sont faire revoir reviser revision chapitre lecon cours controle interro evaluation".split(" "));
   // Synonymes courants (forme réduite par racine()) : un mot de l'élève trouve aussi ces mots-là
   const SYNO = [["multiplication", "multiplier"], ["division", "diviser", "quotient"], ["addition", "additionner", "somme"],
@@ -8911,7 +8922,11 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     cpTitle.textContent = "Révision"; cpSub.textContent = "Mon contrôle : un test sur ce que tu dois réviser";
     const mats = matieresDe(rv.niv); if (rv.mid && !mats.some(m => m.id === rv.mid)) rv.mid = "";
     const m = rv.mid ? MAT(rv.mid) : null;
-    cpBody.innerHTML = '<section class="home-sec first"><h2 class="eyebrow">Mon contrôle</h2><div class="qcard rv-form">' +
+    // Bandeau de sélection (bien visible, pas seulement le menu déroulant) ; drapeaux consommés une fois.
+    const flash = rv.ecoleFlash; rv.ecoleFlash = "";
+    const bandeau = m ? '<div class="rv-bandeau ok">Matière : <b>' + esc(m.nom) + '</b> ✓</div>'
+      : (flash === "choix" ? '<div class="rv-bandeau choix">⚠️ Choisis ta matière ci-dessous</div>' : "");
+    cpBody.innerHTML = '<section class="home-sec first"><h2 class="eyebrow">Mon contrôle</h2><div class="qcard rv-form">' + bandeau +
       '<label class="rv-l">Classe<select id="rvN">' + PROGRAMME.niveaux.map(n => '<option value="' + n.id + '"' + (n.id === rv.niv ? " selected" : "") + '>' + n.nom + '</option>').join("") + '</select></label>' +
       '<label class="rv-l">Matière<select id="rvM"><option value="">Toutes les matières</option>' + mats.map(x => '<option value="' + x.id + '"' + (x.id === rv.mid ? " selected" : "") + '>' + esc(x.nom) + '</option>').join("") + '</select></label>' +
       '<label class="rv-l rv-full">Ce que je dois réviser<textarea id="rvTxt" rows="3" placeholder="ex. : fractions, nombres décimaux, capitales d\'Europe">' + esc(rv.txt) + '</textarea></label>' +
@@ -8928,6 +8943,12 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     $("rvGo").onclick = () => lancerRecherche({ niv: rv.niv, mid: rv.mid, sujets: decoupe(rv.txt), coches: rv.coches.slice(), n: rv.n });
     $("rvScan").onclick = () => viewScanner();
     peindreMes();
+    // Arrivée par « Réviser » : place le curseur dans « Ce que je dois réviser » (ou sur la matière si inconnue).
+    if (rv.focusTxt) {
+      rv.focusTxt = false;
+      const cible = rv.mid ? $("rvTxt") : $("rvM");
+      if (cible) { try { cible.focus(); if (cible.setSelectionRange) cible.setSelectionRange(cible.value.length, cible.value.length); cible.scrollIntoView({ block: "center" }); } catch (e) {} }
+    }
   }
   function lancerRecherche(cfg, direct) {
     const box = $("rvRes");
@@ -9304,7 +9325,10 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     const P = ECO.pawnote, s = ECO.session, de = lundi(Date.now()), a = de + 14 * JOUR;
     const tt = await P.timetableFromIntervals(s, new Date(de), new Date(a));
     P.parseTimetable(s, tt, { withSuperposedCanceledClasses: false, withCanceledClasses: true, withPlannedClasses: true });
-    const cours = tt.classes.filter(c => c.is === "lesson" || c.is === "activity").map(versCours).sort((x, y) => x.d - y.d);
+    let cours = tt.classes.filter(c => c.is === "lesson" || c.is === "activity").map(versCours).sort((x, y) => x.d - y.d);
+    // Superpositions : si un créneau (même début/fin/matière) existe en double dont une version annulée, on retire
+    // le doublon annulé — sinon son étiquette « annulé » pourrait sembler porter sur le cours de remplacement voisin.
+    cours = cours.filter((c, i) => !(c.a && cours.some((o, j) => j !== i && !o.a && o.d === c.d && o.f === c.f && normMat(o.m) === normMat(c.m))));
     // devoirs : d'aujourd'hui à dans deux semaines
     const dv = await P.assignmentsFromIntervals(s, new Date(debutJour(Date.now())), new Date(a));
     const devoirs = dv.map(x => ({ id: x.id, m: x.subject && x.subject.name || "", c: couleurSure(x.backgroundColor), t: texteHtml(x.description), fait: !!x.done, pour: +new Date(x.deadline), pj: (x.attachments || []).length })).sort((x, y) => x.pour - y.pour);
@@ -9549,7 +9573,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     return parts.length ? parts : null;
   }
   // ----- Évaluations à venir : cours marqués « évaluation » dans l'emploi du temps, et devoirs qui annoncent un contrôle -----
-  const MOTS_EVAL = /\b(contr[oô]le|[ée]valuation|interro(gation)?|devoir surveill[ée]|ds\b|test\b|examen|bac blanc|brevet blanc|partiel)/i;
+  const MOTS_EVAL = /\b(contr[oô]le|[ée]valuation|[ée]valu[ée]|interro(gation)?|devoir surveill[ée]|\bds\b|\bdst\b|test\b|examen|bac blanc|brevet blanc|partiel|tp (?:[ée]valu[ée]|not[ée])|expos[ée] not[ée]|\boral\b)/i;
   function evaluationsAVenir() {
     const c = cacheLire() || {}, now = Date.now(), l = [];
     (c.cours || []).filter(x => x.t && !x.a && x.d > now).forEach(x => l.push({ m: x.m, d: x.d, quoi: x.st && !/évaluation/i.test(x.st) ? x.st : "Évaluation" }));
@@ -9565,12 +9589,22 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   }
   function brancherEvaluations() { const l = evaluationsAVenir(); cpBody.querySelectorAll("[data-rev]").forEach(b => b.onclick = () => reviserPour(l[+b.dataset.rev])); }
   // Matière Pronote -> matière de l'appli ; classe Pronote (« 3A », « 2nde 4 », « TG2 »…) -> niveau de l'appli
-  const MATIERES_PRONOTE = [[/math/, "maths"], [/fran[cç]ais|lettres/, "francais"], [/hist.*g[ée]o|histoire/, "histoire"], [/g[ée]ograph/, "geographie"], [/physique|chimie/, "pc"],
-    [/svt|vie et de la terre/, "svt"], [/^anglais|anglais lv|\banglais\b/, "anglais"], [/espagnol/, "espagnol"], [/allemand/, "allemand"], [/italien/, "italien"], [/portugais/, "portugais"],
-    [/latin|lca/, "latin"], [/grec/, "grec"], [/techno/, "techno"], [/philo/, "philosophie"], [/\bses\b|sciences [ée]conomiques/, "ses"], [/\bemc\b|morale et civique|civique/, "emc"],
-    [/\bnsi\b|num[ée]rique et sciences info/, "nsi"], [/\bsnt\b/, "snt"], [/enseignement scientifique|ens\.? sci/, "ens-sci"], [/hggsp|g[ée]opolitique/, "hggsp"], [/\bhlp\b|humanit[ée]s/, "hlp"],
-    [/sciences de l.ing[ée]nieur|\bsi\b/, "si"], [/arabe/, "arabe"], [/chinois/, "chinois"], [/russe/, "russe"], [/japonais/, "japonais"], [/sciences/, "sciences"]];
-  const matiereApp = nom => { const n = norm(nom); const r = MATIERES_PRONOTE.find(([re]) => re.test(n)); return r ? r[1] : ""; };
+  // Libellés Pronote réels, souvent en majuscules et abrégés (« SC. VIE & TERRE », « PHYS-CHIMIE », « HIST-GEO »…).
+  // L'ordre compte : les cas précis (enseignement scientifique, SES, SI…) passent avant le mot générique « sciences ».
+  const MATIERES_PRONOTE = [[/math/, "maths"], [/fran[cç]ais|lettres/, "francais"],
+    [/enseignement scientifique|\bens sci/, "ens-sci"],
+    [/\bsvt\b|vie.*terre/, "svt"],
+    [/phys.*chimie|\bchimie\b|physique(?!.*sport)/, "pc"],
+    [/hist.*geo|\bhist\b|histoire/, "histoire"], [/geograph/, "geographie"],
+    [/anglais/, "anglais"], [/espagnol/, "espagnol"], [/allemand/, "allemand"], [/italien/, "italien"], [/portugais/, "portugais"],
+    [/latin|\blca\b/, "latin"], [/grec/, "grec"], [/arabe/, "arabe"], [/chinois/, "chinois"], [/russe/, "russe"], [/japonais/, "japonais"],
+    [/philo/, "philosophie"], [/\bnsi\b|num[ée]rique et sciences info/, "nsi"], [/\bsnt\b/, "snt"], [/hggsp|g[ée]opolitique/, "hggsp"],
+    [/\bhlp\b|humanit[ée]s/, "hlp"], [/sciences de l ?ingenieur|\bsi\b/, "si"],
+    [/\bses\b|sciences [ée]conomiques|[ée]conomiques et sociales/, "ses"], [/\bemc\b|morale.*civique|\bcivique\b/, "emc"],
+    [/techno/, "techno"], [/sciences/, "sciences"]];
+  // normalisation : minuscules, sans accents (norm) PUIS sans ponctuation (« & », « - », « . » -> espaces)
+  const normMat = s => norm(String(s || "")).replace(/[^a-z0-9]+/g, " ").trim();
+  const matiereApp = nom => { const n = normMat(nom); const r = MATIERES_PRONOTE.find(([re]) => re.test(n)); return r ? r[1] : ""; };
   function niveauApp(classe) {
     const c = norm(classe || "").replace(/\s+/g, "");
     const r = [[/^cp/, "cp"], [/^ce1/, "ce1"], [/^ce2/, "ce2"], [/^cm1/, "cm1"], [/^cm2/, "cm2"], [/^(6|six)/, "6e"], [/^(5|cinq)/, "5e"], [/^(4|quat)/, "4e"], [/^(3|trois)/, "3e"],
@@ -9582,11 +9616,15 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   function reviserPour(ev) {
     const c = cacheLire() || {}, niv = niveauApp((ECO.compte || {}).classe);
     let mid = matiereApp(ev.m); if (mid && !PROGRAMME.matieres.some(m => m.id === mid && m.niveaux.includes(niv))) mid = "";
-    const seances = (c.contenus || []).filter(x => norm(x.m) === norm(ev.m)).sort((a, b) => b.d - a.d).slice(0, 8).map(x => x.t);
-    const texte = [ev.quoi === "Évaluation" ? "" : ev.quoi].concat(seances).join("\n").trim();
-    rv.niv = niv; rv.mid = mid; rv.coches = [];
-    if (sujetMots(texte).length >= 3) { rv.scan = texte; viewScanner(); lancerScan({ scan: true, texte: texte.slice(0, 20000), niv: niv, mid: mid, n: rv.n || 20 }); }
-    else { rv.txt = ""; viewRevision(); }
+    // Pré-remplissage : titre de l'évaluation + dernières séances du cahier de textes (on garde le texte, on ne le vide pas).
+    const seances = (c.contenus || []).filter(x => normMat(x.m) === normMat(ev.m)).sort((a, b) => b.d - a.d).slice(0, 8).map(x => x.t);
+    const texte = [ev.quoi && !/^[ée]valuation$/i.test(ev.quoi) ? ev.quoi : ""].concat(seances).join("\n").replace(/\n{2,}/g, "\n").trim();
+    rv.niv = niv; rv.mid = mid; rv.coches = []; rv.txt = texte;
+    rv.ecoleFlash = mid ? "ok" : "choix";   // bandeau affiché une fois en haut de Révision
+    rv.focusTxt = true;                      // curseur placé dans le champ « Ce que je dois réviser » (ou sur la matière si inconnue)
+    // On ouvre toujours Révision (jamais de test lancé automatiquement) : l'élève voit sa sélection et complète le thème.
+    if (mid && typeof chargerMatiere === "function") chargerMatiere(mid).then(viewRevision, viewRevision);
+    else viewRevision();
   }
   // ----- Vie scolaire et cantine -----
   function blocVieScolaire() {
@@ -9641,7 +9679,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
           alarmes.push({ t: t, titre: "Demain : " + (mats.length ? mats.join(", ") : "pas de cours") + " — pense à ton sac",
             texte: (cd.length ? "Premier cours à " + H(cd[0].d) + (cd[0].s ? " (salle " + cd[0].s + ")" : "") + ". " : "") + (dv.length ? "À rendre : " + dv.map(x => x.m + " (" + x.t.split("\n")[0].slice(0, 60) + ")").join(" ; ") : "Pas de devoir à rendre."), action: "ecole" });
         }
-        if (r.veille) evals.filter(e => debutJour(e.d) === dem).forEach((e, i) => alarmes.push({ t: t + 60000 * (i + 1), titre: "Demain : évaluation de " + e.m + ". Révise !", texte: e.quoi, action: "reviser:" + e.m + "|" + e.d, bouton: "Lancer un test de révision" }));
+        if (r.veille) evals.filter(e => debutJour(e.d) === dem).forEach((e, i) => alarmes.push({ t: t + 60000 * (i + 1), titre: "Demain : évaluation de " + e.m + ". Révise !", texte: e.quoi, action: "reviser:" + e.m + "|" + e.d, bouton: "Réviser" }));
       }
       if (r.avant) c.cours.filter(x => !x.a && x.d - 6e5 > now && x.d < now + 14 * JOUR).forEach(x => alarmes.push({ t: x.d - 6e5, titre: "Dans 10 min : " + x.m, texte: [x.s ? "Salle " + x.s : "", x.p].filter(Boolean).join(" · ") || "Prochain cours", action: "ecole" }));
     }
@@ -9685,6 +9723,17 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     cpBody.querySelectorAll("[data-en]").forEach(b => b.onchange = () => { notifSet({ [b.dataset.en]: b.checked }); planifierRappels(); });
     $("enHeure").onchange = () => { if (/^\d\d:\d\d$/.test($("enHeure").value)) { notifSet({ heure: $("enHeure").value }); planifierRappels(); } };
   }
+  // Accueil : évaluations des 7 prochains jours (déjà visibles dans l'onglet École) + lancement direct de la révision.
+  let _eval7 = [];
+  window.ecoleEvals7j = function () {
+    if (!ecolePont()) return [];
+    if (!ECO.compte) { try { ECO.compte = coffreLire(); } catch (e) {} }
+    if (!ECO.compte || !cacheLire()) return [];
+    const fin = debutJour(Date.now()) + 8 * JOUR;
+    _eval7 = evaluationsAVenir().filter(e => e.d < fin);
+    return _eval7.map(e => ({ m: e.m, d: e.d, quoi: e.quoi }));
+  };
+  window.ecoleReviser = function (i) { const e = _eval7[i]; if (!e) return; if (!ECO.compte) { try { ECO.compte = coffreLire(); } catch (x) {} } reviserPour(e); };
   // Toucher une notification : onglet École, ou test de révision de l'évaluation
   window.__ecoleAction = a => {
     if (/^reviser:/.test(a)) { const [m, d] = a.slice(8).split("|"); if (!ECO.compte) ECO.compte = coffreLire(); reviserPour({ m: m, d: +d, quoi: "Évaluation" }); return; }
@@ -9696,8 +9745,14 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     ECO.compte = coffreLire(); if (!ECO.compte || !notifR().on) return fin();
     synchroniser().then(fin, fin);
   }, 0);
-  // Accès pour les tests automatiques (index.html#test) uniquement
-  if (location.hash === "#test") window.__ECO = { ECO: ECO, vue: vue, peindre: () => peindreConnecte(), planifier: () => planifierRappels(), alertes: (a, b) => alertesChangements(a, b) };
+  // Accès pour les tests automatiques (index.html#test) UNIQUEMENT — retiré de la version livrée par tools/release.js
+  // (entre les repères ci-dessous), donc l'APK et le .exe n'exposent jamais l'état interne de l'onglet École.
+  /*ECOLE-DEV-DEBUT*/
+  if (location.hash === "#test") window.__ECO = { ECO: ECO, vue: vue, peindre: () => peindreConnecte(), planifier: () => planifierRappels(),
+    alertes: (a, b) => alertesChangements(a, b), setCache: c => { ECO.cache = c; }, setCompte: c => { ECO.compte = c; },
+    matiereApp: matiereApp, evaluationsAVenir: evaluationsAVenir, carteAujourdhui: carteAujourdhui, alerteCours: alerteCours,
+    reviserPour: reviserPour, blocEDT: blocEDT, MOTS_EVAL: MOTS_EVAL };
+  /*ECOLE-DEV-FIN*/
 
   // =====================================================================
   //  COQUILLE DE L'APPLICATION : navigation (pile d'écrans + historique + bouton retour Android),

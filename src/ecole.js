@@ -211,7 +211,10 @@
     const P = ECO.pawnote, s = ECO.session, de = lundi(Date.now()), a = de + 14 * JOUR;
     const tt = await P.timetableFromIntervals(s, new Date(de), new Date(a));
     P.parseTimetable(s, tt, { withSuperposedCanceledClasses: false, withCanceledClasses: true, withPlannedClasses: true });
-    const cours = tt.classes.filter(c => c.is === "lesson" || c.is === "activity").map(versCours).sort((x, y) => x.d - y.d);
+    let cours = tt.classes.filter(c => c.is === "lesson" || c.is === "activity").map(versCours).sort((x, y) => x.d - y.d);
+    // Superpositions : si un créneau (même début/fin/matière) existe en double dont une version annulée, on retire
+    // le doublon annulé — sinon son étiquette « annulé » pourrait sembler porter sur le cours de remplacement voisin.
+    cours = cours.filter((c, i) => !(c.a && cours.some((o, j) => j !== i && !o.a && o.d === c.d && o.f === c.f && normMat(o.m) === normMat(c.m))));
     // devoirs : d'aujourd'hui à dans deux semaines
     const dv = await P.assignmentsFromIntervals(s, new Date(debutJour(Date.now())), new Date(a));
     const devoirs = dv.map(x => ({ id: x.id, m: x.subject && x.subject.name || "", c: couleurSure(x.backgroundColor), t: texteHtml(x.description), fait: !!x.done, pour: +new Date(x.deadline), pj: (x.attachments || []).length })).sort((x, y) => x.pour - y.pour);
@@ -456,7 +459,7 @@
     return parts.length ? parts : null;
   }
   // ----- Évaluations à venir : cours marqués « évaluation » dans l'emploi du temps, et devoirs qui annoncent un contrôle -----
-  const MOTS_EVAL = /\b(contr[oô]le|[ée]valuation|interro(gation)?|devoir surveill[ée]|ds\b|test\b|examen|bac blanc|brevet blanc|partiel)/i;
+  const MOTS_EVAL = /\b(contr[oô]le|[ée]valuation|[ée]valu[ée]|interro(gation)?|devoir surveill[ée]|\bds\b|\bdst\b|test\b|examen|bac blanc|brevet blanc|partiel|tp (?:[ée]valu[ée]|not[ée])|expos[ée] not[ée]|\boral\b)/i;
   function evaluationsAVenir() {
     const c = cacheLire() || {}, now = Date.now(), l = [];
     (c.cours || []).filter(x => x.t && !x.a && x.d > now).forEach(x => l.push({ m: x.m, d: x.d, quoi: x.st && !/évaluation/i.test(x.st) ? x.st : "Évaluation" }));
@@ -472,12 +475,22 @@
   }
   function brancherEvaluations() { const l = evaluationsAVenir(); cpBody.querySelectorAll("[data-rev]").forEach(b => b.onclick = () => reviserPour(l[+b.dataset.rev])); }
   // Matière Pronote -> matière de l'appli ; classe Pronote (« 3A », « 2nde 4 », « TG2 »…) -> niveau de l'appli
-  const MATIERES_PRONOTE = [[/math/, "maths"], [/fran[cç]ais|lettres/, "francais"], [/hist.*g[ée]o|histoire/, "histoire"], [/g[ée]ograph/, "geographie"], [/physique|chimie/, "pc"],
-    [/svt|vie et de la terre/, "svt"], [/^anglais|anglais lv|\banglais\b/, "anglais"], [/espagnol/, "espagnol"], [/allemand/, "allemand"], [/italien/, "italien"], [/portugais/, "portugais"],
-    [/latin|lca/, "latin"], [/grec/, "grec"], [/techno/, "techno"], [/philo/, "philosophie"], [/\bses\b|sciences [ée]conomiques/, "ses"], [/\bemc\b|morale et civique|civique/, "emc"],
-    [/\bnsi\b|num[ée]rique et sciences info/, "nsi"], [/\bsnt\b/, "snt"], [/enseignement scientifique|ens\.? sci/, "ens-sci"], [/hggsp|g[ée]opolitique/, "hggsp"], [/\bhlp\b|humanit[ée]s/, "hlp"],
-    [/sciences de l.ing[ée]nieur|\bsi\b/, "si"], [/arabe/, "arabe"], [/chinois/, "chinois"], [/russe/, "russe"], [/japonais/, "japonais"], [/sciences/, "sciences"]];
-  const matiereApp = nom => { const n = norm(nom); const r = MATIERES_PRONOTE.find(([re]) => re.test(n)); return r ? r[1] : ""; };
+  // Libellés Pronote réels, souvent en majuscules et abrégés (« SC. VIE & TERRE », « PHYS-CHIMIE », « HIST-GEO »…).
+  // L'ordre compte : les cas précis (enseignement scientifique, SES, SI…) passent avant le mot générique « sciences ».
+  const MATIERES_PRONOTE = [[/math/, "maths"], [/fran[cç]ais|lettres/, "francais"],
+    [/enseignement scientifique|\bens sci/, "ens-sci"],
+    [/\bsvt\b|vie.*terre/, "svt"],
+    [/phys.*chimie|\bchimie\b|physique(?!.*sport)/, "pc"],
+    [/hist.*geo|\bhist\b|histoire/, "histoire"], [/geograph/, "geographie"],
+    [/anglais/, "anglais"], [/espagnol/, "espagnol"], [/allemand/, "allemand"], [/italien/, "italien"], [/portugais/, "portugais"],
+    [/latin|\blca\b/, "latin"], [/grec/, "grec"], [/arabe/, "arabe"], [/chinois/, "chinois"], [/russe/, "russe"], [/japonais/, "japonais"],
+    [/philo/, "philosophie"], [/\bnsi\b|num[ée]rique et sciences info/, "nsi"], [/\bsnt\b/, "snt"], [/hggsp|g[ée]opolitique/, "hggsp"],
+    [/\bhlp\b|humanit[ée]s/, "hlp"], [/sciences de l ?ingenieur|\bsi\b/, "si"],
+    [/\bses\b|sciences [ée]conomiques|[ée]conomiques et sociales/, "ses"], [/\bemc\b|morale.*civique|\bcivique\b/, "emc"],
+    [/techno/, "techno"], [/sciences/, "sciences"]];
+  // normalisation : minuscules, sans accents (norm) PUIS sans ponctuation (« & », « - », « . » -> espaces)
+  const normMat = s => norm(String(s || "")).replace(/[^a-z0-9]+/g, " ").trim();
+  const matiereApp = nom => { const n = normMat(nom); const r = MATIERES_PRONOTE.find(([re]) => re.test(n)); return r ? r[1] : ""; };
   function niveauApp(classe) {
     const c = norm(classe || "").replace(/\s+/g, "");
     const r = [[/^cp/, "cp"], [/^ce1/, "ce1"], [/^ce2/, "ce2"], [/^cm1/, "cm1"], [/^cm2/, "cm2"], [/^(6|six)/, "6e"], [/^(5|cinq)/, "5e"], [/^(4|quat)/, "4e"], [/^(3|trois)/, "3e"],
@@ -489,11 +502,15 @@
   function reviserPour(ev) {
     const c = cacheLire() || {}, niv = niveauApp((ECO.compte || {}).classe);
     let mid = matiereApp(ev.m); if (mid && !PROGRAMME.matieres.some(m => m.id === mid && m.niveaux.includes(niv))) mid = "";
-    const seances = (c.contenus || []).filter(x => norm(x.m) === norm(ev.m)).sort((a, b) => b.d - a.d).slice(0, 8).map(x => x.t);
-    const texte = [ev.quoi === "Évaluation" ? "" : ev.quoi].concat(seances).join("\n").trim();
-    rv.niv = niv; rv.mid = mid; rv.coches = [];
-    if (sujetMots(texte).length >= 3) { rv.scan = texte; viewScanner(); lancerScan({ scan: true, texte: texte.slice(0, 20000), niv: niv, mid: mid, n: rv.n || 20 }); }
-    else { rv.txt = ""; viewRevision(); }
+    // Pré-remplissage : titre de l'évaluation + dernières séances du cahier de textes (on garde le texte, on ne le vide pas).
+    const seances = (c.contenus || []).filter(x => normMat(x.m) === normMat(ev.m)).sort((a, b) => b.d - a.d).slice(0, 8).map(x => x.t);
+    const texte = [ev.quoi && !/^[ée]valuation$/i.test(ev.quoi) ? ev.quoi : ""].concat(seances).join("\n").replace(/\n{2,}/g, "\n").trim();
+    rv.niv = niv; rv.mid = mid; rv.coches = []; rv.txt = texte;
+    rv.ecoleFlash = mid ? "ok" : "choix";   // bandeau affiché une fois en haut de Révision
+    rv.focusTxt = true;                      // curseur placé dans le champ « Ce que je dois réviser » (ou sur la matière si inconnue)
+    // On ouvre toujours Révision (jamais de test lancé automatiquement) : l'élève voit sa sélection et complète le thème.
+    if (mid && typeof chargerMatiere === "function") chargerMatiere(mid).then(viewRevision, viewRevision);
+    else viewRevision();
   }
   // ----- Vie scolaire et cantine -----
   function blocVieScolaire() {
@@ -548,7 +565,7 @@
           alarmes.push({ t: t, titre: "Demain : " + (mats.length ? mats.join(", ") : "pas de cours") + " — pense à ton sac",
             texte: (cd.length ? "Premier cours à " + H(cd[0].d) + (cd[0].s ? " (salle " + cd[0].s + ")" : "") + ". " : "") + (dv.length ? "À rendre : " + dv.map(x => x.m + " (" + x.t.split("\n")[0].slice(0, 60) + ")").join(" ; ") : "Pas de devoir à rendre."), action: "ecole" });
         }
-        if (r.veille) evals.filter(e => debutJour(e.d) === dem).forEach((e, i) => alarmes.push({ t: t + 60000 * (i + 1), titre: "Demain : évaluation de " + e.m + ". Révise !", texte: e.quoi, action: "reviser:" + e.m + "|" + e.d, bouton: "Lancer un test de révision" }));
+        if (r.veille) evals.filter(e => debutJour(e.d) === dem).forEach((e, i) => alarmes.push({ t: t + 60000 * (i + 1), titre: "Demain : évaluation de " + e.m + ". Révise !", texte: e.quoi, action: "reviser:" + e.m + "|" + e.d, bouton: "Réviser" }));
       }
       if (r.avant) c.cours.filter(x => !x.a && x.d - 6e5 > now && x.d < now + 14 * JOUR).forEach(x => alarmes.push({ t: x.d - 6e5, titre: "Dans 10 min : " + x.m, texte: [x.s ? "Salle " + x.s : "", x.p].filter(Boolean).join(" · ") || "Prochain cours", action: "ecole" }));
     }
@@ -592,6 +609,17 @@
     cpBody.querySelectorAll("[data-en]").forEach(b => b.onchange = () => { notifSet({ [b.dataset.en]: b.checked }); planifierRappels(); });
     $("enHeure").onchange = () => { if (/^\d\d:\d\d$/.test($("enHeure").value)) { notifSet({ heure: $("enHeure").value }); planifierRappels(); } };
   }
+  // Accueil : évaluations des 7 prochains jours (déjà visibles dans l'onglet École) + lancement direct de la révision.
+  let _eval7 = [];
+  window.ecoleEvals7j = function () {
+    if (!ecolePont()) return [];
+    if (!ECO.compte) { try { ECO.compte = coffreLire(); } catch (e) {} }
+    if (!ECO.compte || !cacheLire()) return [];
+    const fin = debutJour(Date.now()) + 8 * JOUR;
+    _eval7 = evaluationsAVenir().filter(e => e.d < fin);
+    return _eval7.map(e => ({ m: e.m, d: e.d, quoi: e.quoi }));
+  };
+  window.ecoleReviser = function (i) { const e = _eval7[i]; if (!e) return; if (!ECO.compte) { try { ECO.compte = coffreLire(); } catch (x) {} } reviserPour(e); };
   // Toucher une notification : onglet École, ou test de révision de l'évaluation
   window.__ecoleAction = a => {
     if (/^reviser:/.test(a)) { const [m, d] = a.slice(8).split("|"); if (!ECO.compte) ECO.compte = coffreLire(); reviserPour({ m: m, d: +d, quoi: "Évaluation" }); return; }
@@ -603,5 +631,11 @@
     ECO.compte = coffreLire(); if (!ECO.compte || !notifR().on) return fin();
     synchroniser().then(fin, fin);
   }, 0);
-  // Accès pour les tests automatiques (index.html#test) uniquement
-  if (location.hash === "#test") window.__ECO = { ECO: ECO, vue: vue, peindre: () => peindreConnecte(), planifier: () => planifierRappels(), alertes: (a, b) => alertesChangements(a, b) };
+  // Accès pour les tests automatiques (index.html#test) UNIQUEMENT — retiré de la version livrée par tools/release.js
+  // (entre les repères ci-dessous), donc l'APK et le .exe n'exposent jamais l'état interne de l'onglet École.
+  /*ECOLE-DEV-DEBUT*/
+  if (location.hash === "#test") window.__ECO = { ECO: ECO, vue: vue, peindre: () => peindreConnecte(), planifier: () => planifierRappels(),
+    alertes: (a, b) => alertesChangements(a, b), setCache: c => { ECO.cache = c; }, setCompte: c => { ECO.compte = c; },
+    matiereApp: matiereApp, evaluationsAVenir: evaluationsAVenir, carteAujourdhui: carteAujourdhui, alerteCours: alerteCours,
+    reviserPour: reviserPour, blocEDT: blocEDT, MOTS_EVAL: MOTS_EVAL };
+  /*ECOLE-DEV-FIN*/

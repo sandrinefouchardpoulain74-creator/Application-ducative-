@@ -5,7 +5,7 @@
   //  sans doublon de notion, puis un bilan par sujet avec les fiches à relire. Rien n'est inventé, rien n'est envoyé.
   // =====================================================================
   const MESREV = "jeux-mes-revisions";
-  const rv = { mid: "", niv: null, txt: "", n: 20, coches: [], res: null };
+  const rv = { mid: "", niv: null, txt: "", n: 20, coches: [], res: null, ecoleFlash: "", focusTxt: false };
   const MOTS_VIDES = new Set("le la les l de des du d un une et en a au aux sur pour par avec dans ou mes mon ma ta ton tes son sa ses ce cette ces qui que quoi est sont faire revoir reviser revision chapitre lecon cours controle interro evaluation".split(" "));
   // Synonymes courants (forme réduite par racine()) : un mot de l'élève trouve aussi ces mots-là
   const SYNO = [["multiplication", "multiplier"], ["division", "diviser", "quotient"], ["addition", "additionner", "somme"],
@@ -106,7 +106,11 @@
     cpTitle.textContent = "Révision"; cpSub.textContent = "Mon contrôle : un test sur ce que tu dois réviser";
     const mats = matieresDe(rv.niv); if (rv.mid && !mats.some(m => m.id === rv.mid)) rv.mid = "";
     const m = rv.mid ? MAT(rv.mid) : null;
-    cpBody.innerHTML = '<section class="home-sec first"><h2 class="eyebrow">Mon contrôle</h2><div class="qcard rv-form">' +
+    // Bandeau de sélection (bien visible, pas seulement le menu déroulant) ; drapeaux consommés une fois.
+    const flash = rv.ecoleFlash; rv.ecoleFlash = "";
+    const bandeau = m ? '<div class="rv-bandeau ok">Matière : <b>' + esc(m.nom) + '</b> ✓</div>'
+      : (flash === "choix" ? '<div class="rv-bandeau choix">⚠️ Choisis ta matière ci-dessous</div>' : "");
+    cpBody.innerHTML = '<section class="home-sec first"><h2 class="eyebrow">Mon contrôle</h2><div class="qcard rv-form">' + bandeau +
       '<label class="rv-l">Classe<select id="rvN">' + PROGRAMME.niveaux.map(n => '<option value="' + n.id + '"' + (n.id === rv.niv ? " selected" : "") + '>' + n.nom + '</option>').join("") + '</select></label>' +
       '<label class="rv-l">Matière<select id="rvM"><option value="">Toutes les matières</option>' + mats.map(x => '<option value="' + x.id + '"' + (x.id === rv.mid ? " selected" : "") + '>' + esc(x.nom) + '</option>').join("") + '</select></label>' +
       '<label class="rv-l rv-full">Ce que je dois réviser<textarea id="rvTxt" rows="3" placeholder="ex. : fractions, nombres décimaux, capitales d\'Europe">' + esc(rv.txt) + '</textarea></label>' +
@@ -123,6 +127,12 @@
     $("rvGo").onclick = () => lancerRecherche({ niv: rv.niv, mid: rv.mid, sujets: decoupe(rv.txt), coches: rv.coches.slice(), n: rv.n });
     $("rvScan").onclick = () => viewScanner();
     peindreMes();
+    // Arrivée par « Réviser » : place le curseur dans « Ce que je dois réviser » (ou sur la matière si inconnue).
+    if (rv.focusTxt) {
+      rv.focusTxt = false;
+      const cible = rv.mid ? $("rvTxt") : $("rvM");
+      if (cible) { try { cible.focus(); if (cible.setSelectionRange) cible.setSelectionRange(cible.value.length, cible.value.length); cible.scrollIntoView({ block: "center" }); } catch (e) {} }
+    }
   }
   function lancerRecherche(cfg, direct) {
     const box = $("rvRes");

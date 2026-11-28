@@ -239,7 +239,12 @@
 .voix-pop-c .btn { width: 100%; margin-top: 8px; }
 /* ----- Onglet Révision : « Mon contrôle » ----- */
 .rv-form { display: grid; gap: 12px; }
-@media (min-width: 560px) { .rv-form { grid-template-columns: 1fr 1fr; } .rv-form .rv-full, .rv-form .btn, .rv-form #rvRes, .rv-form .rv-ch { grid-column: 1 / -1; } }
+@media (min-width: 560px) { .rv-form { grid-template-columns: 1fr 1fr; } .rv-form .rv-full, .rv-form .btn, .rv-form #rvRes, .rv-form .rv-ch, .rv-form .rv-bandeau { grid-column: 1 / -1; } }
+.rv-bandeau { padding: 10px 14px; border-radius: 12px; font-weight: 600; border-left: 5px solid; }
+.rv-bandeau.ok { background: var(--ok-bg, rgba(46,125,50,.1)); border-color: var(--ok, #2e7d32); color: var(--ok, #2e7d32); }
+.rv-bandeau.choix { background: rgba(217,119,6,.12); border-color: #d97706; color: #b45309; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rv-bandeau.choix { color: #fbbf24; } }
+:root[data-theme="dark"] .rv-bandeau.choix { color: #fbbf24; }
 .rv-l { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: .92rem; }
 .rv-l select, .rv-l textarea { font: inherit; font-weight: 400; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line, #d9dce8); background: var(--card, #fff); color: inherit; width: 100%; }
 .rv-ch summary { cursor: pointer; font-weight: 600; padding: 4px 0; }

@@ -23,11 +23,14 @@ fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive:
 // 1) index.html : obscurcir le gros <script> final (le bundle de l'appli)
 let html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 html = html.replace(/<!--[\s\S]*?-->/g, "");   // retirer les commentaires HTML
-// Retirer la porte de service #audit (window.__AUDIT) : elle ne doit pas exister dans la version livrée.
+// Retirer les portes de service de développement (#audit → window.__AUDIT, #test → window.__ECO) :
+// elles ne doivent pas exister dans la version livrée.
 const avantAudit = html.length;
 html = html.replace(/\/\*AUDIT-DEV-DEBUT\*\/[\s\S]*?\/\*AUDIT-DEV-FIN\*\//g, "");
+html = html.replace(/\/\*ECOLE-DEV-DEBUT\*\/[\s\S]*?\/\*ECOLE-DEV-FIN\*\//g, "");
 if (/__AUDIT/.test(html)) { console.error("ERREUR : window.__AUDIT encore présent dans la version livrée — abandon."); process.exit(1); }
-console.log("porte #audit retirée :", avantAudit - html.length, "octets supprimés");
+if (/__ECO\b/.test(html)) { console.error("ERREUR : window.__ECO encore présent dans la version livrée — abandon."); process.exit(1); }
+console.log("portes #audit / #test retirées :", avantAudit - html.length, "octets supprimés");
 let nScripts = 0;
 html = html.replace(/<script>([\s\S]*?)<\/script>/g, (whole, code) => { nScripts++; return "<script>" + obf(code) + "</script>"; });
 fs.writeFileSync(path.join(out, "index.html"), html);
