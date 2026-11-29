@@ -286,7 +286,26 @@
       corps = '<div class="ec-nav"><button type="button" class="ec-fl" data-pas="-1" aria-label="Semaine précédente">‹</button><b>Semaine du ' + new Date(vue.sem).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) + '</b><button type="button" class="ec-fl" data-pas="1" aria-label="Semaine suivante">›</button></div>' +
         (jours.length ? jours.map(j => '<h4 class="ec-jour">' + new Date(j).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric" }) + '</h4>' + cs.filter(c => debutJour(c.d) === j).map(c => ligneCours(c)).join("")).join("") : '<p class="muted">Pas de cours cette semaine.</p>');
     }
-    return '<section class="home-sec"><h2 class="eyebrow">Emploi du temps</h2>' + onglets + '<div class="qcard ec-edt" id="ecEdt">' + corps + '</div><p class="muted ec-aide">Glisse vers la gauche ou la droite pour changer de ' + (vue.mode === "jour" ? "jour" : "semaine") + '.</p></section>';
+    return '<section class="home-sec"><h2 class="eyebrow">Emploi du temps</h2>' + onglets + '<div class="qcard ec-edt" id="ecEdt">' + corps + '</div><p class="muted ec-aide">Glisse vers la gauche ou la droite pour changer de ' + (vue.mode === "jour" ? "jour" : "semaine") + '.</p>' +
+      '<button class="btn alt" id="ecAgenda" type="button">📅 Ajouter à mon agenda</button></section>';
+  }
+  // ----- Point 12 : export de l'emploi du temps vers l'agenda (fichier .ics) -----
+  function icsContenu() {
+    const c = cacheLire() || {}, now = Date.now(), fin = now + 14 * JOUR, z = n => String(n).padStart(2, "0");
+    const dt = ms => { const d = new Date(ms); return d.getUTCFullYear() + z(d.getUTCMonth() + 1) + z(d.getUTCDate()) + "T" + z(d.getUTCHours()) + z(d.getUTCMinutes()) + "00Z"; };
+    const icsEsc = s => String(s || "").replace(/([\\,;])/g, "\\$1").replace(/\n/g, " ");
+    let out = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Application educative//Ecole//FR\r\nCALSCALE:GREGORIAN\r\n";
+    (c.cours || []).filter(x => !x.a && x.f > now && x.d < fin).forEach((x, i) => {
+      out += "BEGIN:VEVENT\r\nUID:" + x.d + "-" + i + "@app-educative\r\nDTSTAMP:" + dt(now) + "\r\nDTSTART:" + dt(x.d) + "\r\nDTEND:" + dt(x.f) + "\r\nSUMMARY:" + icsEsc(x.m) +
+        "\r\n" + (x.s ? "LOCATION:" + icsEsc(x.s) + "\r\n" : "") + (x.p ? "DESCRIPTION:" + icsEsc(x.p) + "\r\n" : "") + "END:VEVENT\r\n";
+    });
+    return out + "END:VCALENDAR\r\n";
+  }
+  function exporterAgenda() {
+    const ics = icsContenu(), pont = ecolePont();
+    if (pont && typeof pont.partagerIcs === "function") { try { pont.partagerIcs("emploi-du-temps.ics", ics); } catch (e) {} return; }
+    // Windows / navigateur : téléchargement direct du fichier .ics
+    try { const a = document.createElement("a"); a.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics); a.download = "emploi-du-temps.ics"; document.body.appendChild(a); a.click(); a.remove(); } catch (e) {}
   }
   const k6 = (j, cs) => { const d = new Date(j).getDay(); return d >= 1 && d <= 5 || cs.some(c => debutJour(c.d) === j); };
   function deplacer(pas) {
@@ -308,6 +327,7 @@
     cpBody.querySelectorAll("[data-vue]").forEach(b => b.onclick = () => { vue.mode = b.dataset.vue; peindreConnecte(); });
     cpBody.querySelectorAll("[data-pas]").forEach(b => b.onclick = () => deplacer(+b.dataset.pas));
     const edt = $("ecEdt"); if (edt) glisser(edt, d => deplacer(d));
+    if ($("ecAgenda")) $("ecAgenda").onclick = () => exporterAgenda();
     tirerPourActualiser(); brancherDevoirs(); brancherNotes(); brancherEvaluations();
     if ($("ecNotifOn")) $("ecNotifOn").onclick = () => activerNotifs(() => peindreConnecte());
     $("ecOut").onclick = () => {
@@ -787,5 +807,5 @@
     matiereApp: matiereApp, evaluationsAVenir: evaluationsAVenir, carteAujourdhui: carteAujourdhui, alerteCours: alerteCours,
     reviserPour: reviserPour, blocEDT: blocEDT, MOTS_EVAL: MOTS_EVAL, ecBandeauTick: ecBandeauTick, planifierPendant: planifierPendant,
     blocNotes: blocNotes, blocDevoirs: blocDevoirs, sansRevision: sansRevision, carteAuj: carteAujourdhui,
-    estReseau: estReseau, actualiser: actualiser, blocEvaluations: blocEvaluations, majWidget: majWidget };
+    estReseau: estReseau, actualiser: actualiser, blocEvaluations: blocEvaluations, majWidget: majWidget, icsContenu: icsContenu, exporterAgenda: exporterAgenda };
   /*ECOLE-DEV-FIN*/

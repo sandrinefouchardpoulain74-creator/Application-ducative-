@@ -80,6 +80,8 @@ dependencies {
     // Synchronisation École en arrière-plan, économe en batterie
     implementation "androidx.work:work-runtime:2.9.1"
     implementation "androidx.concurrent:concurrent-futures:1.2.0"
+    // Partage de l'emploi du temps en .ics (FileProvider), point 12
+    implementation "androidx.core:core:1.9.0"
 }
 // la copie de l'appli (index.html, cartes, données) se fait avant toute construction
 preBuild.dependsOn preparer

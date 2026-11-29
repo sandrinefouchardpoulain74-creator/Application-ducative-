@@ -48,6 +48,14 @@
         </receiver>
         <!-- Minuterie de la notification « en cours » (point 5) : interne, jamais déclenchée par une autre appli -->
         <receiver android:name=".CoursRecepteur" android:exported="false" />
+        <!-- Partage de l'emploi du temps en .ics (point 12) : fichier temporaire partagé via le sélecteur Android -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="fr.jeuxcpterminale.app.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
+        </provider>
         <!-- Widget écran d'accueil (point 11) : prochain cours + devoirs du jour -->
         <receiver android:name=".WidgetEDT" android:exported="false" android:label="@string/widget_label">
             <intent-filter>

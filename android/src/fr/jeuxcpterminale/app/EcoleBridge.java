@@ -82,4 +82,22 @@ public final class EcoleBridge {
         h.contexte().getSharedPreferences(WidgetEDT.PREFS, Context.MODE_PRIVATE).edit().putString("data", json).apply();
         WidgetEDT.majTous(h.contexte());
     }
+
+    /** Partage l'emploi du temps en .ics : écrit un fichier temporaire et ouvre le sélecteur Android (agenda, mail…). */
+    @JavascriptInterface
+    public void partagerIcs(String nom, String contenu) {
+        android.content.Context c = h.contexte();
+        try {
+            java.io.File dir = new java.io.File(c.getCacheDir(), "partage"); dir.mkdirs();
+            java.io.File f = new java.io.File(dir, (nom != null && nom.endsWith(".ics")) ? nom : "emploi-du-temps.ics");
+            java.io.FileOutputStream o = new java.io.FileOutputStream(f); o.write(contenu.getBytes("UTF-8")); o.close();
+            android.net.Uri uri = androidx.core.content.FileProvider.getUriForFile(c, "fr.jeuxcpterminale.app.fileprovider", f);
+            android.content.Intent envoi = new android.content.Intent(android.content.Intent.ACTION_SEND)
+                .setType("text/calendar").putExtra(android.content.Intent.EXTRA_STREAM, uri)
+                .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            android.content.Intent ch = android.content.Intent.createChooser(envoi, "Ajouter à mon agenda")
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            c.startActivity(ch);
+        } catch (Exception e) { /* partage impossible : la page propose aussi le téléchargement direct */ }
+    }
 }

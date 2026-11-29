@@ -13,7 +13,7 @@ const { chromium } = require('playwright');
       coffreDisponible: () => true, lire: k => coffre[k] || '',
       sauver: (k, v) => { coffre[k] = v; return true; }, effacerTout: () => { for (const k in coffre) delete coffre[k]; },
       notifier: () => {}, planifier: () => {}, synchroFond: () => {}, notifAutorisees: () => true,
-      coursPendant: j => { window.__pendant = j; }, widget: j => { window.__widget = j; }
+      coursPendant: j => { window.__pendant = j; }, widget: j => { window.__widget = j; }, partagerIcs: (n, ct) => { window.__ics = ct; }
     };
   });
   await p.goto('file:///home/user/Application-ducative-/index.html#test');
@@ -216,6 +216,18 @@ const { chromium } = require('playwright');
     try { return JSON.parse(window.__widget); } catch (e) { return null; }
   });
   dire('Widget : mini-cache (cours + devoirs du jour + maj)', !!wid && /SVT|Prochain|cours/.test(wid.cours) && /devoir/i.test(wid.devoirs) && !!wid.maj, JSON.stringify(wid));
+
+  // 19) Point 12 : export .ics de l'emploi du temps (partage natif)
+  const ics = await p.evaluate(() => {
+    const now = Date.now();
+    window.__ics = null;
+    window.__ECO.setCache({ synchro: now, cours: [{ d: now + 36e5, f: now + 72e5, m: 'SVT', s: 'B12', p: 'M. Durand', a: false, st: '', t: false, x: false }, { d: now + 2 * 36e5, f: now + 3 * 36e5, m: 'Maths', s: '', p: '', a: true, st: 'Cours annulé', t: false, x: false }], devoirs: [] });
+    window.__ECO.exporterAgenda();
+    const c = window.__ics || '';
+    return { envoye: !!window.__ics, cal: /BEGIN:VCALENDAR/.test(c) && /END:VCALENDAR/.test(c), vevent: (c.match(/BEGIN:VEVENT/g) || []).length, svt: /SUMMARY:SVT/.test(c), salle: /LOCATION:B12/.test(c) };
+  });
+  dire('Agenda : .ics généré et partagé (natif)', ics.envoye && ics.cal, JSON.stringify(ics));
+  dire('Agenda : un VEVENT par cours non annulé (cours annulé exclu)', ics.vevent === 1 && ics.svt && ics.salle, JSON.stringify(ics));
 
   dire('Aucune erreur JavaScript', errs.length === 0, errs.join(' | '));
   await b.close();
