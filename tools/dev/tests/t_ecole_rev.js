@@ -179,6 +179,17 @@ const { chromium } = require('playwright');
   dire('Hors ligne : pas renvoyé vers l\'écran de reconnexion', off.connexion === false && off.compte === true, JSON.stringify(off));
   dire('Hors ligne : bandeau « Hors ligne · dernière synchro… »', off.banniere === true, JSON.stringify(off));
 
+  // 16) Point 6 : planning « avant un contrôle » pour une évaluation SES dans 3 jours
+  const plan = await p.evaluate(() => {
+    const now = Date.now(), d = now + 3 * 86400000;
+    window.__ECO.setCompte({ classe: '2nde 4' });
+    window.__ECO.setCache({ synchro: now, cours: [{ d: d, f: d + 3600000, m: 'SC. ECONO.& SOCIALES', s: '', p: '', a: false, st: '', t: true, x: false }], devoirs: [] });
+    const h = window.__ECO.blocEvaluations();
+    return { titre: /Avant tes contrôles/.test(h), plan: /plan-list/.test(h), auj: /Aujourd'hui/.test(h), jour: /J-\d/.test(h), reviser: /data-rev=/.test(h) };
+  });
+  dire('Planning de révision affiché (étapes J-n + aujourd\'hui)', plan.titre && plan.plan && plan.auj && plan.jour, JSON.stringify(plan));
+  dire('Bouton « Réviser cette matière » présent sur le plan', plan.reviser);
+
   dire('Aucune erreur JavaScript', errs.length === 0, errs.join(' | '));
   await b.close();
   console.log(ok ? '\nTOUT EST VERT' : '\nÉCHECS CI-DESSUS');

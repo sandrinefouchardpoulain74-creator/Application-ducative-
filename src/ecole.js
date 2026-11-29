@@ -523,11 +523,26 @@
     return l.sort((a, b) => a.d - b.d).filter(x => { const k = norm(x.m) + debutJour(x.d); if (vu.has(k)) return false; vu.add(k); return true; })
       .map(x => { x.rev = !sansRevision(x.m); return x; });   // rev : matière révisable (bouton affiché) ou non (EPS, AP…)
   }
+  // Planning « avant un contrôle » : réparti sur les jours qui restent, avec l'étape du jour mise en avant.
+  function planContro(ev) {
+    const j = Math.max(0, Math.round((debutJour(ev.d) - debutJour(Date.now())) / JOUR));
+    const offsets = [...new Set([j, 3, 2, 1, 0])].filter(o => o <= j).sort((a, b) => b - a);
+    const action = o => o === 0 ? "Relis vite, juste avant le contrôle" : o === 1 ? "Refais tes erreurs (ton carnet)" : o === 2 ? "Fais un test de révision" : "Relis ta fiche / ton cours tranquillement";
+    return '<ol class="plan-list">' + offsets.map(o => {
+      const d = new Date(debutJour(ev.d) - o * JOUR).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric" }), auj = o === j;
+      return '<li' + (auj ? ' class="today"' : '') + '><b>' + (auj ? "Aujourd'hui" : o === 0 ? "Jour J" : "J-" + o) + '</b> · ' + d + '<br><small>' + action(o) + '</small></li>';
+    }).join("") + '</ol>';
+  }
   function blocEvaluations() {
     const l = evaluationsAVenir(); if (!(cacheLire() || {}).cours) return "";
-    return '<section class="home-sec"><h2 class="eyebrow">Évaluations à venir</h2><div class="qcard">' + (l.length ? l.map((x, i) => '<div class="ec-eval"><span><b>' + esc(x.m) + '</b><small>' +
-      new Date(x.d).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + ' · ' + esc(x.quoi) + '</small></span>' + (x.rev ? '<button class="btn small" type="button" data-rev="' + i + '">Réviser</button>' : '') + '</div>').join("")
-      : '<p class="muted">Aucune évaluation annoncée dans Pronote pour les deux prochaines semaines.</p>') + '</div></section>';
+    if (!l.length) return '<section class="home-sec"><h2 class="eyebrow">Avant tes contrôles</h2><div class="qcard"><p class="muted">Aucune évaluation annoncée dans Pronote pour les deux prochaines semaines.</p></div></section>';
+    return '<section class="home-sec"><h2 class="eyebrow">Avant tes contrôles</h2>' + l.map((x, i) => {
+      const date = new Date(x.d).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+      return '<details class="qcard ec-plan"' + (i === 0 ? " open" : "") + '><summary><b>' + esc(x.m) + '</b><small>' + date + ' · ' + esc(x.quoi) + '</small></summary>' +
+        planContro(x) +
+        (x.rev ? '<button class="btn small" type="button" data-rev="' + i + '">Réviser cette matière</button>' : '<p class="muted">Pas de contenu de révision dans l\'appli pour cette matière.</p>') +
+        '</details>';
+    }).join("") + '</section>';
   }
   function brancherEvaluations() { const l = evaluationsAVenir(); cpBody.querySelectorAll("[data-rev]").forEach(b => b.onclick = () => reviserPour(l[+b.dataset.rev])); }
   // Matière Pronote -> matière de l'appli ; classe Pronote (« 3A », « 2nde 4 », « TG2 »…) -> niveau de l'appli
@@ -746,5 +761,5 @@
     matiereApp: matiereApp, evaluationsAVenir: evaluationsAVenir, carteAujourdhui: carteAujourdhui, alerteCours: alerteCours,
     reviserPour: reviserPour, blocEDT: blocEDT, MOTS_EVAL: MOTS_EVAL, ecBandeauTick: ecBandeauTick, planifierPendant: planifierPendant,
     blocNotes: blocNotes, blocDevoirs: blocDevoirs, sansRevision: sansRevision, carteAuj: carteAujourdhui,
-    estReseau: estReseau, actualiser: actualiser };
+    estReseau: estReseau, actualiser: actualiser, blocEvaluations: blocEvaluations };
   /*ECOLE-DEV-FIN*/

@@ -269,6 +269,13 @@
 .xp-bar { height: 10px; border-radius: 999px; background: rgba(120,130,170,.22); overflow: hidden; margin: 6px 0 4px; }
 .xp-bar > i { display: block; height: 100%; background: var(--brand, #3b5bdb); border-radius: 999px; transition: width .4s; }
 .xp-sub { color: var(--muted, #6b7190); font-size: .78rem; }
+.ec-plan > summary { cursor: pointer; font-weight: 600; list-style: none; }
+.ec-plan > summary small { display: block; color: var(--muted, #6b7190); font-weight: 400; font-size: .8rem; }
+.plan-list { margin: 10px 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.plan-list li { line-height: 1.3; }
+.plan-list li small { color: var(--muted, #6b7190); }
+.plan-list li.today { font-weight: 700; }
+.plan-list li.today small { color: inherit; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rv-bandeau.choix { color: #fbbf24; } }
 :root[data-theme="dark"] .rv-bandeau.choix { color: #fbbf24; }
 .rv-l { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: .92rem; }
