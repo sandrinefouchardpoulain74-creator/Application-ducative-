@@ -28,8 +28,10 @@ html = html.replace(/<!--[\s\S]*?-->/g, "");   // retirer les commentaires HTML
 const avantAudit = html.length;
 html = html.replace(/\/\*AUDIT-DEV-DEBUT\*\/[\s\S]*?\/\*AUDIT-DEV-FIN\*\//g, "");
 html = html.replace(/\/\*ECOLE-DEV-DEBUT\*\/[\s\S]*?\/\*ECOLE-DEV-FIN\*\//g, "");
+html = html.replace(/\/\*TEST-DEV-DEBUT\*\/[\s\S]*?\/\*TEST-DEV-FIN\*\//g, "");
 if (/__AUDIT/.test(html)) { console.error("ERREUR : window.__AUDIT encore présent dans la version livrée — abandon."); process.exit(1); }
 if (/__ECO\b/.test(html)) { console.error("ERREUR : window.__ECO encore présent dans la version livrée — abandon."); process.exit(1); }
+if (/__SAUV/.test(html)) { console.error("ERREUR : window.__SAUV encore présent dans la version livrée — abandon."); process.exit(1); }
 console.log("portes #audit / #test retirées :", avantAudit - html.length, "octets supprimés");
 let nScripts = 0;
 html = html.replace(/<script>([\s\S]*?)<\/script>/g, (whole, code) => { nScripts++; return "<script>" + obf(code) + "</script>"; });

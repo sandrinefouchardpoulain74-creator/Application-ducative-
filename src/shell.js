@@ -520,7 +520,9 @@
     $("svEtat").innerHTML = r.ok ? '<p class="muted">✓ Progression importée et fusionnée.</p>' : '<p class="rv-vide">' + r.msg + '</p>';
   }
 
+  /*TEST-DEV-DEBUT*/
   if (location.hash === "#test") window.__SAUV = { donnees: donneesSauvegarde, importer: importerSauvegarde, total: compteursTotal, bump: bump };
+  /*TEST-DEV-FIN*/
   function viewReglages() {
     st = null; T = null; nav = { view: "reglages" }; show("cp"); enter("reglages", viewReglages);
     const r = regl(), p = profil(), cl = maClasse();
