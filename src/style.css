@@ -249,6 +249,15 @@
 .rv-err > small { display: block; color: var(--muted, #6b7190); font-size: .8rem; }
 .rv-err-rep { font-weight: 600; }
 .rv-err.revu { opacity: .55; }
+.pomo-regl { display: flex; gap: 14px; flex-wrap: wrap; margin: 8px 0; font-weight: 600; }
+.pomo-regl input { width: 64px; font: inherit; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--line, #d9dce8); background: var(--card, #fff); color: inherit; }
+.pomo-etat { font-weight: 700; margin: 6px 0; }
+.pomo-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.pomo-bar { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 60;
+  padding: 7px 16px; border-radius: 999px; font-weight: 700; font-size: .9rem; color: #fff; background: var(--brand, #3b5bdb);
+  box-shadow: 0 4px 14px rgba(20, 26, 60, .28); cursor: pointer; white-space: nowrap; }
+.pomo-bar.pause { background: #0f9d58; }
+.pomo-bar[hidden] { display: none; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rv-bandeau.choix { color: #fbbf24; } }
 :root[data-theme="dark"] .rv-bandeau.choix { color: #fbbf24; }
 .rv-l { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: .92rem; }

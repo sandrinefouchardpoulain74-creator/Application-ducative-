@@ -426,6 +426,15 @@
 .rv-err > small { display: block; color: var(--muted, #6b7190); font-size: .8rem; }
 .rv-err-rep { font-weight: 600; }
 .rv-err.revu { opacity: .55; }
+.pomo-regl { display: flex; gap: 14px; flex-wrap: wrap; margin: 8px 0; font-weight: 600; }
+.pomo-regl input { width: 64px; font: inherit; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--line, #d9dce8); background: var(--card, #fff); color: inherit; }
+.pomo-etat { font-weight: 700; margin: 6px 0; }
+.pomo-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.pomo-bar { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 60;
+  padding: 7px 16px; border-radius: 999px; font-weight: 700; font-size: .9rem; color: #fff; background: var(--brand, #3b5bdb);
+  box-shadow: 0 4px 14px rgba(20, 26, 60, .28); cursor: pointer; white-space: nowrap; }
+.pomo-bar.pause { background: #0f9d58; }
+.pomo-bar[hidden] { display: none; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rv-bandeau.choix { color: #fbbf24; } }
 :root[data-theme="dark"] .rv-bandeau.choix { color: #fbbf24; }
 .rv-l { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: .92rem; }
@@ -8957,6 +8966,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       '<div class="rv-l rv-full">Nombre de questions<div class="chips" role="group" aria-label="Nombre de questions">' + [10, 20, 30].map(k => '<button type="button" class="fchip" data-rn="' + k + '" aria-pressed="' + (k === rv.n) + '">' + k + '</button>').join("") + '</div></div>' +
       '<button class="btn" id="rvGo" type="button">Chercher les questions</button><div id="rvRes" aria-live="polite"></div></div></section>' +
       '<section class="home-sec"><h2 class="eyebrow">Scanner mon cours</h2><button class="qcard sc-lien" id="rvScan" type="button"><b>📷 Scanner mon cours</b><small>Photo, image ou texte collé : un test avec les questions de l\'appli</small></button></section>' +
+      '<section class="home-sec"><h2 class="eyebrow">Minuteur de révision</h2><div class="qcard" id="pomoCard"></div></section>' +
       carnetHTML() +
       '<section class="home-sec"><h2 class="eyebrow">Mes révisions</h2><div id="rvMes"></div></section>';
     $("rvN").onchange = () => { rv.niv = $("rvN").value; rv.coches = []; viewRevision(); };
@@ -8966,7 +8976,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     cpBody.querySelectorAll("[data-rn]").forEach(b => b.onclick = () => { rv.n = +b.dataset.rn; cpBody.querySelectorAll("[data-rn]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
     $("rvGo").onclick = () => lancerRecherche({ niv: rv.niv, mid: rv.mid, sujets: decoupe(rv.txt), coches: rv.coches.slice(), n: rv.n });
     $("rvScan").onclick = () => viewScanner();
-    peindreMes(); brancherCarnet();
+    peindreMes(); brancherCarnet(); pomoCarte(); pomoRender();
     // Arrivée par « Réviser » : place le curseur dans « Ce que je dois réviser » (ou sur la matière si inconnue).
     if (rv.focusTxt) {
       rv.focusTxt = false;
@@ -9097,6 +9107,52 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       renderTQ();
     });
   }
+  // ----- Minuteur de révision (Pomodoro) : travail / pause, continue pendant qu'on fait des exercices -----
+  const pomo = { timer: null, phase: "travail", reste: 0, actif: false, pause: false };
+  const pomoRegl = () => { const r = regl(); return { travail: Math.min(90, Math.max(5, r.pomoTravail || 25)), pause: Math.min(30, Math.max(1, r.pomoPause || 5)) }; };
+  function pomoBip() {
+    try { if (regl().son !== false) { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.connect(g); g.connect(a.destination); o.frequency.value = 880; g.gain.value = 0.001; o.start(); g.gain.exponentialRampToValueAtTime(0.25, a.currentTime + 0.02); g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + 0.5); o.stop(a.currentTime + 0.55); } } catch (e) {}
+    try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (e) {}
+  }
+  function pomoEl() {
+    let el = document.getElementById("pomoBar");
+    if (!el) { el = document.createElement("div"); el.id = "pomoBar"; el.className = "pomo-bar"; el.hidden = true; el.setAttribute("role", "button"); el.setAttribute("aria-live", "polite"); el.onclick = () => pomoBascule(); document.body.appendChild(el); }
+    return el;
+  }
+  function pomoRender() {
+    const el = pomoEl();
+    if (!pomo.actif) { el.hidden = true; return; }
+    el.hidden = false; el.className = "pomo-bar " + pomo.phase;
+    const mm = Math.floor(pomo.reste / 60), ss = pomo.reste % 60;
+    el.textContent = (pomo.phase === "travail" ? "🍅 Travail" : "☕ Pause") + " · " + mm + ":" + String(ss).padStart(2, "0") + (pomo.pause ? " ⏸" : "");
+  }
+  function pomoBascule() { if (pomo.actif) { pomo.pause = !pomo.pause; pomoRender(); const c = $("pomoCard"); if (c) pomoCarte(); } }
+  function pomoDemarrer(phase) {
+    pomo.phase = phase; pomo.reste = pomoRegl()[phase] * 60; pomo.actif = true; pomo.pause = false;
+    clearInterval(pomo.timer);
+    pomo.timer = setInterval(() => {
+      if (pomo.pause) return;
+      pomo.reste--;
+      if (pomo.reste <= 0) { pomoBip(); const suiv = pomo.phase === "travail" ? "pause" : "travail"; pomo.phase = suiv; pomo.reste = pomoRegl()[suiv] * 60; const c = $("pomoCard"); if (c) pomoCarte(); }
+      pomoRender();
+    }, 1000);
+    pomoRender();
+  }
+  function pomoStop() { clearInterval(pomo.timer); pomo.timer = null; pomo.actif = false; pomo.pause = false; pomoRender(); }
+  function pomoCarte() {
+    const box = $("pomoCard"); if (!box) return; const r = pomoRegl();
+    box.innerHTML = '<p class="muted">Travaille par sessions : <b>' + r.travail + ' min</b> de travail puis <b>' + r.pause + ' min</b> de pause. Le minuteur reste affiché et continue pendant que tu fais tes exercices.</p>' +
+      '<div class="pomo-regl"><label>Travail <input id="pomoT" type="number" inputmode="numeric" min="5" max="90" value="' + r.travail + '"> min</label><label>Pause <input id="pomoP" type="number" inputmode="numeric" min="1" max="30" value="' + r.pause + '"> min</label></div>' +
+      (pomo.actif ? '<div class="pomo-etat">' + (pomo.phase === "travail" ? "🍅 Travail" : "☕ Pause") + (pomo.pause ? " en pause" : " en cours") + '</div><div class="pomo-btns"><button class="btn alt" id="pomoPause" type="button">' + (pomo.pause ? "Reprendre" : "Pause") + '</button><button class="btn alt" id="pomoStop" type="button">Arrêter</button></div>'
+        : '<button class="btn" id="pomoGo" type="button">▶ Démarrer</button>');
+    const lim = () => { setRegl({ pomoTravail: Math.min(90, Math.max(5, +$("pomoT").value || 25)), pomoPause: Math.min(30, Math.max(1, +$("pomoP").value || 5)) }); };
+    if ($("pomoT")) $("pomoT").onchange = lim;
+    if ($("pomoP")) $("pomoP").onchange = lim;
+    if ($("pomoGo")) $("pomoGo").onclick = () => { lim(); pomoDemarrer("travail"); pomoCarte(); };
+    if ($("pomoPause")) $("pomoPause").onclick = () => { pomoBascule(); };
+    if ($("pomoStop")) $("pomoStop").onclick = () => { pomoStop(); pomoCarte(); };
+  }
+
   // Après un test « carnet » : met à jour chaque notion avec SA propre identité (matière/niveau/chapitre), pas celle du test.
   function majCarnet(t) {
     const N = lsGet(NOTIONS, {});
