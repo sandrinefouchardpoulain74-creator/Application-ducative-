@@ -262,6 +262,13 @@
 .exam-chrono.urgent { background: #ffe0e0; color: #b42318; }
 .exam-mats { display: flex; flex-direction: column; gap: 6px; }
 .exam-chk { display: flex; align-items: center; gap: 8px; font-weight: 400; }
+.xp-card { margin: 8px 0; padding: 12px 14px; border-radius: 16px; background: var(--brand-soft, #eef0ff); border: 1px solid var(--line, #d9dce8); }
+.xp-top { display: flex; justify-content: space-between; align-items: baseline; }
+.xp-top b { font-size: 1.05rem; }
+.xp-top small { color: var(--muted, #6b7190); font-weight: 700; }
+.xp-bar { height: 10px; border-radius: 999px; background: rgba(120,130,170,.22); overflow: hidden; margin: 6px 0 4px; }
+.xp-bar > i { display: block; height: 100%; background: var(--brand, #3b5bdb); border-radius: 999px; transition: width .4s; }
+.xp-sub { color: var(--muted, #6b7190); font-size: .78rem; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rv-bandeau.choix { color: #fbbf24; } }
 :root[data-theme="dark"] .rv-bandeau.choix { color: #fbbf24; }
 .rv-l { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: .92rem; }

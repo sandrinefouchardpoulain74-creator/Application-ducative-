@@ -267,6 +267,27 @@
       ["🔠", "Jeu des lettres", "Jouer au Jeu des lettres", C.lettres || 0, 1]
     ].concat(cartesBadges()).map(b => ({ e: b[0], nom: b[1], desc: b[2], val: b[3], goal: b[4], ok: b[3] >= b[4] }));
   }
+  // Points d'expérience (XP) : CALCULÉS à partir de la progression déjà enregistrée (compteurs, notions, jours,
+  // cartes, examens) — rien n'est stocké en plus, l'historique compte dès le départ. Ne touche ni aux badges ni aux séries.
+  function xpTotal() {
+    const C = compteursTotal(), S = stats();
+    const tests = Math.max(C.tests || 0, S.testsDone || 0), parfaits = Math.max(C.sansFaute || 0, S.perfect || 0);
+    const notions = Object.values(S.learned || {}).reduce((a, b) => a + b, 0);
+    const cartes = C.cartesParties || 0, series = C.series || 0;
+    const jours = (lsGet(JOURS, []) || []).length, examens = (lsGet(EXAMENS, []) || []).length;
+    return Math.round(tests * 20 + parfaits * 15 + notions * 5 + cartes * 10 + series * 8 + jours * 12 + examens * 25);
+  }
+  function niveauXP(xp) {
+    let lvl = 1, seuil = 100, acc = 0;
+    while (xp >= acc + seuil) { acc += seuil; lvl++; seuil += 50; }   // niveau n → n+1 : 100, 150, 200, … XP
+    return { lvl: lvl, dansNiveau: xp - acc, pourNiveau: seuil, total: xp };
+  }
+  function xpBarHTML(compact) {
+    const n = niveauXP(xpTotal()), pct = Math.max(2, Math.round(n.dansNiveau / n.pourNiveau * 100));
+    return '<div class="xp-card' + (compact ? " compact" : "") + '"><div class="xp-top"><b>⭐ Niveau ' + n.lvl + '</b><small>' + n.total + ' XP</small></div>' +
+      '<div class="xp-bar"><i style="width:' + pct + '%"></i></div>' +
+      '<small class="xp-sub">' + n.dansNiveau + ' / ' + n.pourNiveau + ' XP avant le niveau ' + (n.lvl + 1) + '</small></div>';
+  }
   function viewProgres() {
     st = null; T = null; nav = { view: "progres" }; show("cp"); enter("progres", viewProgres);
     cpTitle.textContent = "Mes progrès"; cpSub.textContent = "Scores, séries, badges et révisions";
@@ -284,6 +305,7 @@
     }).filter(Boolean).sort((a, b) => b.w - a.w);
     const review = S.toReview.slice(0, 12), canReview = S.toReview.length || N.length;
     cpBody.innerHTML =
+      xpBarHTML() +
       '<div class="kpis"><div class="kpi"><b>' + K.cur + '</b><span>jour' + (K.cur > 1 ? "s" : "") + ' de suite</span></div><div class="kpi"><b>' + Math.max(C.tests || 0, S.testsDone) + '</b><span>tests terminés</span></div><div class="kpi"><b>' + words + '</b><span>mots appris</span></div></div>' +
       '<button class="btn" id="reviseNow" type="button"' + (canReview ? "" : " disabled") + '>Réviser maintenant</button>' + (canReview ? "" : '<p class="muted center">Rien à réviser pour l\'instant : fais un test ou un entraînement.</p>') +
       '<section class="home-sec"><h2 class="eyebrow">Ma série</h2><div class="qcard streak"><div class="flame" aria-hidden="true">🔥</div><div><b>' + K.cur + ' jour' + (K.cur > 1 ? "s" : "") + ' d\'affilée</b><small>Record : ' + K.best + ' jour' + (K.best > 1 ? "s" : "") + '</small></div>' +

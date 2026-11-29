@@ -439,6 +439,13 @@
 .exam-chrono.urgent { background: #ffe0e0; color: #b42318; }
 .exam-mats { display: flex; flex-direction: column; gap: 6px; }
 .exam-chk { display: flex; align-items: center; gap: 8px; font-weight: 400; }
+.xp-card { margin: 8px 0; padding: 12px 14px; border-radius: 16px; background: var(--brand-soft, #eef0ff); border: 1px solid var(--line, #d9dce8); }
+.xp-top { display: flex; justify-content: space-between; align-items: baseline; }
+.xp-top b { font-size: 1.05rem; }
+.xp-top small { color: var(--muted, #6b7190); font-weight: 700; }
+.xp-bar { height: 10px; border-radius: 999px; background: rgba(120,130,170,.22); overflow: hidden; margin: 6px 0 4px; }
+.xp-bar > i { display: block; height: 100%; background: var(--brand, #3b5bdb); border-radius: 999px; transition: width .4s; }
+.xp-sub { color: var(--muted, #6b7190); font-size: .78rem; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rv-bandeau.choix { color: #fbbf24; } }
 :root[data-theme="dark"] .rv-bandeau.choix { color: #fbbf24; }
 .rv-l { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: .92rem; }
@@ -7317,6 +7324,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     $("homeBody").innerHTML =
       '<header class="app-head"><div class="brandbar"><span class="logo" aria-hidden="true">' + LOGO_SVG + '</span><span class="brand-txt"><span class="app-name">Application éducative</span><span class="app-tag">Du CP à la Terminale</span></span></div>' +
       '<h1 class="greet">' + hello + '</h1><p class="greet-sub">' + (cl ? 'Classe de <b>' + NIV(cl).nom + '</b> · <button class="linkish" id="chgClass" type="button">changer</button>' : 'Qu\'est-ce qu\'on apprend aujourd\'hui ?') + '</p></header>' +
+      (cl && typeof xpBarHTML === "function" ? xpBarHTML(true) : "") +
       (!cl ? '<section class="home-sec first" aria-label="Ma classe"><h2 class="eyebrow">Choisis ta classe</h2><div class="chips wrap" role="group" aria-label="Choisir ma classe">' +
         PROGRAMME.niveaux.map(n => '<button type="button" class="fchip" data-cl="' + n.id + '">' + n.nom + '</button>').join("") + '</div></section>' : "") +
       (last && (last.kind === "lettres" || MAT(last.mid)) ? '<button class="resume" id="resumeBtn" type="button"><span class="rs-ico" aria-hidden="true">▶</span><span class="rs-txt"><small>Reprendre</small><b>' + esc(last.label) + '</b><small>' + esc(last.sub || "") + '</small></span><span class="chev" aria-hidden="true">›</span></button>' : "") +
@@ -10356,6 +10364,27 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       ["🔠", "Jeu des lettres", "Jouer au Jeu des lettres", C.lettres || 0, 1]
     ].concat(cartesBadges()).map(b => ({ e: b[0], nom: b[1], desc: b[2], val: b[3], goal: b[4], ok: b[3] >= b[4] }));
   }
+  // Points d'expérience (XP) : CALCULÉS à partir de la progression déjà enregistrée (compteurs, notions, jours,
+  // cartes, examens) — rien n'est stocké en plus, l'historique compte dès le départ. Ne touche ni aux badges ni aux séries.
+  function xpTotal() {
+    const C = compteursTotal(), S = stats();
+    const tests = Math.max(C.tests || 0, S.testsDone || 0), parfaits = Math.max(C.sansFaute || 0, S.perfect || 0);
+    const notions = Object.values(S.learned || {}).reduce((a, b) => a + b, 0);
+    const cartes = C.cartesParties || 0, series = C.series || 0;
+    const jours = (lsGet(JOURS, []) || []).length, examens = (lsGet(EXAMENS, []) || []).length;
+    return Math.round(tests * 20 + parfaits * 15 + notions * 5 + cartes * 10 + series * 8 + jours * 12 + examens * 25);
+  }
+  function niveauXP(xp) {
+    let lvl = 1, seuil = 100, acc = 0;
+    while (xp >= acc + seuil) { acc += seuil; lvl++; seuil += 50; }   // niveau n → n+1 : 100, 150, 200, … XP
+    return { lvl: lvl, dansNiveau: xp - acc, pourNiveau: seuil, total: xp };
+  }
+  function xpBarHTML(compact) {
+    const n = niveauXP(xpTotal()), pct = Math.max(2, Math.round(n.dansNiveau / n.pourNiveau * 100));
+    return '<div class="xp-card' + (compact ? " compact" : "") + '"><div class="xp-top"><b>⭐ Niveau ' + n.lvl + '</b><small>' + n.total + ' XP</small></div>' +
+      '<div class="xp-bar"><i style="width:' + pct + '%"></i></div>' +
+      '<small class="xp-sub">' + n.dansNiveau + ' / ' + n.pourNiveau + ' XP avant le niveau ' + (n.lvl + 1) + '</small></div>';
+  }
   function viewProgres() {
     st = null; T = null; nav = { view: "progres" }; show("cp"); enter("progres", viewProgres);
     cpTitle.textContent = "Mes progrès"; cpSub.textContent = "Scores, séries, badges et révisions";
@@ -10373,6 +10402,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     }).filter(Boolean).sort((a, b) => b.w - a.w);
     const review = S.toReview.slice(0, 12), canReview = S.toReview.length || N.length;
     cpBody.innerHTML =
+      xpBarHTML() +
       '<div class="kpis"><div class="kpi"><b>' + K.cur + '</b><span>jour' + (K.cur > 1 ? "s" : "") + ' de suite</span></div><div class="kpi"><b>' + Math.max(C.tests || 0, S.testsDone) + '</b><span>tests terminés</span></div><div class="kpi"><b>' + words + '</b><span>mots appris</span></div></div>' +
       '<button class="btn" id="reviseNow" type="button"' + (canReview ? "" : " disabled") + '>Réviser maintenant</button>' + (canReview ? "" : '<p class="muted center">Rien à réviser pour l\'instant : fais un test ou un entraînement.</p>') +
       '<section class="home-sec"><h2 class="eyebrow">Ma série</h2><div class="qcard streak"><div class="flame" aria-hidden="true">🔥</div><div><b>' + K.cur + ' jour' + (K.cur > 1 ? "s" : "") + ' d\'affilée</b><small>Record : ' + K.best + ' jour' + (K.best > 1 ? "s" : "") + '</small></div>' +
