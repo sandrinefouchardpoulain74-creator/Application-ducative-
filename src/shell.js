@@ -24,11 +24,14 @@
       '<p><b>Onglet École</b> : bibliothèque Pawnote-LTS (équipe Papillon, d\'après Pawnote de LiterateInk, GPL-3.0). ' + AVERT_PRONOTE + ' PRONOTE est une marque d\'Index-Education.</p>';
   }
   const PROFIL = "jeux-profil", REGL = "jeux-reglages", JOURS = "jeux-jours-actifs", COMPT = "jeux-compteurs", NOTIONS = "jeux-notions-a-revoir";
+  const SEANCE = "jeux-seance-jour";   // date (AAAA-MM-JJ) de la dernière « séance du jour » terminée
   const profil = () => lsGet(PROFIL, {});
   const regl = () => Object.assign({ zoom: 0, son: true, vitesse: 1, hauteur: 1, voix: {}, theme: "auto" }, lsGet(REGL, {}));
   function bump(k) { const c = lsGet(COMPT, {}); c[k] = (c[k] || 0) + 1; lsSet(COMPT, c); }
   const ymd = t => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   function markActive() { const j = lsGet(JOURS, []), d = ymd(Date.now()); if (!j.includes(d)) { j.push(d); lsSet(JOURS, j.slice(-800)); } }
+  const seanceFaiteAujd = () => lsGet(SEANCE, "") === ymd(Date.now());
+  function marquerSeanceJour() { lsSet(SEANCE, ymd(Date.now())); markActive(); }
   // Notions manquées dans les tests de chapitre : gardées jusqu'à ce qu'elles soient réussies
   function saveNotions(t) {
     const N = lsGet(NOTIONS, {});
@@ -419,7 +422,7 @@
   }
   function donneesSauvegarde() {
     const data = {};
-    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
+    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
     return { app: "application-educative", type: "progression", version: 2, at: Date.now(), dev: appareilUID(), autres: lsGet(SAUV_AUTRES, {}), data: data };
   }
   function importerSauvegarde(f) {
@@ -427,6 +430,8 @@
     const d = f.data, at = f.at || 0, localAt = lsGet(SAUV_AT, 0), plusRecent = at >= localAt;
     // réunion des jours actifs
     if (d[JOURS]) lsSet(JOURS, [...new Set((lsGet(JOURS, []) || []).concat(d[JOURS]))].sort());
+    // séance du jour : la date la plus récente (une date AAAA-MM-JJ se compare par ordre lexicographique)
+    if (d[SEANCE]) { const loc = lsGet(SEANCE, ""); lsSet(SEANCE, [loc, d[SEANCE]].filter(Boolean).sort().pop() || ""); }
     // maximum (scores, records, progression primaire)
     SAUV_MAX.forEach(k => { if (d[k] !== undefined) lsSet(k, fusionMax(lsGet(k, {}), d[k])); });
     // progression d'entraînement et notions : la plus récente par identifiant
@@ -528,7 +533,7 @@
     $("resetBtn2").onclick = () => { confirmBox.hidden = false; $("cfNo").focus(); };
     $("cfNo").onclick = () => { confirmBox.hidden = true; };
     $("cfYes").onclick = () => {
-      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
       srs = {}; confirmBox.hidden = true; $("resetDone").hidden = false;
     };
   }

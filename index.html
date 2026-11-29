@@ -603,6 +603,8 @@
   .resume:active { transform: scale(.99); box-shadow: var(--sh-1); }
   .resume .rs-ico { width: 40px; height: 40px; border: 0; background: var(--brand); color: var(--on-brand); font-size: 0.85rem; box-shadow: 0 4px 10px rgba(79, 70, 229, .3); }
   .resume small { color: var(--muted); font-weight: 600; }
+  .resume.seance-ok { background: var(--ok-bg, rgba(46,125,50,.1)); border-color: var(--ok, #2e7d32); cursor: default; }
+  .resume.seance-ok .rs-ico { background: var(--ok, #2e7d32); box-shadow: none; }
   .resume small:first-child { color: var(--brand-ink); text-transform: uppercase; letter-spacing: .06em; font-size: .7rem; }
   .resume .chev { color: var(--brand-ink); font-weight: 400; }
 
@@ -7300,6 +7302,11 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
         PROGRAMME.niveaux.map(n => '<button type="button" class="fchip" data-cl="' + n.id + '">' + n.nom + '</button>').join("") + '</div></section>' : "") +
       (last && (last.kind === "lettres" || MAT(last.mid)) ? '<button class="resume" id="resumeBtn" type="button"><span class="rs-ico" aria-hidden="true">▶</span><span class="rs-txt"><small>Reprendre</small><b>' + esc(last.label) + '</b><small>' + esc(last.sub || "") + '</small></span><span class="chev" aria-hidden="true">›</span></button>' : "") +
       (function () {
+        if (typeof seanceDispo !== "function" || !seanceDispo()) return "";
+        if (seanceFaiteAujd()) return '<div class="resume seance-ok"><span class="rs-ico" aria-hidden="true">✅</span><span class="rs-txt"><small>Séance du jour</small><b>C\'est fait, bravo !</b><small>Reviens demain pour la prochaine.</small></span></div>';
+        return '<button class="resume seance" id="seanceBtn" type="button"><span class="rs-ico" aria-hidden="true">🎯</span><span class="rs-txt"><small>Ma séance du jour</small><b>Réviser 5 minutes</b><small>~10 questions : tes erreurs et tes contrôles à venir</small></span><span class="chev" aria-hidden="true">›</span></button>';
+      })() +
+      (function () {
         const evs = typeof window.ecoleEvals7j === "function" ? window.ecoleEvals7j() : [];
         return evs.length ? '<section class="home-sec" aria-label="Évaluations cette semaine"><div class="sec-head"><h2 class="eyebrow">📌 Évaluations cette semaine</h2><button class="linkish" type="button" data-tab="ecole">École ›</button></div><div class="qcard">' +
           evs.map((e, i) => '<div class="ec-eval"><span><b>' + esc(e.m) + '</b><small>' + new Date(e.d).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + ' · ' + esc(e.quoi) + '</small></span>' + (e.rev === false ? '' : '<button class="btn small" type="button" data-rev7="' + i + '">Réviser</button>') + '</div>').join("") + '</div></section>' : "";
@@ -7315,6 +7322,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     hb.querySelectorAll("[data-j]").forEach(b => b.onclick = () => openJeu(JEUX[+b.dataset.j]));
     hb.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => goTab(b.dataset.tab));
     hb.querySelectorAll("[data-rev7]").forEach(b => b.onclick = () => { if (typeof window.ecoleReviser === "function") window.ecoleReviser(+b.dataset.rev7); });
+    if ($("seanceBtn")) $("seanceBtn").onclick = () => seanceDuJour();
     if ($("chgClass")) $("chgClass").onclick = () => viewReglages();
     if ($("resumeBtn")) $("resumeBtn").onclick = resumeLast;
   }
@@ -8959,6 +8967,30 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       if (cible) { try { cible.focus(); if (cible.setSelectionRange) cible.setSelectionRange(cible.value.length, cible.value.length); cible.scrollIntoView({ block: "center" }); } catch (e) {} }
     }
   }
+  // Séance du jour (accueil) : un test court mêlant les notions ratées récemment (NOTIONS) et les chapitres liés
+  // aux évaluations Pronote des 7 prochains jours (si École connecté). Tout vient des données déjà enregistrées.
+  function seanceSources() {
+    const niv = maClasse() || "6e", N = lsGet(NOTIONS, {}), miens = Object.values(N).filter(x => x.niv === niv);
+    const coches = new Set(miens.map(x => x.mid + "|" + x.idx)), sujets = new Set(miens.map(x => x.notion).filter(Boolean));
+    if (typeof window.ecoleEvals7j === "function") {
+      try {
+        window.ecoleEvals7j().forEach(e => {
+          if (e.quoi && !/^[ée]valuation$/i.test(e.quoi)) sujets.add(e.quoi);
+          const mid = (typeof matiereApp === "function") ? matiereApp(e.m) : "", m = mid && MAT(mid);
+          if (m && m.niveaux.includes(niv)) (m.chapitres[niv] || []).forEach((c, i) => { if (hasTest(c) && coches.size < 24) coches.add(mid + "|" + i); });
+        });
+      } catch (err) {}
+    }
+    return { niv: niv, sujets: [...sujets], coches: [...coches] };
+  }
+  function seanceDispo() { const s = seanceSources(); return s.sujets.length > 0 || s.coches.length > 0; }
+  function seanceDuJour() {
+    const s = seanceSources();
+    if (!s.sujets.length && !s.coches.length) return false;
+    show("cp");
+    lancerRecherche({ niv: s.niv, mid: "", sujets: s.sujets.slice(0, 12), coches: s.coches, n: 10, seance: true }, true);
+    return true;
+  }
   function lancerRecherche(cfg, direct) {
     const box = $("rvRes");
     if (!cfg.sujets.length && !cfg.coches.length) { if (box) box.innerHTML = '<p class="rv-vide">Écris au moins un sujet (séparés par des virgules) ou coche un chapitre.</p>'; return; }
@@ -8987,7 +9019,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   function finControle(t) {
     nav = { view: "bilan" }; enter("bilan", null, true);
     const n = t.qs.length, pct = t.score / n, note = Math.round(pct * 200) / 10;
-    if (!t.counted) { t.counted = 1; bump("tests"); }
+    if (!t.counted) { t.counted = 1; bump("tests"); if (t.cfg && t.cfg.seance) marquerSeanceJour(); }
     const sujets = [...new Set(t.qs.map(x => x.sujet))].map(s => { const l = t.log.filter(y => y.x.sujet === s); return { s: s, n: l.length, ok: l.filter(y => y.good).length, rate: l.filter(y => !y.good) }; });
     const fiches = []; t.log.filter(y => !y.good && y.x.src && y.x.src.mid).forEach(y => { const k = y.x.src.mid + "|" + y.x.src.i; if (!fiches.some(f => f.k === k)) fiches.push({ k: k, m: MAT(y.x.src.mid), i: y.x.src.i }); });
     const cartesARevoir = [...new Set(t.log.filter(y => !y.good && y.x.src && y.x.src.carte).map(y => y.x.src.carte))];
@@ -9898,11 +9930,14 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       '<p><b>Onglet École</b> : bibliothèque Pawnote-LTS (équipe Papillon, d\'après Pawnote de LiterateInk, GPL-3.0). ' + AVERT_PRONOTE + ' PRONOTE est une marque d\'Index-Education.</p>';
   }
   const PROFIL = "jeux-profil", REGL = "jeux-reglages", JOURS = "jeux-jours-actifs", COMPT = "jeux-compteurs", NOTIONS = "jeux-notions-a-revoir";
+  const SEANCE = "jeux-seance-jour";   // date (AAAA-MM-JJ) de la dernière « séance du jour » terminée
   const profil = () => lsGet(PROFIL, {});
   const regl = () => Object.assign({ zoom: 0, son: true, vitesse: 1, hauteur: 1, voix: {}, theme: "auto" }, lsGet(REGL, {}));
   function bump(k) { const c = lsGet(COMPT, {}); c[k] = (c[k] || 0) + 1; lsSet(COMPT, c); }
   const ymd = t => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   function markActive() { const j = lsGet(JOURS, []), d = ymd(Date.now()); if (!j.includes(d)) { j.push(d); lsSet(JOURS, j.slice(-800)); } }
+  const seanceFaiteAujd = () => lsGet(SEANCE, "") === ymd(Date.now());
+  function marquerSeanceJour() { lsSet(SEANCE, ymd(Date.now())); markActive(); }
   // Notions manquées dans les tests de chapitre : gardées jusqu'à ce qu'elles soient réussies
   function saveNotions(t) {
     const N = lsGet(NOTIONS, {});
@@ -10293,7 +10328,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   }
   function donneesSauvegarde() {
     const data = {};
-    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
+    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
     return { app: "application-educative", type: "progression", version: 2, at: Date.now(), dev: appareilUID(), autres: lsGet(SAUV_AUTRES, {}), data: data };
   }
   function importerSauvegarde(f) {
@@ -10301,6 +10336,8 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     const d = f.data, at = f.at || 0, localAt = lsGet(SAUV_AT, 0), plusRecent = at >= localAt;
     // réunion des jours actifs
     if (d[JOURS]) lsSet(JOURS, [...new Set((lsGet(JOURS, []) || []).concat(d[JOURS]))].sort());
+    // séance du jour : la date la plus récente (une date AAAA-MM-JJ se compare par ordre lexicographique)
+    if (d[SEANCE]) { const loc = lsGet(SEANCE, ""); lsSet(SEANCE, [loc, d[SEANCE]].filter(Boolean).sort().pop() || ""); }
     // maximum (scores, records, progression primaire)
     SAUV_MAX.forEach(k => { if (d[k] !== undefined) lsSet(k, fusionMax(lsGet(k, {}), d[k])); });
     // progression d'entraînement et notions : la plus récente par identifiant
@@ -10402,7 +10439,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     $("resetBtn2").onclick = () => { confirmBox.hidden = false; $("cfNo").focus(); };
     $("cfNo").onclick = () => { confirmBox.hidden = true; };
     $("cfYes").onclick = () => {
-      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
       srs = {}; confirmBox.hidden = true; $("resetDone").hidden = false;
     };
   }

@@ -134,6 +134,30 @@
       if (cible) { try { cible.focus(); if (cible.setSelectionRange) cible.setSelectionRange(cible.value.length, cible.value.length); cible.scrollIntoView({ block: "center" }); } catch (e) {} }
     }
   }
+  // Séance du jour (accueil) : un test court mêlant les notions ratées récemment (NOTIONS) et les chapitres liés
+  // aux évaluations Pronote des 7 prochains jours (si École connecté). Tout vient des données déjà enregistrées.
+  function seanceSources() {
+    const niv = maClasse() || "6e", N = lsGet(NOTIONS, {}), miens = Object.values(N).filter(x => x.niv === niv);
+    const coches = new Set(miens.map(x => x.mid + "|" + x.idx)), sujets = new Set(miens.map(x => x.notion).filter(Boolean));
+    if (typeof window.ecoleEvals7j === "function") {
+      try {
+        window.ecoleEvals7j().forEach(e => {
+          if (e.quoi && !/^[ée]valuation$/i.test(e.quoi)) sujets.add(e.quoi);
+          const mid = (typeof matiereApp === "function") ? matiereApp(e.m) : "", m = mid && MAT(mid);
+          if (m && m.niveaux.includes(niv)) (m.chapitres[niv] || []).forEach((c, i) => { if (hasTest(c) && coches.size < 24) coches.add(mid + "|" + i); });
+        });
+      } catch (err) {}
+    }
+    return { niv: niv, sujets: [...sujets], coches: [...coches] };
+  }
+  function seanceDispo() { const s = seanceSources(); return s.sujets.length > 0 || s.coches.length > 0; }
+  function seanceDuJour() {
+    const s = seanceSources();
+    if (!s.sujets.length && !s.coches.length) return false;
+    show("cp");
+    lancerRecherche({ niv: s.niv, mid: "", sujets: s.sujets.slice(0, 12), coches: s.coches, n: 10, seance: true }, true);
+    return true;
+  }
   function lancerRecherche(cfg, direct) {
     const box = $("rvRes");
     if (!cfg.sujets.length && !cfg.coches.length) { if (box) box.innerHTML = '<p class="rv-vide">Écris au moins un sujet (séparés par des virgules) ou coche un chapitre.</p>'; return; }
@@ -162,7 +186,7 @@
   function finControle(t) {
     nav = { view: "bilan" }; enter("bilan", null, true);
     const n = t.qs.length, pct = t.score / n, note = Math.round(pct * 200) / 10;
-    if (!t.counted) { t.counted = 1; bump("tests"); }
+    if (!t.counted) { t.counted = 1; bump("tests"); if (t.cfg && t.cfg.seance) marquerSeanceJour(); }
     const sujets = [...new Set(t.qs.map(x => x.sujet))].map(s => { const l = t.log.filter(y => y.x.sujet === s); return { s: s, n: l.length, ok: l.filter(y => y.good).length, rate: l.filter(y => !y.good) }; });
     const fiches = []; t.log.filter(y => !y.good && y.x.src && y.x.src.mid).forEach(y => { const k = y.x.src.mid + "|" + y.x.src.i; if (!fiches.some(f => f.k === k)) fiches.push({ k: k, m: MAT(y.x.src.mid), i: y.x.src.i }); });
     const cartesARevoir = [...new Set(t.log.filter(y => !y.good && y.x.src && y.x.src.carte).map(y => y.x.src.carte))];

@@ -110,6 +110,11 @@
         PROGRAMME.niveaux.map(n => '<button type="button" class="fchip" data-cl="' + n.id + '">' + n.nom + '</button>').join("") + '</div></section>' : "") +
       (last && (last.kind === "lettres" || MAT(last.mid)) ? '<button class="resume" id="resumeBtn" type="button"><span class="rs-ico" aria-hidden="true">▶</span><span class="rs-txt"><small>Reprendre</small><b>' + esc(last.label) + '</b><small>' + esc(last.sub || "") + '</small></span><span class="chev" aria-hidden="true">›</span></button>' : "") +
       (function () {
+        if (typeof seanceDispo !== "function" || !seanceDispo()) return "";
+        if (seanceFaiteAujd()) return '<div class="resume seance-ok"><span class="rs-ico" aria-hidden="true">✅</span><span class="rs-txt"><small>Séance du jour</small><b>C\'est fait, bravo !</b><small>Reviens demain pour la prochaine.</small></span></div>';
+        return '<button class="resume seance" id="seanceBtn" type="button"><span class="rs-ico" aria-hidden="true">🎯</span><span class="rs-txt"><small>Ma séance du jour</small><b>Réviser 5 minutes</b><small>~10 questions : tes erreurs et tes contrôles à venir</small></span><span class="chev" aria-hidden="true">›</span></button>';
+      })() +
+      (function () {
         const evs = typeof window.ecoleEvals7j === "function" ? window.ecoleEvals7j() : [];
         return evs.length ? '<section class="home-sec" aria-label="Évaluations cette semaine"><div class="sec-head"><h2 class="eyebrow">📌 Évaluations cette semaine</h2><button class="linkish" type="button" data-tab="ecole">École ›</button></div><div class="qcard">' +
           evs.map((e, i) => '<div class="ec-eval"><span><b>' + esc(e.m) + '</b><small>' + new Date(e.d).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + ' · ' + esc(e.quoi) + '</small></span>' + (e.rev === false ? '' : '<button class="btn small" type="button" data-rev7="' + i + '">Réviser</button>') + '</div>').join("") + '</div></section>' : "";
@@ -125,6 +130,7 @@
     hb.querySelectorAll("[data-j]").forEach(b => b.onclick = () => openJeu(JEUX[+b.dataset.j]));
     hb.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => goTab(b.dataset.tab));
     hb.querySelectorAll("[data-rev7]").forEach(b => b.onclick = () => { if (typeof window.ecoleReviser === "function") window.ecoleReviser(+b.dataset.rev7); });
+    if ($("seanceBtn")) $("seanceBtn").onclick = () => seanceDuJour();
     if ($("chgClass")) $("chgClass").onclick = () => viewReglages();
     if ($("resumeBtn")) $("resumeBtn").onclick = resumeLast;
   }
