@@ -118,6 +118,7 @@
       '<div class="rv-l rv-full">Nombre de questions<div class="chips" role="group" aria-label="Nombre de questions">' + [10, 20, 30].map(k => '<button type="button" class="fchip" data-rn="' + k + '" aria-pressed="' + (k === rv.n) + '">' + k + '</button>').join("") + '</div></div>' +
       '<button class="btn" id="rvGo" type="button">Chercher les questions</button><div id="rvRes" aria-live="polite"></div></div></section>' +
       '<section class="home-sec"><h2 class="eyebrow">Scanner mon cours</h2><button class="qcard sc-lien" id="rvScan" type="button"><b>📷 Scanner mon cours</b><small>Photo, image ou texte collé : un test avec les questions de l\'appli</small></button></section>' +
+      carnetHTML() +
       '<section class="home-sec"><h2 class="eyebrow">Mes révisions</h2><div id="rvMes"></div></section>';
     $("rvN").onchange = () => { rv.niv = $("rvN").value; rv.coches = []; viewRevision(); };
     $("rvM").onchange = () => { rv.mid = $("rvM").value; rv.coches = []; rv.txt = $("rvTxt").value; if (rv.mid) chargerMatiere(rv.mid).then(viewRevision, viewRevision); else viewRevision(); };
@@ -126,7 +127,7 @@
     cpBody.querySelectorAll("[data-rn]").forEach(b => b.onclick = () => { rv.n = +b.dataset.rn; cpBody.querySelectorAll("[data-rn]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
     $("rvGo").onclick = () => lancerRecherche({ niv: rv.niv, mid: rv.mid, sujets: decoupe(rv.txt), coches: rv.coches.slice(), n: rv.n });
     $("rvScan").onclick = () => viewScanner();
-    peindreMes();
+    peindreMes(); brancherCarnet();
     // Arrivée par « Réviser » : place le curseur dans « Ce que je dois réviser » (ou sur la matière si inconnue).
     if (rv.focusTxt) {
       rv.focusTxt = false;
@@ -186,7 +187,7 @@
   function finControle(t) {
     nav = { view: "bilan" }; enter("bilan", null, true);
     const n = t.qs.length, pct = t.score / n, note = Math.round(pct * 200) / 10;
-    if (!t.counted) { t.counted = 1; bump("tests"); if (t.cfg && t.cfg.seance) marquerSeanceJour(); }
+    if (!t.counted) { t.counted = 1; bump("tests"); if (t.cfg && t.cfg.seance) marquerSeanceJour(); if (t.cfg && t.cfg.carnet) majCarnet(t); }
     const sujets = [...new Set(t.qs.map(x => x.sujet))].map(s => { const l = t.log.filter(y => y.x.sujet === s); return { s: s, n: l.length, ok: l.filter(y => y.good).length, rate: l.filter(y => !y.good) }; });
     const fiches = []; t.log.filter(y => !y.good && y.x.src && y.x.src.mid).forEach(y => { const k = y.x.src.mid + "|" + y.x.src.i; if (!fiches.some(f => f.k === k)) fiches.push({ k: k, m: MAT(y.x.src.mid), i: y.x.src.i }); });
     const cartesARevoir = [...new Set(t.log.filter(y => !y.good && y.x.src && y.x.src.carte).map(y => y.x.src.carte))];
@@ -217,6 +218,57 @@
       : '<p class="muted">Tes tests de révision apparaîtront ici pour les refaire avant le contrôle.</p>';
     box.querySelectorAll("[data-rr]").forEach(b => b.onclick = () => { const c = l[+b.dataset.rr].cfg; if (c.scan) lancerScan(c, true); else lancerRecherche(c, true); });
     box.querySelectorAll("[data-rd]").forEach(b => b.onclick = () => { l.splice(+b.dataset.rd, 1); lsSet(MESREV, l); peindreMes(); });
+  }
+
+  // ----- Mon carnet d'erreurs : regroupe TOUTES les notions ratées (toutes matières), issues du système « à revoir » -----
+  function carnetHTML() {
+    const entries = Object.values(lsGet(NOTIONS, {})).sort((a, b) => (b.t || 0) - (a.t || 0));
+    if (!entries.length) return '<section class="home-sec"><h2 class="eyebrow">Mon carnet d\'erreurs</h2><div class="qcard"><p class="muted">Aucune erreur pour l\'instant. 👏 Tes questions ratées se rangeront ici automatiquement.</p></div></section>';
+    const parMat = {};
+    entries.forEach(e => { const mn = (MAT(e.mid) || {}).nom || e.mid; (parMat[mn] = parMat[mn] || []).push(e); });
+    const corps = Object.keys(parMat).map(mn => '<h4 class="ec-jour">' + esc(mn) + '</h4>' + parMat[mn].map(e =>
+      '<div class="rv-err' + ((e.ok || 0) >= 1 ? ' revu' : '') + '"><b>' + esc(e.notion || e.q || "Question") + '</b>' +
+      '<small>' + esc(((NIV(e.niv) || {}).nom) || e.niv || "") + ' · ' + esc(e.titre || "") + '</small>' +
+      '<small class="rv-err-rep">Bonne réponse : ' + esc(e.rep != null ? String(e.rep) : "—") + ((e.ok || 0) >= 1 ? ' · déjà réussie 1 fois' : '') + '</small></div>').join("")).join("");
+    return '<section class="home-sec"><h2 class="eyebrow">Mon carnet d\'erreurs · ' + entries.length + '</h2>' +
+      '<div class="qcard"><p class="muted">Toutes tes questions ratées, toutes matières. Une question réussie 2 fois de suite en sort toute seule.</p>' +
+      '<div class="rv-err-actions"><button class="btn" id="carnetGo" type="button">Refaire mes erreurs</button><button class="btn alt" id="carnetVider" type="button">Vider les réussies</button></div>' +
+      corps + '</div></section>';
+  }
+  function brancherCarnet() {
+    if ($("carnetGo")) $("carnetGo").onclick = () => lancerCarnet();
+    if ($("carnetVider")) $("carnetVider").onclick = () => { const N = lsGet(NOTIONS, {}); let chg = false; Object.keys(N).forEach(k => { if ((N[k].ok || 0) >= 1) { delete N[k]; chg = true; } }); if (chg) lsSet(NOTIONS, N); viewRevision(); };
+  }
+  function lancerCarnet() {
+    const entries = Object.values(lsGet(NOTIONS, {})); if (!entries.length) return;
+    const ids = [...new Set(entries.map(e => e.mid))];
+    show("cp"); cpBody.innerHTML = '<div class="qcard"><p class="muted">Préparation de tes erreurs…</p></div>';
+    Promise.all(ids.map(id => chargerMatiere(id).catch(() => {}))).then(() => {
+      const qs = [];
+      entries.forEach(e => {
+        const m = MAT(e.mid); if (!m) return;
+        const ch = (m.chapitres[e.niv] || [])[e.idx]; if (!ch || !ch.questions) return;
+        const tup = ch.questions.find(x => norm(x[2]) === norm(e.notion)) || ch.questions.find(x => x[4] === e.q);
+        if (!tup) return;
+        const q = vers(tup, { mid: e.mid, i: e.idx }); q.niv = e.niv; qs.push(q);
+      });
+      if (!qs.length) { cpBody.innerHTML = '<div class="qcard"><p class="rv-vide">Impossible de retrouver ces questions.</p><button class="link" id="carnetBack" type="button">Retour à Révision</button></div>'; if ($("carnetBack")) $("carnetBack").onclick = () => viewRevision(); return; }
+      const niv = maClasse() || entries[0].niv;
+      T = { m: { nom: "Mon carnet d'erreurs", id: "", couleur: "#ffd7d7" }, niv: niv, ch: { titre: "Mon carnet d'erreurs" }, qs: sh(qs).slice(0, 20), i: 0, score: 0, log: [], fin: finControle, cfg: { carnet: true, niv: niv } };
+      renderTQ();
+    });
+  }
+  // Après un test « carnet » : met à jour chaque notion avec SA propre identité (matière/niveau/chapitre), pas celle du test.
+  function majCarnet(t) {
+    const N = lsGet(NOTIONS, {});
+    t.log.forEach(y => {
+      const x = y.x; if (!x || !x.src || !x.src.mid || x.niv === undefined) return;
+      const m = MAT(x.src.mid), ch = m && (m.chapitres[x.niv] || [])[x.src.i]; if (!ch) return;
+      const k = x.src.mid + "|" + x.niv + "|" + ch.titre + "|" + x.notion;
+      if (y.good) { const c = N[k]; if (c) { c.ok = (c.ok || 0) + 1; if (c.ok >= 2) delete N[k]; else N[k] = c; } }
+      else N[k] = { mid: x.src.mid, niv: x.niv, idx: x.src.i, titre: ch.titre, notion: x.notion, rep: x.ok, q: x.q, ok: 0, t: Date.now() };
+    });
+    lsSet(NOTIONS, N);
   }
 
   // =====================================================================

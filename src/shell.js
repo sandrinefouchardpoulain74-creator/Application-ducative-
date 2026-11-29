@@ -37,7 +37,9 @@
     const N = lsGet(NOTIONS, {});
     t.log.forEach(y => {
       const k = t.m.id + "|" + t.niv + "|" + t.ch.titre + "|" + y.x.notion;
-      if (y.good) delete N[k]; else N[k] = { mid: t.m.id, niv: t.niv, idx: t.idx, titre: t.ch.titre, notion: y.x.notion, t: Date.now() };
+      // Règle du carnet d'erreurs : une notion ratée y reste jusqu'à être réussie 2 FOIS DE SUITE ; une erreur remet le compteur à zéro.
+      if (y.good) { const c = N[k]; if (c) { c.ok = (c.ok || 0) + 1; if (c.ok >= 2) delete N[k]; else N[k] = c; } }
+      else N[k] = { mid: t.m.id, niv: t.niv, idx: t.idx, titre: t.ch.titre, notion: y.x.notion, rep: y.x.ok, q: y.x.q, ok: 0, t: Date.now() };
     });
     lsSet(NOTIONS, N);
   }
