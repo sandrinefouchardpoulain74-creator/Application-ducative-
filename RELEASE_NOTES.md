@@ -1,3 +1,17 @@
+# Version 2.3 (versionCode 37)
+
+**Nouveaux outils pour réviser : séance du jour, carnet d'erreurs, minuteur, examen blanc, niveaux, accessibilité.**
+
+- **Ma séance du jour** (accueil) : un test court (~10 questions) qui mélange tes erreurs récentes et les chapitres de tes contrôles à venir ; une par jour, comptée dans ta série.
+- **Mon carnet d'erreurs** (Révision) : toutes tes questions ratées regroupées, avec la bonne réponse ; « Refaire mes erreurs » ; une question réussie 2 fois de suite en sort.
+- **Minuteur de révision** (Pomodoro) : 25 min de travail / 5 min de pause (réglables), qui continue pendant que tu fais tes exercices.
+- **Examen blanc** : test chronométré, sans aide, noté sur 20, avec bilan par chapitre ; notes gardées à part.
+- **Niveaux et points d'expérience** : une barre de niveau sur l'accueil et dans Progrès, calculée à partir de toute ta progression.
+- **Avant un contrôle** (École) : un petit planning de révision réparti sur les jours restants, avec le bouton Réviser déjà prêt.
+- **Accessibilité** (Réglages › Affichage) : police pour la dyslexie (OpenDyslexic, embarquée) et thème « lecture facile ».
+- **Méthodo** (Révision) : fiches courtes « comment faire » (apprendre une leçon, réviser, rédaction, dissertation, oral…).
+- Tout fonctionne hors ligne, sans publicité ni collecte de données.
+
 # Version 2.2 (versionCode 36)
 
 **Onglet École : révision mieux préparée et affichage des notes/devoirs corrigé (données réelles de lycée).**
