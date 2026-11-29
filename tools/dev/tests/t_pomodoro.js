@@ -10,6 +10,9 @@ const { chromium } = require('playwright');
   await p.goto('file:///home/user/Application-ducative-/index.html');
   await p.click('.tab[data-tab="revision"]'); await p.waitForSelector('#pomoCard', { timeout: 60000 });
   dire('Minuteur présent dans Révision', !!(await p.$('#pomoGo')));
+  // Point 8 : fiches Méthodo présentes dans Révision
+  const metho = await p.evaluate(() => { const d = [...document.querySelectorAll('.methodo')]; return { n: d.length, dys: d.some(x => /dissertation/i.test(x.textContent)), app: d.some(x => /Apprendre une leçon/i.test(x.textContent)) }; });
+  dire('Méthodo : fiches « comment faire » présentes', metho.n >= 5 && metho.app && metho.dys, JSON.stringify(metho));
 
   // régler la durée de travail et vérifier la sauvegarde dans les réglages
   await p.fill('#pomoT', '30'); await p.$eval('#pomoT', e => e.blur());

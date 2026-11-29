@@ -118,6 +118,7 @@
       '<div class="rv-l rv-full">Nombre de questions<div class="chips" role="group" aria-label="Nombre de questions">' + [10, 20, 30].map(k => '<button type="button" class="fchip" data-rn="' + k + '" aria-pressed="' + (k === rv.n) + '">' + k + '</button>').join("") + '</div></div>' +
       '<button class="btn" id="rvGo" type="button">Chercher les questions</button><div id="rvRes" aria-live="polite"></div></div></section>' +
       '<section class="home-sec"><h2 class="eyebrow">Scanner mon cours</h2><button class="qcard sc-lien" id="rvScan" type="button"><b>📷 Scanner mon cours</b><small>Photo, image ou texte collé : un test avec les questions de l\'appli</small></button></section>' +
+      methodoHTML() +
       '<section class="home-sec"><h2 class="eyebrow">Minuteur de révision</h2><div class="qcard" id="pomoCard"></div></section>' +
       '<section class="home-sec"><h2 class="eyebrow">Examen blanc</h2><button class="qcard sc-lien" id="rvExam" type="button"><b>📝 Faire un examen blanc</b><small>Test chronométré, sans aide, noté sur 20, avec bilan par chapitre</small></button></section>' +
       carnetHTML() +
@@ -261,6 +262,20 @@
       renderTQ();
     });
   }
+  // ----- Méthodo : fiches courtes « comment faire », tutoyées, du primaire au lycée (contenu statique, rien n'est stocké) -----
+  const METHODO = [
+    ["📖", "Apprendre une leçon", ["Lis toute la leçon une fois, sans t'arrêter, pour voir de quoi ça parle.", "Repère les mots importants (en gras, définitions, dates) et souligne-les.", "Explique la leçon à voix haute, avec tes mots, comme à un ami.", "Cache la leçon et récite ou écris ce dont tu te souviens.", "Reviens sur ce que tu as oublié, puis recommence le lendemain : c'est en répétant qu'on retient."]],
+    ["📝", "Réviser pour un contrôle", ["Note la date du contrôle et ce qui est au programme.", "Étale tes révisions sur plusieurs jours (pas tout la veille !).", "Relis ta leçon, puis teste-toi (questions de l'appli, « Mon contrôle », exercices).", "Repère tes erreurs et refais-les (ton carnet d'erreurs).", "La veille, relis l'essentiel une dernière fois et dors bien."]],
+    ["🖊️", "Rédiger une rédaction", ["Lis bien le sujet et souligne ce qu'on te demande (raconter, décrire…).", "Au brouillon, note tes idées en vrac, puis remets-les dans l'ordre.", "Fais un plan : début (la situation), milieu (ce qui se passe), fin.", "Rédige en paragraphes, avec des connecteurs (d'abord, ensuite, enfin).", "Relis-toi : ponctuation, accords, majuscules — et corrige."]],
+    ["🧩", "Faire une réponse argumentée", ["Réponds clairement à la question dès la première phrase (ton idée).", "Donne un argument (« parce que… »).", "Ajoute un exemple précis (du cours, d'un texte, de l'actualité).", "Conclus en une phrase. Astuce : une idée = un paragraphe."]],
+    ["🎓", "Écrire une dissertation (lycée)", ["Analyse le sujet : définis les mots-clés et dégage le problème (la problématique).", "Cherche des arguments et des exemples, classe-les en 2 ou 3 parties.", "Introduction : amène le sujet, pose la problématique, annonce le plan.", "Développement : une partie = une idée ; chaque paragraphe = argument + exemple + explication.", "Conclusion : réponds à la problématique, puis ouvre sur une autre question."]],
+    ["🗣️", "Préparer un oral", ["Prépare un plan clair (3 parties) sur une fiche — pas un texte à lire.", "Entraîne-toi à voix haute, debout, en te chronométrant.", "Parle lentement, regarde devant toi, respire.", "Prépare une phrase d'accroche au début et une conclusion à la fin."]]
+  ];
+  function methodoHTML() {
+    return '<section class="home-sec"><h2 class="eyebrow">Méthodo</h2><div class="qcard"><p class="muted">Des fiches courtes « comment faire », à ton rythme.</p>' +
+      METHODO.map(f => '<details class="methodo"><summary>' + f[0] + ' ' + f[1] + '</summary><ol>' + f[2].map(s => '<li>' + s + '</li>').join("") + '</ol></details>').join("") + '</div></section>';
+  }
+
   // ----- Minuteur de révision (Pomodoro) : travail / pause, continue pendant qu'on fait des exercices -----
   const pomo = { timer: null, phase: "travail", reste: 0, actif: false, pause: false };
   const pomoRegl = () => { const r = regl(); return { travail: Math.min(90, Math.max(5, r.pomoTravail || 25)), pause: Math.min(30, Math.max(1, r.pomoPause || 5)) }; };

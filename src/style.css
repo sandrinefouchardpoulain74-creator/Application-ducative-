@@ -276,6 +276,9 @@
 .plan-list li small { color: var(--muted, #6b7190); }
 .plan-list li.today { font-weight: 700; }
 .plan-list li.today small { color: inherit; }
+.methodo { border-top: 1px solid var(--line, #e6e8f0); }
+.methodo > summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
+.methodo ol { margin: 2px 0 10px; padding-left: 20px; display: flex; flex-direction: column; gap: 5px; line-height: 1.35; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rv-bandeau.choix { color: #fbbf24; } }
 :root[data-theme="dark"] .rv-bandeau.choix { color: #fbbf24; }
 .rv-l { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: .92rem; }
