@@ -235,9 +235,10 @@
     cpBody.innerHTML = '<div class="bar"><i style="width:' + (t.i / t.qs.length * 100) + '%"></i></div>' +
       '<div class="stats"><span>Question ' + (t.i + 1) + ' / ' + t.qs.length + '</span><span>✓ ' + fmtScore(t.score) + ' point' + (t.score > 1 ? "s" : "") + '</span></div>' +
       '<div class="qcard"><div class="pills"><span class="pill ' + DIFF[x.d][1] + '">' + DIFF[x.d][0] + '</span>' + (TYPES[x.type] ? '<span class="pill">' + TYPES[x.type] + '</span>' : "") + '</div>' +
+      ((t.examen) ? '<div class="exam-chrono" id="examChrono" aria-live="polite"></div>' : '') +
       '<div class="q">' + x.q + '</div>' +
-      (x.hintUsed ? '' : '<button class="link" id="hintBtn" type="button">💡 Besoin d\'un indice ?</button>') +
-      '<div class="rappel" id="tRappel"' + (x.hintUsed ? '' : ' hidden') + '><b>📌 Rappel de cours</b>' + x.r + '</div>' +
+      ((x.hintUsed || t.examen) ? '' : '<button class="link" id="hintBtn" type="button">💡 Besoin d\'un indice ?</button>') +
+      (t.examen ? '' : '<div class="rappel" id="tRappel"' + (x.hintUsed ? '' : ' hidden') + '><b>📌 Rappel de cours</b>' + x.r + '</div>') +
       (TTS ? '<div class="tools"><button class="listen" id="listenBtn" type="button">🔊 Écouter</button></div>' : "") +
       '<div class="opts' + (long ? " long" : "") + '">' + x.o.map((o, k) => '<button class="opt" type="button" data-k="' + k + '">' + o + '</button>').join("") + '</div>' +
       '<div class="fb" id="tFb" aria-live="polite"></div><div class="exp" id="tExp" hidden></div><div class="actions" id="tAct"></div></div>';

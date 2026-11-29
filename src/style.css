@@ -258,6 +258,10 @@
   box-shadow: 0 4px 14px rgba(20, 26, 60, .28); cursor: pointer; white-space: nowrap; }
 .pomo-bar.pause { background: #0f9d58; }
 .pomo-bar[hidden] { display: none; }
+.exam-chrono { display: inline-block; margin: 0 0 10px; padding: 5px 12px; border-radius: 999px; font-weight: 700; font-size: .9rem; background: var(--brand-soft, #eef0ff); color: var(--brand-ink, #3b3fa0); }
+.exam-chrono.urgent { background: #ffe0e0; color: #b42318; }
+.exam-mats { display: flex; flex-direction: column; gap: 6px; }
+.exam-chk { display: flex; align-items: center; gap: 8px; font-weight: 400; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rv-bandeau.choix { color: #fbbf24; } }
 :root[data-theme="dark"] .rv-bandeau.choix { color: #fbbf24; }
 .rv-l { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: .92rem; }

@@ -119,6 +119,7 @@
       '<button class="btn" id="rvGo" type="button">Chercher les questions</button><div id="rvRes" aria-live="polite"></div></div></section>' +
       '<section class="home-sec"><h2 class="eyebrow">Scanner mon cours</h2><button class="qcard sc-lien" id="rvScan" type="button"><b>📷 Scanner mon cours</b><small>Photo, image ou texte collé : un test avec les questions de l\'appli</small></button></section>' +
       '<section class="home-sec"><h2 class="eyebrow">Minuteur de révision</h2><div class="qcard" id="pomoCard"></div></section>' +
+      '<section class="home-sec"><h2 class="eyebrow">Examen blanc</h2><button class="qcard sc-lien" id="rvExam" type="button"><b>📝 Faire un examen blanc</b><small>Test chronométré, sans aide, noté sur 20, avec bilan par chapitre</small></button></section>' +
       carnetHTML() +
       '<section class="home-sec"><h2 class="eyebrow">Mes révisions</h2><div id="rvMes"></div></section>';
     $("rvN").onchange = () => { rv.niv = $("rvN").value; rv.coches = []; viewRevision(); };
@@ -128,6 +129,7 @@
     cpBody.querySelectorAll("[data-rn]").forEach(b => b.onclick = () => { rv.n = +b.dataset.rn; cpBody.querySelectorAll("[data-rn]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
     $("rvGo").onclick = () => lancerRecherche({ niv: rv.niv, mid: rv.mid, sujets: decoupe(rv.txt), coches: rv.coches.slice(), n: rv.n });
     $("rvScan").onclick = () => viewScanner();
+    if ($("rvExam")) $("rvExam").onclick = () => viewExamen();
     peindreMes(); brancherCarnet(); pomoCarte(); pomoRender();
     // Arrivée par « Réviser » : place le curseur dans « Ce que je dois réviser » (ou sur la matière si inconnue).
     if (rv.focusTxt) {
@@ -303,6 +305,68 @@
     if ($("pomoGo")) $("pomoGo").onclick = () => { lim(); pomoDemarrer("travail"); pomoCarte(); };
     if ($("pomoPause")) $("pomoPause").onclick = () => { pomoBascule(); };
     if ($("pomoStop")) $("pomoStop").onclick = () => { pomoStop(); pomoCarte(); };
+  }
+
+  // ----- Mode examen blanc : test chronométré, sans aide ni indice, noté sur 20, bilan par chapitre -----
+  const ex = { mids: [], n: 20, duree: 30 };
+  let examTimer = null;
+  const fmtNote = v => String(Math.round(v * 10) / 10).replace(".", ",");
+  function examHistoHTML() {
+    const l = lsGet(EXAMENS, []); if (!l.length) return "";
+    return '<section class="home-sec"><h2 class="eyebrow">Mes examens blancs</h2><div class="qcard prog-list">' +
+      l.slice(0, 10).map(x => '<div class="rv-mes"><span><b>' + fmtNote(x.note) + ' / 20</b><small>' + ((NIV(x.niv) || {}).nom || x.niv) + ' · ' + new Date(x.date).toLocaleDateString("fr-FR") + ' · ' + x.n + ' questions</small></span></div>').join("") + '</div></section>';
+  }
+  function viewExamen() {
+    st = null; T = null; nav = { view: "examen" }; show("cp"); enter("examen", viewExamen);
+    cpTitle.textContent = "Examen blanc"; cpSub.textContent = "Test chronométré, sans aide, noté sur 20";
+    const niv = maClasse() || "6e", mats = matieresDe(niv);
+    ex.mids = ex.mids.filter(id => mats.some(m => m.id === id)); if (!ex.mids.length && mats.length) ex.mids = [mats[0].id];
+    cpBody.innerHTML = '<section class="home-sec first"><h2 class="eyebrow">Mon examen blanc</h2><div class="qcard rv-form">' +
+      '<div class="rv-l rv-full">Matière(s)<div class="exam-mats">' + mats.map(m => '<label class="exam-chk"><input type="checkbox" data-xm="' + m.id + '"' + (ex.mids.includes(m.id) ? " checked" : "") + '> ' + esc(m.nom) + '</label>').join("") + '</div></div>' +
+      '<div class="rv-l rv-full">Nombre de questions<div class="chips" role="group">' + [10, 20, 30].map(k => '<button type="button" class="fchip" data-xn="' + k + '" aria-pressed="' + (k === ex.n) + '">' + k + '</button>').join("") + '</div></div>' +
+      '<div class="rv-l rv-full">Durée<div class="chips" role="group">' + [15, 30, 45].map(k => '<button type="button" class="fchip" data-xd="' + k + '" aria-pressed="' + (k === ex.duree) + '">' + k + ' min</button>').join("") + '</div></div>' +
+      '<button class="btn" id="examGo" type="button">Commencer l\'examen</button><div id="examRes" aria-live="polite"></div></div></section>' + examHistoHTML();
+    cpBody.querySelectorAll("[data-xm]").forEach(b => b.onchange = () => { ex.mids = [...cpBody.querySelectorAll("[data-xm]:checked")].map(x => x.dataset.xm); });
+    cpBody.querySelectorAll("[data-xn]").forEach(b => b.onclick = () => { ex.n = +b.dataset.xn; cpBody.querySelectorAll("[data-xn]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
+    cpBody.querySelectorAll("[data-xd]").forEach(b => b.onclick = () => { ex.duree = +b.dataset.xd; cpBody.querySelectorAll("[data-xd]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
+    $("examGo").onclick = () => demarrerExamen(niv);
+  }
+  function demarrerExamen(niv) {
+    if (!ex.mids.length) { $("examRes").innerHTML = '<p class="rv-vide">Choisis au moins une matière.</p>'; return; }
+    $("examRes").innerHTML = '<p class="muted">Préparation de l\'examen…</p>';
+    Promise.all(ex.mids.map(id => chargerMatiere(id).catch(() => {}))).then(() => {
+      const coches = []; ex.mids.forEach(id => { const m = MAT(id); if (m) (m.chapitres[niv] || []).forEach((c, i) => { if (hasTest(c)) coches.push(id + "|" + i); }); });
+      const res = chercher(niv, ex.mids.length === 1 ? ex.mids[0] : "", [], coches), qs = composer(res, ex.n);
+      if (qs.length < 3) { $("examRes").innerHTML = '<p class="rv-vide">Pas assez de questions pour ces matières à ce niveau. Choisis-en d\'autres.</p>'; return; }
+      T = { m: { nom: ex.mids.length === 1 ? MAT(ex.mids[0]).nom : "Plusieurs matières", id: "", couleur: "#ffe0b2" }, niv: niv, ch: { titre: "Examen blanc" }, qs: qs, i: 0, score: 0, log: [], examen: true, mids: ex.mids.slice(), finAt: Date.now() + ex.duree * 60000, fin: finExamen };
+      clearInterval(examTimer);
+      examTimer = setInterval(() => {
+        if (!T || !T.examen) { clearInterval(examTimer); return; }
+        const reste = Math.max(0, T.finAt - Date.now()), el = $("examChrono");
+        if (el) { const s = Math.round(reste / 1000); el.textContent = "⏱️ Temps restant : " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); el.classList.toggle("urgent", reste < 60000); }
+        if (reste <= 0) { clearInterval(examTimer); if (nav.view === "test") finExamen(T); }
+      }, 1000);
+      renderTQ();
+    });
+  }
+  function finExamen(t) {
+    clearInterval(examTimer);
+    nav = { view: "bilan" }; enter("bilan", null, true);
+    const n = t.qs.length, note = n ? Math.round(t.score / n * 200) / 10 : 0, parCh = {};
+    t.log.forEach(y => {
+      const s = y.x.src || {}, m = MAT(s.mid), ch = m && (m.chapitres[s.niv] || [])[s.i];
+      const k = (m ? m.nom : "") + (ch ? " · " + ch.titre : (y.x.sujet ? " · " + y.x.sujet : ""));
+      (parCh[k] = parCh[k] || { n: 0, ok: 0 }); parCh[k].n++; if (y.good) parCh[k].ok++;
+    });
+    const l = lsGet(EXAMENS, []); l.unshift({ date: Date.now(), niv: t.niv, mids: t.mids, n: n, note: note, duree: ex.duree, parChap: Object.keys(parCh).map(k => ({ c: k, n: parCh[k].n, ok: parCh[k].ok })) }); lsSet(EXAMENS, l.slice(0, 50));
+    markActive();
+    cpTitle.textContent = "Examen blanc"; cpSub.textContent = NIV(t.niv).nom + " · résultat";
+    cpBody.innerHTML = '<div class="qcard"><div class="score">' + fmtNote(note) + '<small> / 20</small></div><p class="muted">' + t.score + ' bonne' + (t.score > 1 ? "s" : "") + ' réponse' + (t.score > 1 ? "s" : "") + ' sur ' + n + '</p></div>' +
+      '<div class="qcard recap"><h3>Par chapitre</h3><ul class="rv-bilan">' + Object.keys(parCh).map(k => { const g = parCh[k]; return '<li class="' + (g.ok === g.n ? "ok" : g.ok / g.n >= 0.5 ? "moy" : "ko") + '"><b>' + esc(k) + '</b> : ' + g.ok + ' / ' + g.n + '</li>'; }).join("") + '</ul></div>' +
+      '<button class="btn" id="examRe" type="button">Nouvel examen</button><button class="link" id="examBack" type="button">Retour à Révision</button>';
+    $("examRe").onclick = () => viewExamen();
+    $("examBack").onclick = () => viewRevision();
+    say("Ta note : " + fmtNote(note).replace(",", " virgule ") + " sur 20.");
   }
 
   // Après un test « carnet » : met à jour chaque notion avec SA propre identité (matière/niveau/chapitre), pas celle du test.

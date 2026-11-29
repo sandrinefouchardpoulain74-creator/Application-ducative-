@@ -25,6 +25,7 @@
   }
   const PROFIL = "jeux-profil", REGL = "jeux-reglages", JOURS = "jeux-jours-actifs", COMPT = "jeux-compteurs", NOTIONS = "jeux-notions-a-revoir";
   const SEANCE = "jeux-seance-jour";   // date (AAAA-MM-JJ) de la dernière « séance du jour » terminée
+  const EXAMENS = "jeux-examens";      // notes d'examen blanc (gardées À PART des entraînements)
   const profil = () => lsGet(PROFIL, {});
   const regl = () => Object.assign({ zoom: 0, son: true, vitesse: 1, hauteur: 1, voix: {}, theme: "auto" }, lsGet(REGL, {}));
   function bump(k) { const c = lsGet(COMPT, {}); c[k] = (c[k] || 0) + 1; lsSet(COMPT, c); }
@@ -424,7 +425,7 @@
   }
   function donneesSauvegarde() {
     const data = {};
-    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
+    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE, EXAMENS].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
     return { app: "application-educative", type: "progression", version: 2, at: Date.now(), dev: appareilUID(), autres: lsGet(SAUV_AUTRES, {}), data: data };
   }
   function importerSauvegarde(f) {
@@ -434,6 +435,8 @@
     if (d[JOURS]) lsSet(JOURS, [...new Set((lsGet(JOURS, []) || []).concat(d[JOURS]))].sort());
     // séance du jour : la date la plus récente (une date AAAA-MM-JJ se compare par ordre lexicographique)
     if (d[SEANCE]) { const loc = lsGet(SEANCE, ""); lsSet(SEANCE, [loc, d[SEANCE]].filter(Boolean).sort().pop() || ""); }
+    // examens blancs : réunion des deux listes, dédoublonnées par date, de la plus récente à la plus ancienne
+    if (Array.isArray(d[EXAMENS])) { const m = {}; (lsGet(EXAMENS, []) || []).concat(d[EXAMENS]).forEach(x => { if (x && x.date) m[x.date] = x; }); lsSet(EXAMENS, Object.values(m).sort((a, b) => b.date - a.date).slice(0, 50)); }
     // maximum (scores, records, progression primaire)
     SAUV_MAX.forEach(k => { if (d[k] !== undefined) lsSet(k, fusionMax(lsGet(k, {}), d[k])); });
     // progression d'entraînement et notions : la plus récente par identifiant
@@ -535,7 +538,7 @@
     $("resetBtn2").onclick = () => { confirmBox.hidden = false; $("cfNo").focus(); };
     $("cfNo").onclick = () => { confirmBox.hidden = true; };
     $("cfYes").onclick = () => {
-      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE, EXAMENS].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
       srs = {}; confirmBox.hidden = true; $("resetDone").hidden = false;
     };
   }

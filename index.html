@@ -435,6 +435,10 @@
   box-shadow: 0 4px 14px rgba(20, 26, 60, .28); cursor: pointer; white-space: nowrap; }
 .pomo-bar.pause { background: #0f9d58; }
 .pomo-bar[hidden] { display: none; }
+.exam-chrono { display: inline-block; margin: 0 0 10px; padding: 5px 12px; border-radius: 999px; font-weight: 700; font-size: .9rem; background: var(--brand-soft, #eef0ff); color: var(--brand-ink, #3b3fa0); }
+.exam-chrono.urgent { background: #ffe0e0; color: #b42318; }
+.exam-mats { display: flex; flex-direction: column; gap: 6px; }
+.exam-chk { display: flex; align-items: center; gap: 8px; font-weight: 400; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rv-bandeau.choix { color: #fbbf24; } }
 :root[data-theme="dark"] .rv-bandeau.choix { color: #fbbf24; }
 .rv-l { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: .92rem; }
@@ -7442,9 +7446,10 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     cpBody.innerHTML = '<div class="bar"><i style="width:' + (t.i / t.qs.length * 100) + '%"></i></div>' +
       '<div class="stats"><span>Question ' + (t.i + 1) + ' / ' + t.qs.length + '</span><span>✓ ' + fmtScore(t.score) + ' point' + (t.score > 1 ? "s" : "") + '</span></div>' +
       '<div class="qcard"><div class="pills"><span class="pill ' + DIFF[x.d][1] + '">' + DIFF[x.d][0] + '</span>' + (TYPES[x.type] ? '<span class="pill">' + TYPES[x.type] + '</span>' : "") + '</div>' +
+      ((t.examen) ? '<div class="exam-chrono" id="examChrono" aria-live="polite"></div>' : '') +
       '<div class="q">' + x.q + '</div>' +
-      (x.hintUsed ? '' : '<button class="link" id="hintBtn" type="button">💡 Besoin d\'un indice ?</button>') +
-      '<div class="rappel" id="tRappel"' + (x.hintUsed ? '' : ' hidden') + '><b>📌 Rappel de cours</b>' + x.r + '</div>' +
+      ((x.hintUsed || t.examen) ? '' : '<button class="link" id="hintBtn" type="button">💡 Besoin d\'un indice ?</button>') +
+      (t.examen ? '' : '<div class="rappel" id="tRappel"' + (x.hintUsed ? '' : ' hidden') + '><b>📌 Rappel de cours</b>' + x.r + '</div>') +
       (TTS ? '<div class="tools"><button class="listen" id="listenBtn" type="button">🔊 Écouter</button></div>' : "") +
       '<div class="opts' + (long ? " long" : "") + '">' + x.o.map((o, k) => '<button class="opt" type="button" data-k="' + k + '">' + o + '</button>').join("") + '</div>' +
       '<div class="fb" id="tFb" aria-live="polite"></div><div class="exp" id="tExp" hidden></div><div class="actions" id="tAct"></div></div>';
@@ -8967,6 +8972,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       '<button class="btn" id="rvGo" type="button">Chercher les questions</button><div id="rvRes" aria-live="polite"></div></div></section>' +
       '<section class="home-sec"><h2 class="eyebrow">Scanner mon cours</h2><button class="qcard sc-lien" id="rvScan" type="button"><b>📷 Scanner mon cours</b><small>Photo, image ou texte collé : un test avec les questions de l\'appli</small></button></section>' +
       '<section class="home-sec"><h2 class="eyebrow">Minuteur de révision</h2><div class="qcard" id="pomoCard"></div></section>' +
+      '<section class="home-sec"><h2 class="eyebrow">Examen blanc</h2><button class="qcard sc-lien" id="rvExam" type="button"><b>📝 Faire un examen blanc</b><small>Test chronométré, sans aide, noté sur 20, avec bilan par chapitre</small></button></section>' +
       carnetHTML() +
       '<section class="home-sec"><h2 class="eyebrow">Mes révisions</h2><div id="rvMes"></div></section>';
     $("rvN").onchange = () => { rv.niv = $("rvN").value; rv.coches = []; viewRevision(); };
@@ -8976,6 +8982,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     cpBody.querySelectorAll("[data-rn]").forEach(b => b.onclick = () => { rv.n = +b.dataset.rn; cpBody.querySelectorAll("[data-rn]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
     $("rvGo").onclick = () => lancerRecherche({ niv: rv.niv, mid: rv.mid, sujets: decoupe(rv.txt), coches: rv.coches.slice(), n: rv.n });
     $("rvScan").onclick = () => viewScanner();
+    if ($("rvExam")) $("rvExam").onclick = () => viewExamen();
     peindreMes(); brancherCarnet(); pomoCarte(); pomoRender();
     // Arrivée par « Réviser » : place le curseur dans « Ce que je dois réviser » (ou sur la matière si inconnue).
     if (rv.focusTxt) {
@@ -9151,6 +9158,68 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     if ($("pomoGo")) $("pomoGo").onclick = () => { lim(); pomoDemarrer("travail"); pomoCarte(); };
     if ($("pomoPause")) $("pomoPause").onclick = () => { pomoBascule(); };
     if ($("pomoStop")) $("pomoStop").onclick = () => { pomoStop(); pomoCarte(); };
+  }
+
+  // ----- Mode examen blanc : test chronométré, sans aide ni indice, noté sur 20, bilan par chapitre -----
+  const ex = { mids: [], n: 20, duree: 30 };
+  let examTimer = null;
+  const fmtNote = v => String(Math.round(v * 10) / 10).replace(".", ",");
+  function examHistoHTML() {
+    const l = lsGet(EXAMENS, []); if (!l.length) return "";
+    return '<section class="home-sec"><h2 class="eyebrow">Mes examens blancs</h2><div class="qcard prog-list">' +
+      l.slice(0, 10).map(x => '<div class="rv-mes"><span><b>' + fmtNote(x.note) + ' / 20</b><small>' + ((NIV(x.niv) || {}).nom || x.niv) + ' · ' + new Date(x.date).toLocaleDateString("fr-FR") + ' · ' + x.n + ' questions</small></span></div>').join("") + '</div></section>';
+  }
+  function viewExamen() {
+    st = null; T = null; nav = { view: "examen" }; show("cp"); enter("examen", viewExamen);
+    cpTitle.textContent = "Examen blanc"; cpSub.textContent = "Test chronométré, sans aide, noté sur 20";
+    const niv = maClasse() || "6e", mats = matieresDe(niv);
+    ex.mids = ex.mids.filter(id => mats.some(m => m.id === id)); if (!ex.mids.length && mats.length) ex.mids = [mats[0].id];
+    cpBody.innerHTML = '<section class="home-sec first"><h2 class="eyebrow">Mon examen blanc</h2><div class="qcard rv-form">' +
+      '<div class="rv-l rv-full">Matière(s)<div class="exam-mats">' + mats.map(m => '<label class="exam-chk"><input type="checkbox" data-xm="' + m.id + '"' + (ex.mids.includes(m.id) ? " checked" : "") + '> ' + esc(m.nom) + '</label>').join("") + '</div></div>' +
+      '<div class="rv-l rv-full">Nombre de questions<div class="chips" role="group">' + [10, 20, 30].map(k => '<button type="button" class="fchip" data-xn="' + k + '" aria-pressed="' + (k === ex.n) + '">' + k + '</button>').join("") + '</div></div>' +
+      '<div class="rv-l rv-full">Durée<div class="chips" role="group">' + [15, 30, 45].map(k => '<button type="button" class="fchip" data-xd="' + k + '" aria-pressed="' + (k === ex.duree) + '">' + k + ' min</button>').join("") + '</div></div>' +
+      '<button class="btn" id="examGo" type="button">Commencer l\'examen</button><div id="examRes" aria-live="polite"></div></div></section>' + examHistoHTML();
+    cpBody.querySelectorAll("[data-xm]").forEach(b => b.onchange = () => { ex.mids = [...cpBody.querySelectorAll("[data-xm]:checked")].map(x => x.dataset.xm); });
+    cpBody.querySelectorAll("[data-xn]").forEach(b => b.onclick = () => { ex.n = +b.dataset.xn; cpBody.querySelectorAll("[data-xn]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
+    cpBody.querySelectorAll("[data-xd]").forEach(b => b.onclick = () => { ex.duree = +b.dataset.xd; cpBody.querySelectorAll("[data-xd]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
+    $("examGo").onclick = () => demarrerExamen(niv);
+  }
+  function demarrerExamen(niv) {
+    if (!ex.mids.length) { $("examRes").innerHTML = '<p class="rv-vide">Choisis au moins une matière.</p>'; return; }
+    $("examRes").innerHTML = '<p class="muted">Préparation de l\'examen…</p>';
+    Promise.all(ex.mids.map(id => chargerMatiere(id).catch(() => {}))).then(() => {
+      const coches = []; ex.mids.forEach(id => { const m = MAT(id); if (m) (m.chapitres[niv] || []).forEach((c, i) => { if (hasTest(c)) coches.push(id + "|" + i); }); });
+      const res = chercher(niv, ex.mids.length === 1 ? ex.mids[0] : "", [], coches), qs = composer(res, ex.n);
+      if (qs.length < 3) { $("examRes").innerHTML = '<p class="rv-vide">Pas assez de questions pour ces matières à ce niveau. Choisis-en d\'autres.</p>'; return; }
+      T = { m: { nom: ex.mids.length === 1 ? MAT(ex.mids[0]).nom : "Plusieurs matières", id: "", couleur: "#ffe0b2" }, niv: niv, ch: { titre: "Examen blanc" }, qs: qs, i: 0, score: 0, log: [], examen: true, mids: ex.mids.slice(), finAt: Date.now() + ex.duree * 60000, fin: finExamen };
+      clearInterval(examTimer);
+      examTimer = setInterval(() => {
+        if (!T || !T.examen) { clearInterval(examTimer); return; }
+        const reste = Math.max(0, T.finAt - Date.now()), el = $("examChrono");
+        if (el) { const s = Math.round(reste / 1000); el.textContent = "⏱️ Temps restant : " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); el.classList.toggle("urgent", reste < 60000); }
+        if (reste <= 0) { clearInterval(examTimer); if (nav.view === "test") finExamen(T); }
+      }, 1000);
+      renderTQ();
+    });
+  }
+  function finExamen(t) {
+    clearInterval(examTimer);
+    nav = { view: "bilan" }; enter("bilan", null, true);
+    const n = t.qs.length, note = n ? Math.round(t.score / n * 200) / 10 : 0, parCh = {};
+    t.log.forEach(y => {
+      const s = y.x.src || {}, m = MAT(s.mid), ch = m && (m.chapitres[s.niv] || [])[s.i];
+      const k = (m ? m.nom : "") + (ch ? " · " + ch.titre : (y.x.sujet ? " · " + y.x.sujet : ""));
+      (parCh[k] = parCh[k] || { n: 0, ok: 0 }); parCh[k].n++; if (y.good) parCh[k].ok++;
+    });
+    const l = lsGet(EXAMENS, []); l.unshift({ date: Date.now(), niv: t.niv, mids: t.mids, n: n, note: note, duree: ex.duree, parChap: Object.keys(parCh).map(k => ({ c: k, n: parCh[k].n, ok: parCh[k].ok })) }); lsSet(EXAMENS, l.slice(0, 50));
+    markActive();
+    cpTitle.textContent = "Examen blanc"; cpSub.textContent = NIV(t.niv).nom + " · résultat";
+    cpBody.innerHTML = '<div class="qcard"><div class="score">' + fmtNote(note) + '<small> / 20</small></div><p class="muted">' + t.score + ' bonne' + (t.score > 1 ? "s" : "") + ' réponse' + (t.score > 1 ? "s" : "") + ' sur ' + n + '</p></div>' +
+      '<div class="qcard recap"><h3>Par chapitre</h3><ul class="rv-bilan">' + Object.keys(parCh).map(k => { const g = parCh[k]; return '<li class="' + (g.ok === g.n ? "ok" : g.ok / g.n >= 0.5 ? "moy" : "ko") + '"><b>' + esc(k) + '</b> : ' + g.ok + ' / ' + g.n + '</li>'; }).join("") + '</ul></div>' +
+      '<button class="btn" id="examRe" type="button">Nouvel examen</button><button class="link" id="examBack" type="button">Retour à Révision</button>';
+    $("examRe").onclick = () => viewExamen();
+    $("examBack").onclick = () => viewRevision();
+    say("Ta note : " + fmtNote(note).replace(",", " virgule ") + " sur 20.");
   }
 
   // Après un test « carnet » : met à jour chaque notion avec SA propre identité (matière/niveau/chapitre), pas celle du test.
@@ -10045,6 +10114,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   }
   const PROFIL = "jeux-profil", REGL = "jeux-reglages", JOURS = "jeux-jours-actifs", COMPT = "jeux-compteurs", NOTIONS = "jeux-notions-a-revoir";
   const SEANCE = "jeux-seance-jour";   // date (AAAA-MM-JJ) de la dernière « séance du jour » terminée
+  const EXAMENS = "jeux-examens";      // notes d'examen blanc (gardées À PART des entraînements)
   const profil = () => lsGet(PROFIL, {});
   const regl = () => Object.assign({ zoom: 0, son: true, vitesse: 1, hauteur: 1, voix: {}, theme: "auto" }, lsGet(REGL, {}));
   function bump(k) { const c = lsGet(COMPT, {}); c[k] = (c[k] || 0) + 1; lsSet(COMPT, c); }
@@ -10444,7 +10514,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   }
   function donneesSauvegarde() {
     const data = {};
-    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
+    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE, EXAMENS].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
     return { app: "application-educative", type: "progression", version: 2, at: Date.now(), dev: appareilUID(), autres: lsGet(SAUV_AUTRES, {}), data: data };
   }
   function importerSauvegarde(f) {
@@ -10454,6 +10524,8 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     if (d[JOURS]) lsSet(JOURS, [...new Set((lsGet(JOURS, []) || []).concat(d[JOURS]))].sort());
     // séance du jour : la date la plus récente (une date AAAA-MM-JJ se compare par ordre lexicographique)
     if (d[SEANCE]) { const loc = lsGet(SEANCE, ""); lsSet(SEANCE, [loc, d[SEANCE]].filter(Boolean).sort().pop() || ""); }
+    // examens blancs : réunion des deux listes, dédoublonnées par date, de la plus récente à la plus ancienne
+    if (Array.isArray(d[EXAMENS])) { const m = {}; (lsGet(EXAMENS, []) || []).concat(d[EXAMENS]).forEach(x => { if (x && x.date) m[x.date] = x; }); lsSet(EXAMENS, Object.values(m).sort((a, b) => b.date - a.date).slice(0, 50)); }
     // maximum (scores, records, progression primaire)
     SAUV_MAX.forEach(k => { if (d[k] !== undefined) lsSet(k, fusionMax(lsGet(k, {}), d[k])); });
     // progression d'entraînement et notions : la plus récente par identifiant
@@ -10555,7 +10627,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     $("resetBtn2").onclick = () => { confirmBox.hidden = false; $("cfNo").focus(); };
     $("cfNo").onclick = () => { confirmBox.hidden = true; };
     $("cfYes").onclick = () => {
-      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE, EXAMENS].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
       srs = {}; confirmBox.hidden = true; $("resetDone").hidden = false;
     };
   }
