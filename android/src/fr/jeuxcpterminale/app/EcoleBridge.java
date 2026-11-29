@@ -1,5 +1,6 @@
 package fr.jeuxcpterminale.app;
 
+import android.content.Context;
 import android.webkit.JavascriptInterface;
 
 /**
@@ -74,4 +75,11 @@ public final class EcoleBridge {
     }
 
     @JavascriptInterface public void syncTermine() { h.syncTermine(); }
+
+    /** Widget écran d'accueil : mini-cache {cours, devoirs, maj} écrit après chaque synchro, puis widgets rafraîchis. */
+    @JavascriptInterface
+    public void widget(String json) {
+        h.contexte().getSharedPreferences(WidgetEDT.PREFS, Context.MODE_PRIVATE).edit().putString("data", json).apply();
+        WidgetEDT.majTous(h.contexte());
+    }
 }

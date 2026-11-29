@@ -48,5 +48,12 @@
         </receiver>
         <!-- Minuterie de la notification « en cours » (point 5) : interne, jamais déclenchée par une autre appli -->
         <receiver android:name=".CoursRecepteur" android:exported="false" />
+        <!-- Widget écran d'accueil (point 11) : prochain cours + devoirs du jour -->
+        <receiver android:name=".WidgetEDT" android:exported="false" android:label="@string/widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_edt_info" />
+        </receiver>
     </application>
 </manifest>

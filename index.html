@@ -9749,6 +9749,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     alertesChangements(avant, ECO.cache);
     ECO.compte.synchro = ECO.cache.synchro; coffreSauver(ECO.compte); cacheSauver();
     planifierRappels();
+    majWidget();
   }
   // Mise en évidence : annulé, prof absent, changement de salle
   function alerteCours(c) {
@@ -9939,6 +9940,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       if (ECO.session) ECO.pawnote.assignmentStatus(ECO.session, x.id, x.fait).catch(() => {});
       const h = cpBody.querySelector(".ec-devoirs-titre"); if (h) h.textContent = "Devoirs · " + ECO.cache.devoirs.filter(d => !d.fait).length + " à faire";
       planifierRappels();   // recalcule les rappels de devoirs (point 10) : coché = retiré, décoché = remis
+      majWidget();          // met à jour le widget (devoirs du jour)
     });
   }
   // ----- Notes -----
@@ -10264,6 +10266,22 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     try { pont.coursPendant(JSON.stringify({ on: !!(r.on && r.pendant), cours: cours })); } catch (e) {}
   }
 
+  // ----- Point 11 : widget écran d'accueil — écrit un mini-cache (prochain cours + devoirs du jour) pour Android -----
+  function majWidget() {
+    const pont = ecolePont(); if (!pont || typeof pont.widget !== "function") return;
+    const c = cacheLire() || {}, now = Date.now(), cs = (c.cours || []).filter(x => !x.a);
+    const enCours = cs.find(x => x.d <= now && now < x.f), proch = cs.find(x => x.d > now);
+    let cours;
+    if (enCours) cours = "En cours : " + enCours.m + salleTxt(enCours) + " · fin " + H(enCours.f);
+    else if (proch && debutJour(proch.d) === debutJour(now)) cours = "Prochain : " + proch.m + " à " + H(proch.d) + salleTxt(proch);
+    else if (proch) cours = "Prochain : " + new Date(proch.d).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric" }) + " " + H(proch.d) + " · " + proch.m;
+    else cours = "Pas de cours à venir";
+    const dvj = (c.devoirs || []).filter(x => !x.fait && x.pour && !isNaN(x.pour) && debutJour(x.pour) === debutJour(now));
+    const devoirs = dvj.length ? dvj.length + " devoir" + (dvj.length > 1 ? "s" : "") + " à rendre aujourd'hui" : "Aucun devoir aujourd'hui";
+    const maj = c.synchro ? "Maj " + new Date(c.synchro).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) : "";
+    try { pont.widget(JSON.stringify({ cours: cours, devoirs: devoirs, maj: maj })); } catch (e) {}
+  }
+
   // Toucher une notification : onglet École, ou test de révision de l'évaluation
   window.__ecoleAction = a => {
     if (/^reviser:/.test(a)) { const [m, d] = a.slice(8).split("|"); if (!ECO.compte) ECO.compte = coffreLire(); reviserPour({ m: m, d: +d, quoi: "Évaluation" }); return; }
@@ -10283,7 +10301,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     matiereApp: matiereApp, evaluationsAVenir: evaluationsAVenir, carteAujourdhui: carteAujourdhui, alerteCours: alerteCours,
     reviserPour: reviserPour, blocEDT: blocEDT, MOTS_EVAL: MOTS_EVAL, ecBandeauTick: ecBandeauTick, planifierPendant: planifierPendant,
     blocNotes: blocNotes, blocDevoirs: blocDevoirs, sansRevision: sansRevision, carteAuj: carteAujourdhui,
-    estReseau: estReseau, actualiser: actualiser, blocEvaluations: blocEvaluations };
+    estReseau: estReseau, actualiser: actualiser, blocEvaluations: blocEvaluations, majWidget: majWidget };
   /*ECOLE-DEV-FIN*/
 
   // =====================================================================

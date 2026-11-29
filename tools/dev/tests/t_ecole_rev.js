@@ -13,7 +13,7 @@ const { chromium } = require('playwright');
       coffreDisponible: () => true, lire: k => coffre[k] || '',
       sauver: (k, v) => { coffre[k] = v; return true; }, effacerTout: () => { for (const k in coffre) delete coffre[k]; },
       notifier: () => {}, planifier: () => {}, synchroFond: () => {}, notifAutorisees: () => true,
-      coursPendant: j => { window.__pendant = j; }
+      coursPendant: j => { window.__pendant = j; }, widget: j => { window.__widget = j; }
     };
   });
   await p.goto('file:///home/user/Application-ducative-/index.html#test');
@@ -206,6 +206,16 @@ const { chromium } = require('playwright');
     return Array.isArray(al) && !al.some(a => /N'oublie pas/.test(a.titre));
   });
   dire('Devoir coché → plus de rappel', dev2);
+
+  // 18) Point 11 : mini-cache du widget (prochain cours + devoirs du jour)
+  const wid = await p.evaluate(() => {
+    const now = Date.now(), mid = new Date(); mid.setHours(0, 0, 0, 0); const h = n => mid.getTime() + n * 3600000;
+    window.__widget = null;
+    window.__ECO.setCache({ synchro: now, cours: [{ d: h(23), f: h(24) - 1, m: 'SVT', s: 'B12', p: '', a: false, st: '', t: false, x: false }], devoirs: [{ id: 'd', m: 'Maths', c: '', t: 'Exos', fait: false, pour: h(20), pj: 0 }] });
+    window.__ECO.majWidget();
+    try { return JSON.parse(window.__widget); } catch (e) { return null; }
+  });
+  dire('Widget : mini-cache (cours + devoirs du jour + maj)', !!wid && /SVT|Prochain|cours/.test(wid.cours) && /devoir/i.test(wid.devoirs) && !!wid.maj, JSON.stringify(wid));
 
   dire('Aucune erreur JavaScript', errs.length === 0, errs.join(' | '));
   await b.close();

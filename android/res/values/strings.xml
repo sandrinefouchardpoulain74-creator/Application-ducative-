@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Application éducative</string>
+    <string name="widget_label">École — prochain cours</string>
+    <string name="widget_desc">Prochain cours et devoirs du jour</string>
 </resources>
