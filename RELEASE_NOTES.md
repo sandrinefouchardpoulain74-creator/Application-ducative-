@@ -1,3 +1,12 @@
+# Version 2.4 (versionCode 38)
+
+**École : rappels de devoirs, widget d'accueil et export de l'emploi du temps.**
+
+- **Rappels de devoirs** : cocher/décocher un devoir programme (ou annule) un rappel la veille. Réglable dans Réglages › École.
+- **Widget écran d'accueil** (Android) : le prochain cours et les devoirs du jour, sans ouvrir l'appli ; fonctionne hors connexion (dernière synchro).
+- **Ajouter à mon agenda** : exporte ton emploi du temps en fichier .ics (partage Android ou téléchargement sur Windows). Aucune permission d'agenda demandée.
+- Durcissement : plus aucun accès de développement dans la version livrée.
+
 # Version 2.3 (versionCode 37)
 
 **Nouveaux outils pour réviser : séance du jour, carnet d'erreurs, minuteur, examen blanc, niveaux, accessibilité.**
