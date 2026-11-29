@@ -43,7 +43,7 @@ for (const f of fs.readdirSync(path.join(root, "data")).filter(x => x.endsWith("
 }
 console.log("data/ :", nd, "fichiers obscurcis");
 // 3) tel quel : maps (public), ecole (module Pronote GPL), qr, ocr (tiers-partie)
-for (const d of ["maps", "ecole", "qr", "ocr"]) {
+for (const d of ["maps", "ecole", "qr", "ocr", "fonts"]) {
   if (fs.existsSync(path.join(root, d))) { fs.cpSync(path.join(root, d), path.join(out, d), { recursive: true }); }
 }
-console.log("maps/ ecole/ qr/ ocr/ : copiés tels quels");
+console.log("maps/ ecole/ qr/ ocr/ fonts/ : copiés tels quels");

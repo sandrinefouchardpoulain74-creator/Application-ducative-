@@ -24,7 +24,7 @@ def preparer = tasks.register("preparerSources") {
             .replaceFirst(/<manifest /, '<manifest xmlns:tools="http://schemas.android.com/tools" ')
             .replaceFirst(/(<manifest[^>]*>)/, '$1\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />')
         project.delete(new File(gen, "assets"))
-        project.copy { from("../release") { include "index.html", "maps/**", "data/**", "ecole/**", "qr/**" }; into new File(gen, "assets") }
+        project.copy { from("../release") { include "index.html", "maps/**", "data/**", "ecole/**", "qr/**", "fonts/**" }; into new File(gen, "assets") }
     }
 }
 

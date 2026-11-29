@@ -446,3 +446,18 @@
 /* Durcissement : pas de sélection ni de menu contextuel, sauf dans les champs de saisie */
 * { -webkit-user-select: none; -ms-user-select: none; user-select: none; -webkit-touch-callout: none; }
 input, textarea, [contenteditable="true"] { -webkit-user-select: text; -ms-user-select: text; user-select: text; -webkit-touch-callout: default; }
+
+/* ===================== Accessibilité (point 7) ===================== */
+/* Police OpenDyslexic (SIL Open Font License) embarquée dans l'appli (dossier fonts/), jamais téléchargée en ligne. */
+@font-face { font-family: "OpenDyslexic"; src: url("fonts/opendyslexic-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "OpenDyslexic"; src: url("fonts/opendyslexic-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "OpenDyslexic"; src: url("fonts/opendyslexic-400i.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+html.police-dys body, html.police-dys button, html.police-dys input, html.police-dys select, html.police-dys textarea {
+  font-family: "OpenDyslexic", "Comic Sans MS", "Trebuchet MS", sans-serif !important; letter-spacing: .02em; }
+html.police-dys { line-height: 1.6; }
+/* Thème « lecture facile » : plus d'espace, contrastes doux, texte plus aéré */
+html.lecture-facile body { line-height: 1.8; letter-spacing: .01em; }
+html.lecture-facile p, html.lecture-facile li, html.lecture-facile .set-row, html.lecture-facile .q { margin-bottom: .45em; }
+html.lecture-facile .qcard { padding: 18px; }
+html.lecture-facile .opt { padding: 14px 16px; }
+html.lecture-facile:not([data-theme="dark"]) { --text: #23283a; --muted: #5a6078; }

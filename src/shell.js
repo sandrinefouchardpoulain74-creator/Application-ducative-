@@ -27,7 +27,7 @@
   const SEANCE = "jeux-seance-jour";   // date (AAAA-MM-JJ) de la dernière « séance du jour » terminée
   const EXAMENS = "jeux-examens";      // notes d'examen blanc (gardées À PART des entraînements)
   const profil = () => lsGet(PROFIL, {});
-  const regl = () => Object.assign({ zoom: 0, son: true, vitesse: 1, hauteur: 1, voix: {}, theme: "auto" }, lsGet(REGL, {}));
+  const regl = () => Object.assign({ zoom: 0, son: true, vitesse: 1, hauteur: 1, voix: {}, theme: "auto", police: "defaut", lecture: false }, lsGet(REGL, {}));
   function bump(k) { const c = lsGet(COMPT, {}); c[k] = (c[k] || 0) + 1; lsSet(COMPT, c); }
   const ymd = t => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   function markActive() { const j = lsGet(JOURS, []), d = ymd(Date.now()); if (!j.includes(d)) { j.push(d); lsSet(JOURS, j.slice(-800)); } }
@@ -344,6 +344,8 @@
     const r = regl(), root = document.documentElement;
     root.style.setProperty("--zoom", ZOOMS_R[r.zoom] || 1);
     if (r.theme === "auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", r.theme);
+    root.classList.toggle("police-dys", r.police === "dys");     // police pour la dyslexie (OpenDyslexic, embarquée)
+    root.classList.toggle("lecture-facile", !!r.lecture);        // thème « lecture facile » (plus d'espace, contrastes doux)
     VOICE_SPEED = r.vitesse || 1; VOICE_PITCH = r.hauteur || 1; VOICE_PREF = r.voix || {}; loadVoices();
     setSound(r.son !== false);
     updateBars();
@@ -527,7 +529,9 @@
       '<section class="set-sec"><h2 class="eyebrow">Profil</h2><div class="qcard set-card"><label class="set-row col"><span>Prénom <small>(facultatif)</small></span><input class="search" id="setName" type="text" maxlength="30" autocomplete="off" value="' + esc(p.prenom || "") + '" placeholder="Ton prénom"></label>' +
       '<div class="set-row col"><span>Ma classe</span>' + chipsRow("classe", [["", "Aucune"]].concat(PROGRAMME.niveaux.map(n => [n.id, n.nom])), cl) + '</div></div></section>' +
       '<section class="set-sec"><h2 class="eyebrow">Affichage</h2><div class="qcard set-card"><div class="set-row col"><span>Taille du texte</span>' + chipsRow("zoom", [[0, "Normale"], [1, "Grande"], [2, "Très grande"]], r.zoom) + '</div>' +
-      '<div class="set-row col"><span>Thème</span>' + chipsRow("theme", [["auto", "Automatique"], ["light", "Clair"], ["dark", "Sombre"]], r.theme) + '</div></div></section>' +
+      '<div class="set-row col"><span>Thème</span>' + chipsRow("theme", [["auto", "Automatique"], ["light", "Clair"], ["dark", "Sombre"]], r.theme) + '</div>' +
+      '<div class="set-row col"><span>Police</span>' + chipsRow("police", [["defaut", "Standard"], ["dys", "Pour la dyslexie"]], r.police) + '</div>' +
+      '<div class="set-row col"><span>Lecture facile<small class="set-aide">Plus d\'espace, contrastes doux</small></span>' + chipsRow("lecture", [["0", "Non"], ["1", "Oui"]], r.lecture ? "1" : "0") + '</div></div></section>' +
       '<section class="set-sec"><h2 class="eyebrow">Son</h2><div class="qcard set-card"><div class="set-row col"><span>Lecture à voix haute</span>' + chipsRow("son", [["1", "Activée"], ["0", "Coupée"]], r.son !== false ? "1" : "0") + '</div>' +
       '<div class="set-row col"><span>Vitesse de la voix</span>' + chipsRow("vitesse", [[0.8, "Lente"], [1, "Normale"], [1.2, "Rapide"]], r.vitesse) + '</div>' +
       '<div class="set-row col"><span>Hauteur de la voix</span>' + chipsRow("hauteur", [[0.9, "Plus grave"], [1, "Normale"], [1.1, "Plus aiguë"]], r.hauteur) + '</div>' +
@@ -551,6 +555,8 @@
       if (k === "classe") { lsSet(MYCLASS, v); cat.niv = null; }
       else if (k === "zoom") setRegl({ zoom: +v });
       else if (k === "theme") setRegl({ theme: v });
+      else if (k === "police") setRegl({ police: v });
+      else if (k === "lecture") setRegl({ lecture: v === "1" });
       else if (k === "son") setRegl({ son: v === "1" });
       else if (k === "vitesse") setRegl({ vitesse: +v });
       else if (k === "hauteur") setRegl({ hauteur: +v });

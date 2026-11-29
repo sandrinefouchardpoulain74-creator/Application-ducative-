@@ -20,6 +20,7 @@ cp -r ../release/maps "$OUT/assets/maps"
 cp -r ../release/data "$OUT/assets/data"
 cp -r ../release/ecole "$OUT/assets/ecole"
 cp -r ../release/qr "$OUT/assets/qr"
+cp -r ../release/fonts "$OUT/assets/fonts"
 
 # 2. Ressources (nom, icônes) et manifeste
 "$BT/aapt2" compile --dir res -o "$OUT/res/res.zip"
