@@ -190,6 +190,23 @@ const { chromium } = require('playwright');
   dire('Planning de révision affiché (étapes J-n + aujourd\'hui)', plan.titre && plan.plan && plan.auj && plan.jour, JSON.stringify(plan));
   dire('Bouton « Réviser cette matière » présent sur le plan', plan.reviser);
 
+  // 17) Point 10 : rappel de devoir programmé la veille, retiré quand le devoir est coché
+  const dev = await p.evaluate(() => {
+    const now = Date.now();
+    window.__ECO.setCache({ synchro: now, cours: [{ d: now + 36e5, f: now + 72e5, m: 'Maths', s: '', p: '', a: false, st: '', t: false, x: false }], devoirs: [{ id: 'd1', m: 'Maths', c: '', t: 'Exercices p.42', fait: false, pour: now + 3 * 86400000, pj: 0 }] });
+    try { localStorage.setItem('jeux-ecole-notifs', JSON.stringify({ on: true, devoirs: true })); } catch (e) {}
+    const al = window.__ECO.planifier();
+    return Array.isArray(al) && al.some(a => /N'oublie pas/.test(a.titre) && /Maths/.test(a.titre));
+  });
+  dire('Rappel de devoir programmé (la veille)', dev);
+  const dev2 = await p.evaluate(() => {
+    const now = Date.now();
+    window.__ECO.setCache({ synchro: now, cours: [], devoirs: [{ id: 'd1', m: 'Maths', c: '', t: 'Exercices', fait: true, pour: now + 3 * 86400000, pj: 0 }] });
+    const al = window.__ECO.planifier();
+    return Array.isArray(al) && !al.some(a => /N'oublie pas/.test(a.titre));
+  });
+  dire('Devoir coché → plus de rappel', dev2);
+
   dire('Aucune erreur JavaScript', errs.length === 0, errs.join(' | '));
   await b.close();
   console.log(ok ? '\nTOUT EST VERT' : '\nÉCHECS CI-DESSUS');

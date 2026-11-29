@@ -9938,6 +9938,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       // coché aussi dans Pronote (comme sur l'appli officielle) ; sans réseau, reste coché sur l'appareil
       if (ECO.session) ECO.pawnote.assignmentStatus(ECO.session, x.id, x.fait).catch(() => {});
       const h = cpBody.querySelector(".ec-devoirs-titre"); if (h) h.textContent = "Devoirs · " + ECO.cache.devoirs.filter(d => !d.fait).length + " à faire";
+      planifierRappels();   // recalcule les rappels de devoirs (point 10) : coché = retiré, décoché = remis
     });
   }
   // ----- Notes -----
@@ -10123,7 +10124,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   //  NOTIFICATIONS (Android) — réglables dans Réglages › École
   // =====================================================================
   const NOTIF_CLE = "jeux-ecole-notifs";
-  const NOTIF_DEF = { on: false, soir: true, heure: "19:00", veille: true, note: true, annule: true, salle: true, avant: false, bandeau: true, pendant: false };
+  const NOTIF_DEF = { on: false, soir: true, heure: "19:00", veille: true, note: true, annule: true, salle: true, avant: false, bandeau: true, pendant: false, devoirs: true };
   const notifR = () => { try { return Object.assign({}, NOTIF_DEF, JSON.parse(localStorage.getItem(NOTIF_CLE) || "{}")); } catch (e) { return Object.assign({}, NOTIF_DEF); } };
   const notifSet = o => { try { localStorage.setItem(NOTIF_CLE, JSON.stringify(Object.assign(notifR(), o))); } catch (e) {} };
   const notifsPossibles = () => !!(window.AndroidEcole && window.AndroidEcole.notifier);
@@ -10156,6 +10157,12 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
         if (r.veille) evals.filter(e => debutJour(e.d) === dem).forEach((e, i) => alarmes.push({ t: t + 60000 * (i + 1), titre: "Demain : évaluation de " + e.m + ". Révise !", texte: e.quoi, action: "reviser:" + e.m + "|" + e.d, bouton: "Réviser" }));
       }
       if (r.avant) c.cours.filter(x => !x.a && x.d - 6e5 > now && x.d < now + 14 * JOUR).forEach(x => alarmes.push({ t: x.d - 6e5, titre: "Dans 10 min : " + x.m, texte: [x.s ? "Salle " + x.s : "", x.p].filter(Boolean).join(" · ") || "Prochain cours", action: "ecole" }));
+      // Rappels de devoirs (point 10) : pour chaque devoir NON fait, un rappel la veille à l'heure choisie
+      // (ou dans 1 h si la veille est déjà passée). Cocher le devoir le retire ; décocher le remet (recalcul à chaque fois).
+      if (r.devoirs) (c.devoirs || []).filter(x => !x.fait && x.pour && !isNaN(x.pour) && x.pour > now).forEach(x => {
+        const veille = debutJour(x.pour) - JOUR + (hh * 60 + mm) * 60000, t = veille > now ? veille : now + 36e5;
+        if (t < now + 14 * JOUR) alarmes.push({ t: t, titre: "N'oublie pas : " + x.m, texte: "Pour " + new Date(x.pour).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + " — " + (x.t.split("\n")[0] || "devoir").slice(0, 80), action: "ecole" });
+      });
     }
     try { window.AndroidEcole.planifier(JSON.stringify({ alarmes: alarmes })); window.AndroidEcole.synchroFond(!!r.on); } catch (e) {}
     planifierPendant();            // notification « en cours » (point 5)
@@ -10192,6 +10199,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       '<label class="ec-set"><span><b>Heure du rappel</b></span><input type="time" id="enHeure" value="' + esc(r.heure) + '"' + (r.on ? "" : " disabled") + '></label>' +
       ligne("veille", "Veille d'évaluation", "« Demain : évaluation de… Révise ! »") + ligne("note", "Nouvelle note", "") + ligne("annule", "Cours annulé", "") + ligne("salle", "Changement de salle", "") +
       ligne("avant", "10 minutes avant chaque cours", "Le prochain cours et la salle") +
+      ligne("devoirs", "Rappels de devoirs", "La veille d'un devoir à rendre : « n'oublie pas… »") +
       ligne("pendant", "Notification pendant le cours", "Reste affichée pendant l'heure, avec le temps restant (même appli fermée)") +
       // Le bandeau est dans l'appli : il ne dépend pas des notifications, donc jamais désactivé par « Notifications ».
       '<label class="ec-set"><span><b>Bandeau pendant les cours</b><small>Petit compte à rebours « fin dans X » en bas de l\'écran</small></span><input type="checkbox" data-en="bandeau"' + (r.bandeau ? " checked" : "") + '></label>' +
