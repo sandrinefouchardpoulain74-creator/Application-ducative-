@@ -755,10 +755,11 @@
   }
   function ecBandeauTick() {
     const el = ecBandeauEl(), info = ecBandeauInfo();
-    if (!info) { if (!el.hidden) el.hidden = true; return; }
+    if (!info) { if (!el.hidden) el.hidden = true; document.body.classList.remove("avec-bandeau"); return; }
     el.hidden = false; const cls = "ec-bandeau" + (info.cls ? " " + info.cls : "");
     if (el.className !== cls) el.className = cls;
     if (el.textContent !== info.txt) el.textContent = info.txt;   // textContent : données Pronote jamais interprétées comme HTML
+    document.body.classList.add("avec-bandeau");   // réserve de la place en bas pour ne rien cacher
   }
   // Rafraîchi chaque seconde (lecture du cache, aucune requête ; la WebView est gelée quand l'appli est en arrière-plan).
   if (ecolePont()) ECOLE_PRET.then(() => { ecBandeauTick(); setInterval(ecBandeauTick, 1000); });

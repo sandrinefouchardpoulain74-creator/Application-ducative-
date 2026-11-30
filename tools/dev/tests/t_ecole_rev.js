@@ -100,10 +100,20 @@ const { chromium } = require('playwright');
     try { localStorage.setItem('jeux-ecole-notifs', JSON.stringify({ bandeau: true })); } catch (e) {}
     window.__ECO.ecBandeauTick();
     const el = document.getElementById('ecBandeau');
-    return { visible: el && !el.hidden, txt: el ? el.textContent : '', vert: el ? el.className.indexOf('encours') >= 0 : false };
+    return { visible: el && !el.hidden, txt: el ? el.textContent : '', vert: el ? el.className.indexOf('encours') >= 0 : false, place: document.body.classList.contains('avec-bandeau') };
   });
   dire('Bandeau visible pendant un cours', bd.visible && /fin dans/.test(bd.txt), bd.txt);
   dire('Bandeau vert (en cours)', bd.vert);
+  dire('Bandeau : place réservée en bas (ne cache rien)', bd.place);
+  // quand il n'y a plus de cours, la place est libérée (puis on remet un cours en cours pour la suite des tests)
+  const libre = await p.evaluate(() => {
+    window.__ECO.setCache({ cours: [], synchro: Date.now() }); window.__ECO.ecBandeauTick();
+    const r = !document.body.classList.contains('avec-bandeau') && document.getElementById('ecBandeau').hidden;
+    const now = Date.now();
+    window.__ECO.setCache({ cours: [{ d: now - 600000, f: now + 1200000, m: 'SVT', s: '203', a: false, st: '', t: false, x: false }], synchro: now });
+    return r;
+  });
+  dire('Bandeau masqué hors cours → place libérée', libre);
 
   // 7) Point 5 : les cours du jour sont confiés à Android quand « pendant » est activé
   const pend = await p.evaluate(() => {
