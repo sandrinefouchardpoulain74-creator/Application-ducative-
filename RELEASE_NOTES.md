@@ -1,3 +1,11 @@
+# Version 2.5 (versionCode 39)
+
+**Synchronisation entre appareils et défis entre amis (facultatifs, chiffrés, désactivés par défaut).**
+
+- **Synchronisation entre mes appareils** : ta progression se retrouve sur tous tes appareils. Elle est **chiffrée sur l'appareil** avant l'envoi ; la clé secrète n'est jamais envoyée au serveur ; rien de Pronote n'est partagé. On lie les appareils une fois (QR code ou code à 6 chiffres). Nécessite de déployer le petit serveur fourni (dossier `server/`, gratuit).
+- **Défis & classement entre amis** : ajoute des amis par « code ami », compare vos points, et lance des défis (mêmes questions, on compare les scores). On n'échange qu'un pseudo libre et un score — jamais de vrai nom, pas de messagerie. Tout est désactivé par défaut.
+- Rappel : tout le reste de l'appli fonctionne sans Internet et sans ces options.
+
 # Version 2.4 (versionCode 38)
 
 **École : rappels de devoirs, widget d'accueil et export de l'emploi du temps.**
