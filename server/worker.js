@@ -43,19 +43,12 @@ export default {
         if (request.method === "GET") { const v = await kv.get(id); return v === null ? texte("", 404) : texte(v); }
         if (request.method === "DELETE") { await kv.delete(id); return json({ ok: true }); }
       }
-      // --- Appairage par code à 6 chiffres : /p (dépôt) et /p/<code> (retrait) ---
-      if (parts[0] === "p") {
-        if (request.method === "POST") {
-          const body = await request.text(); if (body.length > 8192) return texte("trop volumineux", 413);
-          let code; for (let essai = 0; essai < 20; essai++) { code = String(Math.floor(100000 + Math.random() * 900000)); if (await kv.get("p:" + code) === null) break; }
-          await kv.put("p:" + code, body, { expirationTtl: 600 });   // 10 minutes
-          return json({ code: code });
-        }
-        if (request.method === "GET" && estCode(parts[1])) {
-          const v = await kv.get("p:" + parts[1]); if (v === null) return texte("", 404);
-          await kv.delete("p:" + parts[1]);   // usage unique
-          return texte(v);
-        }
+      // --- Appairage par code à 6 chiffres : l'appareil choisit le code et dépose la CLÉ CHIFFRÉE par ce code.
+      //     PUT /p/<code> (dépôt, 10 min) ; GET /p/<code> (retrait à usage unique). Le serveur ne voit que du chiffré. ---
+      if (parts[0] === "p" && estCode(parts[1])) {
+        const id = "p:" + parts[1];
+        if (request.method === "PUT") { const body = await request.text(); if (body.length > 8192) return texte("trop volumineux", 413); await kv.put(id, body, { expirationTtl: 600 }); return json({ ok: true }); }
+        if (request.method === "GET") { const v = await kv.get(id); if (v === null) return texte("", 404); await kv.delete(id); return texte(v); }
       }
       // --- Défis / amis (point 14) : /f/<codeAmi> ---
       if (parts[0] === "f" && estAmi(parts[1])) {
