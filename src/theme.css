@@ -322,8 +322,7 @@
   .ec-bandeau.encours { background: var(--ok, #2e7d32); }
   .ec-bandeau[hidden] { display: none; }
   @media (min-width: 900px) { .ec-bandeau { bottom: 86px; max-width: 560px; } }
-  /* Quand le bandeau est affiché, on réserve de la place en bas pour qu'il ne recouvre aucun contenu */
-  body.avec-bandeau { padding-bottom: calc(120px + env(safe-area-inset-bottom)) !important; }
+  /* La place réservée sous le bandeau est posée dynamiquement en JS (hauteur réelle mesurée) : barre d'onglets + bandeau. */
 
   /* Accueil court */
   .home-tools .js-settings { width: 40px; }

@@ -755,11 +755,17 @@
   }
   function ecBandeauTick() {
     const el = ecBandeauEl(), info = ecBandeauInfo();
-    if (!info) { if (!el.hidden) el.hidden = true; document.body.classList.remove("avec-bandeau"); return; }
+    if (!info) { if (!el.hidden) { el.hidden = true; document.body.classList.remove("avec-bandeau"); document.body.style.paddingBottom = ""; } return; }
     el.hidden = false; const cls = "ec-bandeau" + (info.cls ? " " + info.cls : "");
     if (el.className !== cls) el.className = cls;
     if (el.textContent !== info.txt) el.textContent = info.txt;   // textContent : données Pronote jamais interprétées comme HTML
-    document.body.classList.add("avec-bandeau");   // réserve de la place en bas pour ne rien cacher
+    document.body.classList.add("avec-bandeau");
+    // Réservation DYNAMIQUE : le bandeau se pose juste au-dessus de la barre d'onglets (ou du bas si elle est masquée),
+    // et on ajoute au bas de la page la place RÉELLE = hauteur de la barre d'onglets + hauteur mesurée du bandeau.
+    const tb = document.getElementById("tabbar"), tbH = (tb && !tb.hidden && tb.offsetParent !== null) ? tb.offsetHeight : 0;
+    const bas = (tbH ? tbH + 6 : 10) + "px"; if (el.style.bottom !== bas) el.style.bottom = bas;
+    const h = el.offsetHeight || 40, pad = (tbH + h + 14) + "px";
+    if (document.body.style.paddingBottom !== pad) document.body.style.paddingBottom = pad;
   }
   // Rafraîchi chaque seconde (lecture du cache, aucune requête ; la WebView est gelée quand l'appli est en arrière-plan).
   if (ecolePont()) ECOLE_PRET.then(() => { ecBandeauTick(); setInterval(ecBandeauTick, 1000); });

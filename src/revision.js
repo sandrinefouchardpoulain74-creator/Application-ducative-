@@ -292,10 +292,13 @@
   }
   function pomoRender() {
     const el = pomoEl();
-    if (!pomo.actif) { el.hidden = true; return; }
+    if (!pomo.actif) { el.hidden = true; document.body.style.paddingTop = ""; return; }
     el.hidden = false; el.className = "pomo-bar " + pomo.phase;
     const mm = Math.floor(pomo.reste / 60), ss = pomo.reste % 60;
     el.textContent = (pomo.phase === "travail" ? "🍅 Travail" : "☕ Pause") + " · " + mm + ":" + String(ss).padStart(2, "0") + (pomo.pause ? " ⏸" : "");
+    // Réservation dynamique en HAUT : la pastille du minuteur est fixée en haut ; on pousse le contenu vers le bas
+    // de sa hauteur réelle pour ne masquer ni le titre ni le premier élément.
+    const pad = (el.offsetHeight + 14) + "px"; if (document.body.style.paddingTop !== pad) document.body.style.paddingTop = pad;
   }
   function pomoBascule() { if (pomo.actif) { pomo.pause = !pomo.pause; pomoRender(); const c = $("pomoCard"); if (c) pomoCarte(); } }
   function pomoDemarrer(phase) {

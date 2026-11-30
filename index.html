@@ -861,8 +861,7 @@
   .ec-bandeau.encours { background: var(--ok, #2e7d32); }
   .ec-bandeau[hidden] { display: none; }
   @media (min-width: 900px) { .ec-bandeau { bottom: 86px; max-width: 560px; } }
-  /* Quand le bandeau est affiché, on réserve de la place en bas pour qu'il ne recouvre aucun contenu */
-  body.avec-bandeau { padding-bottom: calc(120px + env(safe-area-inset-bottom)) !important; }
+  /* La place réservée sous le bandeau est posée dynamiquement en JS (hauteur réelle mesurée) : barre d'onglets + bandeau. */
 
   /* Accueil court */
   .home-tools .js-settings { width: 40px; }
@@ -9182,10 +9181,13 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   }
   function pomoRender() {
     const el = pomoEl();
-    if (!pomo.actif) { el.hidden = true; return; }
+    if (!pomo.actif) { el.hidden = true; document.body.style.paddingTop = ""; return; }
     el.hidden = false; el.className = "pomo-bar " + pomo.phase;
     const mm = Math.floor(pomo.reste / 60), ss = pomo.reste % 60;
     el.textContent = (pomo.phase === "travail" ? "🍅 Travail" : "☕ Pause") + " · " + mm + ":" + String(ss).padStart(2, "0") + (pomo.pause ? " ⏸" : "");
+    // Réservation dynamique en HAUT : la pastille du minuteur est fixée en haut ; on pousse le contenu vers le bas
+    // de sa hauteur réelle pour ne masquer ni le titre ni le premier élément.
+    const pad = (el.offsetHeight + 14) + "px"; if (document.body.style.paddingTop !== pad) document.body.style.paddingTop = pad;
   }
   function pomoBascule() { if (pomo.actif) { pomo.pause = !pomo.pause; pomoRender(); const c = $("pomoCard"); if (c) pomoCarte(); } }
   function pomoDemarrer(phase) {
@@ -10542,11 +10544,17 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   }
   function ecBandeauTick() {
     const el = ecBandeauEl(), info = ecBandeauInfo();
-    if (!info) { if (!el.hidden) el.hidden = true; document.body.classList.remove("avec-bandeau"); return; }
+    if (!info) { if (!el.hidden) { el.hidden = true; document.body.classList.remove("avec-bandeau"); document.body.style.paddingBottom = ""; } return; }
     el.hidden = false; const cls = "ec-bandeau" + (info.cls ? " " + info.cls : "");
     if (el.className !== cls) el.className = cls;
     if (el.textContent !== info.txt) el.textContent = info.txt;   // textContent : données Pronote jamais interprétées comme HTML
-    document.body.classList.add("avec-bandeau");   // réserve de la place en bas pour ne rien cacher
+    document.body.classList.add("avec-bandeau");
+    // Réservation DYNAMIQUE : le bandeau se pose juste au-dessus de la barre d'onglets (ou du bas si elle est masquée),
+    // et on ajoute au bas de la page la place RÉELLE = hauteur de la barre d'onglets + hauteur mesurée du bandeau.
+    const tb = document.getElementById("tabbar"), tbH = (tb && !tb.hidden && tb.offsetParent !== null) ? tb.offsetHeight : 0;
+    const bas = (tbH ? tbH + 6 : 10) + "px"; if (el.style.bottom !== bas) el.style.bottom = bas;
+    const h = el.offsetHeight || 40, pad = (tbH + h + 14) + "px";
+    if (document.body.style.paddingBottom !== pad) document.body.style.paddingBottom = pad;
   }
   // Rafraîchi chaque seconde (lecture du cache, aucune requête ; la WebView est gelée quand l'appli est en arrière-plan).
   if (ecolePont()) ECOLE_PRET.then(() => { ecBandeauTick(); setInterval(ecBandeauTick, 1000); });
