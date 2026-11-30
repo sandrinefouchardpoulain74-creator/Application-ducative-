@@ -9,7 +9,7 @@
   const amisCfg = () => { try { return Object.assign({ on: false, pseudo: "", code: "", liste: [], bloques: [] }, JSON.parse(localStorage.getItem(AMIS) || "{}")); } catch (e) { return { on: false, pseudo: "", code: "", liste: [], bloques: [] }; } };
   const amisSet = o => { try { localStorage.setItem(AMIS, JSON.stringify(Object.assign(amisCfg(), o))); } catch (e) {} };
   function amisMonCode() { const c = amisCfg(); if (c.code) return c.code; const code = Array.from(crypto.getRandomValues(new Uint8Array(6)), b => b.toString(16).padStart(2, "0")).join(""); amisSet({ code: code }); return code; }
-  const amisServeur = () => (typeof syncCfg === "function" ? (syncCfg().url || "") : "");
+  const amisServeur = () => (typeof SERVER_URL === "string" ? SERVER_URL : "");
   function amisFetch(code, opts) { const u = amisServeur(); if (!u) return Promise.reject(new Error("Configure d'abord le serveur dans Réglages › Synchronisation.")); return fetch(u.replace(/\/+$/, "") + "/f/" + code, opts); }
   // Publier MON enregistrement public (pseudo + XP seulement).
   async function amisPublier() {

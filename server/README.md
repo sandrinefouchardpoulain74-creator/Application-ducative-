@@ -1,46 +1,34 @@
-# Serveur de synchronisation (facultatif)
+# Serveur de synchronisation (compte chiffré) — Application éducative
 
-Ce petit serveur permet de **synchroniser ta progression entre tes appareils** (point 13) et les **défis entre amis** (point 14). Il est **facultatif** : l'appli marche très bien sans. Si tu ne le déploies pas, ces deux fonctions restent simplement désactivées.
+Petit serveur **Cloudflare Workers** pour deux fonctions **facultatives** : la **synchronisation de la progression
+entre appareils via un compte (pseudo + mot de passe)** et les **défis entre amis**.
 
-## Ce que le serveur voit (et ne voit pas)
+Le serveur **ne peut jamais lire** ta progression : le mot de passe ne lui parvient pas, et il ne stocke que du
+**chiffré**. Aucun email, aucun nom, aucune donnée scolaire ou Pronote. Identifiant d'un compte = `SHA-256(pseudo)`.
 
-- Il ne stocke que des **blobs chiffrés** et des **codes temporaires**.
-- Il ne reçoit **jamais** ta clé secrète, ton nom, ni la moindre donnée scolaire ou Pronote.
-- Chaque blob de progression est rangé sous un identifiant = **SHA-256 de ta clé** ; sans la clé (jamais transmise), il est illisible.
+- `worker.js` — le code (rien à modifier).
+- `wrangler.toml` — la configuration (tu y colleras l'ID du KV).
 
-## Déployer (gratuit, ~5 minutes)
+L'adresse du serveur est **déjà câblée dans l'appli** : l'élève n'a plus rien à coller, juste à créer un compte.
 
-1. Crée un compte sur **Cloudflare** (gratuit) et installe l'outil `wrangler` :
-   ```
-   npm install -g wrangler
-   wrangler login
-   ```
-2. Crée un espace de stockage **KV** :
-   ```
-   wrangler kv namespace create SYNC
-   ```
-   Note l'`id` renvoyé.
-3. Dans ce dossier `server/`, crée un fichier `wrangler.toml` :
-   ```toml
-   name = "appli-educative-sync"
-   main = "worker.js"
-   compatibility_date = "2024-11-01"
+## Stockage : **KV** (pas besoin de D1)
 
-   [[kv_namespaces]]
-   binding = "SYNC"
-   id = "COLLE_ICI_L_ID_DU_KV"
-   ```
-4. Déploie :
-   ```
-   wrangler deploy
-   ```
-   Wrangler affiche l'URL de ton Worker, par exemple `https://appli-educative-sync.ton-compte.workers.dev`.
-5. Dans l'appli : **Réglages › Synchronisation**, colle cette URL, puis active la synchro et lie tes appareils (QR code ou code à 6 chiffres).
+Un seul namespace **KV** nommé **`SYNC`** suffit (celui que tu as déjà créé). Il garde, par compte, un sel, une
+empreinte d'authentification et le blob **chiffré** ; plus les sessions et, pour les amis, `{ pseudo, score }`.
 
-## Points de terminaison
+## Déployer / mettre à jour, sans PC (navigateur)
 
-- `PUT/GET/DELETE /b/<id>` — blob de progression chiffré (`id` = 64 caractères hexadécimaux).
-- `POST /p` puis `GET /p/<code>` — appairage par code à 6 chiffres (la clé y est **chiffrée par le code**, entrée à usage unique, expire en 10 min).
-- `PUT/GET/DELETE /f/<codeAmi>` — défis et scores partagés (point 14) : seulement pseudo + score + défi.
+1. **Si ton Worker est connecté à ce dépôt GitHub** (Workers Builds) : chaque `push` ici le **redéploie tout seul**.
+   Rien à faire d'autre.
+2. **Si tu as collé le code à la main** : ouvre ton Worker sur dash.cloudflare.com → **Edit code**, efface tout,
+   **colle le nouveau `worker.js`**, **Deploy**.
+3. Vérifie que le **binding KV** existe toujours : Worker → **Settings → Bindings** → variable **`SYNC`** liée au
+   namespace `SYNC`. (Si tu déploies par Git, c'est `wrangler.toml` qui le déclare — colle l'ID du KV dedans.)
 
-Tu peux tout effacer côté serveur depuis l'appli (« Effacer mes données du serveur ») ou supprimer le Worker/KV depuis Cloudflare.
+## Gratuit, sans carte
+
+Oui : offre **Workers Free** (~100 000 requêtes/jour) + **KV** gratuit. Un usage perso est très loin des limites,
+et **aucune carte bancaire** n'est demandée.
+
+Tu peux tout supprimer à tout moment (Worker + KV) depuis Cloudflare, et depuis l'appli
+(« Supprimer mon compte et mes données »).

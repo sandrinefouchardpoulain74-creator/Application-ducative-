@@ -1,3 +1,13 @@
+# Version 2.6 (versionCode 40)
+
+**Synchronisation par compte (pseudo + mot de passe) — fini le QR code / le code à 6 chiffres.**
+
+- **Un compte au lieu d'une clé** : tu crées un compte avec un **pseudo** (pas d'email) et un **mot de passe**. Sur un autre appareil, tu te connectes avec les deux mêmes identifiants et ta progression arrive automatiquement. Plus besoin de scanner un QR code ni de recopier un code.
+- **Chiffrement de bout en bout** : la clé est **dérivée de ton mot de passe sur l'appareil** (PBKDF2). Le serveur ne reçoit jamais ton mot de passe et ne stocke que du **chiffré** — il ne peut pas lire ta progression. L'identifiant du compte est une empreinte du pseudo, pas le pseudo en clair.
+- **Important** : **mot de passe oublié = données perdues** (personne ne peut les déchiffrer). Garde l'**Export** comme sauvegarde. Boutons **Se déconnecter**, **Changer de mot de passe**, **Supprimer mon compte et mes données**.
+- Aucun lien avec Pronote ni avec ton établissement. L'adresse du serveur est déjà intégrée : rien à coller.
+- Tout le reste fonctionne toujours hors connexion.
+
 # Version 2.5 (versionCode 39)
 
 **Synchronisation entre appareils et défis entre amis (facultatifs, chiffrés, désactivés par défaut).**
