@@ -33,6 +33,7 @@ if (/__AUDIT/.test(html)) { console.error("ERREUR : window.__AUDIT encore prése
 if (/__ECO\b/.test(html)) { console.error("ERREUR : window.__ECO encore présent dans la version livrée — abandon."); process.exit(1); }
 if (/__SAUV/.test(html)) { console.error("ERREUR : window.__SAUV encore présent dans la version livrée — abandon."); process.exit(1); }
 if (/__SYNC/.test(html)) { console.error("ERREUR : window.__SYNC encore présent dans la version livrée — abandon."); process.exit(1); }
+if (/__AMIS/.test(html)) { console.error("ERREUR : window.__AMIS encore présent dans la version livrée — abandon."); process.exit(1); }
 console.log("portes #audit / #test retirées :", avantAudit - html.length, "octets supprimés");
 let nScripts = 0;
 html = html.replace(/<script>([\s\S]*?)<\/script>/g, (whole, code) => { nScripts++; return "<script>" + obf(code) + "</script>"; });

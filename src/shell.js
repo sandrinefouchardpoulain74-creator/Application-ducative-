@@ -28,7 +28,7 @@
   const EXAMENS = "jeux-examens";      // notes d'examen blanc (gardées À PART des entraînements)
   const profil = () => lsGet(PROFIL, {});
   const regl = () => Object.assign({ zoom: 0, son: true, vitesse: 1, hauteur: 1, voix: {}, theme: "auto", police: "defaut", lecture: false }, lsGet(REGL, {}));
-  function bump(k) { const c = lsGet(COMPT, {}); c[k] = (c[k] || 0) + 1; lsSet(COMPT, c); if (typeof syncAuto === "function") syncAuto(); }
+  function bump(k) { const c = lsGet(COMPT, {}); c[k] = (c[k] || 0) + 1; lsSet(COMPT, c); if (typeof syncAuto === "function") syncAuto(); if (typeof amisAuto === "function") amisAuto(); }
   const ymd = t => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   function markActive() { const j = lsGet(JOURS, []), d = ymd(Date.now()); if (!j.includes(d)) { j.push(d); lsSet(JOURS, j.slice(-800)); } }
   const seanceFaiteAujd = () => lsGet(SEANCE, "") === ymd(Date.now());
@@ -543,6 +543,7 @@
       '<div class="cf-btns"><button class="btn alt" id="cfNo" type="button">Annuler</button><button class="btn danger" id="cfYes" type="button">Effacer</button></div></div><p class="muted" id="resetDone" hidden>✓ Progression réinitialisée.</p></div></section>' +
       (typeof reglagesEcole === "function" ? reglagesEcole() : "") +
       (typeof syncSection === "function" ? syncSection() : "") +
+      (typeof viewAmis === "function" ? '<section class="set-sec"><h2 class="eyebrow">Défis entre amis</h2><button class="qcard sc-lien" id="setAmis" type="button"><b>🏆 Défis & classement entre amis</b><small>Facultatif · pseudo + score seulement · désactivé par défaut</small></button></section>' : "") +
       '<section class="set-sec"><h2 class="eyebrow">Sauvegarde</h2><button class="qcard sc-lien" id="setSauv" type="button"><b>💾 Exporter / Importer ma progression</b><small>Fichier ou QR code · fusion, rien n\'est écrasé</small></button></section>' +
       '<section class="set-sec"><h2 class="eyebrow">À propos</h2><div class="qcard set-card about"><div class="about-head"><span class="logo" aria-hidden="true">' + LOGO_SVG + '</span><span><b>Application éducative</b><small>Version ' + APP_VERSION + ' · du CP à la Terminale · hors ligne</small></span></div>' +
       aproposVerif() +
@@ -553,6 +554,7 @@
     if (typeof brancherReglagesEcole === "function") brancherReglagesEcole();
     if (typeof brancherSync === "function") brancherSync();
     if ($("setSauv")) $("setSauv").onclick = () => { show("cp"); enter("sauvegarde", viewSauvegarde); cpTitle.textContent = "Ma progression"; cpSub.textContent = "Exporter ou importer"; viewSauvegarde(); };
+    if ($("setAmis") && typeof viewAmis === "function") $("setAmis").onclick = () => viewAmis();
     cpBody.querySelectorAll("[data-set]").forEach(b => b.onclick = () => {
       const k = b.dataset.set, v = b.dataset.v;
       cpBody.querySelectorAll('[data-set="' + k + '"]').forEach(x => x.setAttribute("aria-pressed", String(x === b)));
