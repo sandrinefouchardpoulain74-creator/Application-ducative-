@@ -1,3 +1,12 @@
+# Version 2.7 (versionCode 41)
+
+**Durcissement : appli plus difficile à lire et à altérer (sauf la partie Pronote, qui reste ouverte).**
+
+- **HTTP en clair interdit** (Android) : toutes les connexions passent obligatoirement en HTTPS.
+- **Fichier livré plus illisible** : commentaires CSS supprimés, feuille de style compactée, et code JavaScript obscurci au maximum (noms hexadécimaux, chaînes encodées/pivotées, flot de contrôle aplati). Démarrage vérifié (~0,4 s en test), aucune erreur.
+- La **partie Pronote** (bibliothèque Pawnote, sous licence GPL) **reste volontairement lisible**, comme l'exige sa licence.
+- Rappel : obscurcir rend le code **plus difficile** à lire, jamais impossible ; la vraie protection reste le **chiffrement de bout en bout** de tes données et l'**absence de tout secret** dans l'appli.
+
 # Version 2.6 (versionCode 40)
 
 **Synchronisation par compte (pseudo + mot de passe) — fini le QR code / le code à 6 chiffres.**

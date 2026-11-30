@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sécurité réseau : on interdit tout trafic en clair (HTTP non chiffré).
+     Toutes les connexions (serveur de synchro, Pronote/ENT) passent en HTTPS.
+     Les assets locaux (file:///android_asset) ne sont pas concernés. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+</network-security-config>
