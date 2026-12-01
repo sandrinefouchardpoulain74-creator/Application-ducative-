@@ -1,3 +1,11 @@
+# Version 2.9 (versionCode 43)
+
+**Maths : chapitres plus fins et fiches enrichies.**
+
+- 4 chapitres de maths qui regroupaient plusieurs leçons sont **découpés en 9 chapitres distincts** (4e : Puissances / Racine carrée, et Transformations / Solides et volumes ; 3e : Diviseurs et nombres premiers / Puissances / Fractions ; 5e : Angles et triangles / Parallélogrammes et quadrilatères).
+- Chaque chapitre a une **fiche enrichie** : schéma (grille de carré, arbre de décomposition, cercle d'aire, parallélogramme…), un **exercice résolu pas à pas**, une section **« Pièges à éviter »** et une section **« À quoi ça sert »**, plus un **test de 15 questions** propre, de plus en plus difficile.
+- Ta progression est conservée : les scores des anciens chapitres sont **répartis** sur les nouveaux.
+
 # Version 2.8 (versionCode 42)
 
 **Sciences physiques : chapitres plus fins et fiches enrichies.**
