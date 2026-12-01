@@ -257,6 +257,22 @@
   /* Sections « Pièges à éviter » et « À quoi ça sert » */
   .sec-piege { border-left: 3px solid var(--accent); }
   .sec-usage { border-left: 3px solid var(--brand-ink); }
+  /* Exercices variés dans les tests (à écrire, à compléter, à ordonner, à relier) */
+  .exo-write, .exo-gap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+  .exo-gap .gap-txt { font-weight: 600; color: var(--text); }
+  .exo-write input, .gap-in { flex: 1 1 140px; min-width: 120px; }
+  input.good { border-color: #16a34a !important; }
+  input.close { border-color: var(--accent) !important; }
+  input.bad { border-color: var(--red, #e4572e) !important; }
+  .exo-order { list-style: none; padding: 0; margin: 12px 0; display: flex; flex-direction: column; gap: 8px; }
+  .exo-order li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface-2); color: var(--text); }
+  .ord-btns button { border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 8px; width: 34px; height: 30px; margin-left: 4px; font-size: 0.9rem; }
+  .ord-btns button:disabled { opacity: 0.3; }
+  .exo-match { display: flex; gap: 12px; margin-top: 12px; }
+  .exo-match .mt-col { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+  .mt-left, .mt-right { padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface-2); color: var(--text); text-align: left; font: inherit; }
+  .mt-left.sel { border-color: var(--brand-ink); box-shadow: 0 0 0 2px var(--brand-ink) inset; }
+  .mt-left.lie, .mt-right.lie { background: var(--brand-ink); color: #fff; opacity: 0.85; }
 
   /* Bilans */
   .score { font-size: 3.5rem; font-weight: 800; letter-spacing: -0.04em; color: var(--brand-ink); }

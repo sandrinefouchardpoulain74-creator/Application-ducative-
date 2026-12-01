@@ -40,7 +40,9 @@ const JUSTIF = (() => { try { return JSON.parse(fs.readFileSync(path.resolve(__d
     // ---- Tests de chapitre ----
     A.PROGRAMME.matieres.forEach(m => Object.keys(m.chapitres).forEach(n => m.chapitres[n].forEach(ch => {
       if (!ch.questions || !ch.questions.length) { if (ch.fiche || ch.titre) out.erreurs.push(m.id + ' / ' + n + ' / ' + ch.titre + ' : chapitre sans test'); return; }
-      out.stats.chapitres++; const Q = ch.questions, ou = m.id + ' / ' + n + ' / ' + ch.titre;
+      // Les QCM sont des tableaux ; les exercices variés (à écrire, à relier…) sont des objets { kind }
+      // et ne passent pas par les contrôles de format QCM ci-dessous.
+      out.stats.chapitres++; const Q = ch.questions.filter(Array.isArray), ou = m.id + ' / ' + n + ' / ' + ch.titre;
       out.stats.questions += Q.length;
       if (Q.length !== 15) out.erreurs.push(ou + ' : ' + Q.length + ' questions (15 attendues)');
       const rep = [0, 0, 0, 0]; Q.forEach(q => rep[q[0]] = (rep[q[0]] || 0) + 1);

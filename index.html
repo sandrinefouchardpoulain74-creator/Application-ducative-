@@ -796,6 +796,22 @@
   /* Sections « Pièges à éviter » et « À quoi ça sert » */
   .sec-piege { border-left: 3px solid var(--accent); }
   .sec-usage { border-left: 3px solid var(--brand-ink); }
+  /* Exercices variés dans les tests (à écrire, à compléter, à ordonner, à relier) */
+  .exo-write, .exo-gap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+  .exo-gap .gap-txt { font-weight: 600; color: var(--text); }
+  .exo-write input, .gap-in { flex: 1 1 140px; min-width: 120px; }
+  input.good { border-color: #16a34a !important; }
+  input.close { border-color: var(--accent) !important; }
+  input.bad { border-color: var(--red, #e4572e) !important; }
+  .exo-order { list-style: none; padding: 0; margin: 12px 0; display: flex; flex-direction: column; gap: 8px; }
+  .exo-order li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface-2); color: var(--text); }
+  .ord-btns button { border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 8px; width: 34px; height: 30px; margin-left: 4px; font-size: 0.9rem; }
+  .ord-btns button:disabled { opacity: 0.3; }
+  .exo-match { display: flex; gap: 12px; margin-top: 12px; }
+  .exo-match .mt-col { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+  .mt-left, .mt-right { padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface-2); color: var(--text); text-align: left; font: inherit; }
+  .mt-left.sel { border-color: var(--brand-ink); box-shadow: 0 0 0 2px var(--brand-ink) inset; }
+  .mt-left.lie, .mt-right.lie { background: var(--brand-ink); color: #fff; opacity: 0.85; }
 
   /* Bilans */
   .score { font-size: 3.5rem; font-weight: 800; letter-spacing: -0.04em; color: var(--brand-ink); }
@@ -7201,7 +7217,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   ajouterChapitres("occitan", "cp", [{"titre":"Saluer et se présenter","theme":"Communiquer","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Les nombres et les couleurs","theme":"Découvrir la langue","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"La famille et les animaux","theme":"Découvrir la langue","fiche":1,"questions":{"length":15},"lazy":1}]);
   ajouterChapitres("occitan", "tle", [{"titre":"Communiquer : discours, traduction et médias","theme":"Axe 4 · Enjeux et formes de la communication","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Citoyenneté et mondes virtuels : l'occitan en ligne","theme":"Axe 5 · Citoyenneté et mondes virtuels","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"La langue d'oc dans le monde","theme":"Axe 6 · La langue d'oc dans le monde","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Espace privé et espace public : habitat, eau et femmes","theme":"Axe 1 · Espace privé et espace public","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Territoire et mémoire : guerres, lieux et souvenirs","theme":"Axe 2 · Territoire et mémoire","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Fictions et réalités : fantastique, genres et mythes","theme":"Axe 3 · Fictions et réalités","fiche":1,"questions":{"length":15},"lazy":1}]);
   ajouterChapitres("pc", "1re", [{"titre":"Quantité de matière et avancement","theme":"Constitution et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Oxydoréduction","theme":"Constitution et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Titrages","theme":"Constitution et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Structure des entités et cohésion de la matière","theme":"Constitution et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Chimie organique : synthèses et combustions","theme":"Constitution et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Interactions fondamentales et champs","theme":"Mouvement et interactions","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Fluides au repos","theme":"Mouvement et interactions","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Mouvement et forces","theme":"Mouvement et interactions","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Énergie électrique","theme":"L'énergie : conversions et transferts","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Énergie mécanique","theme":"L'énergie : conversions et transferts","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Ondes mécaniques","theme":"Ondes et signaux","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Lumière : images, couleurs et photons","theme":"Ondes et signaux","fiche":1,"questions":{"length":15},"lazy":1}]);
-  ajouterChapitres("pc", "2nde", [{"titre":"Corps purs et espèces chimiques","theme":"Constitution et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Mélanges et techniques de séparation","theme":"Constitution et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Solutions aqueuses et concentration","theme":"Constitution et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"L'atome, le tableau périodique et la mole","theme":"Constitution et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Transformations physiques","theme":"Constitution et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Transformations chimiques","theme":"Constitution et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Transformations nucléaires","theme":"Constitution et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Décrire un mouvement","theme":"Mouvement et interactions","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Forces et principe d'inertie","theme":"Mouvement et interactions","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Émission et perception d'un son","theme":"Ondes et signaux","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Réfraction et dispersion","theme":"Ondes et signaux","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Lentilles et images","theme":"Ondes et signaux","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Signaux et capteurs électriques","theme":"Ondes et signaux","fiche":1,"questions":{"length":15},"lazy":1}]);
+  ajouterChapitres("pc", "2nde", [{"titre":"Corps purs et espèces chimiques","theme":"Constitution et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Mélanges et techniques de séparation","theme":"Constitution et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Solutions aqueuses et concentration","theme":"Constitution et transformations de la matière","fiche":1,"questions":{"length":19},"lazy":1},{"titre":"L'atome, le tableau périodique et la mole","theme":"Constitution et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Transformations physiques","theme":"Constitution et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Transformations chimiques","theme":"Constitution et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Transformations nucléaires","theme":"Constitution et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Décrire un mouvement","theme":"Mouvement et interactions","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Forces et principe d'inertie","theme":"Mouvement et interactions","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Émission et perception d'un son","theme":"Ondes et signaux","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Réfraction et dispersion","theme":"Ondes et signaux","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Lentilles et images","theme":"Ondes et signaux","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Signaux et capteurs électriques","theme":"Ondes et signaux","fiche":1,"questions":{"length":15},"lazy":1}]);
   ajouterChapitres("pc", "3e", [{"titre":"Ions et conduction électrique","theme":"Organisation et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Acidité et pH","theme":"Organisation et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"La structure de l'Univers et de la matière","theme":"Organisation et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Énergie et puissance électriques","theme":"L'énergie et ses conversions","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Poids, masse et gravitation","theme":"Mouvement et interactions","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Signaux pour observer et communiquer","theme":"Des signaux pour observer et communiquer","fiche":1,"questions":{"length":15},"lazy":1}]);
   ajouterChapitres("pc", "4e", [{"titre":"Atomes et molécules","theme":"Organisation et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Les transformations chimiques","theme":"Organisation et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Tension et intensité électriques","theme":"L'énergie et ses conversions","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Le son","theme":"Des signaux pour observer et communiquer","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Forces et interactions","theme":"Mouvement et interactions","fiche":1,"questions":{"length":15},"lazy":1}]);
   ajouterChapitres("pc", "5e", [{"titre":"Les états de la matière et l'eau","theme":"Organisation et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Corps purs","theme":"Organisation et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Mélanges et séparations","theme":"Organisation et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Le circuit électrique","theme":"L'énergie et ses conversions","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Le mouvement et la vitesse","theme":"Mouvement et interactions","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"La lumière","theme":"Des signaux pour observer et communiquer","fiche":1,"questions":{"length":15},"lazy":1}]);
@@ -7481,50 +7497,106 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   function startTest(m, niv, idx) {
     if (!matiereChargee(m.id)) return chargerMatiere(m.id).then(() => startTest(m, niv, idx), erreurDonnees);
     const ch = m.chapitres[niv][idx];
-    // Jamais deux questions de la même notion dans un même test
-    const vu = new Set(), qs = sh(ch.questions).filter(x => { const k = norm(x[2]); if (vu.has(k)) return false; vu.add(k); return true; })
-      .map(x => ({ d: x[0], type: x[1], notion: x[2], r: x[3], q: x[4], ok: x[5][0], o: sh(x[5]), e: x[6] }));
+    // Jamais deux questions de la même notion dans un même test. Une question est soit un QCM
+    // (tableau [d, type, notion, rappel, question, [options], expli]), soit un exercice varié
+    // (objet { kind: "write" | "gap" | "order" | "match", … }).
+    const noOf = x => Array.isArray(x) ? x[2] : x.notion;
+    const vu = new Set(), qs = sh(ch.questions).filter(x => { const k = norm(noOf(x)); if (vu.has(k)) return false; vu.add(k); return true; })
+      .map(x => Array.isArray(x)
+        ? { kind: "qcm", d: x[0], type: x[1], notion: x[2], r: x[3], q: x[4], ok: x[5][0], o: sh(x[5]), e: x[6] }
+        : versExo(x));
     T = { m: m, niv: niv, idx: idx, ch: ch, qs: qs, i: 0, score: 0, log: [] };
     renderTQ();
   }
+  // Prépare un exercice non-QCM (réponse à écrire, calcul à compléter, remettre dans l'ordre, relier)
+  function versExo(x) {
+    const base = { kind: x.kind, d: x.d, type: x.type || x.kind, notion: x.notion, r: x.r || "", q: x.q, e: x.e || "" };
+    if (x.kind === "write" || x.kind === "gap")
+      return Object.assign(base, { ok: x.ok, accepte: x.accepte || [x.ok], num: x.num, avant: x.avant || "", apres: x.apres || "" });
+    if (x.kind === "order") { const it = x.items.slice(); let mel = sh(it), n = 0; while (mel.join("|") === it.join("|") && n++ < 8) mel = sh(it); return Object.assign(base, { bon: it, items: mel, ok: it.join(" → ") }); }
+    if (x.kind === "match") { const p = x.paires.map(z => [z[0], z[1]]); return Object.assign(base, { paires: p, droite: sh(p.map(z => z[1])), ok: p.map(z => z[0] + " ↔ " + z[1]).join(" ; ") }); }
+    return base;
+  }
   const fmtScore = v => String(Math.round(v * 100) / 100).replace(".", ",");
   function renderTQ() {
-    const t = T, x = t.qs[t.i], long = x.o.some(o => String(o).length > 22);
+    const t = T, x = t.qs[t.i], kind = x.kind || "qcm", long = kind === "qcm" && x.o.some(o => String(o).length > 22);
     nav = { view: "test" }; enter("test", null, true);
     cpTitle.textContent = t.ch.titre; cpSub.textContent = t.m.nom + " · " + NIV(t.niv).nom + " · question " + (t.i + 1) + " sur " + t.qs.length;
     cpBody.innerHTML = '<div class="bar"><i style="width:' + (t.i / t.qs.length * 100) + '%"></i></div>' +
       '<div class="stats"><span>Question ' + (t.i + 1) + ' / ' + t.qs.length + '</span><span>✓ ' + fmtScore(t.score) + ' point' + (t.score > 1 ? "s" : "") + '</span></div>' +
-      '<div class="qcard"><div class="pills"><span class="pill ' + DIFF[x.d][1] + '">' + DIFF[x.d][0] + '</span>' + (TYPES[x.type] ? '<span class="pill">' + TYPES[x.type] + '</span>' : "") + '</div>' +
+      '<div class="qcard"><div class="pills"><span class="pill ' + DIFF[x.d][1] + '">' + DIFF[x.d][0] + '</span>' + (TYPES[x.type] ? '<span class="pill">' + TYPES[x.type] + '</span>' : (EXO_LABEL[kind] ? '<span class="pill">' + EXO_LABEL[kind] + '</span>' : "")) + '</div>' +
       ((t.examen) ? '<div class="exam-chrono" id="examChrono" aria-live="polite"></div>' : '') +
       '<div class="q">' + x.q + '</div>' +
       ((x.hintUsed || t.examen) ? '' : '<button class="link" id="hintBtn" type="button">💡 Besoin d\'un indice ?</button>') +
-      (t.examen ? '' : '<div class="rappel" id="tRappel"' + (x.hintUsed ? '' : ' hidden') + '><b>📌 Rappel de cours</b>' + x.r + '</div>') +
+      (t.examen ? '' : '<div class="rappel" id="tRappel"' + (x.hintUsed ? '' : ' hidden') + '><b>📌 Rappel de cours</b>' + (x.r || "") + '</div>') +
       (TTS ? '<div class="tools"><button class="listen" id="listenBtn" type="button">🔊 Écouter</button></div>' : "") +
-      '<div class="opts' + (long ? " long" : "") + '">' + x.o.map((o, k) => '<button class="opt" type="button" data-k="' + k + '">' + o + '</button>').join("") + '</div>' +
+      zoneHTML(x, kind) +
       '<div class="fb" id="tFb" aria-live="polite"></div><div class="exp" id="tExp" hidden></div><div class="actions" id="tAct"></div></div>';
-    if (TTS) $("listenBtn").onclick = () => say([[x.q, "fr-FR"], ["Les réponses :", "fr-FR"]].concat(x.o.map(o => [o, "fr-FR"])), true);
+    if (TTS) $("listenBtn").onclick = () => say([[x.q, "fr-FR"]].concat(kind === "qcm" ? [["Les réponses :", "fr-FR"]].concat(x.o.map(o => [o, "fr-FR"])) : []), true);
     if ($("hintBtn")) $("hintBtn").onclick = () => { x.hintUsed = true; const r = $("tRappel"); if (r) r.hidden = false; $("hintBtn").remove(); };
-    cpBody.querySelectorAll(".opt").forEach(b => b.onclick = () => answer(+b.dataset.k));
+    brancherZone(x, kind);
     say([[x.q, "fr-FR"]]);
   }
-  function answer(k) {
-    const t = T, x = t.qs[t.i]; if (x.done) return;
-    x.done = true;
-    const good = x.o[k] === x.ok, btns = cpBody.querySelectorAll(".opt");
-    btns.forEach((b, i) => { b.disabled = true; if (x.o[i] === x.ok) b.classList.add("right"); });
-    if (!good) btns[k].classList.add("wrong");
-    if (good) t.score += x.hintUsed ? 0.5 : 1;
+  const EXO_LABEL = { write: "✍️ À écrire", gap: "✍️ À compléter", order: "↕️ À ordonner", match: "🔗 À relier" };
+  const ordLi = (it, k, n) => '<li><span class="ord-txt">' + it + '</span><span class="ord-btns"><button type="button" data-up="' + k + '"' + (k === 0 ? " disabled" : "") + ' aria-label="monter">▲</button><button type="button" data-down="' + k + '"' + (k === n - 1 ? " disabled" : "") + ' aria-label="descendre">▼</button></span></li>';
+  // Zone de réponse selon le type d'exercice
+  function zoneHTML(x, kind) {
+    if (kind === "write") return '<form class="exo-write" id="exoForm" autocomplete="off"><input class="search" id="exoIn" type="text" inputmode="' + (x.num !== undefined ? "decimal" : "text") + '" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Ta réponse…"><button class="btn sm" type="submit">Valider</button></form>';
+    if (kind === "gap") return '<form class="exo-gap" id="exoForm" autocomplete="off"><span class="gap-txt">' + (x.avant || "") + '</span><input class="search gap-in" id="exoIn" type="text" inputmode="' + (x.num !== undefined ? "decimal" : "text") + '" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="…"><span class="gap-txt">' + (x.apres || "") + '</span><button class="btn sm" type="submit">Valider</button></form>';
+    if (kind === "order") return '<ol class="exo-order" id="exoList">' + x.items.map((it, k) => ordLi(it, k, x.items.length)).join("") + '</ol><button class="btn sm" id="exoOk" type="button">Valider l\'ordre</button>';
+    if (kind === "match") return '<div class="exo-match"><div class="mt-col">' + x.paires.map((p, i) => '<button type="button" class="mt-left" data-i="' + i + '">' + p[0] + '</button>').join("") + '</div><div class="mt-col">' + x.droite.map((d, j) => '<button type="button" class="mt-right" data-j="' + j + '">' + d + '</button>').join("") + '</div></div><button class="btn sm" id="exoOk" type="button">Valider</button>';
+    return '<div class="opts' + (x.o.some(o => String(o).length > 22) ? " long" : "") + '">' + x.o.map((o, k) => '<button class="opt" type="button" data-k="' + k + '">' + o + '</button>').join("") + '</div>';
+  }
+  // Interactions selon le type
+  function brancherZone(x, kind) {
+    if (kind === "qcm") { cpBody.querySelectorAll(".opt").forEach(b => b.onclick = () => answer(+b.dataset.k)); return; }
+    if (kind === "write" || kind === "gap") {
+      $("exoForm").onsubmit = ev => { ev.preventDefault(); const v = $("exoIn").value; if (!String(v).trim()) return; const res = x.num !== undefined ? numJudge(v, x.num) : judge(v, x.accepte, "fr"); finishQ(x, res === "ok", res === "presque", x.ok); };
+      setTimeout(() => { const i = $("exoIn"); if (i) i.focus(); }, 30); return;
+    }
+    if (kind === "order") {
+      const bind = () => {
+        $("exoList").querySelectorAll("[data-up]").forEach(b => b.onclick = () => { const k = +b.dataset.up; [x.items[k - 1], x.items[k]] = [x.items[k], x.items[k - 1]]; repaint(); });
+        $("exoList").querySelectorAll("[data-down]").forEach(b => b.onclick = () => { const k = +b.dataset.down; [x.items[k + 1], x.items[k]] = [x.items[k], x.items[k + 1]]; repaint(); });
+      };
+      const repaint = () => { $("exoList").innerHTML = x.items.map((it, k) => ordLi(it, k, x.items.length)).join(""); bind(); };
+      bind(); $("exoOk").onclick = () => finishQ(x, x.items.join("|") === x.bon.join("|"), false, x.bon.join(" → ")); return;
+    }
+    if (kind === "match") {
+      x.sel = { g: null, liens: {} };
+      const maj = () => {
+        cpBody.querySelectorAll(".mt-left").forEach(b => { const i = +b.dataset.i; b.classList.toggle("sel", i === x.sel.g); b.classList.toggle("lie", x.sel.liens[i] !== undefined); });
+        cpBody.querySelectorAll(".mt-right").forEach(b => b.classList.toggle("lie", Object.values(x.sel.liens).indexOf(+b.dataset.j) >= 0));
+      };
+      cpBody.querySelectorAll(".mt-left").forEach(b => b.onclick = () => { x.sel.g = +b.dataset.i; maj(); });
+      cpBody.querySelectorAll(".mt-right").forEach(b => b.onclick = () => { if (x.sel.g === null) return; const j = +b.dataset.j; Object.keys(x.sel.liens).forEach(g => { if (x.sel.liens[g] === j) delete x.sel.liens[g]; }); x.sel.liens[x.sel.g] = j; x.sel.g = null; maj(); });
+      $("exoOk").onclick = () => { const complet = Object.keys(x.sel.liens).length === x.paires.length; const bon = complet && x.paires.every((p, i) => x.droite[x.sel.liens[i]] === p[1]); finishQ(x, bon, false, x.ok); }; return;
+    }
+  }
+  function answer(k) { const x = T.qs[T.i]; if (x.done) return; finishQ(x, x.o[k] === x.ok, false, x.ok, k); }
+  // Conclusion commune à tous les types d'exercice : score, correction visuelle, explication, bouton suivant
+  function finishQ(x, good, presque, correctText, pickedK) {
+    const t = T; if (x.done) return; x.done = true;
+    if ((x.kind || "qcm") === "qcm") {
+      const btns = cpBody.querySelectorAll(".opt");
+      btns.forEach((b, i) => { b.disabled = true; if (x.o[i] === x.ok) b.classList.add("right"); });
+      if (!good && pickedK !== undefined && btns[pickedK]) btns[pickedK].classList.add("wrong");
+    } else {
+      cpBody.querySelectorAll(".exo-write *, .exo-gap *, .exo-order button, .mt-left, .mt-right, #exoOk").forEach(b => { b.disabled = true; });
+      const inp = $("exoIn"); if (inp) inp.classList.add(good ? "good" : presque ? "close" : "bad");
+    }
+    if (good) t.score += x.hintUsed ? 0.5 : 1; else if (presque) t.score += 0.5;
     const rp = $("tRappel"); if (rp) rp.hidden = false; const hb = $("hintBtn"); if (hb) hb.remove();
-    t.log.push({ x: x, good: good, picked: x.o[k] });
-    const msg = good ? P(["Bravo, c'est exact !", "Excellent !", "Bonne réponse !"]) : "Pas tout à fait… mais c'est en se trompant qu'on apprend !";
+    t.log.push({ x: x, good: good });
+    const msg = good ? P(["Bravo, c'est exact !", "Excellent !", "Bonne réponse !"]) : presque ? "Presque ! Attention à l'orthographe." : "Pas tout à fait… mais c'est en se trompant qu'on apprend !";
     $("tFb").textContent = msg;
     const e = $("tExp"); e.hidden = false;
-    e.innerHTML = good ? "<b>Pour aller plus loin :</b> " + x.e : "<b>La bonne réponse est " + (/^«/.test(x.ok) ? x.ok : "« " + x.ok + " »") + ".</b> " + x.e;
+    e.innerHTML = good ? "<b>Pour aller plus loin :</b> " + x.e : "<b>La bonne réponse est " + (/^«/.test(correctText) ? correctText : "« " + correctText + " »") + ".</b> " + x.e;
     const b = document.createElement("button"); b.className = "btn"; b.id = "nextBtn"; b.type = "button";
     b.textContent = t.i + 1 >= t.qs.length ? "Voir mon score ›" : "Question suivante ›";
     b.onclick = () => { stopSay(); t.i++; t.i >= t.qs.length ? (t.fin ? t.fin(t) : endTest()) : renderTQ(); };
     $("tAct").appendChild(b); b.focus({ preventScroll: true });
-    say([[msg + (good ? "" : " La bonne réponse est : " + x.ok + ". ") + " " + x.e, "fr-FR"]]);
+    say([[msg + (good ? "" : " La bonne réponse est : " + (x.ok || correctText) + ". ") + " " + x.e, "fr-FR"]]);
     vibrate(good ? 20 : [30, 40, 30]);
   }
   function endTest() {
@@ -7556,9 +7628,14 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   document.addEventListener("keydown", e => {
     if (screens.cp.hidden || e.ctrlKey || e.metaKey || e.altKey || !T || nav.view !== "test") return;
     const x = T.qs[T.i];
-    if (/^[1-9]$/.test(e.key) && !x.done && x.o[+e.key - 1] !== undefined) answer(+e.key - 1);
+    if ((x.kind || "qcm") === "qcm" && /^[1-9]$/.test(e.key) && !x.done && x.o[+e.key - 1] !== undefined) answer(+e.key - 1);
     else if (x.done && (e.key === "ArrowRight" || (e.key === "Enter" && document.activeElement.tagName !== "BUTTON"))) { e.preventDefault(); const b = $("nextBtn"); if (b) b.click(); }
   });
+
+  /*TEST-DEV-DEBUT*/
+  // Point d'entrée de test (retiré de la version livrée par tools/release.js) : lance le test d'un chapitre.
+  if (location.hash === "#test") window.__TEST = { start: (mid, niv, titre) => { const m = MAT(mid); if (!m) return "matière inconnue"; return chargerMatiere(mid).then(() => { const i = (m.chapitres[niv] || []).findIndex(c => c.titre === titre); if (i < 0) return "chapitre inconnu"; startTest(m, niv, i); return "ok"; }); } };
+  /*TEST-DEV-FIN*/
 
   // =====================================================================
   //  ENTRAÎNEMENT : un moteur commun (séries, saisie tolérante, écoute, chrono,
