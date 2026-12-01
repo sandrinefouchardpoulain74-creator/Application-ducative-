@@ -650,14 +650,18 @@
   // Migration des découpages de chapitres : un ancien chapitre scindé en plusieurs recopie son
   // meilleur score vers chaque nouveau chapitre (format de clé : "matiere|niveau|titre").
   (function migreDecoupes() {
-    const FLAG = "jeux-migr-decoupe-v2";
+    const FLAG = "jeux-migr-decoupe-v3";
     const SPLITS = {
       "pc|2nde|Corps purs, mélanges et solutions": ["Corps purs et espèces chimiques", "Mélanges et techniques de séparation", "Solutions aqueuses et concentration"],
       "pc|5e|Mélanges et corps purs": ["Corps purs", "Mélanges et séparations"],
       "pc|2nde|Transformations physiques, chimiques et nucléaires": ["Transformations physiques", "Transformations chimiques", "Transformations nucléaires"],
       "pc|3e|Ions, solutions et pH": ["Ions et conduction électrique", "Acidité et pH"],
       "pc|1re|Oxydoréduction et titrages": ["Oxydoréduction", "Titrages"],
-      "pc|2nde|Lumière : réfraction, dispersion et lentilles": ["Réfraction et dispersion", "Lentilles et images"]
+      "pc|2nde|Lumière : réfraction, dispersion et lentilles": ["Réfraction et dispersion", "Lentilles et images"],
+      "maths|4e|Puissances et racine carrée": ["Puissances", "Racine carrée"],
+      "maths|4e|Transformations, solides et volumes": ["Transformations", "Solides et volumes"],
+      "maths|3e|Fractions, puissances et diviseurs": ["Diviseurs et nombres premiers", "Puissances", "Fractions"],
+      "maths|5e|Angles, triangles et parallélogrammes": ["Angles et triangles", "Parallélogrammes et quadrilatères"]
     };
     try {
       if (localStorage.getItem(FLAG)) return;
