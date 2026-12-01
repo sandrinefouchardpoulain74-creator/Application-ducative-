@@ -1,3 +1,11 @@
+# Version 2.8 (versionCode 42)
+
+**Sciences physiques : chapitres plus fins et fiches enrichies.**
+
+- 5 chapitres qui regroupaient plusieurs leçons sont **découpés en 11 chapitres distincts**, dans l'ordre d'enseignement (PC 5e : corps purs / mélanges ; PC 2nde : transformations physiques, chimiques, nucléaires ; PC 3e : ions et conduction / acidité et pH ; PC 1re : oxydoréduction / titrages ; PC 2nde : réfraction et dispersion / lentilles et images).
+- Chaque chapitre a désormais une **fiche enrichie** : schéma en couleurs (lisible en clair comme en sombre), un **exercice résolu pas à pas**, une section **« Pièges à éviter »** et une section **« À quoi ça sert »** (exemple concret), plus un **test de 15 questions** propre au chapitre, de plus en plus difficile.
+- Ta progression est conservée : les scores des anciens chapitres sont **répartis** sur les nouveaux.
+
 # Version 2.7 (versionCode 41)
 
 **Durcissement : appli plus difficile à lire et à altérer (sauf la partie Pronote, qui reste ouverte).**
