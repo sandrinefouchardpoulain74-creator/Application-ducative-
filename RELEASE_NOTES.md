@@ -1,3 +1,10 @@
+# Version 2.10 (versionCode 44)
+
+**Sciences 6e plus fines et nouveaux types d'exercices dans les tests.**
+
+- **Sciences 6e** : le chapitre « Alimentation humaine, puberté et reproduction » est **découpé en deux** (Alimentation humaine / Puberté et reproduction), chacun avec fiche enrichie (schéma, exercice résolu, « Pièges à éviter », « À quoi ça sert ») et un test de 15 questions. Progression conservée.
+- **Exercices variés** : en plus des QCM, les tests de chapitre proposent désormais des questions **à écrire** (nombre ou mot, avec tolérance aux fautes), **à compléter** (formule/calcul à trou), **à remettre dans l'ordre** et **à relier** (mot ↔ définition). Un exemple de chaque figure dans le chapitre « Solutions aqueuses et concentration » (Physique-chimie 2nde).
+
 # Version 2.9 (versionCode 43)
 
 **Maths : chapitres plus fins et fiches enrichies.**

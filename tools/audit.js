@@ -43,8 +43,8 @@ const JUSTIF = (() => { try { return JSON.parse(fs.readFileSync(path.resolve(__d
       // Les QCM sont des tableaux ; les exercices variés (à écrire, à relier…) sont des objets { kind }
       // et ne passent pas par les contrôles de format QCM ci-dessous.
       out.stats.chapitres++; const Q = ch.questions.filter(Array.isArray), ou = m.id + ' / ' + n + ' / ' + ch.titre;
-      out.stats.questions += Q.length;
-      if (Q.length !== 15) out.erreurs.push(ou + ' : ' + Q.length + ' questions (15 attendues)');
+      out.stats.questions += ch.questions.length;
+      if (ch.questions.length !== 15) out.erreurs.push(ou + ' : ' + ch.questions.length + ' questions (15 attendues)');
       const rep = [0, 0, 0, 0]; Q.forEach(q => rep[q[0]] = (rep[q[0]] || 0) + 1);
       if (rep[1] !== 5 || rep[2] !== 6 || rep[3] !== 4) out.avert.push(ou + ' : répartition ' + rep[1] + '/' + rep[2] + '/' + rep[3] + ' (5/6/4 attendue)');
       Q.forEach((q, i) => {
