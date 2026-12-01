@@ -34,7 +34,7 @@
     prevoir("sciences", "ce2", ["Masse, volumes et mesure du temps", "États physiques de la matière", "Unité, diversité et développement du vivant", "Locomotion chez les animaux", "Le corps humain et la santé", "Les objets techniques"]);
     prevoir("sciences", "cm1", ["États et constitution de la matière", "Mouvements et signaux", "Unité et diversité du vivant", "Reproduction, croissance et écosystèmes", "La Terre, une planète active", "Le cerveau, la puberté et la reproduction", "Les objets techniques et la programmation"]);
     prevoir("sciences", "cm2", ["États et constitution de la matière", "Mouvements et signaux", "Le vivant et les écosystèmes", "La Terre, une planète active", "Alimentation humaine, puberté et reproduction", "Concevoir et programmer un objet technique"]);
-    prevoir("sciences", "6e", ["États et constitution de la matière", "Mouvements et signaux", "Unité et diversité du vivant", "Reproduction, croissance et écosystèmes", "Alimentation humaine, puberté et reproduction", "Les objets techniques"]);
+    prevoir("sciences", "6e", ["États et constitution de la matière", "Mouvements et signaux", "Unité et diversité du vivant", "Reproduction, croissance et écosystèmes", "Alimentation humaine", "Puberté et reproduction", "Les objets techniques"]);
 
     // ---------- Histoire (cycles 2 et 3, 2026) ----------
     prevoir("histoire", "cp", ["Les manifestations naturelles du temps", "Les représentations humaines du temps", "Situer des évènements dans le temps"]);

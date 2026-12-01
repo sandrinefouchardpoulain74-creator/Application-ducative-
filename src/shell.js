@@ -650,7 +650,7 @@
   // Migration des découpages de chapitres : un ancien chapitre scindé en plusieurs recopie son
   // meilleur score vers chaque nouveau chapitre (format de clé : "matiere|niveau|titre").
   (function migreDecoupes() {
-    const FLAG = "jeux-migr-decoupe-v3";
+    const FLAG = "jeux-migr-decoupe-v4";
     const SPLITS = {
       "pc|2nde|Corps purs, mélanges et solutions": ["Corps purs et espèces chimiques", "Mélanges et techniques de séparation", "Solutions aqueuses et concentration"],
       "pc|5e|Mélanges et corps purs": ["Corps purs", "Mélanges et séparations"],
@@ -661,7 +661,8 @@
       "maths|4e|Puissances et racine carrée": ["Puissances", "Racine carrée"],
       "maths|4e|Transformations, solides et volumes": ["Transformations", "Solides et volumes"],
       "maths|3e|Fractions, puissances et diviseurs": ["Diviseurs et nombres premiers", "Puissances", "Fractions"],
-      "maths|5e|Angles, triangles et parallélogrammes": ["Angles et triangles", "Parallélogrammes et quadrilatères"]
+      "maths|5e|Angles, triangles et parallélogrammes": ["Angles et triangles", "Parallélogrammes et quadrilatères"],
+      "sciences|6e|Alimentation humaine, puberté et reproduction": ["Alimentation humaine", "Puberté et reproduction"]
     };
     try {
       if (localStorage.getItem(FLAG)) return;
