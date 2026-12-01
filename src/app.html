@@ -1204,8 +1204,10 @@
   }
   // ----- Niveau 3 : la leçon du chapitre (à projeter ou à écouter) -----
   function lessonHTML(secs) {
-    return secs.map(s => '<section class="lesson-sec"><h3>' + s.h + '</h3>' + (s.t ? '<p>' + s.t + '</p>' : '') +
+    return secs.map(s => '<section class="lesson-sec' + (s.note ? ' sec-' + s.note : '') + '"><h3>' + s.h + '</h3>' + (s.t ? '<p>' + s.t + '</p>' : '') +
+      (s.svg ? '<div class="lesson-svg" role="img"' + (s.alt ? ' aria-label="' + s.alt + '"' : '') + '>' + s.svg + '</div>' : '') +
       (s.pairs ? '<div class="pairs">' + s.pairs.map(p => '<span>' + p[0] + '</span><b>' + p[1] + '</b>').join("") + '</div>' : '') +
+      (s.steps ? '<ol class="steps">' + s.steps.map(i => '<li>' + i + '</li>').join("") + '</ol>' : '') +
       (s.items ? '<ul>' + s.items.map(i => '<li>' + i + '</li>').join("") + '</ul>' : '') + '</section>').join("");
   }
   function lessonParts(ch, secs) {
@@ -1214,6 +1216,7 @@
       parts.push([s.h + ".", "fr-FR"]);
       if (s.t) parts.push([s.t, ch.en && s.h === "Exemple" ? "en-US" : "fr-FR"]);
       if (s.pairs) s.pairs.forEach(p => { parts.push([p[0], "en-US"]); parts.push([p[1], "fr-FR"]); });
+      if (s.steps) s.steps.forEach(i => parts.push([i, "fr-FR"]));
       if (s.items) s.items.forEach(i => parts.push([i, ch.en ? "en-US" : "fr-FR"]));
     });
     return parts;

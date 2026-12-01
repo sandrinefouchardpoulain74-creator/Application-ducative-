@@ -247,6 +247,16 @@
   .lesson-sec ul, .recap ul { color: var(--text); }
   .pairs { gap: 6px 16px; font-size: 0.98rem; }
   .pairs b { color: var(--brand-ink); font-weight: 600; }
+  /* Visuels SVG dans les fiches (lisibles en clair et sombre, nets sur petit écran) */
+  .lesson-svg { margin: 10px 0 2px; }
+  .lesson-svg svg { width: 100%; height: auto; max-width: 440px; display: block; margin: 0 auto; }
+  .lesson-svg text { fill: var(--text); font-family: inherit; }
+  /* Exercice résolu : étapes numérotées */
+  .steps { color: var(--text); padding-left: 1.2em; }
+  .steps li { margin: 4px 0; line-height: 1.55; }
+  /* Sections « Pièges à éviter » et « À quoi ça sert » */
+  .sec-piege { border-left: 3px solid var(--accent); }
+  .sec-usage { border-left: 3px solid var(--brand-ink); }
 
   /* Bilans */
   .score { font-size: 3.5rem; font-weight: 800; letter-spacing: -0.04em; color: var(--brand-ink); }

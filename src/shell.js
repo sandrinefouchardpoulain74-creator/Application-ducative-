@@ -647,6 +647,21 @@
     const j = new Set(); Object.values(srs).forEach(s => { if (s.t) j.add(ymd(s.t)); }); const l = lsGet(LAST, null); if (l && l.t) j.add(ymd(l.t));
     lsSet(JOURS, [...j].sort());
   })();
+  // Migration (découpage PC 2nde) : l'ancien chapitre « Corps purs, mélanges et solutions » est scindé
+  // en 3 ; on recopie son meilleur score vers les 3 nouveaux chapitres pour ne pas perdre la progression.
+  (function migrePc2ndeDecoupe() {
+    const FLAG = "jeux-migr-pc2nde-decoupe";
+    try {
+      if (localStorage.getItem(FLAG)) return;
+      const d = bestLoad(), vieux = d["pc|2nde|Corps purs, mélanges et solutions"];
+      if (typeof vieux === "number") {
+        ["Corps purs et espèces chimiques", "Mélanges et techniques de séparation", "Solutions aqueuses et concentration"]
+          .forEach(t => { const k = "pc|2nde|" + t; d[k] = Math.max(d[k] || 0, vieux); });
+        localStorage.setItem(BEST, JSON.stringify(d));
+      }
+      localStorage.setItem(FLAG, "1");
+    } catch (e) {}
+  })();
   applyReglages();
   if (!profil().onboarded) startOnboarding(); else renderHome();
   if (typeof syncAuto === "function") syncAuto();   // synchro automatique au démarrage (si activée)

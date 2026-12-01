@@ -786,6 +786,16 @@
   .lesson-sec ul, .recap ul { color: var(--text); }
   .pairs { gap: 6px 16px; font-size: 0.98rem; }
   .pairs b { color: var(--brand-ink); font-weight: 600; }
+  /* Visuels SVG dans les fiches (lisibles en clair et sombre, nets sur petit écran) */
+  .lesson-svg { margin: 10px 0 2px; }
+  .lesson-svg svg { width: 100%; height: auto; max-width: 440px; display: block; margin: 0 auto; }
+  .lesson-svg text { fill: var(--text); font-family: inherit; }
+  /* Exercice résolu : étapes numérotées */
+  .steps { color: var(--text); padding-left: 1.2em; }
+  .steps li { margin: 4px 0; line-height: 1.55; }
+  /* Sections « Pièges à éviter » et « À quoi ça sert » */
+  .sec-piege { border-left: 3px solid var(--accent); }
+  .sec-usage { border-left: 3px solid var(--brand-ink); }
 
   /* Bilans */
   .score { font-size: 3.5rem; font-weight: 800; letter-spacing: -0.04em; color: var(--brand-ink); }
@@ -2029,8 +2039,10 @@ html.lecture-facile:not([data-theme="dark"]) { --text: #23283a; --muted: #5a6078
   }
   // ----- Niveau 3 : la leçon du chapitre (à projeter ou à écouter) -----
   function lessonHTML(secs) {
-    return secs.map(s => '<section class="lesson-sec"><h3>' + s.h + '</h3>' + (s.t ? '<p>' + s.t + '</p>' : '') +
+    return secs.map(s => '<section class="lesson-sec' + (s.note ? ' sec-' + s.note : '') + '"><h3>' + s.h + '</h3>' + (s.t ? '<p>' + s.t + '</p>' : '') +
+      (s.svg ? '<div class="lesson-svg" role="img"' + (s.alt ? ' aria-label="' + s.alt + '"' : '') + '>' + s.svg + '</div>' : '') +
       (s.pairs ? '<div class="pairs">' + s.pairs.map(p => '<span>' + p[0] + '</span><b>' + p[1] + '</b>').join("") + '</div>' : '') +
+      (s.steps ? '<ol class="steps">' + s.steps.map(i => '<li>' + i + '</li>').join("") + '</ol>' : '') +
       (s.items ? '<ul>' + s.items.map(i => '<li>' + i + '</li>').join("") + '</ul>' : '') + '</section>').join("");
   }
   function lessonParts(ch, secs) {
@@ -2039,6 +2051,7 @@ html.lecture-facile:not([data-theme="dark"]) { --text: #23283a; --muted: #5a6078
       parts.push([s.h + ".", "fr-FR"]);
       if (s.t) parts.push([s.t, ch.en && s.h === "Exemple" ? "en-US" : "fr-FR"]);
       if (s.pairs) s.pairs.forEach(p => { parts.push([p[0], "en-US"]); parts.push([p[1], "fr-FR"]); });
+      if (s.steps) s.steps.forEach(i => parts.push([i, "fr-FR"]));
       if (s.items) s.items.forEach(i => parts.push([i, ch.en ? "en-US" : "fr-FR"]));
     });
     return parts;
@@ -2556,7 +2569,7 @@ html.lecture-facile:not([data-theme="dark"]) { --text: #23283a; --muted: #5a6078
     prevoir("emc", "tle", ["Les principes et les espaces du débat démocratique", "La délibération dans les institutions"]);
     prevoir("ses", "2nde", ["Comment raisonnent économistes, sociologues et politistes ?", "Créer et mesurer les richesses", "La formation des prix sur un marché", "Devenir des acteurs sociaux : la socialisation", "L'organisation de la vie politique", "Diplôme, emploi et salaire"]);
     prevoir("svt", "2nde", ["La cellule, unité du vivant", "La biodiversité, résultat et étape de l'évolution", "Géosciences et dynamique des paysages", "Agrosystèmes et développement durable", "Procréation et sexualité humaine", "Microorganismes et santé"]);
-    prevoir("pc", "2nde", ["Corps purs, mélanges et solutions", "L'atome, le tableau périodique et la mole", "Transformations physiques, chimiques et nucléaires", "Décrire un mouvement", "Forces et principe d'inertie", "Émission et perception d'un son", "Lumière : réfraction, dispersion et lentilles", "Signaux et capteurs électriques"]);
+    prevoir("pc", "2nde", ["Corps purs et espèces chimiques", "Mélanges et techniques de séparation", "Solutions aqueuses et concentration", "L'atome, le tableau périodique et la mole", "Transformations physiques, chimiques et nucléaires", "Décrire un mouvement", "Forces et principe d'inertie", "Émission et perception d'un son", "Lumière : réfraction, dispersion et lentilles", "Signaux et capteurs électriques"]);
     prevoir("snt", "2nde", ["Internet", "Le Web", "Les réseaux sociaux", "Les données structurées et leur traitement", "Localisation, cartographie et mobilité", "Informatique embarquée et objets connectés", "La photographie numérique"]);
     prevoir("ens-sci", "1re", ["Une longue histoire de la matière", "Le Soleil, notre source d'énergie", "La Terre, un astre singulier", "Son et musique, porteurs d'information"]);
     prevoir("ens-sci", "tle", ["L'atmosphère et la complexité du climat", "Le climat du futur et les choix énergétiques", "Deux siècles d'énergie électrique", "Choix énergétiques et impacts sur les sociétés", "Biodiversité et évolution", "Évolution humaine, démographie et intelligence artificielle"]);
@@ -7188,7 +7201,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   ajouterChapitres("occitan", "cp", [{"titre":"Saluer et se présenter","theme":"Communiquer","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Les nombres et les couleurs","theme":"Découvrir la langue","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"La famille et les animaux","theme":"Découvrir la langue","fiche":1,"questions":{"length":15},"lazy":1}]);
   ajouterChapitres("occitan", "tle", [{"titre":"Communiquer : discours, traduction et médias","theme":"Axe 4 · Enjeux et formes de la communication","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Citoyenneté et mondes virtuels : l'occitan en ligne","theme":"Axe 5 · Citoyenneté et mondes virtuels","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"La langue d'oc dans le monde","theme":"Axe 6 · La langue d'oc dans le monde","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Espace privé et espace public : habitat, eau et femmes","theme":"Axe 1 · Espace privé et espace public","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Territoire et mémoire : guerres, lieux et souvenirs","theme":"Axe 2 · Territoire et mémoire","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Fictions et réalités : fantastique, genres et mythes","theme":"Axe 3 · Fictions et réalités","fiche":1,"questions":{"length":15},"lazy":1}]);
   ajouterChapitres("pc", "1re", [{"titre":"Quantité de matière et avancement","theme":"Constitution et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Oxydoréduction et titrages","theme":"Constitution et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Structure des entités et cohésion de la matière","theme":"Constitution et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Chimie organique : synthèses et combustions","theme":"Constitution et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Interactions fondamentales et champs","theme":"Mouvement et interactions","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Fluides au repos","theme":"Mouvement et interactions","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Mouvement et forces","theme":"Mouvement et interactions","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Énergie électrique","theme":"L'énergie : conversions et transferts","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Énergie mécanique","theme":"L'énergie : conversions et transferts","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Ondes mécaniques","theme":"Ondes et signaux","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Lumière : images, couleurs et photons","theme":"Ondes et signaux","fiche":1,"questions":{"length":15},"lazy":1}]);
-  ajouterChapitres("pc", "2nde", [{"titre":"Corps purs, mélanges et solutions","theme":"Constitution et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"L'atome, le tableau périodique et la mole","theme":"Constitution et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Transformations physiques, chimiques et nucléaires","theme":"Constitution et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Décrire un mouvement","theme":"Mouvement et interactions","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Forces et principe d'inertie","theme":"Mouvement et interactions","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Émission et perception d'un son","theme":"Ondes et signaux","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Lumière : réfraction, dispersion et lentilles","theme":"Ondes et signaux","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Signaux et capteurs électriques","theme":"Ondes et signaux","fiche":1,"questions":{"length":15},"lazy":1}]);
+  ajouterChapitres("pc", "2nde", [{"titre":"Corps purs et espèces chimiques","theme":"Constitution et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Mélanges et techniques de séparation","theme":"Constitution et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Solutions aqueuses et concentration","theme":"Constitution et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"L'atome, le tableau périodique et la mole","theme":"Constitution et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Transformations physiques, chimiques et nucléaires","theme":"Constitution et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Décrire un mouvement","theme":"Mouvement et interactions","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Forces et principe d'inertie","theme":"Mouvement et interactions","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Émission et perception d'un son","theme":"Ondes et signaux","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Lumière : réfraction, dispersion et lentilles","theme":"Ondes et signaux","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Signaux et capteurs électriques","theme":"Ondes et signaux","fiche":1,"questions":{"length":15},"lazy":1}]);
   ajouterChapitres("pc", "3e", [{"titre":"Ions, solutions et pH","theme":"Organisation et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"La structure de l'Univers et de la matière","theme":"Organisation et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Énergie et puissance électriques","theme":"L'énergie et ses conversions","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Poids, masse et gravitation","theme":"Mouvement et interactions","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Signaux pour observer et communiquer","theme":"Des signaux pour observer et communiquer","fiche":1,"questions":{"length":15},"lazy":1}]);
   ajouterChapitres("pc", "4e", [{"titre":"Atomes et molécules","theme":"Organisation et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Les transformations chimiques","theme":"Organisation et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Tension et intensité électriques","theme":"L'énergie et ses conversions","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Le son","theme":"Des signaux pour observer et communiquer","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Forces et interactions","theme":"Mouvement et interactions","fiche":1,"questions":{"length":15},"lazy":1}]);
   ajouterChapitres("pc", "5e", [{"titre":"Les états de la matière et l'eau","theme":"Organisation et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Mélanges et corps purs","theme":"Organisation et transformations de la matière","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Le circuit électrique","theme":"L'énergie et ses conversions","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Le mouvement et la vitesse","theme":"Mouvement et interactions","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"La lumière","theme":"Des signaux pour observer et communiquer","fiche":1,"questions":{"length":15},"lazy":1}]);
@@ -11235,6 +11248,21 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     if (localStorage.getItem(JOURS) !== null) return;
     const j = new Set(); Object.values(srs).forEach(s => { if (s.t) j.add(ymd(s.t)); }); const l = lsGet(LAST, null); if (l && l.t) j.add(ymd(l.t));
     lsSet(JOURS, [...j].sort());
+  })();
+  // Migration (découpage PC 2nde) : l'ancien chapitre « Corps purs, mélanges et solutions » est scindé
+  // en 3 ; on recopie son meilleur score vers les 3 nouveaux chapitres pour ne pas perdre la progression.
+  (function migrePc2ndeDecoupe() {
+    const FLAG = "jeux-migr-pc2nde-decoupe";
+    try {
+      if (localStorage.getItem(FLAG)) return;
+      const d = bestLoad(), vieux = d["pc|2nde|Corps purs, mélanges et solutions"];
+      if (typeof vieux === "number") {
+        ["Corps purs et espèces chimiques", "Mélanges et techniques de séparation", "Solutions aqueuses et concentration"]
+          .forEach(t => { const k = "pc|2nde|" + t; d[k] = Math.max(d[k] || 0, vieux); });
+        localStorage.setItem(BEST, JSON.stringify(d));
+      }
+      localStorage.setItem(FLAG, "1");
+    } catch (e) {}
   })();
   applyReglages();
   if (!profil().onboarded) startOnboarding(); else renderHome();
