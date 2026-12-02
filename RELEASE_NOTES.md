@@ -1,3 +1,12 @@
+# Version 2.11 (versionCode 45)
+
+**Jeu « Cartes » : de vraies cartes détaillées.**
+
+- **Toutes les cartes** sont retravaillées à partir des données **Natural Earth** (domaine public), bien plus détaillées : côtes, îles, fjords et frontières nets, fini les contours anguleux. Cela concerne le **Monde** (et donc Europe, Union européenne, Afrique, Asie, Amériques), l'**Océanie**, les **Continents et océans**, et la **France** (régions, départements, préfectures, fleuves, massifs).
+- Rendu **net en clair et en sombre**, **zoom et déplacement fluides** (chaque carte se charge à la demande).
+- Les finitions du jeu restent les mêmes : le bon territoire **clignote** quand on se trompe, couleurs **trouvé du premier coup / après erreur / raté**, **chrono**, barre de progression, bilan et bouton **« Rejouer les erreurs »**.
+- Sources **Natural Earth** citées dans l'appli.
+
 # Version 2.10 (versionCode 44)
 
 **Sciences 6e plus fines et nouveaux types d'exercices dans les tests.**

@@ -202,7 +202,7 @@ def lignes_svg(features, scale, ox, oy):
     return items
 
 
-def build_france(src, niveau):
+def build_france(src, niveau, simp=None):
     """Régions ou départements de France, l'outre-mer en encadrés sous la métropole."""
     adm1 = json.load(open(src / "ne_10m_admin_1_states_provinces.geojson"))
     metro, outre = [], {}
@@ -218,7 +218,7 @@ def build_france(src, niveau):
         else:
             metro.append(feat)
     diss = "-dissolve id copy-fields=reg" if niveau == "reg" else ""
-    m = projeter(metro, LAMBERT93, "7%" if niveau == "dep" else "5%", diss)
+    m = projeter(metro, LAMBERT93, simp or ("7%" if niveau == "dep" else "5%"), diss)
     x0, y0, x1, y1 = bbox_feats(m)
     W = 1000
     scale = W / (x1 - x0)
@@ -245,7 +245,7 @@ def build_france(src, niveau):
     return {"w": W, "h": H, "items": items, "deco": "".join(items_dec)}
 
 
-def build_france_relief(src, quoi):
+def build_france_relief(src, quoi, fond_simp="3%"):
     """Fleuves ou massifs : la France et ses voisins en fond, les éléments jouables par-dessus."""
     BB = (-5.6, 41.2, 10.6, 51.4)
     fra = json.load(open(src / "ne_10m_admin_0_countries_fra.geojson"))
@@ -255,7 +255,7 @@ def build_france_relief(src, quoi):
     x0, y0, x1, y1 = 60000, 6020000, 1260000, 7130000
     big = (x0 - 400000, y0 - 400000, x1 + 400000, y1 + 400000)
     clip = f"-clip bbox={BB[0] - 4},{BB[1] - 3},{BB[2] + 4},{BB[3] + 3}"
-    base = projeter(fond, LAMBERT93, "3%", clip)
+    base = projeter(fond, LAMBERT93, fond_simp, clip)
     tmp = pathlib.Path(tempfile.mkdtemp())
     json.dump({"type": "FeatureCollection", "features": base}, open(tmp / "b.json", "w"))
     sh(f"mapshaper {tmp/'b.json'} -clip bbox={big[0]},{big[1]},{big[2]},{big[3]} -o {tmp/'c.json'} format=geojson precision=1")
@@ -304,7 +304,7 @@ def pacifique(f):
     return min(xs) > 60 or max(xs) < -125 or f["properties"]["ADM0_A3"] in ("FJI", "KIR", "TUV", "WSM", "TON", "NZL", "RUS", "WLF", "PYF", "COK", "NIU", "ASM", "PCN")
 
 
-def build_continents(src):
+def build_continents(src, simp="0.4%"):
     geo = json.load(open(src / "ne_10m_geography_regions_polys.geojson"))
     noms = {"EUROPE": "EUROPE", "ASIA": "ASIE", "AFRICA": "AFRIQUE", "NORTH AMERICA": "AMERIQUE", "SOUTH AMERICA": "AMERIQUE", "ANTARCTICA": "ANTARCTIQUE"}
     feats = []
@@ -328,7 +328,7 @@ def build_continents(src):
         g["coordinates"] = [p[:1] for p in g["coordinates"]] if g["type"] == "MultiPolygon" else g["coordinates"][:1]
     tmp = pathlib.Path(tempfile.mkdtemp())
     json.dump({"type": "FeatureCollection", "features": mers + feats}, open(tmp / "in.json", "w"))
-    sh(f"mapshaper {tmp/'in.json'} -dissolve id -filter-islands min-area=1500km2 -filter-slivers min-area=5000km2 -proj +proj=robin -simplify 0.4% weighted keep-shapes -o {tmp/'w.json'} format=geojson precision=100")
+    sh(f"mapshaper {tmp/'in.json'} -dissolve id -filter-islands min-area=1500km2 -filter-slivers min-area=5000km2 -proj +proj=robin -simplify {simp} weighted keep-shapes -o {tmp/'w.json'} format=geojson precision=100")
     w = json.load(open(tmp / "w.json"))["features"]
     x0, y0, x1, y1 = bbox_feats(w)
     W = 2000
@@ -355,15 +355,15 @@ if __name__ == "__main__":
     if "monde" in cible:
         write("monde", build_monde(src, simp="12%"))
     if "oceanie" in cible:
-        o = build_monde(src, 160, pacifique); o["items"] = [i for i in o["items"] if i["id"] != "SAH"]
+        o = build_monde(src, 160, pacifique, simp="12%"); o["items"] = [i for i in o["items"] if i["id"] != "SAH"]
         write("oceanie", o)
     if "continents" in cible:
-        write("continents", build_continents(src))
+        write("continents", build_continents(src, simp="6%"))
     if "france-regions" in cible:
-        write("france-regions", build_france(src, "reg"))
+        write("france-regions", build_france(src, "reg", simp="30%"))
     if "france-departements" in cible:
-        write("france-departements", build_france(src, "dep"))
+        write("france-departements", build_france(src, "dep", simp="30%"))
     if "france-fleuves" in cible:
-        write("france-fleuves", build_france_relief(src, "fleuves"))
+        write("france-fleuves", build_france_relief(src, "fleuves", fond_simp="12%"))
     if "france-massifs" in cible:
-        write("france-massifs", build_france_relief(src, "massifs"))
+        write("france-massifs", build_france_relief(src, "massifs", fond_simp="12%"))
