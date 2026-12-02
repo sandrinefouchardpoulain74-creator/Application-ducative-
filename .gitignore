@@ -9,3 +9,4 @@ livraison/
 windows/Installer-Application-educative.exe
 release/
 node_modules/
+__pycache__/
