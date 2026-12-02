@@ -103,7 +103,7 @@ def to_svg(features, scale, ox, oy, nd=1, min_ring=0.6):
     return items
 
 
-def build_monde(src, lon0=0, garder=None):
+def build_monde(src, lon0=0, garder=None, simp="1.6%", nd=1):
     tmp = pathlib.Path(tempfile.mkdtemp())
     fra = json.load(open(src / "ne_10m_admin_0_countries_fra.geojson"))
     dft = json.load(open(src / "ne_10m_admin_0_countries.geojson"))
@@ -122,7 +122,7 @@ def build_monde(src, lon0=0, garder=None):
     # Le Sahara occidental, au statut non réglé, est retiré du Maroc et tracé à part
     sh(f"mapshaper {tmp/'base.json'} -erase {tmp/'sah.json'} -o {tmp/'er.json'} format=geojson")
     sh(f"mapshaper -i {tmp/'er.json'} {tmp/'sah.json'} combine-files -merge-layers force "
-       f"-proj +proj=robin +lon_0={lon0} -simplify 1.6% weighted keep-shapes "
+       f"-proj +proj=robin +lon_0={lon0} -simplify {simp} weighted keep-shapes "
        f"-o {tmp/'w.json'} format=geojson precision=100")
     w = json.load(open(tmp / "w.json"))
     xs, ys = [], []
@@ -134,7 +134,7 @@ def build_monde(src, lon0=0, garder=None):
                 xs.append(x); ys.append(y)
     W = 2000
     scale = W / (max(xs) - min(xs))
-    items = to_svg(w["features"], scale, min(xs), max(ys))
+    items = to_svg(w["features"], scale, min(xs), max(ys), nd=nd)
     H = round((max(ys) - min(ys)) * scale)
     return {"w": W, "h": H, "items": items}
 
@@ -353,7 +353,7 @@ if __name__ == "__main__":
     src = pathlib.Path(sys.argv[1])
     cible = sys.argv[2:] or ["monde", "oceanie", "continents", "france-regions", "france-departements", "france-fleuves", "france-massifs"]
     if "monde" in cible:
-        write("monde", build_monde(src))
+        write("monde", build_monde(src, simp="12%"))
     if "oceanie" in cible:
         o = build_monde(src, 160, pacifique); o["items"] = [i for i in o["items"] if i["id"] != "SAH"]
         write("oceanie", o)
