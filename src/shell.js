@@ -425,6 +425,8 @@
   //  profil et réglages = la version la plus récente.
   // =====================================================================
   const SAUV_AT = "jeux-sauvegarde-at", SAUV_DEV = "jeux-appareil-id", SAUV_AUTRES = "jeux-compteurs-autres", SAUV_PRIM = "jeux-primaire-progression";
+  // Clés à bannir de toute sauvegarde/synchro : rien de Pronote/École ne quitte l'appareil.
+  const SANS_PRONOTE = /ecole|école|pronote|coffre|identifiant/i;
   const SAUV_RECENT = [PROFIL, REGL, MYCLASS, LAST];        // « version la plus récente »
   const SAUV_MAX = [BEST, TR_REC, SAUV_PRIM];               // « maximum »
   function appareilUID() { let d = lsGet(SAUV_DEV, ""); if (!d) { d = "a" + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, "0")).join(""); lsSet(SAUV_DEV, d); } return d; }
@@ -450,11 +452,17 @@
   function donneesSauvegarde() {
     const data = {};
     [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE, EXAMENS].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
+    // SÉCURITÉ : aucune donnée Pronote/École (emploi du temps, devoirs, notes, identifiants, coffre)
+    // ne doit JAMAIS sortir de l'appareil. Elle n'est de toute façon pas dans la liste blanche ci-dessus
+    // (elle vit dans le coffre chiffré de l'appareil), mais on retire par précaution toute clé qui y ressemblerait.
+    Object.keys(data).forEach(k => { if (SANS_PRONOTE.test(k)) delete data[k]; });
     return { app: "application-educative", type: "progression", version: 2, at: Date.now(), dev: appareilUID(), autres: lsGet(SAUV_AUTRES, {}), data: data };
   }
   function importerSauvegarde(f) {
     if (!f || f.type !== "progression" || !f.data) return { ok: false, msg: "Ce fichier n'est pas une sauvegarde de l'Application éducative." };
     const d = f.data, at = f.at || 0, localAt = lsGet(SAUV_AT, 0), plusRecent = at >= localAt;
+    // SÉCURITÉ : on ignore toute clé Pronote/École éventuellement présente dans un fichier importé.
+    Object.keys(d).forEach(k => { if (SANS_PRONOTE.test(k)) delete d[k]; });
     // réunion des jours actifs
     if (d[JOURS]) lsSet(JOURS, [...new Set((lsGet(JOURS, []) || []).concat(d[JOURS]))].sort());
     // séance du jour : la date la plus récente (une date AAAA-MM-JJ se compare par ordre lexicographique)
