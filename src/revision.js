@@ -11,7 +11,12 @@
   const SYNO = [["multiplication", "multiplier"], ["division", "diviser", "quotient"], ["addition", "additionner", "somme"],
     ["soustraction", "soustraire"], ["conjugaison", "conjuguer"], ["capitale", "capitales"], ["prefecture", "chef-lieu"],
     ["pourcentage", "pourcent"], ["equation", "inequation"], ["vocabulaire", "lexique"], ["photosynthese", "chlorophylle"],
-    ["revolution", "revolutionnaire"], ["guerre", "conflit"], ["angle", "angles"], ["accord", "accorder"]];
+    ["revolution", "revolutionnaire"], ["guerre", "conflit"], ["angle", "angles"], ["accord", "accorder"],
+    // Notions à double nom (français / anglais) : l'un fait trouver l'autre
+    ["discours", "indirect", "direct", "rapporte", "rapportee", "reported", "speech", "indirectspeech", "style"],
+    ["gerondif", "gerund", "gerondive"], ["comparatif", "comparative", "comparatifs"],
+    ["superlatif", "superlative", "superlatifs"], ["passif", "passive", "passivevoice"],
+    ["pluriel", "plural", "plurals"], ["preterit", "preterite"], ["modaux", "modal", "modals", "modale"]];
   function racine(w) {
     w = norm(w).replace(/[^a-z0-9-]/g, "");
     if (w.length > 4) w = w.replace(/eaux$/, "eau").replace(/aux$/, "al").replace(/eux$/, "eu").replace(/[sx]$/, "");
@@ -27,7 +32,16 @@
   const decoupe = t => String(t || "").split(/[,;\n\/]+|\s+et\s+|\s+\+\s+/).map(s => s.trim()).filter(s => sujetMots(s).length);
 
   function matieresDe(niv) { return PROGRAMME.matieres.filter(m => m.niveaux.includes(niv) && (m.chapitres[niv] || []).some(hasTest)); }
-  const vers = (x, src) => ({ d: x[0], type: x[1], notion: x[2], r: x[3], q: x[4], ok: x[5][0], o: sh(x[5]), e: x[6], src: src });
+  // Convertit une question : QCM (tableau) OU exercice varié à écrire/ordonner/relier (objet { kind }).
+  // Les objets passent par versExo (défini dans app.js, même portée) pour que la Révision gère tous les formats.
+  const vers = (x, src) => Array.isArray(x)
+    ? { kind: "qcm", d: x[0], type: x[1], notion: x[2], r: x[3], q: x[4], ok: x[5][0], o: sh(x[5]), e: x[6], src: src }
+    : Object.assign(versExo(x), { d: x.d || 2, type: x.type || x.kind, notion: x.notion, r: x.r || "", src: src });
+  // Accès tolérants (tableau QCM ou objet exercice) pour la recherche et le carnet
+  const qNotion = x => Array.isArray(x) ? x[2] : (x.notion || "");
+  const qTexte = x => Array.isArray(x) ? (x[2] + " " + x[3] + " " + x[4]) : (x.notion + " " + (x.r || "") + " " + x.q);
+  const qPlein = x => Array.isArray(x) ? (x[2] + " " + x[3] + " " + x[4] + " " + x[5][0] + " " + x[6]) : (x.notion + " " + (x.r || "") + " " + x.q + " " + (x.ok || "") + " " + (x.e || ""));
+  const qEnonce = x => Array.isArray(x) ? x[4] : x.q;
 
   // Questions de cartes (déjà dans l'appli) : capitales, préfectures, chefs-lieux de région
   const REGIONS_MONDE = [["europ", "EU"], ["afriq", "AF"], ["asie", "AS"], ["ameriq", "AM"], ["ocean", "OC"]];
@@ -67,7 +81,7 @@
         if (!hasTest(c) || c.lazy) return;
         const titre = motsDe(c.titre), dansTitre = trouveTout(mots, titre);   // le thème (commun à plusieurs chapitres) ne compte pas
         c.questions.forEach(x => {
-          if (dansTitre || trouveTout(mots, titre.concat(motsDe(x[2] + " " + x[3] + " " + x[4])))) { qs.push(vers(x, { mid: m.id, niv: niv, i: i })); chaps.add(m.nom + " · " + c.titre); }
+          if (dansTitre || trouveTout(mots, titre.concat(motsDe(qTexte(x))))) { qs.push(vers(x, { mid: m.id, niv: niv, i: i })); chaps.add(m.nom + " · " + c.titre); }
         });
       }));
       const qc = questionsCartes(s); qc.forEach(x => qs.push(x)); if (qc.length) chaps.add("Jeu « Cartes »");
@@ -254,7 +268,7 @@
       entries.forEach(e => {
         const m = MAT(e.mid); if (!m) return;
         const ch = (m.chapitres[e.niv] || [])[e.idx]; if (!ch || !ch.questions) return;
-        const tup = ch.questions.find(x => norm(x[2]) === norm(e.notion)) || ch.questions.find(x => x[4] === e.q);
+        const tup = ch.questions.find(x => norm(qNotion(x)) === norm(e.notion)) || ch.questions.find(x => qEnonce(x) === e.q);
         if (!tup) return;
         const q = vers(tup, { mid: e.mid, i: e.idx }); q.niv = e.niv; qs.push(q);
       });
@@ -418,10 +432,10 @@
       const titreOk = motsTitre.length && motsTitre.filter(dans).length >= Math.max(1, Math.ceil(motsTitre.length * 2 / 3));   // les 2/3 des mots du titre
       const qs = [], autres = [], nn = [];
       c.questions.forEach(x => {
-        const mn = motsDe(x[2]).filter(w => w.length >= 4 && !MOTS_VIDES.has(w) && !MOTS_COURANTS.has(w));
+        const mn = motsDe(qNotion(x)).filter(w => w.length >= 4 && !MOTS_VIDES.has(w) && !MOTS_COURANTS.has(w));
         // 1) tous les mots de la notion sont dans le cours, ou 2) au moins deux mots précis (6 lettres et plus) de la question
-        const precis = [...new Set(motsDe(x[2] + " " + x[3] + " " + x[4] + " " + x[5][0] + " " + x[6]).filter(w => w.length >= 6 && !MOTS_COURANTS.has(w)))].filter(dans).length;
-        if ((mn.length && mn.every(dans)) || precis >= 2) { qs.push(vers(x, { mid: m.id, niv: niv, i: i })); nn.push(x[2]); }
+        const precis = [...new Set(motsDe(qPlein(x)).filter(w => w.length >= 6 && !MOTS_COURANTS.has(w)))].filter(dans).length;
+        if ((mn.length && mn.every(dans)) || precis >= 2) { qs.push(vers(x, { mid: m.id, niv: niv, i: i })); nn.push(qNotion(x)); }
         else autres.push(vers(x, { mid: m.id, niv: niv, i: i }));
       });
       if (qs.length >= 3 || (titreOk && qs.length)) { parCh.push({ sujet: c.titre, qs: qs, autres: autres, chaps: [m.nom + " · " + c.titre], poids: qs.length + (titreOk ? 5 : 0) }); nn.forEach(n => notions.set(norm(n), n)); }

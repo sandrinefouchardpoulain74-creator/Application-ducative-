@@ -52,7 +52,7 @@
   function defiIds(qs) { return qs.map(x => (x.src ? x.src.mid + "|" + x.niv + "|" + x.src.i : "") + "|" + norm(x.notion)); }
   function defiReconstruire(niv, ids) {
     const qs = [];
-    ids.forEach(k => { const p = k.split("|"); const mid = p[0], ni = p[1] || niv, idx = +p[2], nn = p.slice(3).join("|"); const m = MAT(mid); if (!m) return; const ch = (m.chapitres[ni] || [])[idx]; if (!ch || !ch.questions) return; const tup = ch.questions.find(x => norm(x[2]) === nn); if (tup) { const q = vers(tup, { mid: mid, niv: ni, i: idx }); q.niv = ni; qs.push(q); } });
+    ids.forEach(k => { const p = k.split("|"); const mid = p[0], ni = p[1] || niv, idx = +p[2], nn = p.slice(3).join("|"); const m = MAT(mid); if (!m) return; const ch = (m.chapitres[ni] || [])[idx]; if (!ch || !ch.questions) return; const tup = ch.questions.find(x => norm(Array.isArray(x) ? x[2] : (x.notion || "")) === nn); if (tup) { const q = vers(tup, { mid: mid, niv: ni, i: idx }); q.niv = ni; qs.push(q); } });
     return qs;
   }
   // Lancer un défi (le défiant joue, puis partage). cfg = {niv, mid, n}.
