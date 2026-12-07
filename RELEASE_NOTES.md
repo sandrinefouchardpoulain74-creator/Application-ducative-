@@ -1,3 +1,11 @@
+# Version 2.13 (versionCode 47)
+
+**Toutes les fiches enrichies : chaque chapitre de chaque matière a désormais ses 4 sections.**
+
+- **Enrichissement complet** de toutes les matières restantes (Français, Latin, Grec, Sciences primaire/6e, et les 20 langues vivantes et régionales) : chaque chapitre reçoit un **schéma** visuel (adapté clair/sombre), un **exercice résolu** (ou méthode guidée), une rubrique **« Pièges à éviter »** et **« À quoi ça sert »**.
+- **~1 750 chapitres** au total disposent maintenant de ces sections. Les **questions sont inchangées** : la progression de révision est intégralement conservée.
+- Contenu 100 % original, hors-ligne, conforme aux programmes. Contrôle qualité : **0 erreur, 0 erreur JavaScript**.
+
 # Version 2.11 (versionCode 45)
 
 **Jeu « Cartes » : de vraies cartes détaillées.**
