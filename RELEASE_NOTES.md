@@ -1,3 +1,11 @@
+# Version 2.14 (versionCode 48)
+
+**Correction : plus aucune erreur 404 (synchronisation par compte masquée).**
+
+- La section **Réglages › Synchronisation** (compte pseudo + mot de passe) appelait des routes serveur non déployées : le bouton **« Créer un compte »** provoquait une **erreur 404**. Cette section est **masquée** tant que le serveur n'est pas prêt, et la **synchronisation automatique en arrière-plan est désactivée** (aucune requête, donc aucune 404).
+- **Aucun bouton** de l'appli ne déclenche plus de requête vers un endpoint inexistant. La progression reste **enregistrée localement** sur l'appareil ; l'**export / import** de sauvegarde (Réglages › Sauvegarde) reste disponible.
+- Le reste est inchangé : contenu, jeux, cartes et tests fonctionnent **hors ligne**, 0 erreur.
+
 # Version 2.13 (versionCode 47)
 
 **Toutes les fiches enrichies : chaque chapitre de chaque matière a désormais ses 4 sections.**

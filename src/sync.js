@@ -68,8 +68,12 @@
   }
   async function cptSupprimer() { const c = cptCfg(); if (cptConnecte()) { try { await _api("/c/delete", { id: c.id, token: c.token }); } catch (e) {} } cptDeconnexion(); }
   // Synchro automatique (à l'ouverture et après chaque activité), silencieuse et hors-ligne-compatible.
+  // DÉSACTIVÉE pour l'instant : le serveur n'expose pas encore les routes de compte (/c/*). Tant qu'elles
+  // n'existent pas, on ne lance aucune requête (sinon erreurs 404). La progression reste locale sur l'appareil.
   let _syncEnCours = false, _syncAtt = false;
+  const COMPTES_PRETS = false;   // passer à true quand le Worker aura les routes /c/* déployées
   function syncAuto() {
+    if (!COMPTES_PRETS) return;
     if (!cptConnecte()) return;
     if (_syncEnCours) { _syncAtt = true; return; }
     _syncEnCours = true;
@@ -77,7 +81,10 @@
   }
 
   // --- Réglages › Synchronisation ---
+  // Section masquée tant que le serveur n'a pas les routes de compte (/c/*) : elle appelait des endpoints
+  // inexistants (bouton « Créer un compte » → erreur 404). On la réaffichera quand COMPTES_PRETS passera à true.
   function syncSection() {
+    if (!COMPTES_PRETS) return "";
     const c = cptCfg(), co = cptConnecte();
     return '<section class="set-sec"><h2 class="eyebrow">Synchronisation (mon compte)</h2><div class="qcard set-card">' +
       '<p class="muted">Facultatif. Connecte-toi avec un <b>pseudo + mot de passe</b> : ta progression te suit sur tous tes appareils. Elle est <b>chiffrée sur l\'appareil</b> ; le serveur ne peut jamais la lire, et il n\'y a ni email, ni nom, ni Pronote.</p>' +
