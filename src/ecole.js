@@ -18,7 +18,15 @@
         .then(r => window.__ecoleRetour(id, r.statut, r.entetes, r.corps, null), e => window.__ecoleRetour(id, 0, "{}", "", String(e || "réseau indisponible"))),
       coffreDisponible: () => true, lire: k => coffre[k] || "",
       sauver: (k, v) => { coffre[k] = v; inv("coffre_sauver", { nom: k, valeur: v }).catch(() => {}); return true; },
-      effacerTout: () => { for (const k in coffre) delete coffre[k]; inv("coffre_effacer").catch(() => {}); }
+      effacerTout: () => { for (const k in coffre) delete coffre[k]; inv("coffre_effacer").catch(() => {}); },
+      // ENT / ÉduConnect sur PC : ouvre la page officielle de l'ENT dans une fenêtre Tauri dédiée (identifiants
+      // tapés uniquement sur cette page officielle), puis récupère le jeton Pronote renvoyé par « ent-retour ».
+      ouvrirEnt: (id, casURL, base) => {
+        const ev = window.__TAURI__ && window.__TAURI__.event;
+        if (!ev) { window.__entRetour(id, "", "ENT indisponible"); return; }
+        ev.once("ent-retour", e => { const d = (e && e.payload) || {}; window.__entRetour(d.id || id, d.payload || "", d.err || null); });
+        inv("ouvrir_ent", { id: id, cas: casURL, base: base }).catch(err => window.__entRetour(id, "", String(err || "ENT indisponible")));
+      }
     };
   }
   const ecolePont = () => window.AndroidEcole || null;
