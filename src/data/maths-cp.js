@@ -78,7 +78,7 @@
     [2, "calcul", "Prix de deux objets", "Pour payer deux objets, on ajoute leurs prix.", "Un livre coûte 10 € et un stylo 3 €. Combien coûtent-ils ensemble ?", ["13 €", "7 €", "103 €", "12 €"], "10 + 3 = 13 €. 7 € est la différence des prix, pas le total."],
     [3, "calcul", "Problème en deux étapes", "On fait les calculs dans l'ordre de l'histoire.", "Zoé a 10 billes. Elle en gagne 6, puis elle en perd 2. Combien en a-t-elle ?", ["14", "18", "6", "12"], "10 + 6 = 16, puis 16 − 2 = 14. 18 oublie qu'elle en a perdu."],
     [3, "calcul", "Retrouver le nombre de départ", "On part de la fin et on fait l'inverse : s'il a reçu des cartes, on les enlève.", "Léo avait des cartes. Il en reçoit 5. Il en a maintenant 20. Combien en avait-il au début ?", ["15", "25", "5", "16"], "Avant de recevoir 5 cartes, il en avait 20 − 5 = 15. 25 ajoute au lieu d'enlever."],
-    [3, "calcul", "Comparaison « de moins »", "« de moins » : on enlève l'écart.", "Léa a 25 perles. Ali en a 5 de moins. Combien de perles a Ali ?", ["20", "30", "5", "21"], "5 de moins : 25 − 5 = 20. 30 serait « 5 de plus »."],
+    [3, "calcul", "Comparaison « de moins »", "« de moins » : on enlève l'écart.", "Elvina a 25 perles. Ali en a 5 de moins. Combien de perles a Ali ?", ["20", "30", "5", "21"], "5 de moins : 25 − 5 = 20. 30 serait « 5 de plus »."],
     [3, "calcul", "Rendre la monnaie", "Le vendeur rend la différence entre ce qu'on donne et le prix.", "Je paie un jouet à 18 € avec un billet de 20 €. Combien me rend-on ?", ["2 €", "38 €", "18 €", "12 €"], "20 − 18 = 2 €. 38 € additionne le prix et le billet : cela n'a pas de sens."]
   ] },
   { theme: "Grandeurs et mesures", titre: "Grandeurs et mesures", fiche: [

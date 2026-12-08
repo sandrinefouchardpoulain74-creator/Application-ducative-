@@ -110,7 +110,7 @@
     if (!c.on) {
       cpBody.innerHTML = (msg ? '<p class="rv-vide">' + esc(msg) + '</p>' : "") +
         '<div class="qcard set-card"><p>Les défis et le classement sont <b>facultatifs</b> et <b>désactivés par défaut</b>. On n\'échange qu\'un <b>pseudo libre</b>, un <b>score</b> et les défis — jamais ton vrai nom ni de données scolaires, et il n\'y a pas de messagerie.</p>' +
-        '<label class="rv-l rv-full">Ton pseudo<input id="amPseudo" maxlength="24" placeholder="ex. Léa74" value="' + esc(c.pseudo) + '" autocomplete="off"></label>' +
+        '<label class="rv-l rv-full">Ton pseudo<input id="amPseudo" maxlength="24" placeholder="ex. Elvina74" value="' + esc(c.pseudo) + '" autocomplete="off"></label>' +
         '<button class="btn" id="amOn" type="button">Activer</button></div>';
       if ($("amOn")) $("amOn").onclick = () => { amisSet({ on: true, pseudo: ($("amPseudo").value || "").trim().slice(0, 24) }); amisMonCode(); amisPublier(); viewAmis(); };
       return;

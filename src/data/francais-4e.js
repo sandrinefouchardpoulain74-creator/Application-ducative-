@@ -147,7 +147,7 @@
     { h: "À quoi ça sert", note: "usage", t: "Maîtriser voix et temps du verbe est essentiel à l'écrit et au brevet." },
     { h: "À retenir", items: ["Passif : le temps est porté par « être ».", "« Il faut que » + subjonctif."] }
   ], questions: [
-    [1, "notion", "Voix passive", "Le sujet subit l'action.", "Quelle phrase est à la voix passive ?", ["La lettre est écrite par Léa.", "Léa écrit une lettre.", "Léa écrira une lettre.", "Léa a écrit."], "Être + participe passé + « par » : voix passive."],
+    [1, "notion", "Voix passive", "Le sujet subit l'action.", "Quelle phrase est à la voix passive ?", ["La lettre est écrite par Elvina.", "Elvina écrit une lettre.", "Elvina écrira une lettre.", "Elvina a écrit."], "Être + participe passé + « par » : voix passive."],
     [1, "notion", "Complément d'agent", "Il est introduit par « par ».", "Dans « Le gâteau a été mangé par les enfants », quel est le complément d'agent ?", ["par les enfants", "le gâteau", "a été mangé", "les"], "« par les enfants » désigne ceux qui font réellement l'action."],
     [1, "notion", "Subjonctif après il faut que", "Il faut que + subjonctif.", "Quelle forme convient : « Il faut que tu … (faire) tes devoirs » ?", ["fasses", "fais", "feras", "faisais"], "Après « il faut que », on emploie le subjonctif : que tu fasses."],
     [1, "notion", "Conditionnel de politesse", "On adoucit une demande.", "Quelle phrase utilise le conditionnel pour être poli ?", ["Pourriez-vous m'aider ?", "Aidez-moi !", "Vous m'aidez.", "Vous m'aiderez."], "« Pourriez-vous » adoucit la demande."],

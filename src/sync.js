@@ -91,7 +91,7 @@
           '<div class="sc-btns"><button class="btn" id="syNow" type="button">Synchroniser maintenant</button></div>' +
           '<div class="sc-btns"><button class="btn alt" id="syMdp" type="button">Changer de mot de passe</button><button class="btn alt" id="syOut" type="button">Se déconnecter</button></div>' +
           '<div class="sc-btns"><button class="btn danger" id="sySuppr" type="button">Supprimer mon compte et mes données</button></div>'
-        : '<label class="rv-l rv-full">E-mail ou pseudo<input id="syPseudo" maxlength="64" autocomplete="username" placeholder="ex. Léa74 ou lea@mail.fr"></label>' +
+        : '<label class="rv-l rv-full">E-mail ou pseudo<input id="syPseudo" maxlength="64" autocomplete="username" placeholder="ex. Elvina74 ou elvina@mail.fr"></label>' +
           '<label class="rv-l rv-full">Mot de passe<input id="syPw" type="password" autocomplete="current-password"></label>' +
           '<div class="sc-btns"><button class="btn" id="syLogin" type="button">Se connecter</button><button class="btn alt" id="syReg" type="button">Créer un compte</button></div>' +
           '<p class="muted ec-avert">⚠️ Sans e-mail vérifié, pas de récupération de mot de passe : si tu l\'oublies, tes données chiffrées sont perdues. Garde ton <b>Export de progression</b> (Réglages › Sauvegarde) comme sauvegarde.</p>' +
