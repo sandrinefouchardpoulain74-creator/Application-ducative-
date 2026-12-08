@@ -240,6 +240,7 @@
   // ===== Synthèse vocale : meilleure voix installée, débit posé, lecture phrase par phrase =====
   const TTS = !!window.speechSynthesis;
   const BASE_RATE = { fr: 0.9 }, OTHER_RATE = 0.85;      // débit de base (multiplié par le réglage « Vitesse »)
+  const NEURAL_BASE = { fr: 1.0, en: 1.0 }, NEURAL_OTHER = 1.0;   // débit de base de la voix neuronale embarquée
   let soundOn = true, token = 0, VOICE_SPEED = 1, VOICE_PITCH = 1, VOICE_PREF = {};
   const VOICES = {};
   const REGION = { fr: "fr-FR", en: "en-GB", es: "es-ES", it: "it-IT", pt: "pt-PT", de: "de-DE", tr: "tr-TR" };
@@ -343,17 +344,82 @@
     });
     return out;
   }
-  function stopSay() { token++; if (TTS) { try { speechSynthesis.cancel(); } catch (e) {} } }
+  // ===== Voix neuronale EMBARQUÉE (modèles Piper via sherpa-onnx) : même voix pour tous, hors ligne =====
+  // Pont natif : Android → objet « AndroidVoix » (synthèse asynchrone, réponse via window.__voixAudio) ;
+  // Windows (Tauri) → commande « voix_synth » qui renvoie un WAV. Repli automatique sur la voix du téléphone.
+  const VOIXN = (function () {
+    let el = null, pending = {}, seq = 0;
+    function audio() {
+      if (!el) { try { el = document.createElement("audio"); el.id = "voixNAudio"; el.preload = "auto"; (document.body || document.documentElement).appendChild(el); } catch (e) {} }
+      return el;
+    }
+    function mode() {
+      try { if (window.AndroidVoix && typeof window.AndroidVoix.synth === "function" && (!window.AndroidVoix.pret || window.AndroidVoix.pret())) return "android"; } catch (e) {}
+      try { if (window.__voixTauri && window.__TAURI__ && window.__TAURI__.core && typeof window.__TAURI__.core.invoke === "function") return "tauri"; } catch (e) {}
+      return null;
+    }
+    function b64toBlob(b64) {
+      const bin = atob(String(b64 || "")), n = bin.length, a = new Uint8Array(n);
+      for (let i = 0; i < n; i++) a[i] = bin.charCodeAt(i);
+      return new Blob([a], { type: "audio/wav" });
+    }
+    // Réponses du natif Android (appelées depuis Java via evaluateJavascript)
+    window.__voixAudio = function (reqId, b64) { const p = pending[reqId]; if (p) { delete pending[reqId]; try { p.resolve(b64toBlob(b64)); } catch (e) { p.reject(e); } } };
+    window.__voixErr = function (reqId, msg) { const p = pending[reqId]; if (p) { delete pending[reqId]; p.reject(new Error(msg || "voix")); } };
+    function synth(text, lang, speed) {
+      const m = mode(); if (!m) return Promise.reject(new Error("indispo"));
+      if (m === "tauri") return window.__TAURI__.core.invoke("voix_synth", { text: String(text), lang: String(lang), speed: +speed || 1 }).then(b64toBlob);
+      const id = ++seq;
+      return new Promise((resolve, reject) => {
+        pending[id] = { resolve: resolve, reject: reject };
+        try { window.AndroidVoix.synth(id, String(text), String(lang), +speed || 1); } catch (e) { delete pending[id]; reject(e); return; }
+        setTimeout(() => { if (pending[id]) { delete pending[id]; reject(new Error("timeout")); } }, 15000);
+      });
+    }
+    function jouer(blob) {
+      const a = audio(); if (!a || !blob) return Promise.resolve();
+      return new Promise((resolve, reject) => {
+        let url = null; try { url = URL.createObjectURL(blob); } catch (e) { resolve(); return; }
+        const nettoie = () => { a.onended = a.onerror = null; try { URL.revokeObjectURL(url); } catch (e) {} };
+        a.onended = () => { nettoie(); resolve(); };
+        a.onerror = () => { nettoie(); reject(new Error("lecture")); };
+        try { a.src = url; const pr = a.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) { nettoie(); reject(e); }
+      });
+    }
+    return {
+      dispo: () => !!mode(),
+      synth: synth,
+      jouer: jouer,
+      pause: () => { try { if (el) el.pause(); } catch (e) {} },
+      reprendre: () => { try { if (el && el.getAttribute("src")) el.play(); } catch (e) {} },
+      stop: () => { pending = {}; try { if (el) { el.pause(); el.removeAttribute("src"); el.load(); } } catch (e) {} }
+    };
+  })();
+
+  function stopSay() { token++; if (TTS) { try { speechSynthesis.cancel(); } catch (e) {} } try { VOIXN.stop(); } catch (e) {} }
   let onFirstSay = null;     // aide unique si seules des voix de faible qualité sont installées (réglée dans shell.js)
+  // Repli : lit un segment avec la voix du téléphone (speechSynthesis)
+  function direSysteme(x, k, next) {
+    if (!TTS) { next(); return; }
+    const u = new SpeechSynthesisUtterance(x[0]), v = voiceFor(x[1]);
+    u.lang = x[1]; if (v) { try { u.voice = v; u.lang = v.lang; } catch (e) {} }
+    u.rate = (BASE_RATE[k] || OTHER_RATE) * VOICE_SPEED; u.pitch = VOICE_PITCH; u.volume = 1;
+    let done = false, tm = null;
+    const fin = () => { if (done) return; done = true; clearTimeout(tm); next(); };
+    u.onend = fin; u.onerror = fin;
+    tm = setTimeout(fin, 4000 + x[0].length * 170 / VOICE_SPEED);
+    try { speechSynthesis.speak(u); } catch (e) { fin(); }
+  }
   // parts : texte français, ou liste de [texte, langue] — chaque segment est lu avec la voix de sa langue
   // onDone (optionnel) : appelé quand toute la liste a été lue jusqu'au bout (pas en cas d'arrêt).
   function say(parts, force, onDone) {
-    if ((!soundOn && !force) || !TTS) return;
+    if (!soundOn && !force) return;
+    if (!TTS && !VOIXN.dispo()) return;
     const list = [];
     (typeof parts === "string" ? [[parts, "fr-FR"]] : parts).forEach(x => { const t = clean(x[0], x[1]); if (t) phrases(t).forEach((p, i) => list.push([p, x[1], i > 0])); });
     stopSay();
     if (onFirstSay) { const f = onFirstSay; onFirstSay = null; setTimeout(f, 1500); }
-    const my = token;
+    const neural = VOIXN.dispo(), my = token;
     setTimeout(() => {
       if (my !== token) return;
       let i = 0;
@@ -361,14 +427,15 @@
         if (my !== token) return;
         if (i >= list.length) { if (onDone) try { onDone(); } catch (e) {} return; }
         const x = list[i++], k = x[1].slice(0, 2).toLowerCase();
-        const u = new SpeechSynthesisUtterance(x[0]), v = voiceFor(x[1]);
-        u.lang = x[1]; if (v) { try { u.voice = v; u.lang = v.lang; } catch (e) {} }
-        u.rate = (BASE_RATE[k] || OTHER_RATE) * VOICE_SPEED; u.pitch = VOICE_PITCH; u.volume = 1;
-        let done = false, tm = null;
-        const next = () => { if (done) return; done = true; clearTimeout(tm); setTimeout(go, list[i] && list[i][2] ? 280 : 200); };
-        u.onend = next; u.onerror = next;
-        tm = setTimeout(next, 4000 + x[0].length * 170 / VOICE_SPEED);
-        try { speechSynthesis.speak(u); } catch (e) { next(); }
+        const next = () => { if (my !== token) return; setTimeout(go, list[i] && list[i][2] ? 280 : 200); };
+        if (neural) {
+          VOIXN.synth(x[0], x[1], (NEURAL_BASE[k] || NEURAL_OTHER) * VOICE_SPEED)
+            .then(blob => (my === token ? VOIXN.jouer(blob) : null))
+            .then(() => { if (my === token) next(); })
+            .catch(() => direSysteme(x, k, next));   // repli ponctuel sur la voix du téléphone
+          return;
+        }
+        direSysteme(x, k, next);
       };
       go();
     }, 80);

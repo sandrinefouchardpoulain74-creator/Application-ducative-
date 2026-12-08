@@ -587,6 +587,7 @@
 
   /*TEST-DEV-DEBUT*/
   if (location.hash === "#test") window.__SAUV = { donnees: donneesSauvegarde, importer: importerSauvegarde, total: compteursTotal, bump: bump };
+  if (location.hash === "#test") window.__VOIX = { say: say, stop: stopSay, dispo: function () { return VOIXN.dispo(); } };
   /*TEST-DEV-FIN*/
   function viewReglages() {
     st = null; T = null; nav = { view: "reglages" }; show("cp"); enter("reglages", viewReglages);
