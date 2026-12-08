@@ -56,6 +56,9 @@ jobs:
           case "$V" in *.*.*) S="$V" ;; *) S="$V.0" ;; esac
           sed -i "s/\"version\": \"[^\"]*\"/\"version\": \"$S\"/" src-tauri/tauri.conf.json
           echo "name=$V" >> "$GITHUB_OUTPUT"
+      - name: Voix embarquée (Piper + modèles FR/EN)
+        shell: bash
+        run: bash tools/voix-fetch-win.sh src-tauri/voix
       - name: Icônes et installateur
         shell: bash
         run: |

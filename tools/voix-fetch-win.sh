@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Prépare la voix embarquée pour la version Windows (Tauri) : binaire local Piper + 2 voix Piper
+# (français « upmc », anglais britannique « cori »). Appelé par .github/workflows/windows.yml avant
+# « tauri build », qui embarque le dossier obtenu comme ressources (voir bundle.resources).
+# Usage : bash tools/voix-fetch-win.sh [dossier-destination]   (défaut : src-tauri/voix)
+set -euo pipefail
+
+DEST="${1:-src-tauri/voix}"
+PIPER_URL="https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_windows_amd64.zip"
+HF="https://huggingface.co/rhasspy/piper-voices/resolve/main"
+
+mkdir -p "$DEST/fr-en"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+
+echo "→ Piper (binaire Windows)…"
+curl -fsSL "$PIPER_URL" -o "$tmp/piper.zip"
+( cd "$tmp" && if command -v unzip >/dev/null 2>&1; then unzip -q piper.zip; else tar -xf piper.zip; fi )
+rm -rf "$DEST/piper"
+mv "$tmp/piper" "$DEST/piper"
+
+echo "→ Voix française (fr_FR-upmc-medium)…"
+curl -fsSL "$HF/fr/fr_FR/upmc/medium/fr_FR-upmc-medium.onnx"      -o "$DEST/fr-en/fr_FR-upmc-medium.onnx"
+curl -fsSL "$HF/fr/fr_FR/upmc/medium/fr_FR-upmc-medium.onnx.json" -o "$DEST/fr-en/fr_FR-upmc-medium.onnx.json"
+
+echo "→ Voix anglaise (en_GB-cori-high)…"
+curl -fsSL "$HF/en/en_GB/cori/high/en_GB-cori-high.onnx"          -o "$DEST/fr-en/en_GB-cori-high.onnx"
+curl -fsSL "$HF/en/en_GB/cori/high/en_GB-cori-high.onnx.json"     -o "$DEST/fr-en/en_GB-cori-high.onnx.json"
+
+echo "✓ Voix Windows prête dans $DEST"
+ls -l "$DEST/piper/piper.exe" "$DEST/fr-en/"*.onnx "$DEST/fr-en/"*.json

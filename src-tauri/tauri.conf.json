@@ -28,6 +28,9 @@
     "targets": [
       "nsis"
     ],
+    "resources": [
+      "voix/**/*"
+    ],
     "publisher": "Application éducative",
     "shortDescription": "Fiches et tests du CP à la Terminale, hors ligne",
     "icon": [

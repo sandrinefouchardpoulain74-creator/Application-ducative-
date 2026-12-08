@@ -12049,7 +12049,8 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       '<section class="set-sec"><h2 class="eyebrow">Son</h2><div class="qcard set-card"><div class="set-row col"><span>Lecture à voix haute</span>' + chipsRow("son", [["1", "Activée"], ["0", "Coupée"]], r.son !== false ? "1" : "0") + '</div>' +
       '<div class="set-row col"><span>Vitesse de la voix</span>' + chipsRow("vitesse", [[0.8, "Lente"], [1, "Normale"], [1.2, "Rapide"]], r.vitesse) + '</div>' +
       '<div class="set-row col"><span>Hauteur de la voix</span>' + chipsRow("hauteur", [[0.9, "Plus grave"], [1, "Normale"], [1.1, "Plus aiguë"]], r.hauteur) + '</div>' +
-      (TTS ? '<div id="voixListe" class="voix-liste"></div><details class="voix-det"><summary>Améliorer la voix</summary>' + aideVoixHTML() + '</details>' : '<p class="muted">La synthèse vocale n\'est pas disponible sur cet appareil.</p>') + '</div></section>' +
+      '<div class="set-row"><button class="btn alt" id="voixTest" type="button">🔊 Tester la voix</button><span class="muted" id="voixTestEtat" aria-live="polite"></span></div>' +
+      (TTS ? '<div id="voixListe" class="voix-liste"></div><details class="voix-det"><summary>Améliorer la voix</summary>' + aideVoixHTML() + '</details>' : '<p class="muted">La synthèse vocale du téléphone n\'est pas disponible ; la voix intégrée à l\'appli est utilisée si elle est présente.</p>') + '</div></section>' +
       '<section class="set-sec"><h2 class="eyebrow">Données</h2><div class="qcard set-card"><p class="muted">Par défaut, tout reste sur cet appareil : aucune publicité, jamais Pronote ni ton nom. Pour retrouver ta progression sur un autre appareil, deux options plus bas : un <b>compte</b> (synchro chiffrée automatique) ou la <b>Sauvegarde</b> (Exporter / Importer). Même avec un compte, seule ta progression de révision est envoyée, chiffrée sur l\'appareil, et jamais Pronote.</p><button class="btn danger" id="resetBtn2" type="button">Réinitialiser la progression</button>' +
       '<div class="confirm" id="confirmBox" hidden role="alertdialog" aria-labelledby="cfT"><b id="cfT">Effacer toute la progression ?</b><p>Scores, étoiles, séries, badges et éléments à revoir seront supprimés définitivement. Ton prénom, ta classe et tes réglages sont conservés.</p>' +
       '<div class="cf-btns"><button class="btn alt" id="cfNo" type="button">Annuler</button><button class="btn danger" id="cfYes" type="button">Effacer</button></div></div><p class="muted" id="resetDone" hidden>✓ Progression réinitialisée.</p></div></section>' +
@@ -12062,7 +12063,8 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       aproposVerif() +
       '<p><b>Programmes officiels</b> : Éducation nationale, Bulletin officiel et Éduscol (eduscol.education.gouv.fr). Les références précises sont rappelées en bas de chaque page matière : programmes du cycle 2 et 3 (2024-2025), histoire-géographie de cycle 3 et 4 (2015, modifiés en 2020), lycée (2019), philosophie de Terminale (BO spécial n° 8 du 25 juillet 2019).</p>' +
       '<p><b>Cartes</b> : jeu « Cartes » réalisé à partir des données Natural Earth (naturalearthdata.com), dans le domaine public, simplifiées pour l\'appli ; frontières selon le point de vue français proposé par Natural Earth.</p>' +
-      '<p><b>Vocabulaire</b> : classement par fréquence d\'après les données wordfreq (R. Speer, corpus multi-sources).</p></div></section>';
+      '<p><b>Vocabulaire</b> : classement par fréquence d\'après les données wordfreq (R. Speer, corpus multi-sources).</p>' +
+      '<p><b>Voix de lecture intégrée</b> : synthèse vocale hors ligne avec le moteur <b>sherpa-onnx</b> (licence Apache-2.0) et des voix <b>Piper</b> — « fr_FR-upmc-medium » (français) et « en_GB-cori-high » (anglais britannique), licences libres. La conversion du texte en sons utilise <b>espeak-ng</b>, publié sous licence <b>GNU GPL v3</b>. Le code source complet d\'espeak-ng est disponible sur github.com/espeak-ng/espeak-ng, et celui de sherpa-onnx sur github.com/k2-fsa/sherpa-onnx. Aucune de ces briques n\'envoie de données : tout fonctionne sur l\'appareil.</p></div></section>';
     $("setName").oninput = () => lsSet(PROFIL, Object.assign(profil(), { prenom: $("setName").value.trim() }));
     if (typeof brancherReglagesRappelRev === "function") brancherReglagesRappelRev();
     if (typeof brancherReglagesEcole === "function") brancherReglagesEcole();
@@ -12082,6 +12084,16 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       else if (k === "vitesse") setRegl({ vitesse: +v });
       else if (k === "hauteur") setRegl({ hauteur: +v });
     });
+    if ($("voixTest")) {
+      let enCours = false;
+      const bt = $("voixTest"), et = $("voixTestEtat");
+      const reset = () => { enCours = false; bt.textContent = "🔊 Tester la voix"; if (et) et.textContent = ""; };
+      bt.onclick = () => {
+        if (enCours) { stopSay(); reset(); return; }
+        enCours = true; bt.textContent = "⏹ Arrêter"; if (et) et.textContent = "Lecture…";
+        say([["Bonjour ! Je suis la voix de lecture de l'application.", "fr-FR"], ["I said: hello, how are you?", "en-US"]], true, reset);
+      };
+    }
     if ($("voixListe")) { renderVoix(); try { speechSynthesis.onvoiceschanged = () => { loadVoices(); if ($("voixListe")) renderVoix(); }; } catch (e) {} }
     confirmBox = $("confirmBox");
     $("resetBtn2").onclick = () => { confirmBox.hidden = false; $("cfNo").focus(); };

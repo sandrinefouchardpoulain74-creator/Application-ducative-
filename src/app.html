@@ -355,7 +355,7 @@
     }
     function mode() {
       try { if (window.AndroidVoix && typeof window.AndroidVoix.synth === "function" && (!window.AndroidVoix.pret || window.AndroidVoix.pret())) return "android"; } catch (e) {}
-      try { if (window.__voixTauri && window.__TAURI__ && window.__TAURI__.core && typeof window.__TAURI__.core.invoke === "function") return "tauri"; } catch (e) {}
+      try { if (window.__TAURI__ && window.__TAURI__.core && typeof window.__TAURI__.core.invoke === "function") return "tauri"; } catch (e) {}
       return null;
     }
     function b64toBlob(b64) {

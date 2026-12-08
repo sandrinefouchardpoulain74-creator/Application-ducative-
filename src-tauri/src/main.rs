@@ -174,9 +174,61 @@ fn ouvrir_ent(app: tauri::AppHandle, id: String, cas: String, base: String) -> R
     Ok(())
 }
 
+// Synthèse vocale hors ligne : on appelle le binaire local Piper (dossier voix/piper, livré avec
+// l'appli) avec l'un des deux modèles embarqués (français ou anglais). Le texte arrive par l'entrée
+// standard, Piper écrit un WAV temporaire, qu'on renvoie en base64. Aucun réseau. En cas d'échec,
+// la page bascule d'elle-même sur la voix du système.
+static VOIX_NUM: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+#[tauri::command]
+fn voix_synth(app: tauri::AppHandle, text: String, lang: String, speed: f32) -> Result<String, String> {
+    use std::io::Write;
+    let texte = text.trim();
+    if texte.is_empty() { return Err("texte vide".into()); }
+    let res = |p: &str| app.path().resolve(p, tauri::path::BaseDirectory::Resource).map_err(|e| e.to_string());
+    let piper = res("voix/piper/piper.exe")?;
+    let dossier = piper.parent().ok_or("dossier piper introuvable")?.to_path_buf();
+    let anglais = lang.to_lowercase().starts_with("en");
+    let modele = res(if anglais { "voix/fr-en/en_GB-cori-high.onnx" } else { "voix/fr-en/fr_FR-upmc-medium.onnx" })?;
+    // Piper : length_scale > 1 ralentit, < 1 accélère ; on inverse donc la vitesse demandée.
+    let v = if speed.is_finite() && speed > 0.1 { speed } else { 1.0 };
+    let length_scale = (1.0_f32 / v).clamp(0.4, 2.5);
+
+    let n = VOIX_NUM.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let mut sortie = std::env::temp_dir();
+    sortie.push(format!("voixn_{}_{}.wav", std::process::id(), n));
+
+    let mut cmd = std::process::Command::new(&piper);
+    cmd.arg("--model").arg(&modele)
+        .arg("--output_file").arg(&sortie)
+        .arg("--espeak_data").arg(dossier.join("espeak-ng-data"))
+        .arg("--length_scale").arg(format!("{:.3}", length_scale))
+        .current_dir(&dossier) // Piper trouve ainsi ses DLL et ses données espeak-ng
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null());
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x08000000); // CREATE_NO_WINDOW : pas de fenêtre console qui clignote
+    }
+    let mut enfant = cmd.spawn().map_err(|e| e.to_string())?;
+    enfant.stdin.take().ok_or("stdin")?.write_all(texte.as_bytes()).map_err(|e| e.to_string())?;
+    // stdin refermé ci-dessus (fin de portée) => Piper reçoit EOF et synthétise.
+    let etat = enfant.wait().map_err(|e| e.to_string())?;
+    if !etat.success() {
+        let _ = std::fs::remove_file(&sortie);
+        return Err("échec de la synthèse Piper".into());
+    }
+    let octets = std::fs::read(&sortie).map_err(|e| e.to_string())?;
+    let _ = std::fs::remove_file(&sortie);
+    if octets.is_empty() { return Err("audio vide".into()); }
+    Ok(B64.encode(octets))
+}
+
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![requete, coffre_lire_tout, coffre_sauver, coffre_effacer, ouvrir_ent])
+        .invoke_handler(tauri::generate_handler![requete, coffre_lire_tout, coffre_sauver, coffre_effacer, ouvrir_ent, voix_synth])
         .run(tauri::generate_context!())
         .expect("impossible de lancer l'Application éducative");
 }
