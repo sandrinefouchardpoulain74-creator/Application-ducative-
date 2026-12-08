@@ -27,6 +27,7 @@
   const SEANCE = "jeux-seance-jour";   // date (AAAA-MM-JJ) de la dernière « séance du jour » terminée
   const EXAMENS = "jeux-examens";      // notes d'examen blanc (gardées À PART des entraînements)
   const HISTO = "jeux-historique-scores";   // Lot B3 : courbe des scores dans le temps (agrégé par jour)
+  const FLASH = "jeux-flashcards";     // Lot B5 : cartes recto/verso créées par l'élève (révision espacée)
   const profil = () => lsGet(PROFIL, {});
   const regl = () => Object.assign({ zoom: 0, son: true, vitesse: 1, hauteur: 1, voix: {}, theme: "auto", police: "defaut", lecture: false }, lsGet(REGL, {}));
   function bump(k) { const c = lsGet(COMPT, {}); c[k] = (c[k] || 0) + 1; lsSet(COMPT, c); if (typeof syncAuto === "function") syncAuto(); if (typeof amisAuto === "function") amisAuto(); }
@@ -132,7 +133,7 @@
   }
   function updateChrome() {
     const k = CUR ? CUR.key : "home", hide = !CUR || CUR.transient || !screens.onb.hidden;
-    const tab = k === "home" ? "home" : /^(catalog|matiere:|fiche:|legacy|recherche)/.test(k) ? "matieres" : /^(jeux|train|lettres|cartes)/.test(k) ? "jeux" : /^(progres|stats)/.test(k) ? "progres" : /^(revision|aide)/.test(k) ? "revision" : /^ecole/.test(k) ? "ecole" : "";
+    const tab = k === "home" ? "home" : /^(catalog|matiere:|fiche:|legacy|recherche)/.test(k) ? "matieres" : /^(jeux|train|lettres|cartes)/.test(k) ? "jeux" : /^(progres|stats)/.test(k) ? "progres" : /^(revision|aide|flash)/.test(k) ? "revision" : /^ecole/.test(k) ? "ecole" : "";
     tabbar.hidden = hide; document.body.classList.toggle("with-tabs", !hide);
     tabbar.querySelectorAll(".tab").forEach(b => { if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     $("backCp").hidden = TAB_ROOTS.includes(k);
@@ -465,7 +466,7 @@
   }
   function donneesSauvegarde() {
     const data = {};
-    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE, EXAMENS, HISTO].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
+    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE, EXAMENS, HISTO, FLASH].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
     // SÉCURITÉ : aucune donnée Pronote/École (emploi du temps, devoirs, notes, identifiants, coffre)
     // ne doit JAMAIS sortir de l'appareil. Elle n'est de toute façon pas dans la liste blanche ci-dessus
     // (elle vit dans le coffre chiffré de l'appareil), mais on retire par précaution toute clé qui y ressemblerait.
@@ -503,6 +504,11 @@
       for (const jour in d[HISTO]) { const a = h[jour], b = d[HISTO][jour]; if (b && (!a || (b.n || 0) > (a.n || 0))) h[jour] = b; }
       const ks = Object.keys(h).sort(); if (ks.length > 400) ks.slice(0, ks.length - 400).forEach(k => delete h[k]);
       lsSet(HISTO, h);
+    }
+    // flashcards : réunion par identifiant, on garde la version la plus récemment modifiée (idempotent)
+    if (Array.isArray(d[FLASH])) {
+      const m = {}; (lsGet(FLASH, []) || []).concat(d[FLASH]).forEach(c => { if (c && c.id && (!m[c.id] || (c.maj || 0) > (m[c.id].maj || 0))) m[c.id] = c; });
+      lsSet(FLASH, Object.values(m).sort((a, b) => (b.maj || 0) - (a.maj || 0)).slice(0, 2000));
     }
     // compteurs : rangés par appareil, puis additionnés (idempotent à la ré-importation)
     const autres = lsGet(SAUV_AUTRES, {}), moi = appareilUID();
@@ -602,7 +608,7 @@
     $("resetBtn2").onclick = () => { confirmBox.hidden = false; $("cfNo").focus(); };
     $("cfNo").onclick = () => { confirmBox.hidden = true; };
     $("cfYes").onclick = () => {
-      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE, EXAMENS, HISTO].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE, EXAMENS, HISTO, FLASH].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
       srs = {}; confirmBox.hidden = true; $("resetDone").hidden = false;
     };
   }

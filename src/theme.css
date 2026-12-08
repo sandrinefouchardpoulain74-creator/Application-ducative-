@@ -545,3 +545,38 @@ html.lecture-facile:not([data-theme="dark"]) { --text: #23283a; --muted: #5a6078
 .aud-stop { flex: 0 0 auto; width: 36px; height: 36px; border: 1px solid var(--line-2); border-radius: 50%; background: var(--surface); color: var(--text-2); font-size: .8rem; cursor: pointer; }
 .aud-stop:hover { background: var(--brand-soft); color: var(--brand-ink); }
 .lesson-sec.sec-reading { background: var(--brand-soft); border-radius: 12px; box-shadow: 0 0 0 2px var(--brand) inset; transition: background .2s; }
+/* ===================== Mes flashcards (Lot B5) ===================== */
+.fc-rev { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.fc-rev-txt { display: flex; flex-direction: column; gap: 2px; }
+.fc-rev-txt b { font-size: 1rem; }
+.fc-rev-txt small { color: var(--muted); font-size: .8rem; }
+.fc-rev .btn { flex: 0 0 auto; width: auto; margin: 0; padding: 10px 18px; }
+.fc-form { display: flex; flex-direction: column; gap: 12px; }
+.fc-lab { display: flex; flex-direction: column; gap: 6px; font-size: .8rem; font-weight: 600; color: var(--text-2); }
+.fc-in, .fc-sel { width: 100%; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--surface-2); color: var(--text); font: inherit; font-weight: 400; }
+.fc-in { resize: vertical; min-height: 44px; }
+.fc-in:focus, .fc-sel:focus { outline: 2px solid var(--brand); border-color: var(--brand); }
+.fc-grp { padding: 12px 14px; margin-bottom: 12px; }
+.fc-grp-h { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.fc-grp-h b { flex: 1 1 auto; }
+.fc-ico { width: 26px; height: 26px; flex: 0 0 auto; }
+.fc-cnt { flex: 0 0 auto; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; background: var(--brand-soft); color: var(--brand-ink); font-size: .78rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.fc-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+.fc-rv { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.fc-rv b { font-size: .92rem; word-break: break-word; }
+.fc-rv small { color: var(--muted); font-size: .82rem; word-break: break-word; }
+.fc-del { flex: 0 0 auto; border: 1px solid var(--line-2); background: var(--surface); color: var(--text-2); border-radius: 10px; padding: 6px 10px; font-size: .82rem; cursor: pointer; }
+.fc-del.armed { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
+/* Révision des cartes */
+.fc-card { text-align: center; padding: 22px 16px; }
+.fc-face { padding: 10px 0; }
+.fc-face p { font-size: 1.25rem; font-weight: 600; margin: 8px 0 0; line-height: 1.4; }
+.fc-back { border-top: 1px dashed var(--line-2); margin-top: 14px; padding-top: 16px; }
+.fc-lbl { display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.fc-rate:not([hidden]) { display: flex; }
+.fc-rate { gap: 10px; margin-top: 10px; }
+.fc-rate .btn { margin: 0; }
+.fc-ko { background: var(--surface); color: var(--brand-ink); border: 1px solid var(--line-2); }
+.fc-ok { background: var(--brand); }
+.fc-bilan { text-align: center; padding: 26px 16px; }
+.fc-big { font-size: 2.4rem; font-weight: 800; color: var(--brand-ink); }
