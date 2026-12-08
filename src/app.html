@@ -435,7 +435,7 @@
   const screens = { menu: $("menuScreen"), cp: $("cpScreen"), lettres: $("lettresScreen") };
   function show(name) {
     Object.keys(screens).forEach(k => { screens[k].hidden = k !== name; });
-    stopSay(); audSt = null; cancelDraw();
+    stopSay(); audSt = null; if (typeof qrLeave === "function") qrLeave(); cancelDraw();
     window.scrollTo(0, 0);
   }
 
@@ -1539,6 +1539,7 @@
 /*@@SHELL@@*/
 /*@@STATS@@*/
 /*@@FLASH@@*/
+/*@@QUIZ@@*/
   // ===== Menu et installation (PWA) =====
   $("backLettres").onclick = () => uiBack();
   const manifest = { name: "Application éducative", short_name: "Application éducative", start_url: ".", display: "standalone", background_color: "#f6f7fb", theme_color: "#4f46e5" };

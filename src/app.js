@@ -108,6 +108,7 @@
       '<h1 class="greet">' + hello + '</h1><p class="greet-sub">' + (cl ? 'Classe de <b>' + NIV(cl).nom + '</b> · <button class="linkish" id="chgClass" type="button">changer</button>' : 'Qu\'est-ce qu\'on apprend aujourd\'hui ?') + '</p></header>' +
       '<button class="home-search" id="homeSearch" type="button"><span class="hs-ico" aria-hidden="true">🔎</span><span>Rechercher un chapitre, une notion…</span></button>' +
       '<button class="home-search" id="homeAide" type="button"><span class="hs-ico" aria-hidden="true">📘</span><span>Aide-mémoire : conjugaison, formules, dates…</span></button>' +
+      (cl ? '<button class="home-search" id="homeQuiz" type="button"><span class="hs-ico" aria-hidden="true">⚡</span><span>Quiz rapide général : toutes tes matières, chrono…</span></button>' : "") +
       (cl && typeof xpBarHTML === "function" ? xpBarHTML(true) : "") +
       (!cl ? '<section class="home-sec first" aria-label="Ma classe"><h2 class="eyebrow">Choisis ta classe</h2><div class="chips wrap" role="group" aria-label="Choisir ma classe">' +
         PROGRAMME.niveaux.map(n => '<button type="button" class="fchip" data-cl="' + n.id + '">' + n.nom + '</button>').join("") + '</div></section>' : "") +
@@ -135,6 +136,7 @@
     hb.querySelectorAll("[data-rev7]").forEach(b => b.onclick = () => { if (typeof window.ecoleReviser === "function") window.ecoleReviser(+b.dataset.rev7); });
     if ($("homeSearch")) $("homeSearch").onclick = () => viewRecherche("");
     if ($("homeAide")) $("homeAide").onclick = () => viewAideMemoire();
+    if ($("homeQuiz")) $("homeQuiz").onclick = () => viewQuizRapide();
     if ($("seanceBtn")) $("seanceBtn").onclick = () => seanceDuJour();
     if ($("chgClass")) $("chgClass").onclick = () => viewReglages();
     if ($("resumeBtn")) $("resumeBtn").onclick = resumeLast;

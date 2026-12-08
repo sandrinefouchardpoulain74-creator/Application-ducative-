@@ -580,3 +580,21 @@ html.lecture-facile:not([data-theme="dark"]) { --text: #23283a; --muted: #5a6078
 .fc-ok { background: var(--brand); }
 .fc-bilan { text-align: center; padding: 26px 16px; }
 .fc-big { font-size: 2.4rem; font-weight: 800; color: var(--brand-ink); }
+/* ===================== Quiz rapide général (Lot B6) ===================== */
+.qr-intro p { margin: 0 0 14px; line-height: 1.5; }
+.qr-presets { display: flex; flex-direction: column; gap: 10px; }
+.qr-preset { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--surface-2); color: var(--text); cursor: pointer; text-align: left; }
+.qr-preset:hover:not(:disabled) { border-color: var(--brand); background: var(--brand-soft); }
+.qr-preset:disabled { opacity: .55; cursor: default; }
+.qr-preset b { font-size: 1rem; }
+.qr-preset small { color: var(--muted); font-size: .85rem; }
+.qr-head { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+.qr-head .bar { flex: 1 1 auto; margin: 0; }
+.qr-chrono { flex: 0 0 auto; min-width: 62px; text-align: center; padding: 5px 10px; border-radius: 999px; background: var(--brand-soft); color: var(--brand-ink); font-weight: 800; font-variant-numeric: tabular-nums; font-size: .95rem; }
+.qr-chrono.qr-low { background: var(--ko-soft); color: var(--ko); animation: qrPulse 1s ease-in-out infinite; }
+@keyframes qrPulse { 50% { opacity: .55; } }
+.qr-bilan { text-align: center; padding: 26px 16px; }
+.qr-score { font-size: 2.6rem; font-weight: 800; color: var(--brand-ink); }
+.qr-mot { font-size: 1.1rem; font-weight: 700; margin: 6px 0 2px; }
+.qr-end-btns { display: flex; gap: 10px; margin-top: 16px; }
+.qr-end-btns .btn { margin: 0; }
