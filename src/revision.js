@@ -136,6 +136,7 @@
       '<section class="home-sec"><h2 class="eyebrow">Minuteur de révision</h2><div class="qcard" id="pomoCard"></div></section>' +
       '<section class="home-sec"><h2 class="eyebrow">Examen blanc</h2><button class="qcard sc-lien" id="rvExam" type="button"><b>📝 Faire un examen blanc</b><small>Test chronométré, sans aide, noté sur 20, avec bilan par chapitre</small></button></section>' +
       '<section class="home-sec"><h2 class="eyebrow">Annales</h2><button class="qcard sc-lien" id="rvAnnales" type="button"><b>🎓 Annales Brevet / Bac</b><small>Sujets types, reformulés d\'après les sujets officiels</small></button></section>' +
+      '<section class="home-sec"><h2 class="eyebrow">Aide-mémoire</h2><button class="qcard sc-lien" id="rvAide" type="button"><b>📘 Aide-mémoire</b><small>Conjugaison, verbes irréguliers, formulaire de maths, tableau périodique, dates, géo</small></button></section>' +
       carnetHTML() +
       '<section class="home-sec"><h2 class="eyebrow">Mes révisions</h2><div id="rvMes"></div></section>';
     $("rvN").onchange = () => { rv.niv = $("rvN").value; rv.coches = []; viewRevision(); };
@@ -147,6 +148,7 @@
     $("rvScan").onclick = () => viewScanner();
     if ($("rvExam")) $("rvExam").onclick = () => viewExamen();
     if ($("rvAnnales")) $("rvAnnales").onclick = () => viewAnnales();
+    if ($("rvAide")) $("rvAide").onclick = () => viewAideMemoire();
     peindreMes(); brancherCarnet(); pomoCarte(); pomoRender();
     // Arrivée par « Réviser » : place le curseur dans « Ce que je dois réviser » (ou sur la matière si inconnue).
     if (rv.focusTxt) {
