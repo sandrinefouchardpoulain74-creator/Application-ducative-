@@ -24,7 +24,7 @@ def preparer = tasks.register("preparerSources") {
             .replaceFirst(/<manifest /, '<manifest xmlns:tools="http://schemas.android.com/tools" ')
             .replaceFirst(/(<manifest[^>]*>)/, '$1\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />')
         project.delete(new File(gen, "assets"))
-        project.copy { from("../release") { include "index.html", "maps/**", "data/**", "ecole/**", "qr/**", "fonts/**" }; into new File(gen, "assets") }
+        project.copy { from("../release") { include "index.html", "maps/**", "data/**", "ecole/**", "qr/**", "fonts/**", "voix/**" }; into new File(gen, "assets") }
     }
 }
 
@@ -47,6 +47,8 @@ android {
         res.srcDirs = ["res"]
         assets.srcDirs = [new File(gen, "assets")]
     }
+    // Modèles de voix neuronale : gardés non compressés (chargement rapide par sherpa-onnx)
+    androidResources { noCompress "onnx" }
     signingConfigs {
         release {
             if (System.getenv("KEYSTORE")) {
@@ -82,6 +84,11 @@ dependencies {
     implementation "androidx.concurrent:concurrent-futures:1.2.0"
     // Partage de l'emploi du temps en .ics (FileProvider), point 12
     implementation "androidx.core:core:1.9.0"
+    // Voix neuronale embarquée (Piper via sherpa-onnx) : AAR local, récupéré au build par la CI dans libs/
+    implementation(name: "sherpa-onnx", ext: "aar")
+    // L'AAR sherpa-onnx est en Kotlin : la bibliothèque standard Kotlin est requise à l'exécution
+    // (le dépôt « flatDir » ne résout aucune dépendance transitive).
+    implementation "org.jetbrains.kotlin:kotlin-stdlib:1.9.25"
 }
 // la copie de l'appli (index.html, cartes, données) se fait avant toute construction
 preBuild.dependsOn preparer

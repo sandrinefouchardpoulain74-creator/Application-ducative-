@@ -58,6 +58,9 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
             Object qr = Class.forName("fr.jeuxcpterminale.app.QrScanner").getConstructor(MainActivity.class).newInstance(this);
             web.addJavascriptInterface(qr, "AndroidQr");
         } catch (Throwable t) { /* pas de scanner : connexion par identifiant */ }
+        try {   // voix neuronale embarquée (modèles Piper via sherpa-onnx), hors ligne
+            web.addJavascriptInterface(new VoixBridge(this), "AndroidVoix");
+        } catch (Throwable t) { /* pas de voix embarquée : repli sur la voix du téléphone */ }
 
         tts = new TextToSpeech(this, this);
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
@@ -169,6 +172,14 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
 
     void notifyJs(String id, String type) {
         web.post(new JsCall(web, "window.__ttsEvent && window.__ttsEvent(" + jsString(id) + "," + jsString(type) + ")"));
+    }
+
+    // ----- Voix neuronale embarquée : renvoi de l'audio (ou d'une erreur) à la page -----
+    void voixAudio(String id, String b64) {
+        web.post(new JsCall(web, "window.__voixAudio && window.__voixAudio(" + jsString(id) + "," + jsString(b64) + ")"));
+    }
+    void voixErreur(String id, String msg) {
+        web.post(new JsCall(web, "window.__voixErr && window.__voixErr(" + jsString(id) + "," + jsString(msg == null ? "" : msg) + ")"));
     }
 
     static String jsString(String v) {

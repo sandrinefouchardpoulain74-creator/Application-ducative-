@@ -10,3 +10,6 @@ windows/Installer-Application-educative.exe
 release/
 node_modules/
 __pycache__/
+
+# Voix neuronale : AAR téléchargé au build (jamais commité)
+android/libs/

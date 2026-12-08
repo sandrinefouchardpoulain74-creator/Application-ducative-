@@ -1,3 +1,12 @@
+# Version 2.17 (versionCode 51)
+
+**Une vraie voix humaine, embarquée dans l'appli, hors ligne.**
+
+- **Voix neuronale intégrée** (moteur Piper via sherpa-onnx) : la lecture n'utilise plus la voix du téléphone mais une **voix naturelle embarquée**, la même pour tout le monde, **100 % hors ligne et gratuite**. Fiches, questions, jeux, École : tout est lu avec cette voix.
+- **Voix française naturelle** + **voix anglaise britannique native** : le texte anglais est lu par la **voix anglaise** → fini l'épellation « I-S-A-I-D ».
+- **Pause / reprise** conservées ; réglage de la **vitesse** et **repli automatique** sur la voix du téléphone si besoin (jamais de plantage).
+- Contenu 100 % original, **0 erreur JavaScript**.
+
 # Version 2.16 (versionCode 50)
 
 **Dix nouveautés pour réviser mieux — et tout reste hors ligne.**

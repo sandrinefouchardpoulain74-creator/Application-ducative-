@@ -45,6 +45,13 @@ jobs:
       - name: Version livrée (minification + obscurcissement)
         run: ./tools/build-release.sh
 
+      - name: Voix neuronale embarquée (AAR sherpa-onnx + modèles Piper)
+        run: |
+          mkdir -p android/libs
+          curl -fsSL --retry 4 --retry-delay 3 -o android/libs/sherpa-onnx.aar \
+            https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.10.46/sherpa-onnx-1.10.46.aar
+          bash tools/voix-fetch.sh release/voix
+
       - name: Outils Android (platform 34, build-tools 35)
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;35.0.0" > /dev/null

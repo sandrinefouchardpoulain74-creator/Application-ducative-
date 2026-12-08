@@ -17,4 +17,8 @@
 #    il n'est pas affecté ; seuls les noms des méthodes @JavascriptInterface doivent survivre.
 -keepclassmembers class fr.jeuxcpterminale.app.** { @android.webkit.JavascriptInterface <methods>; }
 
+# 4) Voix neuronale embarquée : sherpa-onnx s'appelle par JNI (noms de classes/méthodes imposés).
+-keep class com.k2fsa.sherpa.onnx.** { *; }
+-keep class fr.jeuxcpterminale.app.VoixBridge { *; }
+
 # Les bibliothèques (ML Kit, WorkManager, Play services, keyring) fournissent leurs propres règles.
