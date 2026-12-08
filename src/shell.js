@@ -122,7 +122,7 @@
   }
   function updateChrome() {
     const k = CUR ? CUR.key : "home", hide = !CUR || CUR.transient || !screens.onb.hidden;
-    const tab = k === "home" ? "home" : /^(catalog|matiere:|fiche:|legacy)/.test(k) ? "matieres" : /^(jeux|train|lettres|cartes)/.test(k) ? "jeux" : k === "progres" ? "progres" : /^revision/.test(k) ? "revision" : /^ecole/.test(k) ? "ecole" : "";
+    const tab = k === "home" ? "home" : /^(catalog|matiere:|fiche:|legacy|recherche)/.test(k) ? "matieres" : /^(jeux|train|lettres|cartes)/.test(k) ? "jeux" : k === "progres" ? "progres" : /^revision/.test(k) ? "revision" : /^ecole/.test(k) ? "ecole" : "";
     tabbar.hidden = hide; document.body.classList.toggle("with-tabs", !hide);
     tabbar.querySelectorAll(".tab").forEach(b => { if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     $("backCp").hidden = TAB_ROOTS.includes(k);
@@ -136,8 +136,10 @@
     st = null; T = null; nav = { view: "catalog" }; show("cp"); enter("catalog", viewCatalog);
     if (cat.niv === null) cat.niv = maClasse();
     cpTitle.textContent = "Matières"; cpSub.textContent = "Toutes les matières et les langues";
-    cpBody.innerHTML = '<div class="filters"><input class="search" id="catQ" type="search" placeholder="Rechercher une matière ou une langue…" aria-label="Rechercher une matière" value="' + esc(cat.q) + '">' +
+    cpBody.innerHTML = '<button class="cat-search" id="catGlobal" type="button"><span class="hs-ico" aria-hidden="true">🔎</span><span>Rechercher un chapitre, une notion ou une définition…</span></button>' +
+      '<div class="filters"><input class="search" id="catQ" type="search" placeholder="Rechercher une matière ou une langue…" aria-label="Rechercher une matière" value="' + esc(cat.q) + '">' +
       '<div class="chips" role="group" aria-label="Filtrer par classe">' + ['<button type="button" class="fchip" data-cn="">Toutes</button>'].concat(PROGRAMME.niveaux.map(n => '<button type="button" class="fchip" data-cn="' + n.id + '">' + n.nom + '</button>')).join("") + '</div></div><div id="catList"></div>';
+    if ($("catGlobal")) $("catGlobal").onclick = () => viewRecherche("");
     $("catQ").oninput = () => { cat.q = $("catQ").value; paintCatalog(); };
     cpBody.querySelectorAll("[data-cn]").forEach(b => b.onclick = () => { cat.niv = b.dataset.cn; paintCatalog(); });
     paintCatalog();

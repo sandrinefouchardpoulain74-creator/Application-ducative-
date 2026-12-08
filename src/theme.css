@@ -488,3 +488,13 @@ html.lecture-facile p, html.lecture-facile li, html.lecture-facile .set-row, htm
 html.lecture-facile .qcard { padding: 18px; }
 html.lecture-facile .opt { padding: 14px 16px; }
 html.lecture-facile:not([data-theme="dark"]) { --text: #23283a; --muted: #5a6078; }
+/* ===================== Recherche globale (Lot B1) ===================== */
+.home-search, .cat-search { display: flex; align-items: center; gap: 10px; width: 100%; margin: 4px 0 14px; padding: 13px 15px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--muted); font: inherit; font-size: .95rem; text-align: left; cursor: pointer; box-shadow: var(--sh-1); }
+.home-search:active, .cat-search:active { transform: scale(.99); }
+.home-search .hs-ico, .cat-search .hs-ico { font-size: 1.15rem; }
+.rb-txt { display: flex; flex-direction: column; min-width: 0; flex: 1; gap: 2px; }
+.rb-txt b { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rb-txt small { color: var(--muted); font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rb-txt .rb-no { color: var(--brand); font-size: .78rem; }
+.rb-count, .rb-hint { color: var(--muted); font-size: .85rem; margin: 2px 2px 10px; }
+.rb-hint { line-height: 1.5; }

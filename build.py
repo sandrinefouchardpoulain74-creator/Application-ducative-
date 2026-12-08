@@ -54,6 +54,7 @@ page = page.replace("/*@@CSS@@*/", (src / "style.css").read_text(encoding="utf-8
 page = page.replace("/*@@THEME@@*/", (src / "theme.css").read_text(encoding="utf-8"))
 page = page.replace("/*@@DATA@@*/", data)
 page = page.replace("/*@@APP@@*/", (src / "app.js").read_text(encoding="utf-8"))
+page = page.replace("/*@@RECHERCHE@@*/", (src / "recherche.js").read_text(encoding="utf-8"))
 page = page.replace("/*@@TRAIN@@*/", (src / "train.js").read_text(encoding="utf-8"))
 page = page.replace("/*@@ECOLE@@*/", (src / "ecole.js").read_text(encoding="utf-8"))
 page = page.replace("/*@@REVISION@@*/", (src / "revision.js").read_text(encoding="utf-8"))

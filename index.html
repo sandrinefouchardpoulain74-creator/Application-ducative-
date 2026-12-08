@@ -1027,6 +1027,16 @@ html.lecture-facile p, html.lecture-facile li, html.lecture-facile .set-row, htm
 html.lecture-facile .qcard { padding: 18px; }
 html.lecture-facile .opt { padding: 14px 16px; }
 html.lecture-facile:not([data-theme="dark"]) { --text: #23283a; --muted: #5a6078; }
+/* ===================== Recherche globale (Lot B1) ===================== */
+.home-search, .cat-search { display: flex; align-items: center; gap: 10px; width: 100%; margin: 4px 0 14px; padding: 13px 15px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--muted); font: inherit; font-size: .95rem; text-align: left; cursor: pointer; box-shadow: var(--sh-1); }
+.home-search:active, .cat-search:active { transform: scale(.99); }
+.home-search .hs-ico, .cat-search .hs-ico { font-size: 1.15rem; }
+.rb-txt { display: flex; flex-direction: column; min-width: 0; flex: 1; gap: 2px; }
+.rb-txt b { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rb-txt small { color: var(--muted); font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rb-txt .rb-no { color: var(--brand); font-size: .78rem; }
+.rb-count, .rb-hint { color: var(--muted); font-size: .85rem; margin: 2px 2px 10px; }
+.rb-hint { line-height: 1.5; }
 
 </style>
 </head>
@@ -7449,6 +7459,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     $("homeBody").innerHTML =
       '<header class="app-head"><div class="brandbar"><span class="logo" aria-hidden="true">' + LOGO_SVG + '</span><span class="brand-txt"><span class="app-name">Application éducative</span><span class="app-tag">Du CP à la Terminale</span></span></div>' +
       '<h1 class="greet">' + hello + '</h1><p class="greet-sub">' + (cl ? 'Classe de <b>' + NIV(cl).nom + '</b> · <button class="linkish" id="chgClass" type="button">changer</button>' : 'Qu\'est-ce qu\'on apprend aujourd\'hui ?') + '</p></header>' +
+      '<button class="home-search" id="homeSearch" type="button"><span class="hs-ico" aria-hidden="true">🔎</span><span>Rechercher un chapitre, une notion…</span></button>' +
       (cl && typeof xpBarHTML === "function" ? xpBarHTML(true) : "") +
       (!cl ? '<section class="home-sec first" aria-label="Ma classe"><h2 class="eyebrow">Choisis ta classe</h2><div class="chips wrap" role="group" aria-label="Choisir ma classe">' +
         PROGRAMME.niveaux.map(n => '<button type="button" class="fchip" data-cl="' + n.id + '">' + n.nom + '</button>').join("") + '</div></section>' : "") +
@@ -7474,6 +7485,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     hb.querySelectorAll("[data-j]").forEach(b => b.onclick = () => openJeu(JEUX[+b.dataset.j]));
     hb.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => goTab(b.dataset.tab));
     hb.querySelectorAll("[data-rev7]").forEach(b => b.onclick = () => { if (typeof window.ecoleReviser === "function") window.ecoleReviser(+b.dataset.rev7); });
+    if ($("homeSearch")) $("homeSearch").onclick = () => viewRecherche("");
     if ($("seanceBtn")) $("seanceBtn").onclick = () => seanceDuJour();
     if ($("chgClass")) $("chgClass").onclick = () => viewReglages();
     if ($("resumeBtn")) $("resumeBtn").onclick = resumeLast;
@@ -7704,6 +7716,140 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   // Point d'entrée de test (retiré de la version livrée par tools/release.js) : lance le test d'un chapitre.
   if (location.hash === "#test") window.__TEST = { start: (mid, niv, titre) => { const m = MAT(mid); if (!m) return "matière inconnue"; return chargerMatiere(mid).then(() => { const i = (m.chapitres[niv] || []).findIndex(c => c.titre === titre); if (i < 0) return "chapitre inconnu"; startTest(m, niv, i); return "ok"; }); } };
   /*TEST-DEV-FIN*/
+
+  // =====================================================================
+  //  RECHERCHE GLOBALE (Lot B1) : trouve n'importe quel chapitre, notion ou
+  //  définition dans toute l'appli, puis mène directement à la fiche / au test.
+  //
+  //  - L'index est construit au PREMIER usage de la recherche (chargerTout :
+  //    fichiers data/*.js locaux, hors ligne) puis gardé en mémoire. Rien n'est
+  //    chargé tant qu'on ne cherche pas → le chargement paresseux est respecté.
+  //  - Aucune donnée persistante (rien à ajouter à l'Export/Import ni au Réinit.).
+  //  - Tolérant aux accents (norm) et aux petites fautes de frappe (distance ≤ 1).
+  //  - Noms préfixés « rb » pour ne pas entrer en collision dans l'IIFE commune.
+  // =====================================================================
+  let RIDX = null;                 // index en mémoire (null = pas encore construit)
+  const rbState = { q: "" };
+
+  // Rassemble le texte consultable d'une fiche (titres, texte, listes, paires, étapes), sans balises HTML.
+  function rbFicheMots(fiche) {
+    if (!Array.isArray(fiche)) return "";
+    const out = [];
+    fiche.forEach(s => {
+      if (!s) return;
+      if (s.h) out.push(s.h);
+      if (s.t) out.push(s.t);
+      if (Array.isArray(s.items)) out.push(s.items.join(" "));
+      if (Array.isArray(s.steps)) out.push(s.steps.join(" "));
+      if (Array.isArray(s.pairs)) s.pairs.forEach(p => { if (Array.isArray(p)) out.push(p.join(" ")); });
+    });
+    return out.join("  ").replace(/<[^>]+>/g, " ");
+  }
+
+  function rbConstruire() {
+    const idx = [];
+    PROGRAMME.matieres.forEach(m => {
+      (m.niveaux || []).forEach(niv => {
+        (m.chapitres[niv] || []).forEach(c => {
+          if (!c || c.lazy) return;                       // c.lazy : matière pas encore chargée
+          const aFiche = Array.isArray(c.fiche) && c.fiche.length;
+          const nq = (c.questions && c.questions.length) || 0;
+          if (!aFiche && !nq) return;                     // ni fiche ni test : rien à ouvrir
+          const notions = Array.isArray(c.questions)
+            ? [...new Set(c.questions.map(q => Array.isArray(q) ? q[2] : q && q.notion).filter(Boolean))]
+            : [];
+          const titre = c.titre || "", theme = c.theme || "";
+          const hay = norm([m.nom, NIV(niv).nom, titre, theme, notions.join(" "), rbFicheMots(c.fiche)].join("  "));
+          const kw = [...new Set(norm(titre + " " + theme + " " + notions.join(" ")).split(/\s+/).filter(w => w.length >= 3))];
+          idx.push({ mid: m.id, niv: niv, titre: titre, theme: theme, emoji: m.emoji, matNom: m.nom, nivNom: NIV(niv).nom,
+            nq: nq, notions: notions, hay: hay, titN: norm(titre), kw: kw });
+        });
+      });
+    });
+    return idx;
+  }
+
+  // Vrai si la distance d'édition entre a et b est ≤ 1 (une faute : ajout, retrait ou substitution d'une lettre).
+  function rbDist1(a, b) {
+    if (a === b) return true;
+    const la = a.length, lb = b.length;
+    if (Math.abs(la - lb) > 1) return false;
+    let i = 0, j = 0, diff = 0;
+    while (i < la && j < lb) {
+      if (a[i] === b[j]) { i++; j++; }
+      else { if (++diff > 1) return false; if (la > lb) i++; else if (lb > la) j++; else { i++; j++; } }
+    }
+    return diff + (la - i) + (lb - j) <= 1;
+  }
+
+  function rbChercher(q) {
+    q = norm(q.trim());
+    if (q.length < 2 || !RIDX) return [];
+    const toks = q.split(/\s+/).filter(Boolean), res = [];
+    for (const e of RIDX) {
+      let sc = 0, allTok = true;
+      if (e.titN.indexOf(q) >= 0) sc += 120;
+      if (e.titN.indexOf(toks[0]) === 0) sc += 30;
+      for (const t of toks) {
+        if (e.hay.indexOf(t) >= 0) { sc += 12; if (e.titN.indexOf(t) >= 0) sc += 18; }
+        else if (t.length >= 4 && e.kw.some(w => rbDist1(w, t))) { sc += 5; }   // tolérance aux fautes
+        else allTok = false;
+      }
+      if (!allTok && e.titN.indexOf(q) < 0) continue;      // tous les mots doivent correspondre (sauf titre exact)
+      if (sc > 0) res.push({ e: e, sc: sc });
+    }
+    res.sort((a, b) => b.sc - a.sc || a.e.titre.length - b.e.titre.length);
+    return res.slice(0, 50).map(x => x.e);
+  }
+
+  function rbApercu(e, q) {
+    const nq = norm(q), hit = e.notions.filter(n => norm(n).indexOf(nq) >= 0);
+    return (hit.length ? hit : e.notions).slice(0, 3).join(" · ");
+  }
+
+  function rbOuvrir(e) {
+    const m = PROGRAMME.matieres.find(x => x.id === e.mid); if (!m) return;
+    const go = () => {
+      const arr = m.chapitres[e.niv] || [];
+      let i = arr.findIndex(c => c && !c.lazy && c.titre === e.titre);
+      if (i < 0) i = arr.findIndex(c => c && c.titre === e.titre);
+      if (i < 0) i = 0;
+      viewFiche(m, e.niv, i);
+    };
+    if (!matiereChargee(m.id)) chargerMatiere(m.id).then(go, erreurDonnees); else go();
+  }
+
+  function rbPeindre() {
+    const box = $("rbList"); if (!box || !RIDX) return;
+    const q = rbState.q.trim();
+    if (q.length < 2) { box.innerHTML = '<p class="rb-hint">Tape au moins 2 lettres. Exemples : « Pythagore », « passé composé », « photosynthèse », « Révolution française »…</p>'; return; }
+    const r = rbChercher(q);
+    if (!r.length) { box.innerHTML = '<p class="lvl-empty">Aucun résultat pour « ' + esc(q) + ' ». Essaie un autre mot.</p>'; return; }
+    box.innerHTML = '<p class="rb-count">' + r.length + (r.length >= 50 ? "+" : "") + ' résultat' + (r.length > 1 ? "s" : "") + '</p>' +
+      r.map((e, i) => '<button class="row" type="button" data-r="' + i + '"><span class="ico" aria-hidden="true">' + e.emoji + '</span>' +
+        '<span class="rb-txt"><b>' + esc(e.titre) + '</b><small>' + esc(e.matNom) + ' · ' + esc(e.nivNom) + (e.theme ? ' · ' + esc(e.theme) : "") +
+        (e.nq ? ' · ✏️ ' + e.nq + ' questions' : "") + '</small>' +
+        (e.notions.length ? '<small class="rb-no">' + esc(rbApercu(e, q)) + '</small>' : "") + '</span>' +
+        '<span class="chev" aria-hidden="true">›</span></button>').join("");
+    box.querySelectorAll("[data-r]").forEach(b => b.onclick = () => rbOuvrir(r[+b.dataset.r]));
+  }
+
+  function viewRecherche(q0) {
+    st = null; T = null; nav = { view: "recherche" }; show("cp"); enter("recherche", () => viewRecherche());
+    if (typeof q0 === "string") rbState.q = q0;
+    cpTitle.textContent = "Recherche"; cpSub.textContent = "Chapitres, notions et définitions";
+    cpBody.innerHTML = '<div class="filters"><input class="search" id="rbQ" type="search" placeholder="Rechercher un chapitre, une notion, une définition…" aria-label="Rechercher dans toute l\'application" value="' + esc(rbState.q) + '"></div>' +
+      '<div id="rbList" aria-live="polite"></div>';
+    const input = $("rbQ");
+    input.oninput = () => { rbState.q = input.value; rbPeindre(); };
+    try { input.focus(); } catch (e) {}
+    if (!RIDX) {
+      $("rbList").innerHTML = '<p class="rb-hint">Préparation de la recherche…</p>';
+      chargerTout().then(() => { RIDX = rbConstruire(); rbPeindre(); },
+        () => { const b = $("rbList"); if (b) b.innerHTML = '<p class="lvl-empty">Impossible de préparer la recherche (données indisponibles).</p>'; });
+    } else rbPeindre();
+    window.scrollTo(0, 0);
+  }
 
   // =====================================================================
   //  ENTRAÎNEMENT : un moteur commun (séries, saisie tolérante, écoute, chrono,
@@ -10896,7 +11042,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   }
   function updateChrome() {
     const k = CUR ? CUR.key : "home", hide = !CUR || CUR.transient || !screens.onb.hidden;
-    const tab = k === "home" ? "home" : /^(catalog|matiere:|fiche:|legacy)/.test(k) ? "matieres" : /^(jeux|train|lettres|cartes)/.test(k) ? "jeux" : k === "progres" ? "progres" : /^revision/.test(k) ? "revision" : /^ecole/.test(k) ? "ecole" : "";
+    const tab = k === "home" ? "home" : /^(catalog|matiere:|fiche:|legacy|recherche)/.test(k) ? "matieres" : /^(jeux|train|lettres|cartes)/.test(k) ? "jeux" : k === "progres" ? "progres" : /^revision/.test(k) ? "revision" : /^ecole/.test(k) ? "ecole" : "";
     tabbar.hidden = hide; document.body.classList.toggle("with-tabs", !hide);
     tabbar.querySelectorAll(".tab").forEach(b => { if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     $("backCp").hidden = TAB_ROOTS.includes(k);
@@ -10910,8 +11056,10 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     st = null; T = null; nav = { view: "catalog" }; show("cp"); enter("catalog", viewCatalog);
     if (cat.niv === null) cat.niv = maClasse();
     cpTitle.textContent = "Matières"; cpSub.textContent = "Toutes les matières et les langues";
-    cpBody.innerHTML = '<div class="filters"><input class="search" id="catQ" type="search" placeholder="Rechercher une matière ou une langue…" aria-label="Rechercher une matière" value="' + esc(cat.q) + '">' +
+    cpBody.innerHTML = '<button class="cat-search" id="catGlobal" type="button"><span class="hs-ico" aria-hidden="true">🔎</span><span>Rechercher un chapitre, une notion ou une définition…</span></button>' +
+      '<div class="filters"><input class="search" id="catQ" type="search" placeholder="Rechercher une matière ou une langue…" aria-label="Rechercher une matière" value="' + esc(cat.q) + '">' +
       '<div class="chips" role="group" aria-label="Filtrer par classe">' + ['<button type="button" class="fchip" data-cn="">Toutes</button>'].concat(PROGRAMME.niveaux.map(n => '<button type="button" class="fchip" data-cn="' + n.id + '">' + n.nom + '</button>')).join("") + '</div></div><div id="catList"></div>';
+    if ($("catGlobal")) $("catGlobal").onclick = () => viewRecherche("");
     $("catQ").oninput = () => { cat.q = $("catQ").value; paintCatalog(); };
     cpBody.querySelectorAll("[data-cn]").forEach(b => b.onclick = () => { cat.niv = b.dataset.cn; paintCatalog(); });
     paintCatalog();
