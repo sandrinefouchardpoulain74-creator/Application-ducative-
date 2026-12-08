@@ -1067,6 +1067,9 @@ html.lecture-facile:not([data-theme="dark"]) { --text: #23283a; --muted: #5a6078
 .am-leg { display: flex; flex-wrap: wrap; gap: 6px 14px; }
 .am-lg { display: flex; align-items: center; gap: 6px; font-size: .78rem; color: var(--muted); }
 .am-lg i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; border: 1px solid rgba(0,0,0,.12); }
+/* ===================== Statistiques (Lot B3) ===================== */
+.st-card { padding: 14px; }
+.st-svg { display: block; width: 100%; height: auto; margin-top: 4px; }
 
 </style>
 </head>
@@ -7715,7 +7718,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     const t = T, n = t.qs.length, pct = t.score / n, note = Math.round(pct * 200) / 10;
     nav = { view: "bilan" }; enter("bilan", null, true);
     bestSave(bestKey(t.m, t.niv, t.ch), t.score);
-    if (!t.counted) { t.counted = 1; bump("tests"); if (t.score === n) bump("sansFaute"); saveNotions(t); }
+    if (!t.counted) { t.counted = 1; bump("tests"); if (t.score === n) bump("sansFaute"); saveNotions(t); if (typeof histAjout === "function") histAjout(pct); }
     const byD = [1, 2, 3].map(d => { const l = t.log.filter(y => y.x.d === d); return { d: d, n: l.length, ok: l.filter(y => y.good).length }; }).filter(y => y.n);
     const miss = t.log.filter(y => !y.good), notions = [...new Set(miss.map(y => y.x.notion))];
     const msg = pct >= 0.9 ? "Remarquable : ce chapitre est maîtrisé !" : pct >= 0.7 ? "Très bon travail, encore quelques détails à consolider." : pct >= 0.5 ? "C'est un bon début : relis la fiche et retente le test." : "Pas de panique : relis la fiche tranquillement, puis réessaie. Tu vas progresser !";
@@ -9829,6 +9832,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       (parCh[k] = parCh[k] || { n: 0, ok: 0 }); parCh[k].n++; if (y.good) parCh[k].ok++;
     });
     const l = lsGet(EXAMENS, []); l.unshift({ date: Date.now(), niv: t.niv, mids: t.mids, n: n, note: note, duree: ex.duree, parChap: Object.keys(parCh).map(k => ({ c: k, n: parCh[k].n, ok: parCh[k].ok })) }); lsSet(EXAMENS, l.slice(0, 50));
+    if (typeof histAjout === "function" && n) histAjout(t.score / n);
     markActive();
     cpTitle.textContent = "Examen blanc"; cpSub.textContent = NIV(t.niv).nom + " · résultat";
     cpBody.innerHTML = '<div class="qcard"><div class="score">' + fmtNote(note) + '<small> / 20</small></div><p class="muted">' + t.score + ' bonne' + (t.score > 1 ? "s" : "") + ' réponse' + (t.score > 1 ? "s" : "") + ' sur ' + n + '</p></div>' +
@@ -11189,10 +11193,20 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   const PROFIL = "jeux-profil", REGL = "jeux-reglages", JOURS = "jeux-jours-actifs", COMPT = "jeux-compteurs", NOTIONS = "jeux-notions-a-revoir";
   const SEANCE = "jeux-seance-jour";   // date (AAAA-MM-JJ) de la dernière « séance du jour » terminée
   const EXAMENS = "jeux-examens";      // notes d'examen blanc (gardées À PART des entraînements)
+  const HISTO = "jeux-historique-scores";   // Lot B3 : courbe des scores dans le temps (agrégé par jour)
   const profil = () => lsGet(PROFIL, {});
   const regl = () => Object.assign({ zoom: 0, son: true, vitesse: 1, hauteur: 1, voix: {}, theme: "auto", police: "defaut", lecture: false }, lsGet(REGL, {}));
   function bump(k) { const c = lsGet(COMPT, {}); c[k] = (c[k] || 0) + 1; lsSet(COMPT, c); if (typeof syncAuto === "function") syncAuto(); if (typeof amisAuto === "function") amisAuto(); }
   const ymd = t => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  // Historique des scores (Lot B3) : un point agrégé par jour { s: somme des % (0..1), n: nombre de tests }.
+  // Additif → fusion simple entre appareils. Appelé à la fin d'un test / examen.
+  function histAjout(pct) {
+    if (typeof pct !== "number" || !isFinite(pct)) return;
+    const h = lsGet(HISTO, {}), d = ymd(Date.now()), e = h[d] || { s: 0, n: 0 };
+    e.s += Math.max(0, Math.min(1, pct)); e.n += 1; h[d] = e;
+    const ks = Object.keys(h).sort(); if (ks.length > 400) ks.slice(0, ks.length - 400).forEach(k => delete h[k]);
+    lsSet(HISTO, h);
+  }
   function markActive() { const j = lsGet(JOURS, []), d = ymd(Date.now()); if (!j.includes(d)) { j.push(d); lsSet(JOURS, j.slice(-800)); } }
   const seanceFaiteAujd = () => lsGet(SEANCE, "") === ymd(Date.now());
   function marquerSeanceJour() { lsSet(SEANCE, ymd(Date.now())); markActive(); }
@@ -11285,7 +11299,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   }
   function updateChrome() {
     const k = CUR ? CUR.key : "home", hide = !CUR || CUR.transient || !screens.onb.hidden;
-    const tab = k === "home" ? "home" : /^(catalog|matiere:|fiche:|legacy|recherche)/.test(k) ? "matieres" : /^(jeux|train|lettres|cartes)/.test(k) ? "jeux" : k === "progres" ? "progres" : /^(revision|aide)/.test(k) ? "revision" : /^ecole/.test(k) ? "ecole" : "";
+    const tab = k === "home" ? "home" : /^(catalog|matiere:|fiche:|legacy|recherche)/.test(k) ? "matieres" : /^(jeux|train|lettres|cartes)/.test(k) ? "jeux" : /^(progres|stats)/.test(k) ? "progres" : /^(revision|aide)/.test(k) ? "revision" : /^ecole/.test(k) ? "ecole" : "";
     tabbar.hidden = hide; document.body.classList.toggle("with-tabs", !hide);
     tabbar.querySelectorAll(".tab").forEach(b => { if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     $("backCp").hidden = TAB_ROOTS.includes(k);
@@ -11473,6 +11487,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       xpBarHTML() +
       '<div class="kpis"><div class="kpi"><b>' + K.cur + '</b><span>jour' + (K.cur > 1 ? "s" : "") + ' de suite</span></div><div class="kpi"><b>' + Math.max(C.tests || 0, S.testsDone) + '</b><span>tests terminés</span></div><div class="kpi"><b>' + words + '</b><span>mots appris</span></div></div>' +
       '<button class="btn" id="reviseNow" type="button"' + (canReview ? "" : " disabled") + '>Réviser maintenant</button>' + (canReview ? "" : '<p class="muted center">Rien à réviser pour l\'instant : fais un test ou un entraînement.</p>') +
+      '<button class="home-search" id="goStats" type="button"><span class="hs-ico" aria-hidden="true">📊</span><span>Statistiques détaillées : points forts, courbe, à revoir</span></button>' +
       '<section class="home-sec"><h2 class="eyebrow">Ma série</h2><div class="qcard streak"><div class="flame" aria-hidden="true">🔥</div><div><b>' + K.cur + ' jour' + (K.cur > 1 ? "s" : "") + ' d\'affilée</b><small>Record : ' + K.best + ' jour' + (K.best > 1 ? "s" : "") + '</small></div>' +
       '<div class="week" aria-label="Les 7 derniers jours">' + days.map(d => '<span class="day' + (d.on ? " on" : "") + '"><i></i>' + d.l + '</span>').join("") + '</div></div></section>' +
       '<section class="home-sec"><h2 class="eyebrow">Par matière</h2>' + (rows.length ? '<div class="qcard prog-list">' + rows.map(r => '<button class="prog-row" type="button" data-m="' + r.m.id + '" style="--c:' + r.m.couleur + '">' + iconHTML(r.m, "pr-ico") +
@@ -11488,6 +11503,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     cpBody.querySelectorAll("[data-nt]").forEach(b => b.onclick = () => { const x = N[+b.dataset.nt], m = MAT(x.mid), i = (m.chapitres[x.niv] || []).findIndex(c => c.titre === x.titre); if (i >= 0) viewFiche(m, x.niv, i); });
     cpBody.querySelectorAll("[data-carte]").forEach(b => b.onclick = () => viewCarte(b.dataset.carte));
     $("reviseNow").onclick = () => reviseNow(S, N);
+    if ($("goStats")) $("goStats").onclick = () => viewStats();
   }
   // « Réviser maintenant » : une série sur les éléments ratés de l'exercice qui en compte le plus
   function reviseNow(S, N) {
@@ -11616,7 +11632,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   }
   function donneesSauvegarde() {
     const data = {};
-    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE, EXAMENS].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
+    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE, EXAMENS, HISTO].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
     // SÉCURITÉ : aucune donnée Pronote/École (emploi du temps, devoirs, notes, identifiants, coffre)
     // ne doit JAMAIS sortir de l'appareil. Elle n'est de toute façon pas dans la liste blanche ci-dessus
     // (elle vit dans le coffre chiffré de l'appareil), mais on retire par précaution toute clé qui y ressemblerait.
@@ -11646,6 +11662,14 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       for (const k in (b.b || {})) { const x = a.b && a.b[k], y = b.b[k]; r.b[k] = !x ? y : !y ? x : (y.p > x.p || (y.p === x.p && y.t < x.t)) ? y : x; }
       const fams = new Set(Object.keys(a.ok || {}).concat(Object.keys(b.ok || {}))); fams.forEach(fam => r.ok[fam] = [...new Set((a.ok && a.ok[fam] || []).concat(b.ok && b.ok[fam] || []))]);
       lsSet(CSCORES, r);
+    }
+    // historique des scores : par jour, on garde l'entrée la plus fournie (n le plus grand) —
+    // idempotent à la ré-importation et robuste entre appareils (pas de double comptage).
+    if (d[HISTO]) {
+      const h = lsGet(HISTO, {});
+      for (const jour in d[HISTO]) { const a = h[jour], b = d[HISTO][jour]; if (b && (!a || (b.n || 0) > (a.n || 0))) h[jour] = b; }
+      const ks = Object.keys(h).sort(); if (ks.length > 400) ks.slice(0, ks.length - 400).forEach(k => delete h[k]);
+      lsSet(HISTO, h);
     }
     // compteurs : rangés par appareil, puis additionnés (idempotent à la ré-importation)
     const autres = lsGet(SAUV_AUTRES, {}), moi = appareilUID();
@@ -11745,7 +11769,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     $("resetBtn2").onclick = () => { confirmBox.hidden = false; $("cfNo").focus(); };
     $("cfNo").onclick = () => { confirmBox.hidden = true; };
     $("cfYes").onclick = () => {
-      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE, EXAMENS].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE, EXAMENS, HISTO].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
       srs = {}; confirmBox.hidden = true; $("resetDone").hidden = false;
     };
   }
@@ -11852,6 +11876,87 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   applyReglages();
   if (!profil().onboarded) startOnboarding(); else renderHome();
   if (typeof syncAuto === "function") syncAuto();   // synchro automatique au démarrage (si activée)
+
+  // =====================================================================
+  //  STATISTIQUES DE PROGRESSION (Lot B3) : écran détaillé dans « Progrès ».
+  //  - Points forts / à renforcer par matière (calculés depuis stats()).
+  //  - Courbe des scores dans le temps (historique HISTO, agrégé par jour).
+  //  - Ce qu'il te reste à revoir (notions ratées + éléments d'entraînement).
+  //  Noms préfixés « st2 » pour ne pas heurter la variable globale st.
+  // =====================================================================
+  function st2Chart() {
+    const H = lsGet(HISTO, {}), days = Object.keys(H).sort();
+    if (days.length < 2) return '<p class="lvl-empty">Fais quelques tests : ta courbe de scores apparaîtra ici, jour après jour.</p>';
+    const pts = days.slice(-40).map(d => ({ d: d, v: H[d].n ? H[d].s / H[d].n : 0 }));
+    const W = 320, Hh = 132, padL = 20, padR = 10, padT = 10, padB = 20, iw = W - padL - padR, ih = Hh - padT - padB;
+    const x = i => padL + (pts.length === 1 ? iw / 2 : iw * i / (pts.length - 1));
+    const y = v => padT + ih * (1 - v);
+    const line = pts.map((p, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(p.v).toFixed(1)).join(" ");
+    const area = line + " L" + x(pts.length - 1).toFixed(1) + " " + (padT + ih) + " L" + x(0).toFixed(1) + " " + (padT + ih) + " Z";
+    const grid = [0, 0.5, 1].map(g => '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y(g).toFixed(1) + '" y2="' + y(g).toFixed(1) + '" style="stroke:var(--line)" stroke-width="1"/>' +
+      '<text x="' + (padL - 3) + '" y="' + (y(g) + 3).toFixed(1) + '" text-anchor="end" style="fill:var(--muted)" font-size="8">' + Math.round(g * 100) + '</text>').join("");
+    const dots = pts.length <= 20 ? pts.map((p, i) => '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(p.v).toFixed(1) + '" r="2.6" style="fill:var(--brand)"/>').join("") : "";
+    const fmt = d => { const p = d.split("-"); return p[2] + "/" + p[1]; };
+    return '<svg class="st-svg" viewBox="0 0 ' + W + " " + Hh + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Courbe des scores dans le temps">' +
+      grid + '<path d="' + area + '" style="fill:var(--brand);fill-opacity:.12"/>' +
+      '<path d="' + line + '" style="stroke:var(--brand);fill:none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' + dots +
+      '<text x="' + padL + '" y="' + (Hh - 5) + '" style="fill:var(--muted)" font-size="8">' + fmt(pts[0].d) + '</text>' +
+      '<text x="' + (W - padR) + '" y="' + (Hh - 5) + '" text-anchor="end" style="fill:var(--muted)" font-size="8">' + fmt(pts[pts.length - 1].d) + '</text></svg>';
+  }
+
+  function st2Rows(S) {
+    return Object.entries(S.per).map(function (ent) {
+      const mid = ent[0], g = ent[1], m = MAT(mid); if (!m) return null;
+      const pct = g.tests ? g.pct / g.tests : g.ex ? g.stars / (3 * g.ex) : g.seen ? g.ok / g.seen : 0;
+      const parts = [];
+      if (g.tests) parts.push(g.tests + " test" + (g.tests > 1 ? "s" : "") + " · moyenne " + Math.round(g.pct / g.tests * 100) + " %");
+      if (g.ex) parts.push(g.ex + " exercice" + (g.ex > 1 ? "s" : "") + " · " + g.stars + " ★");
+      if (g.seen) parts.push(g.ok + " / " + g.seen + " éléments maîtrisés");
+      return { m: m, pct: pct, txt: parts.join(" · "), w: g.tests * 10 + g.ex * 3 + g.seen };
+    }).filter(Boolean);
+  }
+  const st2RowHTML = r => '<button class="prog-row" type="button" data-m="' + r.m.id + '" style="--c:' + r.m.couleur + '">' + iconHTML(r.m, "pr-ico") +
+    '<span class="pr-main"><span class="pr-top"><b>' + r.m.nom + '</b><span>' + Math.round(r.pct * 100) + ' %</span></span>' +
+    '<span class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(r.pct * 100) + '"><i style="width:' + Math.round(r.pct * 100) + '%"></i></span>' +
+    '<small>' + r.txt + '</small></span></button>';
+
+  function viewStats() {
+    st = null; T = null; nav = { view: "stats" }; show("cp"); enter("stats", viewStats);
+    cpTitle.textContent = "Statistiques"; cpSub.textContent = "Tes points forts, tes progrès, ce qu'il te reste";
+    const S = stats(), N = Object.values(lsGet(NOTIONS, {})).sort((a, b) => b.t - a.t);
+    const rows = st2Rows(S);
+    const forts = rows.filter(r => r.pct >= 0.7).sort((a, b) => b.pct - a.pct);
+    const faibles = rows.filter(r => r.pct < 0.6).sort((a, b) => a.pct - b.pct);
+    const moyens = rows.filter(r => r.pct >= 0.6 && r.pct < 0.7).sort((a, b) => b.pct - a.pct);
+    const review = S.toReview.slice(0, 10), canReview = S.toReview.length || N.length;
+    // Moyenne récente (7 derniers jours d'historique)
+    const H = lsGet(HISTO, {}), dd = Object.keys(H).sort().slice(-7);
+    let sr = 0, nr = 0; dd.forEach(d => { sr += H[d].s; nr += H[d].n; });
+    const moyRecent = nr ? Math.round(sr / nr * 100) : null;
+
+    cpBody.innerHTML =
+      '<section class="home-sec first"><h2 class="eyebrow">Courbe de mes scores</h2><div class="qcard st-card">' +
+        '<p class="am-note">Moyenne de tes tests, jour après jour.' + (moyRecent !== null ? ' Ces 7 derniers jours : <b>' + moyRecent + ' %</b>.' : '') + '</p>' +
+        st2Chart() + '</div></section>' +
+      '<section class="home-sec"><h2 class="eyebrow">💪 Points forts</h2>' +
+        (forts.length ? '<div class="qcard prog-list">' + forts.map(st2RowHTML).join("") + '</div>'
+          : '<p class="lvl-empty">Continue : tes matières les mieux réussies apparaîtront ici (70 % et plus).</p>') + '</section>' +
+      '<section class="home-sec"><h2 class="eyebrow">🎯 À renforcer</h2>' +
+        (faibles.length ? '<div class="qcard prog-list">' + faibles.map(st2RowHTML).join("") + '</div>'
+          : '<p class="lvl-empty">Rien de fragile pour l\'instant, bravo !</p>') + '</section>' +
+      (moyens.length ? '<section class="home-sec"><h2 class="eyebrow">En bonne voie</h2><div class="qcard prog-list">' + moyens.map(st2RowHTML).join("") + '</div></section>' : "") +
+      '<section class="home-sec"><h2 class="eyebrow">À revoir</h2>' +
+        '<button class="btn" id="stRevise" type="button"' + (canReview ? "" : " disabled") + '>Réviser maintenant</button>' +
+        (canReview ? '<div class="qcard review">' +
+          N.slice(0, 8).map((x, i) => '<button class="rv-row" type="button" data-nt="' + i + '"><span class="rv-tag">Notion</span><span><b>' + esc(x.notion) + '</b><small>' + esc(x.titre) + ' · ' + ((MAT(x.mid) || {}).nom || "") + '</small></span><span class="chev" aria-hidden="true">›</span></button>').join("") +
+          review.map(x => '<div class="rv-row"><span class="rv-tag">' + ((MAT(x.mid) || {}).nom || "") + '</span><span><b>' + esc(x.label) + '</b></span></div>').join("") + '</div>'
+          : '<p class="lvl-empty">Aucune erreur à revoir pour l\'instant. 👏</p>') + '</section>';
+
+    cpBody.querySelectorAll("[data-m]").forEach(b => b.onclick = () => openMatiere(MAT(b.dataset.m), maClasse()));
+    cpBody.querySelectorAll("[data-nt]").forEach(b => b.onclick = () => { const x = N[+b.dataset.nt], m = MAT(x.mid); if (!m) return; const i = (m.chapitres[x.niv] || []).findIndex(c => c.titre === x.titre); if (i >= 0) viewFiche(m, x.niv, i); });
+    if ($("stRevise")) $("stRevise").onclick = () => reviseNow(S, N);
+    window.scrollTo(0, 0);
+  }
 
   // ===== Menu et installation (PWA) =====
   $("backLettres").onclick = () => uiBack();

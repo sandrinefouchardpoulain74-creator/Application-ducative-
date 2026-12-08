@@ -395,6 +395,7 @@
       (parCh[k] = parCh[k] || { n: 0, ok: 0 }); parCh[k].n++; if (y.good) parCh[k].ok++;
     });
     const l = lsGet(EXAMENS, []); l.unshift({ date: Date.now(), niv: t.niv, mids: t.mids, n: n, note: note, duree: ex.duree, parChap: Object.keys(parCh).map(k => ({ c: k, n: parCh[k].n, ok: parCh[k].ok })) }); lsSet(EXAMENS, l.slice(0, 50));
+    if (typeof histAjout === "function" && n) histAjout(t.score / n);
     markActive();
     cpTitle.textContent = "Examen blanc"; cpSub.textContent = NIV(t.niv).nom + " · résultat";
     cpBody.innerHTML = '<div class="qcard"><div class="score">' + fmtNote(note) + '<small> / 20</small></div><p class="muted">' + t.score + ' bonne' + (t.score > 1 ? "s" : "") + ' réponse' + (t.score > 1 ? "s" : "") + ' sur ' + n + '</p></div>' +

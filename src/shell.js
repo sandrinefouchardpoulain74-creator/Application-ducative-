@@ -26,10 +26,20 @@
   const PROFIL = "jeux-profil", REGL = "jeux-reglages", JOURS = "jeux-jours-actifs", COMPT = "jeux-compteurs", NOTIONS = "jeux-notions-a-revoir";
   const SEANCE = "jeux-seance-jour";   // date (AAAA-MM-JJ) de la dernière « séance du jour » terminée
   const EXAMENS = "jeux-examens";      // notes d'examen blanc (gardées À PART des entraînements)
+  const HISTO = "jeux-historique-scores";   // Lot B3 : courbe des scores dans le temps (agrégé par jour)
   const profil = () => lsGet(PROFIL, {});
   const regl = () => Object.assign({ zoom: 0, son: true, vitesse: 1, hauteur: 1, voix: {}, theme: "auto", police: "defaut", lecture: false }, lsGet(REGL, {}));
   function bump(k) { const c = lsGet(COMPT, {}); c[k] = (c[k] || 0) + 1; lsSet(COMPT, c); if (typeof syncAuto === "function") syncAuto(); if (typeof amisAuto === "function") amisAuto(); }
   const ymd = t => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  // Historique des scores (Lot B3) : un point agrégé par jour { s: somme des % (0..1), n: nombre de tests }.
+  // Additif → fusion simple entre appareils. Appelé à la fin d'un test / examen.
+  function histAjout(pct) {
+    if (typeof pct !== "number" || !isFinite(pct)) return;
+    const h = lsGet(HISTO, {}), d = ymd(Date.now()), e = h[d] || { s: 0, n: 0 };
+    e.s += Math.max(0, Math.min(1, pct)); e.n += 1; h[d] = e;
+    const ks = Object.keys(h).sort(); if (ks.length > 400) ks.slice(0, ks.length - 400).forEach(k => delete h[k]);
+    lsSet(HISTO, h);
+  }
   function markActive() { const j = lsGet(JOURS, []), d = ymd(Date.now()); if (!j.includes(d)) { j.push(d); lsSet(JOURS, j.slice(-800)); } }
   const seanceFaiteAujd = () => lsGet(SEANCE, "") === ymd(Date.now());
   function marquerSeanceJour() { lsSet(SEANCE, ymd(Date.now())); markActive(); }
@@ -122,7 +132,7 @@
   }
   function updateChrome() {
     const k = CUR ? CUR.key : "home", hide = !CUR || CUR.transient || !screens.onb.hidden;
-    const tab = k === "home" ? "home" : /^(catalog|matiere:|fiche:|legacy|recherche)/.test(k) ? "matieres" : /^(jeux|train|lettres|cartes)/.test(k) ? "jeux" : k === "progres" ? "progres" : /^(revision|aide)/.test(k) ? "revision" : /^ecole/.test(k) ? "ecole" : "";
+    const tab = k === "home" ? "home" : /^(catalog|matiere:|fiche:|legacy|recherche)/.test(k) ? "matieres" : /^(jeux|train|lettres|cartes)/.test(k) ? "jeux" : /^(progres|stats)/.test(k) ? "progres" : /^(revision|aide)/.test(k) ? "revision" : /^ecole/.test(k) ? "ecole" : "";
     tabbar.hidden = hide; document.body.classList.toggle("with-tabs", !hide);
     tabbar.querySelectorAll(".tab").forEach(b => { if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     $("backCp").hidden = TAB_ROOTS.includes(k);
@@ -310,6 +320,7 @@
       xpBarHTML() +
       '<div class="kpis"><div class="kpi"><b>' + K.cur + '</b><span>jour' + (K.cur > 1 ? "s" : "") + ' de suite</span></div><div class="kpi"><b>' + Math.max(C.tests || 0, S.testsDone) + '</b><span>tests terminés</span></div><div class="kpi"><b>' + words + '</b><span>mots appris</span></div></div>' +
       '<button class="btn" id="reviseNow" type="button"' + (canReview ? "" : " disabled") + '>Réviser maintenant</button>' + (canReview ? "" : '<p class="muted center">Rien à réviser pour l\'instant : fais un test ou un entraînement.</p>') +
+      '<button class="home-search" id="goStats" type="button"><span class="hs-ico" aria-hidden="true">📊</span><span>Statistiques détaillées : points forts, courbe, à revoir</span></button>' +
       '<section class="home-sec"><h2 class="eyebrow">Ma série</h2><div class="qcard streak"><div class="flame" aria-hidden="true">🔥</div><div><b>' + K.cur + ' jour' + (K.cur > 1 ? "s" : "") + ' d\'affilée</b><small>Record : ' + K.best + ' jour' + (K.best > 1 ? "s" : "") + '</small></div>' +
       '<div class="week" aria-label="Les 7 derniers jours">' + days.map(d => '<span class="day' + (d.on ? " on" : "") + '"><i></i>' + d.l + '</span>').join("") + '</div></div></section>' +
       '<section class="home-sec"><h2 class="eyebrow">Par matière</h2>' + (rows.length ? '<div class="qcard prog-list">' + rows.map(r => '<button class="prog-row" type="button" data-m="' + r.m.id + '" style="--c:' + r.m.couleur + '">' + iconHTML(r.m, "pr-ico") +
@@ -325,6 +336,7 @@
     cpBody.querySelectorAll("[data-nt]").forEach(b => b.onclick = () => { const x = N[+b.dataset.nt], m = MAT(x.mid), i = (m.chapitres[x.niv] || []).findIndex(c => c.titre === x.titre); if (i >= 0) viewFiche(m, x.niv, i); });
     cpBody.querySelectorAll("[data-carte]").forEach(b => b.onclick = () => viewCarte(b.dataset.carte));
     $("reviseNow").onclick = () => reviseNow(S, N);
+    if ($("goStats")) $("goStats").onclick = () => viewStats();
   }
   // « Réviser maintenant » : une série sur les éléments ratés de l'exercice qui en compte le plus
   function reviseNow(S, N) {
@@ -453,7 +465,7 @@
   }
   function donneesSauvegarde() {
     const data = {};
-    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE, EXAMENS].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
+    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE, EXAMENS, HISTO].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
     // SÉCURITÉ : aucune donnée Pronote/École (emploi du temps, devoirs, notes, identifiants, coffre)
     // ne doit JAMAIS sortir de l'appareil. Elle n'est de toute façon pas dans la liste blanche ci-dessus
     // (elle vit dans le coffre chiffré de l'appareil), mais on retire par précaution toute clé qui y ressemblerait.
@@ -483,6 +495,14 @@
       for (const k in (b.b || {})) { const x = a.b && a.b[k], y = b.b[k]; r.b[k] = !x ? y : !y ? x : (y.p > x.p || (y.p === x.p && y.t < x.t)) ? y : x; }
       const fams = new Set(Object.keys(a.ok || {}).concat(Object.keys(b.ok || {}))); fams.forEach(fam => r.ok[fam] = [...new Set((a.ok && a.ok[fam] || []).concat(b.ok && b.ok[fam] || []))]);
       lsSet(CSCORES, r);
+    }
+    // historique des scores : par jour, on garde l'entrée la plus fournie (n le plus grand) —
+    // idempotent à la ré-importation et robuste entre appareils (pas de double comptage).
+    if (d[HISTO]) {
+      const h = lsGet(HISTO, {});
+      for (const jour in d[HISTO]) { const a = h[jour], b = d[HISTO][jour]; if (b && (!a || (b.n || 0) > (a.n || 0))) h[jour] = b; }
+      const ks = Object.keys(h).sort(); if (ks.length > 400) ks.slice(0, ks.length - 400).forEach(k => delete h[k]);
+      lsSet(HISTO, h);
     }
     // compteurs : rangés par appareil, puis additionnés (idempotent à la ré-importation)
     const autres = lsGet(SAUV_AUTRES, {}), moi = appareilUID();
@@ -582,7 +602,7 @@
     $("resetBtn2").onclick = () => { confirmBox.hidden = false; $("cfNo").focus(); };
     $("cfNo").onclick = () => { confirmBox.hidden = true; };
     $("cfYes").onclick = () => {
-      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE, EXAMENS].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE, EXAMENS, HISTO].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
       srs = {}; confirmBox.hidden = true; $("resetDone").hidden = false;
     };
   }

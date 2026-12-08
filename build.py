@@ -66,5 +66,6 @@ page = page.replace("/*@@CARTES@@*/", (src / "cartes.js").read_text(encoding="ut
 import re as _re
 VERSION = _re.search(r'android:versionName="([^"]+)"', (root / "android" / "AndroidManifest.xml").read_text(encoding="utf-8")).group(1)
 page = page.replace("/*@@SHELL@@*/", (src / "shell.js").read_text(encoding="utf-8").replace("@@VERSION@@", VERSION))
+page = page.replace("/*@@STATS@@*/", (src / "stats.js").read_text(encoding="utf-8"))
 (root / "index.html").write_text(page, encoding="utf-8")
 print("index.html :", len(page.encode("utf-8")) // 1024, "Ko ;", len(paresseux), "matières dans data/ :", sum(f.stat().st_size for f in sortie.glob("*.js")) // 1024, "Ko")

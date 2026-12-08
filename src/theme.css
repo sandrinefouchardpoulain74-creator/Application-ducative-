@@ -528,3 +528,6 @@ html.lecture-facile:not([data-theme="dark"]) { --text: #23283a; --muted: #5a6078
 .am-leg { display: flex; flex-wrap: wrap; gap: 6px 14px; }
 .am-lg { display: flex; align-items: center; gap: 6px; font-size: .78rem; color: var(--muted); }
 .am-lg i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; border: 1px solid rgba(0,0,0,.12); }
+/* ===================== Statistiques (Lot B3) ===================== */
+.st-card { padding: 14px; }
+.st-svg { display: block; width: 100%; height: auto; margin-top: 4px; }
