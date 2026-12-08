@@ -54,7 +54,7 @@
     if (r.data.blob) { try { importerSauvegarde(JSON.parse(await _dechiffrer(d.ekRaw, r.data.blob))); } catch (e) {} }
     await cptPousser();
   }
-  function cptDeconnexion() { try { localStorage.removeItem(CPT); } catch (e) {} }
+  async function cptDeconnexion() { const c = cptCfg(); if (c.token) { try { await _api("/c/logout", { token: c.token }); } catch (e) {} } try { localStorage.removeItem(CPT); } catch (e) {} }
   async function cptPousser() { const c = cptCfg(); if (!cptConnecte()) return; const blob = await _chiffrer(c.ek, JSON.stringify(donneesSauvegarde())); const r = await _api("/c/push", { id: c.id, token: c.token, blob: blob }); if (r.status === 401) { throw new Error(msgErr("session-expiree")); } if (!r.ok) throw new Error(msgErr(r.data.erreur)); }
   async function cptTirer() { const c = cptCfg(); if (!cptConnecte()) return false; const r = await _api("/c/pull", { id: c.id, token: c.token }); if (r.status === 401) throw new Error(msgErr("session-expiree")); if (!r.ok) throw new Error(msgErr(r.data.erreur)); if (r.data.blob) { try { importerSauvegarde(JSON.parse(await _dechiffrer(c.ek, r.data.blob))); } catch (e) {} } return true; }
   async function cptSynchro() { await cptTirer(); await cptPousser(); }
@@ -64,14 +64,14 @@
     const blob = await _chiffrer(d.ekRaw, JSON.stringify(donneesSauvegarde()));
     const r = await _api("/c/password", { id: c.id, token: c.token, salt: salt, authHash: d.authHash, blob: blob });
     if (!r.ok) throw new Error(msgErr(r.data.erreur));
-    cptSet({ ek: d.ekRaw });
+    cptSet({ ek: d.ekRaw, token: r.data.token || c.token });   // le serveur fait tourner le jeton (coupe les autres appareils)
   }
-  async function cptSupprimer() { const c = cptCfg(); if (cptConnecte()) { try { await _api("/c/delete", { id: c.id, token: c.token }); } catch (e) {} } cptDeconnexion(); }
+  async function cptSupprimer() { const c = cptCfg(); if (cptConnecte()) { try { await _api("/c/delete", { id: c.id, token: c.token }); } catch (e) {} } await cptDeconnexion(); }
   // Synchro automatique (à l'ouverture et après chaque activité), silencieuse et hors-ligne-compatible.
-  // DÉSACTIVÉE pour l'instant : le serveur n'expose pas encore les routes de compte (/c/*). Tant qu'elles
-  // n'existent pas, on ne lance aucune requête (sinon erreurs 404). La progression reste locale sur l'appareil.
+  // Activée : le Worker expose les routes de compte (/c/*). Si le serveur est injoignable (hors ligne),
+  // les requêtes échouent silencieusement et la progression reste locale sur l'appareil.
   let _syncEnCours = false, _syncAtt = false;
-  const COMPTES_PRETS = false;   // passer à true quand le Worker aura les routes /c/* déployées
+  const COMPTES_PRETS = true;   // routes /c/* déployées sur le Worker
   function syncAuto() {
     if (!COMPTES_PRETS) return;
     if (!cptConnecte()) return;
@@ -81,22 +81,20 @@
   }
 
   // --- Réglages › Synchronisation ---
-  // Section masquée tant que le serveur n'a pas les routes de compte (/c/*) : elle appelait des endpoints
-  // inexistants (bouton « Créer un compte » → erreur 404). On la réaffichera quand COMPTES_PRETS passera à true.
   function syncSection() {
     if (!COMPTES_PRETS) return "";
     const c = cptCfg(), co = cptConnecte();
     return '<section class="set-sec"><h2 class="eyebrow">Synchronisation (mon compte)</h2><div class="qcard set-card">' +
-      '<p class="muted">Facultatif. Connecte-toi avec un <b>pseudo + mot de passe</b> : ta progression te suit sur tous tes appareils. Elle est <b>chiffrée sur l\'appareil</b> ; le serveur ne peut jamais la lire, et il n\'y a ni email, ni nom, ni Pronote.</p>' +
+      '<p class="muted">Facultatif. Connecte-toi avec un <b>e-mail ou pseudo + mot de passe</b> : ta progression te suit sur tous tes appareils. Elle est <b>chiffrée sur l\'appareil</b> ; le serveur ne peut jamais la lire, et aucune donnée Pronote n\'est jamais envoyée.</p>' +
       (co
         ? '<p><b>Connecté : ' + esc(c.pseudo) + '</b></p><div id="syEtat" aria-live="polite"></div>' +
           '<div class="sc-btns"><button class="btn" id="syNow" type="button">Synchroniser maintenant</button></div>' +
           '<div class="sc-btns"><button class="btn alt" id="syMdp" type="button">Changer de mot de passe</button><button class="btn alt" id="syOut" type="button">Se déconnecter</button></div>' +
           '<div class="sc-btns"><button class="btn danger" id="sySuppr" type="button">Supprimer mon compte et mes données</button></div>'
-        : '<label class="rv-l rv-full">Pseudo<input id="syPseudo" maxlength="24" autocomplete="username" placeholder="ex. Léa74"></label>' +
+        : '<label class="rv-l rv-full">E-mail ou pseudo<input id="syPseudo" maxlength="64" autocomplete="username" placeholder="ex. Léa74 ou lea@mail.fr"></label>' +
           '<label class="rv-l rv-full">Mot de passe<input id="syPw" type="password" autocomplete="current-password"></label>' +
           '<div class="sc-btns"><button class="btn" id="syLogin" type="button">Se connecter</button><button class="btn alt" id="syReg" type="button">Créer un compte</button></div>' +
-          '<p class="muted ec-avert">⚠️ Si tu oublies ton mot de passe, tes données chiffrées sont perdues (aucune récupération). Garde une sauvegarde via Réglages › Sauvegarde.</p>' +
+          '<p class="muted ec-avert">⚠️ Sans e-mail vérifié, pas de récupération de mot de passe : si tu l\'oublies, tes données chiffrées sont perdues. Garde ton <b>Export de progression</b> (Réglages › Sauvegarde) comme sauvegarde.</p>' +
           '<div id="syEtat" aria-live="polite"></div>') +
       '</div></section>';
   }
@@ -106,7 +104,7 @@
     if ($("syLogin")) $("syLogin").onclick = () => { etat("Connexion…"); cptConnexion($("syPseudo").value, $("syPw").value).then(() => { etat("Connecté ✓"); viewReglages(); }, e => etat(e.message || String(e))); };
     if ($("syNow")) $("syNow").onclick = () => { etat("Synchronisation…"); cptSynchro().then(() => etat("À jour ✓"), e => etat(e.message || String(e))); };
     if ($("syMdp")) $("syMdp").onclick = () => { const n = (prompt("Nouveau mot de passe (6 caractères minimum) :") || ""); if (!n) return; etat("Changement…"); cptChangerMdp(n).then(() => etat("Mot de passe changé ✓"), e => etat(e.message || String(e))); };
-    if ($("syOut")) $("syOut").onclick = () => { if (!confirm("Se déconnecter sur cet appareil ? (Ta progression reste sur l'appareil.)")) return; cptDeconnexion(); viewReglages(); };
+    if ($("syOut")) $("syOut").onclick = () => { if (!confirm("Se déconnecter sur cet appareil ? (Ta progression reste sur l'appareil.)")) return; etat("Déconnexion…"); cptDeconnexion().then(() => viewReglages(), () => viewReglages()); };
     if ($("sySuppr")) $("sySuppr").onclick = () => { if (!confirm("Supprimer définitivement ton compte et tes données sur le serveur ? (La progression locale reste sur cet appareil.)")) return; cptSupprimer().then(() => viewReglages()); };
   }
   /*TEST-DEV-DEBUT*/

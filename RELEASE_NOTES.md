@@ -1,3 +1,14 @@
+# Version 2.15 (versionCode 49)
+
+**Le compte par mot de passe est de retour — terminé et sécurisé. Plus aucune erreur 404.**
+
+- **Réglages › Synchronisation** : connecte-toi avec un **e-mail ou pseudo + mot de passe** et ta progression de révision te suit sur tous tes appareils, **fusionnée** (rien n'est écrasé : jours réunis, scores au mieux, révisions les plus récentes, compteurs cumulés par appareil).
+- **Chiffrement de bout en bout** : la clé de chiffrement est **dérivée du mot de passe sur l'appareil** et n'est **jamais envoyée** ; le serveur ne stocke qu'un **hachage salé** (PBKDF2, 310 000 itérations) et un blob **chiffré** qu'il ne peut pas lire. Aucun mot de passe en clair, aucun secret dans l'appli, **HTTPS** obligatoire.
+- **Sécurité renforcée** : anti-force-brute (**blocage après 5 essais**), jetons de session **expirables et révocables** (déconnexion, suppression de compte, et **rotation au changement de mot de passe** qui coupe les autres appareils), comparaison en temps constant.
+- **Pronote n'est JAMAIS synchronisé** : emploi du temps, devoirs, notes, identifiants et coffre restent sur l'appareil. **Seule la progression de révision** est envoyée.
+- **Avertissement clair** : sans e-mail vérifié, pas de récupération de mot de passe → garde ton **Export de progression** comme sauvegarde.
+- Le **bug 404** de « Créer un compte » est corrigé : les boutons appellent les vraies routes du serveur. Tout reste **hors ligne** quand il n'y a pas de réseau, **0 erreur**.
+
 # Version 2.14 (versionCode 48)
 
 **Correction : plus aucune erreur 404 (synchronisation par compte masquée).**
