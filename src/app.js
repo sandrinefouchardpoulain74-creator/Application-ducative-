@@ -213,10 +213,10 @@
     cpTitle.textContent = ch.titre; cpSub.textContent = m.nom + " · " + NIV(niv).nom + " · fiche de cours";
     cpBody.innerHTML = '<div class="qcard lesson"><div class="tag" style="--tone:' + m.couleur + '">' + m.emoji + ' ' + m.nom + ' · ' + NIV(niv).nom + '</div>' +
       (ch.theme ? '<div class="chap">' + ch.theme + '</div>' : "") + '<h2 class="lesson-title">' + ch.titre + '</h2>' +
-      (TTS ? '<button class="listen" id="listenLesson" type="button">🔊 Écouter la fiche</button>' : "") + lessonHTML(ch.fiche) + '</div>' +
+      audBarHTML() + lessonHTML(ch.fiche) + '</div>' +
       '<button class="btn" id="goBtn" type="button">Passer le test · ' + ch.questions.length + ' questions ›</button>' +
       '<button class="link" id="backBtn" type="button">' + (fromEnd ? "Revenir au bilan" : "Retour aux chapitres") + '</button>';
-    if (TTS) $("listenLesson").onclick = () => say(lessonParts({ name: ch.titre }, ch.fiche), true);
+    audMount({ name: ch.titre }, ch.fiche);
     $("goBtn").onclick = () => { stopSay(); startTest(m, niv, idx); };
     $("backBtn").onclick = () => { stopSay(); if (fromEnd) fromEnd(); else if (!navBack()) viewMatiere(m); };
     window.scrollTo(0, 0);

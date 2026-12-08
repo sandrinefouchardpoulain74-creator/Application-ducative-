@@ -1070,6 +1070,20 @@ html.lecture-facile:not([data-theme="dark"]) { --text: #23283a; --muted: #5a6078
 /* ===================== Statistiques (Lot B3) ===================== */
 .st-card { padding: 14px; }
 .st-svg { display: block; width: 100%; height: auto; margin-top: 4px; }
+/* ===================== Révision audio en continu (Lot B4) ===================== */
+.aud { display: flex; align-items: center; gap: 10px; margin-top: 16px; padding: 8px; border: 1px solid var(--line-2); border-radius: var(--r-pill, 999px); background: var(--surface); }
+.aud-play { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border: none; border-radius: var(--r-pill, 999px); background: var(--brand); color: var(--on-brand); font-size: .9rem; font-weight: 700; cursor: pointer; flex: 0 0 auto; }
+.aud-play:hover { background: var(--brand-600); }
+.aud-ico { font-size: .95rem; line-height: 1; }
+.aud-info { flex: 1 1 auto; min-width: 0; }
+.aud-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.aud-top b { font-size: .85rem; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aud-num { font-size: .75rem; color: var(--muted); flex: 0 0 auto; }
+.aud-track { height: 6px; margin-top: 5px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.aud-track i { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--brand); transition: width .3s ease; }
+.aud-stop { flex: 0 0 auto; width: 36px; height: 36px; border: 1px solid var(--line-2); border-radius: 50%; background: var(--surface); color: var(--text-2); font-size: .8rem; cursor: pointer; }
+.aud-stop:hover { background: var(--brand-soft); color: var(--brand-ink); }
+.lesson-sec.sec-reading { background: var(--brand-soft); border-radius: 12px; box-shadow: 0 0 0 2px var(--brand) inset; transition: background .2s; }
 
 </style>
 </head>
@@ -1240,7 +1254,8 @@ html.lecture-facile:not([data-theme="dark"]) { --text: #23283a; --muted: #5a6078
   function stopSay() { token++; if (TTS) { try { speechSynthesis.cancel(); } catch (e) {} } }
   let onFirstSay = null;     // aide unique si seules des voix de faible qualité sont installées (réglée dans shell.js)
   // parts : texte français, ou liste de [texte, langue] — chaque segment est lu avec la voix de sa langue
-  function say(parts, force) {
+  // onDone (optionnel) : appelé quand toute la liste a été lue jusqu'au bout (pas en cas d'arrêt).
+  function say(parts, force, onDone) {
     if ((!soundOn && !force) || !TTS) return;
     const list = [];
     (typeof parts === "string" ? [[parts, "fr-FR"]] : parts).forEach(x => { const t = clean(x[0], x[1]); if (t) phrases(t).forEach((p, i) => list.push([p, x[1], i > 0])); });
@@ -1251,7 +1266,8 @@ html.lecture-facile:not([data-theme="dark"]) { --text: #23283a; --muted: #5a6078
       if (my !== token) return;
       let i = 0;
       const go = () => {
-        if (my !== token || i >= list.length) return;
+        if (my !== token) return;
+        if (i >= list.length) { if (onDone) try { onDone(); } catch (e) {} return; }
         const x = list[i++], k = x[1].slice(0, 2).toLowerCase();
         const u = new SpeechSynthesisUtterance(x[0]), v = voiceFor(x[1]);
         u.lang = x[1]; if (v) { try { u.voice = v; u.lang = v.lang; } catch (e) {} }
@@ -1275,11 +1291,59 @@ html.lecture-facile:not([data-theme="dark"]) { --text: #23283a; --muted: #5a6078
   soundBtns.forEach(b => b.addEventListener("click", () => setSound(!soundOn)));
   setSound(true);
 
+  // ===== Révision audio en continu (Lot B4) : lit une fiche section par section =====
+  // Lecture / pause / reprise / arrêt, en réutilisant la voix et say(). Le pont TTS Android ne
+  // gère pas pause(), donc « pause » arrête et retient la section courante, « reprise » la relit.
+  let audSt = null;   // { secs, i, on } pendant une lecture, sinon null
+  function audSplit(ch, secs) {
+    const out = [{ label: ch.name, parts: [["Fiche : " + ch.name + ".", "fr-FR"]] }];
+    (secs || []).forEach(s => {
+      const parts = [[s.h + ".", "fr-FR"]];
+      if (s.t) parts.push([s.t, ch.en && s.h === "Exemple" ? "en-US" : "fr-FR"]);
+      if (s.pairs) s.pairs.forEach(p => { parts.push([p[0], "en-US"]); parts.push([p[1], "fr-FR"]); });
+      if (s.steps) s.steps.forEach(i => parts.push([i, "fr-FR"]));
+      if (s.items) s.items.forEach(i => parts.push([i, ch.en ? "en-US" : "fr-FR"]));
+      out.push({ label: s.h, parts: parts });
+    });
+    return out;
+  }
+  const audBarHTML = () => !TTS ? "" :
+    '<div class="aud" id="audBar">' +
+      '<button class="aud-play" id="audToggle" type="button" aria-label="Écouter la fiche">' +
+        '<span class="aud-ico" id="audIco" aria-hidden="true">▶</span><span id="audBtnTxt">Écouter la fiche</span></button>' +
+      '<div class="aud-info" id="audInfo" hidden><div class="aud-top"><b id="audSec">—</b><span id="audNum" class="aud-num"></span></div>' +
+        '<div class="aud-track"><i id="audFill"></i></div></div>' +
+      '<button class="aud-stop" id="audStop" type="button" aria-label="Arrêter la lecture" hidden>■</button></div>';
+  function audMount(ch, secs) {
+    if (!TTS || !$("audBar")) return;
+    const S = audSplit(ch, secs), tog = $("audToggle"), ico = $("audIco"), txt = $("audBtnTxt"),
+      info = $("audInfo"), stopB = $("audStop");
+    const secEls = () => [].slice.call(document.querySelectorAll(".lesson-sec"));
+    function highlight(i) { secEls().forEach((el, k) => el.classList.toggle("sec-reading", k === i - 1)); }
+    function paint() {
+      const active = !!audSt, playing = audSt && audSt.on;
+      ico.textContent = playing ? "⏸" : "▶";
+      txt.textContent = playing ? "Pause" : active ? "Reprendre" : "Écouter la fiche";
+      info.hidden = !active; stopB.hidden = !active;
+      if (active) { $("audSec").textContent = S[audSt.i].label; $("audNum").textContent = (audSt.i + 1) + " / " + S.length; $("audFill").style.width = ((audSt.i + 1) / S.length * 100) + "%"; }
+    }
+    function playFrom(i) {
+      if (i >= S.length) { finish(); return; }
+      audSt = { i: i, on: true }; paint(); highlight(i);
+      say(S[i].parts, true, () => { if (audSt && audSt.on && audSt.i === i) playFrom(i + 1); });
+    }
+    function pause() { stopSay(); if (audSt) audSt.on = false; paint(); }
+    function finish() { stopSay(); audSt = null; paint(); highlight(-1); }
+    tog.onclick = () => { if (!audSt) playFrom(0); else if (audSt.on) pause(); else playFrom(audSt.i); };
+    stopB.onclick = finish;
+    audSt = null; paint();
+  }
+
   // ===== Navigation =====
   const screens = { menu: $("menuScreen"), cp: $("cpScreen"), lettres: $("lettresScreen") };
   function show(name) {
     Object.keys(screens).forEach(k => { screens[k].hidden = k !== name; });
-    stopSay(); cancelDraw();
+    stopSay(); audSt = null; cancelDraw();
     window.scrollTo(0, 0);
   }
 
@@ -2121,9 +2185,9 @@ html.lecture-facile:not([data-theme="dark"]) { --text: #23283a; --muted: #5a6078
     nav = { view: "lesson", sj: sj, back: back };
     cpTitle.textContent = ch.name; cpSub.textContent = lvl.name + " · " + sj.name + " · leçon";
     cpBody.innerHTML = '<div class="qcard lesson"><div class="tag" style="--tone:' + TONES[Math.max(0, lvl.subjects.findIndex(x => x.k === sj.k)) % TONES.length] + '">' + sj.icon + ' Chapitre ' + (sj.chapters.indexOf(ch) + 1) + '</div>' +
-      '<h2 class="lesson-title">' + ch.name + '</h2>' + (TTS ? '<button class="listen" id="listenLesson" type="button">🔊 Écouter la leçon</button>' : "") + lessonHTML(secs) + '</div>' +
+      '<h2 class="lesson-title">' + ch.name + '</h2>' + audBarHTML() + lessonHTML(secs) + '</div>' +
       '<button class="btn" id="goBtn" type="button">' + goLabel + '</button><button class="link" id="backBtn" type="button">' + backLabel + '</button>';
-    if (TTS) $("listenLesson").onclick = () => say(lessonParts(ch, secs), true);
+    audMount(ch, secs);
     $("goBtn").onclick = () => { stopSay(); go(); };
     $("backBtn").onclick = () => { stopSay(); back(); };
   }
@@ -2266,7 +2330,7 @@ html.lecture-facile:not([data-theme="dark"]) { --text: #23283a; --muted: #5a6078
     const click = id => { const b = $(id); if (b) b.click(); }, idle = document.activeElement.tagName !== "BUTTON";
     if (nav.view === "lesson") {
       if ((e.key === "Enter" || e.key === "ArrowRight") && idle) { e.preventDefault(); click("goBtn"); }
-      else if (e.key === "l" || e.key === "L") click("listenLesson");
+      else if (e.key === "l" || e.key === "L") click("audToggle");
       return;
     }
     if (nav.view !== "quiz" || !st) return;
@@ -7599,10 +7663,10 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     cpTitle.textContent = ch.titre; cpSub.textContent = m.nom + " · " + NIV(niv).nom + " · fiche de cours";
     cpBody.innerHTML = '<div class="qcard lesson"><div class="tag" style="--tone:' + m.couleur + '">' + m.emoji + ' ' + m.nom + ' · ' + NIV(niv).nom + '</div>' +
       (ch.theme ? '<div class="chap">' + ch.theme + '</div>' : "") + '<h2 class="lesson-title">' + ch.titre + '</h2>' +
-      (TTS ? '<button class="listen" id="listenLesson" type="button">🔊 Écouter la fiche</button>' : "") + lessonHTML(ch.fiche) + '</div>' +
+      audBarHTML() + lessonHTML(ch.fiche) + '</div>' +
       '<button class="btn" id="goBtn" type="button">Passer le test · ' + ch.questions.length + ' questions ›</button>' +
       '<button class="link" id="backBtn" type="button">' + (fromEnd ? "Revenir au bilan" : "Retour aux chapitres") + '</button>';
-    if (TTS) $("listenLesson").onclick = () => say(lessonParts({ name: ch.titre }, ch.fiche), true);
+    audMount({ name: ch.titre }, ch.fiche);
     $("goBtn").onclick = () => { stopSay(); startTest(m, niv, idx); };
     $("backBtn").onclick = () => { stopSay(); if (fromEnd) fromEnd(); else if (!navBack()) viewMatiere(m); };
     window.scrollTo(0, 0);
