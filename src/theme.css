@@ -616,3 +616,16 @@ html.lecture-facile:not([data-theme="dark"]) { --text: #23283a; --muted: #5a6078
 .obj-bar i { display: block; height: 100%; border-radius: 999px; background: var(--brand); transition: width .4s ease; }
 .obj-bar.done i { background: var(--ok, #22a06b); }
 .obj-msg { display: block; margin-top: 8px; color: var(--muted); font-size: .82rem; }
+/* ===================== Palette daltonien (Lot B8) =====================
+   Les retours « juste / faux », barres et graphiques utilisent le vert (--ok)
+   et le rouge (--ko), difficiles à distinguer pour un daltonien. En mode
+   « couleurs adaptées », on les remplace par la palette Okabe-Ito (déjà
+   utilisée par le jeu Cartes) : vert-bleu #009e73 et vermillon #d55e00,
+   bien séparés pour toutes les formes de daltonisme. Les repères de forme
+   (✓ / ✗) restent présents. Les soft/line s'adaptent au thème via color-mix. */
+.cvd {
+  --accent: #e69f00; --accent-soft: color-mix(in srgb, #e69f00 18%, var(--surface));
+  --ok: #009e73; --ok-soft: color-mix(in srgb, #009e73 16%, var(--surface)); --ok-line: color-mix(in srgb, #009e73 50%, var(--surface));
+  --ko: #d55e00; --ko-soft: color-mix(in srgb, #d55e00 16%, var(--surface)); --ko-line: color-mix(in srgb, #d55e00 50%, var(--surface));
+  --gold: #e69f00; --teal: #009e73;
+}
