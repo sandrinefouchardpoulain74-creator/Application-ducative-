@@ -301,6 +301,34 @@
       '<div class="xp-bar"><i style="width:' + pct + '%"></i></div>' +
       '<small class="xp-sub">' + n.dansNiveau + ' / ' + n.pourNiveau + ' XP avant le niveau ' + (n.lvl + 1) + '</small></div>';
   }
+  // ===== Objectif de la semaine (Lot B7) : un but simple réglable, suivi sur l'accueil.
+  // Donnée persistante OBJ = { cible } (nombre de jours de révision visés par semaine).
+  // La PROGRESSION n'est pas stockée : elle est calculée depuis les jours actifs (JOURS).
+  const OBJ = "jeux-objectif-hebdo";
+  let objEditing = false;
+  function lundiDe(t) { const d = new Date(t); const j = (d.getDay() + 6) % 7; d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - j); return d.getTime(); }
+  function seancesSemaine() { const deb = lundiDe(Date.now()); return (lsGet(JOURS, []) || []).filter(s => new Date(s + "T12:00:00").getTime() >= deb).length; }
+  function objHebdoHTML(editing) {
+    const o = lsGet(OBJ, null), hasGoal = o && o.cible, fait = seancesSemaine();
+    if (editing || !hasGoal) {
+      return '<section class="home-sec" aria-label="Objectif de la semaine"><div class="qcard obj-card obj-set">' +
+        '<div class="obj-h"><b>🎯 ' + (hasGoal ? "Modifier mon objectif" : "Fixe-toi un objectif") + '</b><small>Combien de jours de révision par semaine ?</small></div>' +
+        '<div class="obj-chips" role="group" aria-label="Objectif hebdomadaire">' + [3, 4, 5, 7].map(n => '<button type="button" class="obj-chip' + (hasGoal && o.cible === n ? " on" : "") + '" data-obj="' + n + '">' + n + '</button>').join("") + '</div>' +
+        (hasGoal ? '<button type="button" class="linkish obj-remove" data-obj="0">Retirer l\'objectif</button>' : '') + '</div></section>';
+    }
+    const cible = o.cible, pct = Math.min(100, Math.round(fait / cible * 100)), atteint = fait >= cible, reste = cible - fait;
+    return '<section class="home-sec" aria-label="Objectif de la semaine"><div class="qcard obj-card">' +
+      '<div class="obj-h"><b>🎯 Objectif de la semaine</b><button class="linkish" type="button" id="objEdit">modifier</button></div>' +
+      '<div class="obj-row"><span class="obj-big">' + fait + ' / ' + cible + '</span><span class="obj-lbl">séance' + (cible > 1 ? "s" : "") + (atteint ? "" : " cette semaine") + '</span></div>' +
+      '<div class="obj-bar' + (atteint ? " done" : "") + '"><i style="width:' + Math.max(4, pct) + '%"></i></div>' +
+      '<small class="obj-msg">' + (atteint ? "Bravo, objectif atteint ! 🎉 Continue sur ta lancée." : "Encore " + reste + " séance" + (reste > 1 ? "s" : "") + " pour atteindre ton but.") + '</small></div></section>';
+  }
+  // Clic sur une pastille d'objectif (ou « modifier » / « retirer ») — appelé depuis l'accueil.
+  function objWire(hb, rerender) {
+    hb.querySelectorAll("[data-obj]").forEach(b => b.onclick = () => { const v = +b.dataset.obj; if (v) lsSet(OBJ, { cible: v }); else try { localStorage.removeItem(OBJ); } catch (e) {} objEditing = false; rerender(); });
+    const e = hb.querySelector("#objEdit"); if (e) e.onclick = () => { objEditing = true; rerender(); };
+  }
+
   function viewProgres() {
     st = null; T = null; nav = { view: "progres" }; show("cp"); enter("progres", viewProgres);
     cpTitle.textContent = "Mes progrès"; cpSub.textContent = "Scores, séries, badges et révisions";
@@ -442,7 +470,7 @@
   const SAUV_AT = "jeux-sauvegarde-at", SAUV_DEV = "jeux-appareil-id", SAUV_AUTRES = "jeux-compteurs-autres", SAUV_PRIM = "jeux-primaire-progression";
   // Clés à bannir de toute sauvegarde/synchro : rien de Pronote/École ne quitte l'appareil.
   const SANS_PRONOTE = /ecole|école|pronote|coffre|identifiant/i;
-  const SAUV_RECENT = [PROFIL, REGL, MYCLASS, LAST];        // « version la plus récente »
+  const SAUV_RECENT = [PROFIL, REGL, MYCLASS, LAST, OBJ];   // « version la plus récente »
   const SAUV_MAX = [BEST, TR_REC, SAUV_PRIM];               // « maximum »
   function appareilUID() { let d = lsGet(SAUV_DEV, ""); if (!d) { d = "a" + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, "0")).join(""); lsSet(SAUV_DEV, d); } return d; }
   // fusion « maximum » en profondeur (nombres : max ; objets : récursif)
@@ -466,7 +494,7 @@
   }
   function donneesSauvegarde() {
     const data = {};
-    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE, EXAMENS, HISTO, FLASH].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
+    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE, EXAMENS, HISTO, FLASH, OBJ].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
     // SÉCURITÉ : aucune donnée Pronote/École (emploi du temps, devoirs, notes, identifiants, coffre)
     // ne doit JAMAIS sortir de l'appareil. Elle n'est de toute façon pas dans la liste blanche ci-dessus
     // (elle vit dans le coffre chiffré de l'appareil), mais on retire par précaution toute clé qui y ressemblerait.
@@ -608,7 +636,7 @@
     $("resetBtn2").onclick = () => { confirmBox.hidden = false; $("cfNo").focus(); };
     $("cfNo").onclick = () => { confirmBox.hidden = true; };
     $("cfYes").onclick = () => {
-      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE, EXAMENS, HISTO, FLASH].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE, EXAMENS, HISTO, FLASH, OBJ].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
       srs = {}; confirmBox.hidden = true; $("resetDone").hidden = false;
     };
   }

@@ -1137,6 +1137,24 @@ html.lecture-facile:not([data-theme="dark"]) { --text: #23283a; --muted: #5a6078
 .qr-mot { font-size: 1.1rem; font-weight: 700; margin: 6px 0 2px; }
 .qr-end-btns { display: flex; gap: 10px; margin-top: 16px; }
 .qr-end-btns .btn { margin: 0; }
+/* ===================== Objectif de la semaine (Lot B7) ===================== */
+.obj-card { padding: 14px 16px; }
+.obj-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.obj-h b { font-size: .98rem; }
+.obj-h small { color: var(--muted); font-size: .8rem; }
+.obj-set .obj-h { flex-direction: column; align-items: flex-start; gap: 2px; }
+.obj-chips { display: flex; gap: 8px; margin-top: 10px; }
+.obj-chip { flex: 1 1 0; padding: 12px 0; border: 1px solid var(--line-2); border-radius: 12px; background: var(--surface-2); color: var(--text); font-size: 1.05rem; font-weight: 700; cursor: pointer; }
+.obj-chip:hover { border-color: var(--brand); background: var(--brand-soft); }
+.obj-chip.on { border-color: var(--brand); background: var(--brand); color: var(--on-brand); }
+.obj-remove { display: inline-block; margin-top: 10px; font-size: .82rem; }
+.obj-row { display: flex; align-items: baseline; gap: 8px; margin: 10px 0 6px; }
+.obj-big { font-size: 1.5rem; font-weight: 800; color: var(--brand-ink); font-variant-numeric: tabular-nums; }
+.obj-lbl { color: var(--muted); font-size: .85rem; }
+.obj-bar { height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.obj-bar i { display: block; height: 100%; border-radius: 999px; background: var(--brand); transition: width .4s ease; }
+.obj-bar.done i { background: var(--ok, #22a06b); }
+.obj-msg { display: block; margin-top: 8px; color: var(--muted); font-size: .82rem; }
 
 </style>
 </head>
@@ -7613,6 +7631,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       '<button class="home-search" id="homeAide" type="button"><span class="hs-ico" aria-hidden="true">📘</span><span>Aide-mémoire : conjugaison, formules, dates…</span></button>' +
       (cl ? '<button class="home-search" id="homeQuiz" type="button"><span class="hs-ico" aria-hidden="true">⚡</span><span>Quiz rapide général : toutes tes matières, chrono…</span></button>' : "") +
       (cl && typeof xpBarHTML === "function" ? xpBarHTML(true) : "") +
+      (cl && typeof objHebdoHTML === "function" ? objHebdoHTML(objEditing) : "") +
       (!cl ? '<section class="home-sec first" aria-label="Ma classe"><h2 class="eyebrow">Choisis ta classe</h2><div class="chips wrap" role="group" aria-label="Choisir ma classe">' +
         PROGRAMME.niveaux.map(n => '<button type="button" class="fchip" data-cl="' + n.id + '">' + n.nom + '</button>').join("") + '</div></section>' : "") +
       (last && (last.kind === "lettres" || MAT(last.mid)) ? '<button class="resume" id="resumeBtn" type="button"><span class="rs-ico" aria-hidden="true">▶</span><span class="rs-txt"><small>Reprendre</small><b>' + esc(last.label) + '</b><small>' + esc(last.sub || "") + '</small></span><span class="chev" aria-hidden="true">›</span></button>' : "") +
@@ -7640,9 +7659,11 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     if ($("homeSearch")) $("homeSearch").onclick = () => viewRecherche("");
     if ($("homeAide")) $("homeAide").onclick = () => viewAideMemoire();
     if ($("homeQuiz")) $("homeQuiz").onclick = () => viewQuizRapide();
+    if (typeof objWire === "function") objWire(hb, renderHome);
     if ($("seanceBtn")) $("seanceBtn").onclick = () => seanceDuJour();
     if ($("chgClass")) $("chgClass").onclick = () => viewReglages();
     if ($("resumeBtn")) $("resumeBtn").onclick = resumeLast;
+    if (typeof objEditing !== "undefined") objEditing = false;   // l'édition de l'objectif est un état ponctuel
   }
   const jeuCard = i => { const j = JEUX[i]; return '<button class="jeu-card" type="button" data-j="' + i + '"><span class="jc-emoji" aria-hidden="true">' + j[2] + '</span><b>' + j[3] + '</b><small>' + j[4] + '</small></button>'; };
   function viewAllTrain() { viewJeux(); }
@@ -11589,6 +11610,34 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       '<div class="xp-bar"><i style="width:' + pct + '%"></i></div>' +
       '<small class="xp-sub">' + n.dansNiveau + ' / ' + n.pourNiveau + ' XP avant le niveau ' + (n.lvl + 1) + '</small></div>';
   }
+  // ===== Objectif de la semaine (Lot B7) : un but simple réglable, suivi sur l'accueil.
+  // Donnée persistante OBJ = { cible } (nombre de jours de révision visés par semaine).
+  // La PROGRESSION n'est pas stockée : elle est calculée depuis les jours actifs (JOURS).
+  const OBJ = "jeux-objectif-hebdo";
+  let objEditing = false;
+  function lundiDe(t) { const d = new Date(t); const j = (d.getDay() + 6) % 7; d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - j); return d.getTime(); }
+  function seancesSemaine() { const deb = lundiDe(Date.now()); return (lsGet(JOURS, []) || []).filter(s => new Date(s + "T12:00:00").getTime() >= deb).length; }
+  function objHebdoHTML(editing) {
+    const o = lsGet(OBJ, null), hasGoal = o && o.cible, fait = seancesSemaine();
+    if (editing || !hasGoal) {
+      return '<section class="home-sec" aria-label="Objectif de la semaine"><div class="qcard obj-card obj-set">' +
+        '<div class="obj-h"><b>🎯 ' + (hasGoal ? "Modifier mon objectif" : "Fixe-toi un objectif") + '</b><small>Combien de jours de révision par semaine ?</small></div>' +
+        '<div class="obj-chips" role="group" aria-label="Objectif hebdomadaire">' + [3, 4, 5, 7].map(n => '<button type="button" class="obj-chip' + (hasGoal && o.cible === n ? " on" : "") + '" data-obj="' + n + '">' + n + '</button>').join("") + '</div>' +
+        (hasGoal ? '<button type="button" class="linkish obj-remove" data-obj="0">Retirer l\'objectif</button>' : '') + '</div></section>';
+    }
+    const cible = o.cible, pct = Math.min(100, Math.round(fait / cible * 100)), atteint = fait >= cible, reste = cible - fait;
+    return '<section class="home-sec" aria-label="Objectif de la semaine"><div class="qcard obj-card">' +
+      '<div class="obj-h"><b>🎯 Objectif de la semaine</b><button class="linkish" type="button" id="objEdit">modifier</button></div>' +
+      '<div class="obj-row"><span class="obj-big">' + fait + ' / ' + cible + '</span><span class="obj-lbl">séance' + (cible > 1 ? "s" : "") + (atteint ? "" : " cette semaine") + '</span></div>' +
+      '<div class="obj-bar' + (atteint ? " done" : "") + '"><i style="width:' + Math.max(4, pct) + '%"></i></div>' +
+      '<small class="obj-msg">' + (atteint ? "Bravo, objectif atteint ! 🎉 Continue sur ta lancée." : "Encore " + reste + " séance" + (reste > 1 ? "s" : "") + " pour atteindre ton but.") + '</small></div></section>';
+  }
+  // Clic sur une pastille d'objectif (ou « modifier » / « retirer ») — appelé depuis l'accueil.
+  function objWire(hb, rerender) {
+    hb.querySelectorAll("[data-obj]").forEach(b => b.onclick = () => { const v = +b.dataset.obj; if (v) lsSet(OBJ, { cible: v }); else try { localStorage.removeItem(OBJ); } catch (e) {} objEditing = false; rerender(); });
+    const e = hb.querySelector("#objEdit"); if (e) e.onclick = () => { objEditing = true; rerender(); };
+  }
+
   function viewProgres() {
     st = null; T = null; nav = { view: "progres" }; show("cp"); enter("progres", viewProgres);
     cpTitle.textContent = "Mes progrès"; cpSub.textContent = "Scores, séries, badges et révisions";
@@ -11730,7 +11779,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   const SAUV_AT = "jeux-sauvegarde-at", SAUV_DEV = "jeux-appareil-id", SAUV_AUTRES = "jeux-compteurs-autres", SAUV_PRIM = "jeux-primaire-progression";
   // Clés à bannir de toute sauvegarde/synchro : rien de Pronote/École ne quitte l'appareil.
   const SANS_PRONOTE = /ecole|école|pronote|coffre|identifiant/i;
-  const SAUV_RECENT = [PROFIL, REGL, MYCLASS, LAST];        // « version la plus récente »
+  const SAUV_RECENT = [PROFIL, REGL, MYCLASS, LAST, OBJ];   // « version la plus récente »
   const SAUV_MAX = [BEST, TR_REC, SAUV_PRIM];               // « maximum »
   function appareilUID() { let d = lsGet(SAUV_DEV, ""); if (!d) { d = "a" + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, "0")).join(""); lsSet(SAUV_DEV, d); } return d; }
   // fusion « maximum » en profondeur (nombres : max ; objets : récursif)
@@ -11754,7 +11803,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   }
   function donneesSauvegarde() {
     const data = {};
-    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE, EXAMENS, HISTO, FLASH].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
+    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE, EXAMENS, HISTO, FLASH, OBJ].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
     // SÉCURITÉ : aucune donnée Pronote/École (emploi du temps, devoirs, notes, identifiants, coffre)
     // ne doit JAMAIS sortir de l'appareil. Elle n'est de toute façon pas dans la liste blanche ci-dessus
     // (elle vit dans le coffre chiffré de l'appareil), mais on retire par précaution toute clé qui y ressemblerait.
@@ -11896,7 +11945,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     $("resetBtn2").onclick = () => { confirmBox.hidden = false; $("cfNo").focus(); };
     $("cfNo").onclick = () => { confirmBox.hidden = true; };
     $("cfYes").onclick = () => {
-      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE, EXAMENS, HISTO, FLASH].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE, EXAMENS, HISTO, FLASH, OBJ].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
       srs = {}; confirmBox.hidden = true; $("resetDone").hidden = false;
     };
   }
