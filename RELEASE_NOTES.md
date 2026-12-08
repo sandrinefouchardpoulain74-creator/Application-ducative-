@@ -1,3 +1,19 @@
+# Version 2.16 (versionCode 50)
+
+**Dix nouveautés pour réviser mieux — et tout reste hors ligne.**
+
+- **Recherche globale** : une barre sur l'accueil pour retrouver instantanément un chapitre, une matière ou une notion, dans toutes les classes.
+- **Aide-mémoire** : les références essentielles à consulter (tables, formules, repères), regroupées et accessibles d'un geste.
+- **Statistiques de progression** : une courbe de ta progression, tes points forts, ce qui est en bonne voie et ce qui reste à renforcer.
+- **Révision audio en continu** : écoute une fiche lue d'une section à l'autre, avec lecture/pause et reprise là où tu t'étais arrêté (touche **L**).
+- **Mes flashcards** : crée tes propres cartes recto-verso ; révision espacée automatique (méthode Leitner, 5 boîtes) pour revoir au bon moment.
+- **Quiz rapide général** : un quiz minuté qui pioche dans l'ensemble de tes matières et langues principales — parfait pour 5 minutes d'entraînement.
+- **Objectif de la semaine** : fixe un nombre de séances à faire et suis ta progression, du lundi au dimanche.
+- **Palette daltonien** : un mode de couleurs plus lisibles (Okabe-Ito), activable dans Réglages › Affichage.
+- **« Ma séance du jour » fiabilisée** : toujours proposée, même sans erreurs en attente (repli sur une révision générale).
+- **Rappel quotidien intelligent (Android)** : une notification « ta révision du jour (5 min) » à l'heure de ton choix, basée sur ton carnet d'erreurs. Permission demandée, heure réglable, désactivable dans Réglages. **Aucune donnée Pronote** n'apparaît dans les rappels.
+- Chaque nouvelle donnée (flashcards, objectif, réglage du rappel, préférence daltonien) est **incluse dans l'Export/Import** et **effacée par « Réinitialiser »**. Contenu 100 % original, **hors ligne**, **0 erreur JavaScript**.
+
 # Version 2.15 (versionCode 49)
 
 **Le compte par mot de passe est de retour — terminé et sécurisé. Plus aucune erreur 404.**

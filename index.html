@@ -11156,6 +11156,47 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     window.__notifPerm = (rid, ok) => { if (rid !== id) return; notifSet({ on: !!ok }); planifierRappels(); if (apres) apres(ok); };
     window.AndroidEcole.demanderNotif(id);
   }
+
+  // ===== Rappel quotidien de révision (Lot B10) : notification « ta révision du jour (5 min) ».
+  // INDÉPENDANT de Pronote (marche sans École). Donnée persistante RAPPEL_REV = { on, heure }.
+  // Le texte s'appuie sur le carnet d'erreurs (NOTIONS) ; AUCUNE donnée Pronote n'y figure.
+  const RAPPEL_REV = "jeux-rappel-revision";
+  const RREV_DEF = { on: false, heure: "18:30" };
+  const rrevR = () => { try { return Object.assign({}, RREV_DEF, JSON.parse(localStorage.getItem(RAPPEL_REV) || "{}")); } catch (e) { return Object.assign({}, RREV_DEF); } };
+  const rrevSet = o => { try { localStorage.setItem(RAPPEL_REV, JSON.stringify(Object.assign(rrevR(), o))); } catch (e) {} };
+  function activerRappelRev(apres) {
+    if (!notifsPossibles()) { if (apres) apres(false); return; }
+    const id = "r" + Date.now();
+    window.__notifPerm = (rid, ok) => { if (rid !== id) return; rrevSet({ on: !!ok }); planifierRappels(); if (apres) apres(ok); };
+    window.AndroidEcole.demanderNotif(id);
+  }
+  function rappelRevAlarmes() {
+    const r = rrevR(); if (!r.on) return [];
+    const m = /^(\d\d):(\d\d)$/.exec(r.heure) || [0, 18, 30], hh = +m[1], mm = +m[2], now = Date.now(), out = [];
+    const nbNot = Object.values(lsGet(NOTIONS, {}) || {}).filter(x => (x.ok || 0) < 1).length;
+    const texte = nbNot > 0
+      ? "Tu as " + nbNot + " notion" + (nbNot > 1 ? "s" : "") + " à revoir. 5 minutes pour les maîtriser !"
+      : "5 minutes de révision pour garder le rythme 🎯";
+    for (let k = 0; k < 14; k++) {
+      const t = debutJour(now) + k * JOUR + (hh * 60 + mm) * 60000;
+      if (t <= now) continue;
+      out.push({ t: t, titre: "Ta révision du jour (5 min)", texte: texte, action: "seance", bouton: "Réviser" });
+    }
+    return out;
+  }
+  function reglagesRappelRev() {
+    if (!notifsPossibles()) return "";
+    const r = rrevR();
+    return '<section class="set-sec"><h2 class="eyebrow">Rappel de révision</h2><div class="qcard set-card">' +
+      '<label class="ec-set"><span><b>Rappel quotidien</b><small>Une notification « ta révision du jour (5 min) », selon ce que tu dois revoir</small></span><input type="checkbox" id="rrOn"' + (r.on ? " checked" : "") + '></label>' +
+      '<label class="ec-set"><span><b>Heure du rappel</b></span><input type="time" id="rrHeure" value="' + esc(r.heure) + '"' + (r.on ? "" : " disabled") + '></label>' +
+      '</div></section>';
+  }
+  function brancherReglagesRappelRev() {
+    if (!$("rrOn")) return;
+    $("rrOn").onchange = () => { if ($("rrOn").checked) activerRappelRev(() => viewReglages()); else { rrevSet({ on: false }); planifierRappels(); viewReglages(); } };
+    if ($("rrHeure")) $("rrHeure").onchange = () => { if (/^\d\d:\d\d$/.test($("rrHeure").value)) { rrevSet({ heure: $("rrHeure").value }); planifierRappels(); } };
+  }
   function carteRappels() {
     if (!notifsPossibles() || notifR().on) return "";
     return '<div class="qcard ec-rappel"><b>🔔 Rappels</b><p>Chaque soir : tes cours du lendemain et les devoirs à rendre ; la veille d\'une évaluation : « Révise ! » ; nouvelles notes, cours annulés, changements de salle.</p>' +
@@ -11186,6 +11227,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
         if (t < now + 14 * JOUR) alarmes.push({ t: t, titre: "N'oublie pas : " + x.m, texte: "Pour " + new Date(x.pour).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + " — " + (x.t.split("\n")[0] || "devoir").slice(0, 80), action: "ecole" });
       });
     }
+    rappelRevAlarmes().forEach(a => alarmes.push(a));   // rappel quotidien de révision (Lot B10), indépendant de Pronote
     try { window.AndroidEcole.planifier(JSON.stringify({ alarmes: alarmes })); window.AndroidEcole.synchroFond(!!r.on); } catch (e) {}
     planifierPendant();            // notification « en cours » (point 5)
     if (_ecBandeau) ecBandeauTick();   // rafraîchir le bandeau tout de suite après une synchro
@@ -11311,9 +11353,12 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
 
   // Toucher une notification : onglet École, ou test de révision de l'évaluation
   window.__ecoleAction = a => {
+    if (a === "seance") { if (typeof seanceDuJour === "function" && !seanceDuJour() && typeof viewRevision === "function") viewRevision(); return; }
     if (/^reviser:/.test(a)) { const [m, d] = a.slice(8).split("|"); if (!ECO.compte) ECO.compte = coffreLire(); reviserPour({ m: m, d: +d, quoi: "Évaluation" }); return; }
     viewEcole();
   };
+  // Planifie les rappels dès le démarrage (école ET rappel de révision), même sans Pronote connecté.
+  if (typeof window.AndroidEcole !== "undefined" && window.AndroidEcole) try { setTimeout(planifierRappels, 1200); } catch (e) {}
   // Synchronisation en arrière-plan : index.html#sync dans une WebView invisible (SyncWorker)
   if (location.hash === "#sync" && window.AndroidEcole) setTimeout(() => {
     const fin = () => { try { window.AndroidEcole.syncTermine(); } catch (e) {} };
@@ -11337,7 +11382,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   //  Nouvelles clés localStorage : jeux-profil, jeux-reglages, jeux-jours-actifs, jeux-compteurs,
   //  jeux-notions-a-revoir (les clés existantes ne changent pas).
   // =====================================================================
-  const APP_VERSION = "2.15";   // remplacé par build.py (versionName de android/AndroidManifest.xml)
+  const APP_VERSION = "2.16";   // remplacé par build.py (versionName de android/AndroidManifest.xml)
   // Empreinte publique du certificat de la clé officielle (pas un secret) : un APK signé par une autre clé est signalé.
   const SIGNATURE_OFFICIELLE = "973c2f8862e25399a2d05f4dd323d6c011f0516244c7ed194714ec97e6ba7c38";
   function aproposVerif() {
@@ -11804,7 +11849,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   const SAUV_AT = "jeux-sauvegarde-at", SAUV_DEV = "jeux-appareil-id", SAUV_AUTRES = "jeux-compteurs-autres", SAUV_PRIM = "jeux-primaire-progression";
   // Clés à bannir de toute sauvegarde/synchro : rien de Pronote/École ne quitte l'appareil.
   const SANS_PRONOTE = /ecole|école|pronote|coffre|identifiant/i;
-  const SAUV_RECENT = [PROFIL, REGL, MYCLASS, LAST, OBJ];   // « version la plus récente »
+  const SAUV_RECENT = [PROFIL, REGL, MYCLASS, LAST, OBJ, "jeux-rappel-revision"];   // « version la plus récente »
   const SAUV_MAX = [BEST, TR_REC, SAUV_PRIM];               // « maximum »
   function appareilUID() { let d = lsGet(SAUV_DEV, ""); if (!d) { d = "a" + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, "0")).join(""); lsSet(SAUV_DEV, d); } return d; }
   // fusion « maximum » en profondeur (nombres : max ; objets : récursif)
@@ -11828,7 +11873,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   }
   function donneesSauvegarde() {
     const data = {};
-    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE, EXAMENS, HISTO, FLASH, OBJ].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
+    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision"].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
     // SÉCURITÉ : aucune donnée Pronote/École (emploi du temps, devoirs, notes, identifiants, coffre)
     // ne doit JAMAIS sortir de l'appareil. Elle n'est de toute façon pas dans la liste blanche ci-dessus
     // (elle vit dans le coffre chiffré de l'appareil), mais on retire par précaution toute clé qui y ressemblerait.
@@ -11940,6 +11985,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       '<section class="set-sec"><h2 class="eyebrow">Données</h2><div class="qcard set-card"><p class="muted">Par défaut, tout reste sur cet appareil : aucune publicité, jamais Pronote ni ton nom. Pour retrouver ta progression sur un autre appareil, deux options plus bas : un <b>compte</b> (synchro chiffrée automatique) ou la <b>Sauvegarde</b> (Exporter / Importer). Même avec un compte, seule ta progression de révision est envoyée, chiffrée sur l\'appareil, et jamais Pronote.</p><button class="btn danger" id="resetBtn2" type="button">Réinitialiser la progression</button>' +
       '<div class="confirm" id="confirmBox" hidden role="alertdialog" aria-labelledby="cfT"><b id="cfT">Effacer toute la progression ?</b><p>Scores, étoiles, séries, badges et éléments à revoir seront supprimés définitivement. Ton prénom, ta classe et tes réglages sont conservés.</p>' +
       '<div class="cf-btns"><button class="btn alt" id="cfNo" type="button">Annuler</button><button class="btn danger" id="cfYes" type="button">Effacer</button></div></div><p class="muted" id="resetDone" hidden>✓ Progression réinitialisée.</p></div></section>' +
+      (typeof reglagesRappelRev === "function" ? reglagesRappelRev() : "") +
       (typeof reglagesEcole === "function" ? reglagesEcole() : "") +
       (typeof syncSection === "function" ? syncSection() : "") +
       (typeof viewAmis === "function" ? '<section class="set-sec"><h2 class="eyebrow">Défis entre amis</h2><button class="qcard sc-lien" id="setAmis" type="button"><b>🏆 Défis & classement entre amis</b><small>Facultatif · pseudo + score seulement · désactivé par défaut</small></button></section>' : "") +
@@ -11950,6 +11996,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       '<p><b>Cartes</b> : jeu « Cartes » réalisé à partir des données Natural Earth (naturalearthdata.com), dans le domaine public, simplifiées pour l\'appli ; frontières selon le point de vue français proposé par Natural Earth.</p>' +
       '<p><b>Vocabulaire</b> : classement par fréquence d\'après les données wordfreq (R. Speer, corpus multi-sources).</p></div></section>';
     $("setName").oninput = () => lsSet(PROFIL, Object.assign(profil(), { prenom: $("setName").value.trim() }));
+    if (typeof brancherReglagesRappelRev === "function") brancherReglagesRappelRev();
     if (typeof brancherReglagesEcole === "function") brancherReglagesEcole();
     if (typeof brancherSync === "function") brancherSync();
     if ($("setSauv")) $("setSauv").onclick = () => { show("cp"); enter("sauvegarde", viewSauvegarde); cpTitle.textContent = "Ma progression"; cpSub.textContent = "Exporter ou importer"; viewSauvegarde(); };
@@ -11972,8 +12019,9 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     $("resetBtn2").onclick = () => { confirmBox.hidden = false; $("cfNo").focus(); };
     $("cfNo").onclick = () => { confirmBox.hidden = true; };
     $("cfYes").onclick = () => {
-      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE, EXAMENS, HISTO, FLASH, OBJ].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
       srs = {}; confirmBox.hidden = true; $("resetDone").hidden = false;
+      if (typeof planifierRappels === "function") try { planifierRappels(); } catch (e) {}   // le rappel de révision ayant été retiré, on annule ses notifications
     };
   }
 

@@ -650,6 +650,47 @@
     window.__notifPerm = (rid, ok) => { if (rid !== id) return; notifSet({ on: !!ok }); planifierRappels(); if (apres) apres(ok); };
     window.AndroidEcole.demanderNotif(id);
   }
+
+  // ===== Rappel quotidien de révision (Lot B10) : notification « ta révision du jour (5 min) ».
+  // INDÉPENDANT de Pronote (marche sans École). Donnée persistante RAPPEL_REV = { on, heure }.
+  // Le texte s'appuie sur le carnet d'erreurs (NOTIONS) ; AUCUNE donnée Pronote n'y figure.
+  const RAPPEL_REV = "jeux-rappel-revision";
+  const RREV_DEF = { on: false, heure: "18:30" };
+  const rrevR = () => { try { return Object.assign({}, RREV_DEF, JSON.parse(localStorage.getItem(RAPPEL_REV) || "{}")); } catch (e) { return Object.assign({}, RREV_DEF); } };
+  const rrevSet = o => { try { localStorage.setItem(RAPPEL_REV, JSON.stringify(Object.assign(rrevR(), o))); } catch (e) {} };
+  function activerRappelRev(apres) {
+    if (!notifsPossibles()) { if (apres) apres(false); return; }
+    const id = "r" + Date.now();
+    window.__notifPerm = (rid, ok) => { if (rid !== id) return; rrevSet({ on: !!ok }); planifierRappels(); if (apres) apres(ok); };
+    window.AndroidEcole.demanderNotif(id);
+  }
+  function rappelRevAlarmes() {
+    const r = rrevR(); if (!r.on) return [];
+    const m = /^(\d\d):(\d\d)$/.exec(r.heure) || [0, 18, 30], hh = +m[1], mm = +m[2], now = Date.now(), out = [];
+    const nbNot = Object.values(lsGet(NOTIONS, {}) || {}).filter(x => (x.ok || 0) < 1).length;
+    const texte = nbNot > 0
+      ? "Tu as " + nbNot + " notion" + (nbNot > 1 ? "s" : "") + " à revoir. 5 minutes pour les maîtriser !"
+      : "5 minutes de révision pour garder le rythme 🎯";
+    for (let k = 0; k < 14; k++) {
+      const t = debutJour(now) + k * JOUR + (hh * 60 + mm) * 60000;
+      if (t <= now) continue;
+      out.push({ t: t, titre: "Ta révision du jour (5 min)", texte: texte, action: "seance", bouton: "Réviser" });
+    }
+    return out;
+  }
+  function reglagesRappelRev() {
+    if (!notifsPossibles()) return "";
+    const r = rrevR();
+    return '<section class="set-sec"><h2 class="eyebrow">Rappel de révision</h2><div class="qcard set-card">' +
+      '<label class="ec-set"><span><b>Rappel quotidien</b><small>Une notification « ta révision du jour (5 min) », selon ce que tu dois revoir</small></span><input type="checkbox" id="rrOn"' + (r.on ? " checked" : "") + '></label>' +
+      '<label class="ec-set"><span><b>Heure du rappel</b></span><input type="time" id="rrHeure" value="' + esc(r.heure) + '"' + (r.on ? "" : " disabled") + '></label>' +
+      '</div></section>';
+  }
+  function brancherReglagesRappelRev() {
+    if (!$("rrOn")) return;
+    $("rrOn").onchange = () => { if ($("rrOn").checked) activerRappelRev(() => viewReglages()); else { rrevSet({ on: false }); planifierRappels(); viewReglages(); } };
+    if ($("rrHeure")) $("rrHeure").onchange = () => { if (/^\d\d:\d\d$/.test($("rrHeure").value)) { rrevSet({ heure: $("rrHeure").value }); planifierRappels(); } };
+  }
   function carteRappels() {
     if (!notifsPossibles() || notifR().on) return "";
     return '<div class="qcard ec-rappel"><b>🔔 Rappels</b><p>Chaque soir : tes cours du lendemain et les devoirs à rendre ; la veille d\'une évaluation : « Révise ! » ; nouvelles notes, cours annulés, changements de salle.</p>' +
@@ -680,6 +721,7 @@
         if (t < now + 14 * JOUR) alarmes.push({ t: t, titre: "N'oublie pas : " + x.m, texte: "Pour " + new Date(x.pour).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + " — " + (x.t.split("\n")[0] || "devoir").slice(0, 80), action: "ecole" });
       });
     }
+    rappelRevAlarmes().forEach(a => alarmes.push(a));   // rappel quotidien de révision (Lot B10), indépendant de Pronote
     try { window.AndroidEcole.planifier(JSON.stringify({ alarmes: alarmes })); window.AndroidEcole.synchroFond(!!r.on); } catch (e) {}
     planifierPendant();            // notification « en cours » (point 5)
     if (_ecBandeau) ecBandeauTick();   // rafraîchir le bandeau tout de suite après une synchro
@@ -805,9 +847,12 @@
 
   // Toucher une notification : onglet École, ou test de révision de l'évaluation
   window.__ecoleAction = a => {
+    if (a === "seance") { if (typeof seanceDuJour === "function" && !seanceDuJour() && typeof viewRevision === "function") viewRevision(); return; }
     if (/^reviser:/.test(a)) { const [m, d] = a.slice(8).split("|"); if (!ECO.compte) ECO.compte = coffreLire(); reviserPour({ m: m, d: +d, quoi: "Évaluation" }); return; }
     viewEcole();
   };
+  // Planifie les rappels dès le démarrage (école ET rappel de révision), même sans Pronote connecté.
+  if (typeof window.AndroidEcole !== "undefined" && window.AndroidEcole) try { setTimeout(planifierRappels, 1200); } catch (e) {}
   // Synchronisation en arrière-plan : index.html#sync dans une WebView invisible (SyncWorker)
   if (location.hash === "#sync" && window.AndroidEcole) setTimeout(() => {
     const fin = () => { try { window.AndroidEcole.syncTermine(); } catch (e) {} };
