@@ -117,7 +117,7 @@
       (function () {
         if (typeof seanceDispo !== "function" || !seanceDispo()) return "";
         if (seanceFaiteAujd()) return '<div class="resume seance-ok"><span class="rs-ico" aria-hidden="true">✅</span><span class="rs-txt"><small>Séance du jour</small><b>C\'est fait, bravo !</b><small>Reviens demain pour la prochaine.</small></span></div>';
-        return '<button class="resume seance" id="seanceBtn" type="button"><span class="rs-ico" aria-hidden="true">🎯</span><span class="rs-txt"><small>Ma séance du jour</small><b>Réviser 5 minutes</b><small>~10 questions : tes erreurs et tes contrôles à venir</small></span><span class="chev" aria-hidden="true">›</span></button>';
+        return '<button class="resume seance" id="seanceBtn" type="button"><span class="rs-ico" aria-hidden="true">🎯</span><span class="rs-txt"><small>Ma séance du jour</small><b>Réviser 5 minutes</b><small>~10 questions : tes erreurs, tes contrôles à venir et des révisions</small></span><span class="chev" aria-hidden="true">›</span></button>';
       })() +
       (function () {
         const evs = typeof window.ecoleEvals7j === "function" ? window.ecoleEvals7j() : [];

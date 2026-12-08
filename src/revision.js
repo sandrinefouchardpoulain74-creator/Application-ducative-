@@ -173,7 +173,18 @@
         });
       } catch (err) {}
     }
-    return { niv: niv, sujets: [...sujets], coches: [...coches] };
+    // Repli : si aucune erreur à revoir ni évaluation à venir, on compose quand même une séance
+    // du jour (révision courte générale) à partir de quelques chapitres du tronc commun de la classe,
+    // pour que « Ma séance du jour » reste toujours présente et proposable.
+    let general = false;
+    if (!sujets.size && !coches.size) {
+      const pool = [];
+      PROGRAMME.matieres.filter(m => m.section === "matieres" && m.niveaux.includes(niv))
+        .forEach(m => (m.chapitres[niv] || []).forEach((c, i) => { if (hasTest(c)) pool.push(m.id + "|" + i); }));
+      sh(pool).slice(0, 6).forEach(k => coches.add(k));
+      general = coches.size > 0;
+    }
+    return { niv: niv, sujets: [...sujets], coches: [...coches], general: general };
   }
   function seanceDispo() { const s = seanceSources(); return s.sujets.length > 0 || s.coches.length > 0; }
   function seanceDuJour() {

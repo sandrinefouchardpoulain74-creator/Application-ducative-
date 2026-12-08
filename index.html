@@ -7651,7 +7651,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       (function () {
         if (typeof seanceDispo !== "function" || !seanceDispo()) return "";
         if (seanceFaiteAujd()) return '<div class="resume seance-ok"><span class="rs-ico" aria-hidden="true">✅</span><span class="rs-txt"><small>Séance du jour</small><b>C\'est fait, bravo !</b><small>Reviens demain pour la prochaine.</small></span></div>';
-        return '<button class="resume seance" id="seanceBtn" type="button"><span class="rs-ico" aria-hidden="true">🎯</span><span class="rs-txt"><small>Ma séance du jour</small><b>Réviser 5 minutes</b><small>~10 questions : tes erreurs et tes contrôles à venir</small></span><span class="chev" aria-hidden="true">›</span></button>';
+        return '<button class="resume seance" id="seanceBtn" type="button"><span class="rs-ico" aria-hidden="true">🎯</span><span class="rs-txt"><small>Ma séance du jour</small><b>Réviser 5 minutes</b><small>~10 questions : tes erreurs, tes contrôles à venir et des révisions</small></span><span class="chev" aria-hidden="true">›</span></button>';
       })() +
       (function () {
         const evs = typeof window.ecoleEvals7j === "function" ? window.ecoleEvals7j() : [];
@@ -9763,7 +9763,18 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
         });
       } catch (err) {}
     }
-    return { niv: niv, sujets: [...sujets], coches: [...coches] };
+    // Repli : si aucune erreur à revoir ni évaluation à venir, on compose quand même une séance
+    // du jour (révision courte générale) à partir de quelques chapitres du tronc commun de la classe,
+    // pour que « Ma séance du jour » reste toujours présente et proposable.
+    let general = false;
+    if (!sujets.size && !coches.size) {
+      const pool = [];
+      PROGRAMME.matieres.filter(m => m.section === "matieres" && m.niveaux.includes(niv))
+        .forEach(m => (m.chapitres[niv] || []).forEach((c, i) => { if (hasTest(c)) pool.push(m.id + "|" + i); }));
+      sh(pool).slice(0, 6).forEach(k => coches.add(k));
+      general = coches.size > 0;
+    }
+    return { niv: niv, sujets: [...sujets], coches: [...coches], general: general };
   }
   function seanceDispo() { const s = seanceSources(); return s.sujets.length > 0 || s.coches.length > 0; }
   function seanceDuJour() {
