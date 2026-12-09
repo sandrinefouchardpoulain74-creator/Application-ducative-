@@ -47,8 +47,8 @@ android {
         res.srcDirs = ["res"]
         assets.srcDirs = [new File(gen, "assets")]
     }
-    // Modèles de voix neuronale : gardés non compressés (chargement rapide par sherpa-onnx)
-    androidResources { noCompress "onnx" }
+    // Modèles de voix neuronale : compressés dans l'APK (plus léger). sherpa-onnx lit le modèle
+    // en le chargeant entièrement en mémoire (pas de mmap), donc la compression ne pose pas de souci.
     signingConfigs {
         release {
             if (System.getenv("KEYSTORE")) {

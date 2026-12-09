@@ -1,3 +1,13 @@
+# Version 2.17.2 (versionCode 53)
+
+**Appli beaucoup plus légère et mémoire sécurisée (fini le plantage au lancement).**
+
+- **Voix embarquées allégées** : français « siwis » (~20 Mo) et anglais britannique « cori » en qualité *medium* (~60 Mo) au lieu de *high* (114 Mo). Les voix restent **100 % embarquées et hors ligne** (rien à télécharger).
+- **espeak-ng-data nettoyé** : seulement anglais + français (une seule copie) au lieu de toutes les langues en double.
+- **Mémoire** : `largeHeap` activé ; chargement **paresseux** (aucune voix au démarrage, seulement au 1er « Écouter »), **une seule langue en mémoire à la fois**, tout sous try/catch → en cas de souci, repli sur la voix du téléphone, jamais de plantage.
+- **Débit** plus naturel (voix accélérée) + réglage de vitesse dans Réglages › Son.
+- APK nettement plus petit.
+
 # Version 2.17.1 (versionCode 52)
 
 **Correctif important : l'appli démarre toujours, même si la voix embarquée n'est pas disponible.**

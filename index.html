@@ -1236,7 +1236,7 @@ html.lecture-facile:not([data-theme="dark"]) { --text: #23283a; --muted: #5a6078
   // ===== Synthèse vocale : meilleure voix installée, débit posé, lecture phrase par phrase =====
   const TTS = !!window.speechSynthesis;
   const BASE_RATE = { fr: 0.9 }, OTHER_RATE = 0.85;      // débit de base (multiplié par le réglage « Vitesse »)
-  const NEURAL_BASE = { fr: 1.0, en: 1.0 }, NEURAL_OTHER = 1.0;   // débit de base de la voix neuronale embarquée
+  const NEURAL_BASE = { fr: 1.15, en: 1.1 }, NEURAL_OTHER = 1.1;   // débit de base (accéléré) de la voix neuronale ; « Vitesse de la voix » (Réglages) multiplie encore
   let soundOn = true, token = 0, VOICE_SPEED = 1, VOICE_PITCH = 1, VOICE_PREF = {};
   const VOICES = {};
   const REGION = { fr: "fr-FR", en: "en-GB", es: "es-ES", it: "it-IT", pt: "pt-PT", de: "de-DE", tr: "tr-TR" };
@@ -11515,7 +11515,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   //  Nouvelles clés localStorage : jeux-profil, jeux-reglages, jeux-jours-actifs, jeux-compteurs,
   //  jeux-notions-a-revoir (les clés existantes ne changent pas).
   // =====================================================================
-  const APP_VERSION = "2.17.1";   // remplacé par build.py (versionName de android/AndroidManifest.xml)
+  const APP_VERSION = "2.17.2";   // remplacé par build.py (versionName de android/AndroidManifest.xml)
   // Empreinte publique du certificat de la clé officielle (pas un secret) : un APK signé par une autre clé est signalé.
   const SIGNATURE_OFFICIELLE = "973c2f8862e25399a2d05f4dd323d6c011f0516244c7ed194714ec97e6ba7c38";
   function aproposVerif() {
@@ -12130,7 +12130,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       '<p><b>Programmes officiels</b> : Éducation nationale, Bulletin officiel et Éduscol (eduscol.education.gouv.fr). Les références précises sont rappelées en bas de chaque page matière : programmes du cycle 2 et 3 (2024-2025), histoire-géographie de cycle 3 et 4 (2015, modifiés en 2020), lycée (2019), philosophie de Terminale (BO spécial n° 8 du 25 juillet 2019).</p>' +
       '<p><b>Cartes</b> : jeu « Cartes » réalisé à partir des données Natural Earth (naturalearthdata.com), dans le domaine public, simplifiées pour l\'appli ; frontières selon le point de vue français proposé par Natural Earth.</p>' +
       '<p><b>Vocabulaire</b> : classement par fréquence d\'après les données wordfreq (R. Speer, corpus multi-sources).</p>' +
-      '<p><b>Voix de lecture intégrée</b> : synthèse vocale hors ligne avec le moteur <b>sherpa-onnx</b> (licence Apache-2.0) et des voix <b>Piper</b> — « fr_FR-upmc-medium » (français) et « en_GB-cori-high » (anglais britannique), licences libres. La conversion du texte en sons utilise <b>espeak-ng</b>, publié sous licence <b>GNU GPL v3</b>. Le code source complet d\'espeak-ng est disponible sur github.com/espeak-ng/espeak-ng, et celui de sherpa-onnx sur github.com/k2-fsa/sherpa-onnx. Aucune de ces briques n\'envoie de données : tout fonctionne sur l\'appareil.</p></div></section>';
+      '<p><b>Voix de lecture intégrée</b> : synthèse vocale hors ligne avec le moteur <b>sherpa-onnx</b> (licence Apache-2.0) et des voix <b>Piper</b> — « fr_FR-siwis-low » (français) et « en_GB-cori-medium » (anglais britannique), licences libres. La conversion du texte en sons utilise <b>espeak-ng</b>, publié sous licence <b>GNU GPL v3</b>. Le code source complet d\'espeak-ng est disponible sur github.com/espeak-ng/espeak-ng, et celui de sherpa-onnx sur github.com/k2-fsa/sherpa-onnx. Aucune de ces briques n\'envoie de données : tout fonctionne sur l\'appareil.</p></div></section>';
     $("setName").oninput = () => lsSet(PROFIL, Object.assign(profil(), { prenom: $("setName").value.trim() }));
     if (typeof brancherReglagesRappelRev === "function") brancherReglagesRappelRev();
     if (typeof brancherReglagesEcole === "function") brancherReglagesEcole();

@@ -240,7 +240,7 @@
   // ===== Synthèse vocale : meilleure voix installée, débit posé, lecture phrase par phrase =====
   const TTS = !!window.speechSynthesis;
   const BASE_RATE = { fr: 0.9 }, OTHER_RATE = 0.85;      // débit de base (multiplié par le réglage « Vitesse »)
-  const NEURAL_BASE = { fr: 1.0, en: 1.0 }, NEURAL_OTHER = 1.0;   // débit de base de la voix neuronale embarquée
+  const NEURAL_BASE = { fr: 1.15, en: 1.1 }, NEURAL_OTHER = 1.1;   // débit de base (accéléré) de la voix neuronale ; « Vitesse de la voix » (Réglages) multiplie encore
   let soundOn = true, token = 0, VOICE_SPEED = 1, VOICE_PITCH = 1, VOICE_PREF = {};
   const VOICES = {};
   const REGION = { fr: "fr-FR", en: "en-GB", es: "es-ES", it: "it-IT", pt: "pt-PT", de: "de-DE", tr: "tr-TR" };

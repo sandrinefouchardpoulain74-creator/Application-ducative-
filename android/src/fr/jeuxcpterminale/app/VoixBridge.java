@@ -41,7 +41,8 @@ public final class VoixBridge {
     private final AssetManager assets;
     private final ExecutorService exec = Executors.newSingleThreadExecutor();
 
-    private OfflineTts ttsFr, ttsEn;
+    private OfflineTts engine;         // UN SEUL modèle en mémoire à la fois (jamais FR et EN ensemble)
+    private boolean engineEn;          // langue du modèle actuellement chargé
     private String dataDirFs;          // chemin FILESYSTEM d'espeak-ng-data (préparé au 1er usage)
     private volatile int etat = 0;     // 0 = pas encore essayé, 1 = voix OK, -1 = indisponible (repli)
 
@@ -94,22 +95,27 @@ public final class VoixBridge {
         }
     }
 
-    /** Charge (une seule fois) le moteur FR ou EN, après avoir préparé espeak-ng-data sur le disque. */
+    /**
+     * Donne le moteur de la langue demandée. UN SEUL modèle est gardé en mémoire : si on change de
+     * langue, on libère l'ancien avant de charger le nouveau (jamais FR et EN chargés ensemble).
+     */
     private OfflineTts moteur(boolean anglais) throws Exception {
         prerequis();
-        if (anglais) { if (ttsEn == null) ttsEn = charger("voix/en"); return ttsEn; }
-        if (ttsFr == null) ttsFr = charger("voix/fr");
-        return ttsFr;
+        if (engine != null && engineEn == anglais) return engine;
+        if (engine != null) { try { engine.release(); } catch (Throwable t) {} engine = null; }
+        engine = charger(anglais ? "voix/en" : "voix/fr");
+        engineEn = anglais;
+        return engine;
     }
 
-    /** Vérifie la présence des modèles et copie espeak-ng-data dans le stockage interne (une fois). */
+    /** Vérifie la présence des modèles et copie l'espeak-ng-data partagé dans le stockage interne (une fois). */
     private void prerequis() throws Exception {
         if (dataDirFs != null) return;
         verifAsset("voix/fr/model.onnx");          // lève si le modèle n'est pas embarqué
-        File dest = new File(a.getFilesDir(), "voix-espeak");
+        File dest = new File(a.getFilesDir(), "voix-espeak2");
         File marque = new File(dest, ".pret");
         if (!marque.exists()) {
-            copierAssets("voix/fr/espeak-ng-data", dest);   // ~12 Mo, une seule fois
+            copierAssets("voix/espeak-ng-data", dest);   // ~2 Mo, une seule fois, partagé FR + EN
             new FileOutputStream(marque).close();
         }
         dataDirFs = dest.getAbsolutePath();
