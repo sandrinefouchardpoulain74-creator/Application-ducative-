@@ -50,6 +50,24 @@
     if (ECO.pawnote) return Promise.resolve(ECO.pawnote);
     return new Promise((ok, ko) => { const s = document.createElement("script"); s.src = "ecole/pawnote-lts.js"; s.onload = () => { ECO.pawnote = window.Pawnote; ok(ECO.pawnote); }; s.onerror = () => ko(new Error("pawnote absent")); document.head.appendChild(s); });
   }
+  // Décodeur de QR code (jsQR, Apache-2.0) chargé à la demande, hors ligne, pour lire une image de QR Pronote.
+  function chargerJsQR() {
+    if (window.jsQR) return Promise.resolve(window.jsQR);
+    return new Promise((ok, ko) => { const s = document.createElement("script"); s.src = "qr/jsQR.min.js"; s.onload = () => { window.jsQR ? ok(window.jsQR) : ko(new Error("jsQR")); }; s.onerror = () => ko(new Error("jsQR absent")); document.head.appendChild(s); });
+  }
+  // Dessine l'image sur un canvas (hors écran) et cherche un QR code dans les pixels. Renvoie le texte ou null.
+  function decoderAvecCanvas(jsQR, img) {
+    let w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+    if (!w || !h) return null;
+    const MAX = 1600, sc = Math.min(1, MAX / Math.max(w, h));   // on réduit les très grandes captures pour aller vite
+    w = Math.max(1, Math.round(w * sc)); h = Math.max(1, Math.round(h * sc));
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const x = c.getContext("2d", { willReadFrequently: true });
+    x.drawImage(img, 0, 0, w, h);
+    const d = x.getImageData(0, 0, w, h);
+    const r = jsQR(d.data, w, h, { inversionAttempts: "attemptBoth" });
+    return r && r.data ? r.data : null;
+  }
   // Coffre chiffré (Android Keystore) : le compte (adresse, identifiant, jeton, et mot de passe s'il a servi)
   const coffreLire = () => { try { const v = ecolePont().lire("compte"); return v ? JSON.parse(v) : null; } catch (e) { return null; } };
   const coffreSauver = c => { try { return ecolePont().sauver("compte", JSON.stringify(c)); } catch (e) { return false; } };
@@ -119,11 +137,36 @@
     // Comme etat(), mais avec un bouton de repli vers le QR code (le QR marche avec tous les ENT).
     const etatQr = t => {
       const b = $("ecEtat"); if (!b) return;
-      b.innerHTML = '<p class="rv-vide">' + t + '</p>' +
-        (qr ? '<button class="btn" id="ecReplQr" type="button">📷 Utiliser le QR code à la place</button>'
-            : '<p class="muted">Sur un ordinateur : ouvre Pronote via ton ENT dans ton navigateur, puis « Générer le QR code ».</p>');
-      const r = $("ecReplQr"); if (r) r.onclick = () => { const q = $("ecQr"); if (q) { q.scrollIntoView({ block: "center" }); q.click(); } };
+      b.innerHTML = '<p class="rv-vide">' + t + '</p><button class="btn" id="ecReplQr" type="button">📷 Utiliser le QR code à la place</button>';
+      const r = $("ecReplQr"); if (r) r.onclick = () => { const z = $("ecQrZone") || $("ecQr"); if (z) z.scrollIntoView({ block: "center" }); };
     };
+    // Sur ordinateur (Tauri), l'ENT est souvent capricieux : on met le QR code en tête, l'identifiant
+    // direct en secours, et l'ENT en dernier recours. Sur mobile, le scanner natif reste la méthode 1.
+    const pc = !!window.__TAURI__;
+    const secQR =
+      '<section class="home-sec"><h2 class="eyebrow">1. Avec le QR code (le plus simple)</h2><div class="qcard rv-form">' +
+        '<p class="rv-full">Dans Pronote (sur un ordinateur), clique sur l\'icône du téléphone en haut, puis « Générer le QR code », et choisis un code à 4 chiffres. <b>Le QR code marche avec tous les établissements, y compris ceux à ENT / ÉduConnect.</b></p>' +
+        (qr ? '<button class="btn" id="ecQr" type="button">📷 Scanner le QR code avec la caméra</button>' : "") +
+        '<div class="ec-qrzone rv-full" id="ecQrZone">' +
+          '<label class="btn alt" for="ecQrImg">🖼️ Importer une image du QR code</label>' +
+          '<input id="ecQrImg" type="file" accept="image/*" hidden>' +
+          '<p class="muted">Fais une capture d\'écran du QR code affiché par Pronote, puis importe-la ici (ou dépose l\'image dans ce cadre).</p>' +
+        '</div>' +
+        '<label class="rv-l rv-full" id="ecPinL" hidden>Code à 4 chiffres<input id="ecPin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off"></label>' +
+        '<button class="btn" id="ecQrGo" type="button" hidden>Se connecter</button></div></section>';
+    const secIdent = n =>
+      '<section class="home-sec"><h2 class="eyebrow">' + n + '. Avec ton identifiant Pronote</h2><div class="qcard rv-form">' +
+        '<p class="rv-full">' + (pc ? 'En secours, si ton établissement <b>ne</b> passe <b>pas</b> par un ENT' : 'Seulement si ton établissement <b>ne</b> passe <b>pas</b> par un ENT') + ' (tu tapes ton identifiant directement sur Pronote).</p>' +
+        '<label class="rv-l">Profil<select id="ecKind"><option value="6">Élève</option><option value="7">Parent</option></select></label>' +
+        '<label class="rv-l">Identifiant<input id="ecUser" autocomplete="username"></label>' +
+        '<label class="rv-l rv-full">Mot de passe<input id="ecPass" type="password" autocomplete="current-password"></label>' +
+        '<button class="btn" id="ecGo" type="button">Se connecter</button></div></section>';
+    const secEnt = n =>
+      '<section class="home-sec"><h2 class="eyebrow">' + n + '. Avec l\'ENT / ÉduConnect' + (pc ? ' (en dernier recours)' : '') + '</h2><div class="qcard rv-form">' +
+        (pc ? '<p class="rv-full">⚠️ Sur ordinateur, la connexion par l\'ENT est parfois instable. <b>Si l\'ENT ne marche pas, utilise le QR code (section 1)</b> : il fonctionne avec tous les établissements.</p>' : '') +
+        '<p class="rv-full">Si tu te connectes d\'habitude à Pronote en passant par l\'ENT de ton académie (ÉduConnect, Mon Bureau Numérique, l\'ENT de ta région…). Choisis ton établissement ci-dessus, puis :</p>' +
+        (ent ? '<button class="btn alt" id="ecEnt" type="button">🔐 Se connecter avec l\'ENT</button><p class="muted rv-full">Tu taperas tes identifiants directement sur la page officielle de ton ENT : l\'appli ne les voit jamais.</p>'
+             : '<p class="muted rv-full">' + (pc ? "Sur ordinateur : connecte-toi à Pronote via ton ENT dans ton navigateur habituel, puis clique sur l\'icône du téléphone pour générer un QR code (voir section 1). Si tu n\'as pas d\'ENT, utilise ton identifiant." : "La connexion ENT n\'est pas disponible ici : utilise le QR code.") + '</p>') + '</div></section>';
     cpBody.innerHTML = (msg ? '<p class="rv-vide">' + msg + '</p>' : "") +
       '<div class="qcard ec-info"><p class="ec-avert">⚠️ ' + AVERT_PRONOTE + '</p><p>Ton appareil se connecte directement à Pronote : aucun serveur entre les deux, rien n\'est envoyé ailleurs. Tes identifiants sont chiffrés sur cet appareil.</p></div>' +
       '<section class="home-sec"><h2 class="eyebrow">Mon établissement</h2><div class="qcard rv-form">' +
@@ -131,36 +174,55 @@
           '<div class="ec-ville"><input id="ecVille" placeholder="Ville ou code postal" autocomplete="off"><input id="ecNomEt" placeholder="Nom (facultatif)" autocomplete="off"><button class="btn alt" id="ecVilleGo" type="button">Chercher</button></div>' +
           '<div id="ecListe"></div></div>' +
         '<label class="rv-l rv-full">Adresse Pronote de l\'établissement<input id="ecUrl" type="url" inputmode="url" placeholder="https://0000000x.index-education.net/pronote/" autocomplete="off"></label></div></section>' +
-      '<section class="home-sec"><h2 class="eyebrow">1. Avec le QR code (le plus simple)</h2><div class="qcard rv-form">' +
-        '<p class="rv-full">Sur un ordinateur, ouvre Pronote, clique sur l\'icône du téléphone (en haut) puis « Générer le QR code » ; choisis un code à 4 chiffres. <b>C\'est la méthode qui marche avec tous les établissements, y compris ceux à ENT / ÉduConnect.</b></p>' +
-        (qr ? '<button class="btn" id="ecQr" type="button">📷 Scanner le QR code</button>' : '<p class="muted rv-full">' + (window.__TAURI__ ? "Le QR code sert à connecter un téléphone : sur ordinateur, utilise l\'ENT ou ton identifiant ci-dessous." : "Le scanner de QR code n\'est pas disponible sur cet appareil : utilise l\'ENT ou ton identifiant.") + '</p>') +
-        '<label class="rv-l rv-full" id="ecPinL" hidden>Code à 4 chiffres<input id="ecPin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off"></label>' +
-        '<button class="btn" id="ecQrGo" type="button" hidden>Se connecter</button></div></section>' +
-      '<section class="home-sec"><h2 class="eyebrow">2. Avec l\'ENT / ÉduConnect</h2><div class="qcard rv-form">' +
-        '<p class="rv-full">Si tu te connectes d\'habitude à Pronote en passant par l\'ENT de ton académie (ÉduConnect, Mon Bureau Numérique, l\'ENT de ta région…). Choisis ton établissement ci-dessus, puis :</p>' +
-        (ent ? '<button class="btn" id="ecEnt" type="button">🔐 Se connecter avec l\'ENT</button><p class="muted rv-full">Tu taperas tes identifiants directement sur la page officielle de ton ENT : l\'appli ne les voit jamais.</p>'
-             : '<p class="muted rv-full">' + (window.__TAURI__ ? "Sur ordinateur : connecte-toi à Pronote via ton ENT dans ton navigateur habituel, puis clique sur l\'icône du téléphone pour générer un QR code — ou installe l\'appli sur ton téléphone. Si tu n\'as pas d\'ENT, utilise ton identifiant ci-dessous." : "La connexion ENT n\'est pas disponible ici : utilise le QR code.") + '</p>') + '</div></section>' +
-      '<section class="home-sec"><h2 class="eyebrow">3. Avec ton identifiant Pronote</h2><div class="qcard rv-form">' +
-        '<p class="rv-full">Seulement si ton établissement <b>ne</b> passe <b>pas</b> par un ENT (tu tapes ton identifiant directement sur Pronote).</p>' +
-        '<label class="rv-l">Profil<select id="ecKind"><option value="6">Élève</option><option value="7">Parent</option></select></label>' +
-        '<label class="rv-l">Identifiant<input id="ecUser" autocomplete="username"></label>' +
-        '<label class="rv-l rv-full">Mot de passe<input id="ecPass" type="password" autocomplete="current-password"></label>' +
-        '<button class="btn" id="ecGo" type="button">Se connecter</button></div></section>' +
+      secQR + (pc ? secIdent(2) + secEnt(3) : secEnt(2) + secIdent(3)) +
       '<div id="ecEtat" aria-live="polite"></div>';
     let qrLu = null;
+    // Traitement commun à toutes les sources de QR (scanner natif, import d'image, webcam) :
+    // le texte du QR Pronote est un JSON { url, jeton, … }. On vérifie puis on demande le code à 4 chiffres.
+    const traiterQrTexte = texte => {
+      try { qrLu = JSON.parse(texte); if (!qrLu.url || !qrLu.jeton) throw 0; } catch (e) { qrLu = null; etat("Ce QR code ne vient pas de Pronote. Vérifie que tu as bien généré le QR code depuis Pronote."); return false; }
+      $("ecPinL").hidden = false; $("ecQrGo").hidden = false; $("ecPin").focus();
+      etat("QR code lu ✓. Tape maintenant le code à 4 chiffres que tu as choisi sur Pronote, puis « Se connecter ».");
+      return true;
+    };
+    // Scanner natif Android (inchangé), via le même traitement commun.
     if (qr) $("ecQr").onclick = () => {
       const id = "q" + Date.now();
       window.__qrRetour = (rid, texte, err) => {
         if (rid !== id) return;
-        if (err || !texte) { etat(err === "annulé" ? "" : "Le scanner n'a pas pu lire le QR code."); return; }
-        try { qrLu = JSON.parse(texte); if (!qrLu.url || !qrLu.jeton) throw 0; } catch (e) { qrLu = null; etat("Ce QR code ne vient pas de Pronote."); return; }
-        $("ecPinL").hidden = false; $("ecQrGo").hidden = false; $("ecPin").focus();
-        etat("QR code lu. Tape le code à 4 chiffres choisi sur Pronote.");
+        if (err || !texte) { etat(err === "annulé" ? "" : "Le scanner n'a pas pu lire le QR code. Tu peux aussi importer une capture d'écran du QR code."); return; }
+        traiterQrTexte(texte);
       };
       window.AndroidQr.scanner(id);
     };
-    if (qr) $("ecQrGo").onclick = () => {
-      const pin = $("ecPin").value.trim(); if (!/^\d{4}$/.test(pin) || !qrLu) { etat("Le code doit avoir 4 chiffres."); return; }
+    // Import d'une image (capture d'écran du QR) : décodage 100 % local avec jsQR, rien n'est envoyé.
+    const decoderImage = file => {
+      if (!file) return;
+      if (!/^image\//.test(file.type || "")) { etat("Choisis une image (une capture d'écran du QR code)."); return; }
+      etat("Lecture de l'image…");
+      chargerJsQR().then(jsQR => {
+        const img = new Image(), u = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(u);
+          try {
+            const texte = decoderAvecCanvas(jsQR, img);
+            if (!texte) { etat("Je n'ai pas trouvé de QR code dans cette image. Reprends une capture bien nette, cadrée sur le QR code (sans le rogner)."); return; }
+            traiterQrTexte(texte);
+          } catch (e) { etat("Image illisible. Réessaie avec une autre capture d'écran."); }
+        };
+        img.onerror = () => { URL.revokeObjectURL(u); etat("Impossible d'ouvrir cette image. Choisis une capture d'écran au format PNG ou JPEG."); };
+        img.src = u;
+      }, () => etat("Le lecteur de QR code n'a pas pu se charger. Réessaie."));
+    };
+    const fImg = $("ecQrImg"); if (fImg) fImg.onchange = () => { decoderImage(fImg.files && fImg.files[0]); fImg.value = ""; };
+    const zone = $("ecQrZone");
+    if (zone) {
+      ["dragenter", "dragover"].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.add("ec-drop"); }));
+      ["dragleave", "drop"].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.remove("ec-drop"); }));
+      zone.addEventListener("drop", e => { const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) decoderImage(f); });
+    }
+    $("ecQrGo").onclick = () => {
+      const pin = $("ecPin").value.trim(); if (!/^\d{4}$/.test(pin) || !qrLu) { etat("Le code doit avoir 4 chiffres (celui que tu as choisi au moment de générer le QR code)."); return; }
       connecter(P => { const s = P.createSessionHandle(ecoleFetcher); return P.loginQrCode(s, { deviceUUID: appareilId(), pin: pin, qr: qrLu }).then(r => [s, r, ""]); });
     };
     if (ent && $("ecEnt")) $("ecEnt").onclick = () => connecterEnt(etat, etatQr);

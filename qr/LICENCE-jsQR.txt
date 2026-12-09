@@ -1,0 +1,4 @@
+jsQR — https://github.com/cozmo/jsQR
+Copyright (c) 2016 Cosmo Wolfe
+Licence Apache 2.0 (voir https://www.apache.org/licenses/LICENSE-2.0).
+Décodeur de QR code en JavaScript, utilisé hors ligne pour lire le QR de connexion Pronote.

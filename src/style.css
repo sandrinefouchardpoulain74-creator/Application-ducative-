@@ -306,6 +306,10 @@
 /* ----- Onglet École (Pronote) ----- */
 .ec-avert { font-size: .85rem; opacity: .8; font-style: italic; }
 .ec-info h3 { margin: 0 0 6px; }
+.ec-qrzone { border: 2px dashed var(--line, #c9cedb); border-radius: 14px; padding: 14px; text-align: center; margin: 10px 0; transition: background .15s, border-color .15s; }
+.ec-qrzone .btn { margin-bottom: 8px; }
+.ec-qrzone p { margin: 0; font-size: .85rem; }
+.ec-drop { border-color: var(--mc, #4b6bfb); background: var(--surface-2, rgba(75,107,251,.08)); }
 .ec-compte b { display: block; font-size: 1.1rem; } .ec-compte small { display: block; opacity: .75; margin-top: 2px; }
 .rv-l input { font: inherit; font-weight: 400; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line, #d9dce8); background: var(--card, #fff); color: inherit; width: 100%; }
 .btn.danger { background: var(--ko, #b42318); color: #fff; }
