@@ -1,3 +1,11 @@
+# Version 2.17.1 (versionCode 52)
+
+**Correctif important : l'appli démarre toujours, même si la voix embarquée n'est pas disponible.**
+
+- Le moteur de voix n'est plus initialisé au lancement : il l'est seulement au premier « Écouter », entièrement protégé. Plus aucun risque de fermeture au démarrage.
+- Préparation correcte des données du moteur de voix (espeak-ng) sur l'appareil : la synthèse fonctionne vraiment hors ligne.
+- Repli automatique et silencieux sur la voix du téléphone si la voix embarquée échoue, pour quelque raison que ce soit.
+
 # Version 2.17 (versionCode 51)
 
 **Une vraie voix humaine, embarquée dans l'appli, hors ligne.**
