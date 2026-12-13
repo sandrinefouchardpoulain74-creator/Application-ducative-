@@ -667,6 +667,17 @@ html[data-theme="dark"] .ec-sol.ec-ok { color: #4ade80; } html[data-theme="dark"
 .obj-bar i { display: block; height: 100%; border-radius: 999px; background: var(--brand); transition: width .4s ease; }
 .obj-bar.done i { background: var(--ok, #22a06b); }
 .obj-msg { display: block; margin-top: 8px; color: var(--muted); font-size: .82rem; }
+.obj-type { display: flex; gap: 8px; margin-top: 10px; }
+.obj-tog { flex: 1 1 0; padding: 9px 6px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--surface-2); color: var(--muted); font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; }
+.obj-tog.on { border-color: var(--brand); background: var(--brand); color: var(--on-brand); }
+.obj-reward { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 8px 12px; border-radius: 12px;
+  background: color-mix(in srgb, var(--ok, #22a06b) 16%, var(--surface)); color: var(--text); font-size: .9rem; }
+.obj-reward .obj-tro { font-size: 1.4rem; }
+.obj-reward b { font-weight: 700; }
+.obj-reward .obj-trc { margin-left: auto; color: var(--muted); font-weight: 700; font-size: .8rem; }
+.obj-reward.pop .obj-tro { animation: objPop 1s ease; transform-origin: center; }
+@keyframes objPop { 0% { transform: scale(.3) rotate(-18deg); opacity: 0; } 55% { transform: scale(1.45) rotate(10deg); } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .obj-reward.pop .obj-tro { animation: none; } }
 /* ===================== Palette daltonien (Lot B8) =====================
    Les retours « juste / faux », barres et graphiques utilisent le vert (--ok)
    et le rouge (--ko), difficiles à distinguer pour un daltonien. En mode

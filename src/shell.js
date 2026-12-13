@@ -301,32 +301,68 @@
       '<div class="xp-bar"><i style="width:' + pct + '%"></i></div>' +
       '<small class="xp-sub">' + n.dansNiveau + ' / ' + n.pourNiveau + ' XP avant le niveau ' + (n.lvl + 1) + '</small></div>';
   }
-  // ===== Objectif de la semaine (Lot B7) : un but simple réglable, suivi sur l'accueil.
-  // Donnée persistante OBJ = { cible } (nombre de jours de révision visés par semaine).
-  // La PROGRESSION n'est pas stockée : elle est calculée depuis les jours actifs (JOURS).
-  const OBJ = "jeux-objectif-hebdo";
-  let objEditing = false;
+  // ===== Objectif de la semaine (Lot B7 + Priorité 3) : un but simple réglable, suivi sur l'accueil.
+  // Donnée persistante OBJ = { type:"seances"|"minutes", cible } (ancien format { cible } = séances).
+  //   - séances : nombre de jours de révision par semaine (calculé depuis JOURS).
+  //   - minutes : temps actif par semaine (depuis TEMPS, mesuré ci-dessous).
+  // TROPH = liste des semaines où l'objectif a été atteint (récompense : un trophée par semaine).
+  const OBJ = "jeux-objectif-hebdo", TROPH = "jeux-obj-trophees", TEMPS = "jeux-temps";
+  let objEditing = false, objEditType = null;
   function lundiDe(t) { const d = new Date(t); const j = (d.getDay() + 6) % 7; d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - j); return d.getTime(); }
   function seancesSemaine() { const deb = lundiDe(Date.now()); return (lsGet(JOURS, []) || []).filter(s => new Date(s + "T12:00:00").getTime() >= deb).length; }
+  // Temps actif : +15 s par tranche de 15 s tant que l'appli est visible et qu'une action a eu lieu il y a < 90 s.
+  let objDerniereAction = Date.now();
+  ["pointerdown", "keydown", "touchstart"].forEach(ev => { try { window.addEventListener(ev, () => { objDerniereAction = Date.now(); }, { passive: true }); } catch (e) {} });
+  function objTick() {
+    try {
+      if (document.hidden || Date.now() - objDerniereAction > 90000) return;
+      const t = lsGet(TEMPS, {}) || {}, d = ymd(Date.now());
+      t[d] = (t[d] || 0) + 15;
+      const ks = Object.keys(t).sort(); if (ks.length > 140) ks.slice(0, ks.length - 140).forEach(k => delete t[k]);
+      lsSet(TEMPS, t);
+    } catch (e) {}
+  }
+  try { setInterval(objTick, 15000); } catch (e) {}
+  function minutesSemaine() { const deb = lundiDe(Date.now()), t = lsGet(TEMPS, {}) || {}; let s = 0; for (const d in t) if (new Date(d + "T12:00:00").getTime() >= deb) s += t[d]; return Math.round(s / 60); }
+  function objType(o) { return o && o.type === "minutes" ? "minutes" : "seances"; }
+  const OBJ_CHOIX = { seances: [3, 4, 5, 7], minutes: [30, 60, 120, 180] };
+  function objFait(o) { return objType(o) === "minutes" ? minutesSemaine() : seancesSemaine(); }
+  function objUnite(o, n) { return objType(o) === "minutes" ? "min" : ("séance" + (n > 1 ? "s" : "")); }
+  function objTrophees() { return (lsGet(TROPH, []) || []).length; }
+  function objMarquerTrophee() { const l = lsGet(TROPH, []) || [], w = ymd(lundiDe(Date.now())); if (l.indexOf(w) < 0) { l.push(w); lsSet(TROPH, l.slice(-520)); return true; } return false; }
   function objHebdoHTML(editing) {
-    const o = lsGet(OBJ, null), hasGoal = o && o.cible, fait = seancesSemaine();
+    const o = lsGet(OBJ, null), hasGoal = !!(o && o.cible);
     if (editing || !hasGoal) {
+      const ty = objEditType || objType(o);
       return '<section class="home-sec" aria-label="Objectif de la semaine"><div class="qcard obj-card obj-set">' +
-        '<div class="obj-h"><b>🎯 ' + (hasGoal ? "Modifier mon objectif" : "Fixe-toi un objectif") + '</b><small>Combien de jours de révision par semaine ?</small></div>' +
-        '<div class="obj-chips" role="group" aria-label="Objectif hebdomadaire">' + [3, 4, 5, 7].map(n => '<button type="button" class="obj-chip' + (hasGoal && o.cible === n ? " on" : "") + '" data-obj="' + n + '">' + n + '</button>').join("") + '</div>' +
+        '<div class="obj-h"><b>🎯 ' + (hasGoal ? "Modifier mon objectif" : "Fixe-toi un objectif") + '</b><small>Choisis ton but pour la semaine.</small></div>' +
+        '<div class="obj-type" role="group" aria-label="Type d\'objectif">' +
+          '<button type="button" class="obj-tog' + (ty === "seances" ? " on" : "") + '" data-objtype="seances">📅 Jours de révision</button>' +
+          '<button type="button" class="obj-tog' + (ty === "minutes" ? " on" : "") + '" data-objtype="minutes">⏱️ Minutes</button></div>' +
+        '<div class="obj-chips" role="group" aria-label="Valeur de l\'objectif">' + OBJ_CHOIX[ty].map(n => '<button type="button" class="obj-chip' + (hasGoal && o.cible === n && objType(o) === ty ? " on" : "") + '" data-obj="' + n + '">' + n + (ty === "minutes" ? " min" : "") + '</button>').join("") + '</div>' +
         (hasGoal ? '<button type="button" class="linkish obj-remove" data-obj="0">Retirer l\'objectif</button>' : '') + '</div></section>';
     }
-    const cible = o.cible, pct = Math.min(100, Math.round(fait / cible * 100)), atteint = fait >= cible, reste = cible - fait;
+    const cible = o.cible, fait = objFait(o), pct = Math.min(100, Math.round(fait / cible * 100)), atteint = fait >= cible, reste = Math.max(0, cible - fait);
+    const nouveau = atteint ? objMarquerTrophee() : false, nbTr = objTrophees();
     return '<section class="home-sec" aria-label="Objectif de la semaine"><div class="qcard obj-card">' +
       '<div class="obj-h"><b>🎯 Objectif de la semaine</b><button class="linkish" type="button" id="objEdit">modifier</button></div>' +
-      '<div class="obj-row"><span class="obj-big">' + fait + ' / ' + cible + '</span><span class="obj-lbl">séance' + (cible > 1 ? "s" : "") + (atteint ? "" : " cette semaine") + '</span></div>' +
+      '<div class="obj-row"><span class="obj-big">' + fait + ' / ' + cible + '</span><span class="obj-lbl">' + objUnite(o, cible) + (atteint ? "" : " cette semaine") + '</span></div>' +
       '<div class="obj-bar' + (atteint ? " done" : "") + '"><i style="width:' + Math.max(4, pct) + '%"></i></div>' +
-      '<small class="obj-msg">' + (atteint ? "Bravo, objectif atteint ! 🎉 Continue sur ta lancée." : "Encore " + reste + " séance" + (reste > 1 ? "s" : "") + " pour atteindre ton but.") + '</small></div></section>';
+      (atteint
+        ? '<div class="obj-reward' + (nouveau ? " pop" : "") + '"><span class="obj-tro" aria-hidden="true">🏆</span><b>Objectif atteint !</b>' + (nbTr ? '<span class="obj-trc">' + nbTr + ' semaine' + (nbTr > 1 ? "s" : "") + ' 🏅</span>' : '') + '</div>'
+        : '<small class="obj-msg">Encore ' + reste + ' ' + objUnite(o, reste) + ' pour atteindre ton but.</small>') +
+      '</div></section>';
   }
-  // Clic sur une pastille d'objectif (ou « modifier » / « retirer ») — appelé depuis l'accueil.
+  // Clic sur le type, une pastille de valeur, « modifier » ou « retirer » — appelé depuis l'accueil.
   function objWire(hb, rerender) {
-    hb.querySelectorAll("[data-obj]").forEach(b => b.onclick = () => { const v = +b.dataset.obj; if (v) lsSet(OBJ, { cible: v }); else try { localStorage.removeItem(OBJ); } catch (e) {} objEditing = false; rerender(); });
-    const e = hb.querySelector("#objEdit"); if (e) e.onclick = () => { objEditing = true; rerender(); };
+    hb.querySelectorAll("[data-objtype]").forEach(b => b.onclick = () => { objEditType = b.dataset.objtype; rerender(); });
+    hb.querySelectorAll("[data-obj]").forEach(b => b.onclick = () => {
+      const v = +b.dataset.obj;
+      if (v) { const ty = objEditType || objType(lsGet(OBJ, null)); lsSet(OBJ, { type: ty, cible: v }); }
+      else try { localStorage.removeItem(OBJ); } catch (e) {}
+      objEditing = false; objEditType = null; rerender();
+    });
+    const e = hb.querySelector("#objEdit"); if (e) e.onclick = () => { objEditing = true; objEditType = null; rerender(); };
   }
 
   function viewProgres() {
@@ -472,7 +508,7 @@
   // Clés à bannir de toute sauvegarde/synchro : rien de Pronote/École ne quitte l'appareil.
   const SANS_PRONOTE = /ecole|école|pronote|coffre|identifiant/i;
   const SAUV_RECENT = [PROFIL, REGL, MYCLASS, LAST, OBJ, "jeux-rappel-revision"];   // « version la plus récente »
-  const SAUV_MAX = [BEST, TR_REC, SAUV_PRIM, "jeux-ecoute"]; // « maximum » (dictées/oral : meilleurs scores)
+  const SAUV_MAX = [BEST, TR_REC, SAUV_PRIM, "jeux-ecoute", "jeux-temps"]; // « maximum » (scores dictées/oral ; temps actif par jour)
   function appareilUID() { let d = lsGet(SAUV_DEV, ""); if (!d) { d = "a" + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, "0")).join(""); lsSet(SAUV_DEV, d); } return d; }
   // fusion « maximum » en profondeur (nombres : max ; objets : récursif)
   function fusionMax(a, b) {
@@ -495,7 +531,7 @@
   }
   function donneesSauvegarde() {
     const data = {};
-    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute"].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
+    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees"].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
     // SÉCURITÉ : aucune donnée Pronote/École (emploi du temps, devoirs, notes, identifiants, coffre)
     // ne doit JAMAIS sortir de l'appareil. Elle n'est de toute façon pas dans la liste blanche ci-dessus
     // (elle vit dans le coffre chiffré de l'appareil), mais on retire par précaution toute clé qui y ressemblerait.
@@ -509,6 +545,8 @@
     Object.keys(d).forEach(k => { if (SANS_PRONOTE.test(k)) delete d[k]; });
     // réunion des jours actifs
     if (d[JOURS]) lsSet(JOURS, [...new Set((lsGet(JOURS, []) || []).concat(d[JOURS]))].sort());
+    // trophées d'objectif : réunion des semaines atteintes (idempotent)
+    if (d[TROPH]) lsSet(TROPH, [...new Set((lsGet(TROPH, []) || []).concat(d[TROPH]))].sort());
     // séance du jour : la date la plus récente (une date AAAA-MM-JJ se compare par ordre lexicographique)
     if (d[SEANCE]) { const loc = lsGet(SEANCE, ""); lsSet(SEANCE, [loc, d[SEANCE]].filter(Boolean).sort().pop() || ""); }
     // examens blancs : réunion des deux listes, dédoublonnées par date, de la plus récente à la plus ancienne
@@ -654,7 +692,7 @@
     $("resetBtn2").onclick = () => { confirmBox.hidden = false; $("cfNo").focus(); };
     $("cfNo").onclick = () => { confirmBox.hidden = true; };
     $("cfYes").onclick = () => {
-      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
       srs = {}; confirmBox.hidden = true; $("resetDone").hidden = false;
       if (typeof planifierRappels === "function") try { planifierRappels(); } catch (e) {}   // le rappel de révision ayant été retiré, on annule ses notifications
     };

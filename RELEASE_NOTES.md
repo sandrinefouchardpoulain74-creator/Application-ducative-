@@ -1,3 +1,13 @@
+# Version 2.20 (versionCode 56)
+
+**Objectifs de la semaine : fixe-toi un but et débloque un trophée.**
+
+- Sur l'accueil, choisis un **objectif hebdomadaire** : soit un **nombre de jours de révision** (📅), soit un **nombre de minutes** (⏱️) par semaine.
+- **Suivi en direct** : barre de progression « X / objectif », avec le nombre qu'il reste à faire.
+- **Récompense** : quand l'objectif est atteint, un **🏆 trophée** apparaît avec une petite animation, et le nombre de **semaines réussies** (🏅) s'accumule.
+- Le **temps actif** est mesuré sur l'appareil (hors ligne), uniquement quand l'appli est utilisée.
+- Nouvelles données (objectif, temps, trophées) **ajoutées à l'Export/Import et au bouton « Réinitialiser »**. Rien d'autre n'est modifié.
+
 # Version 2.19 (versionCode 55)
 
 **Dictées et compréhension orale (avec la voix embarquée).**
