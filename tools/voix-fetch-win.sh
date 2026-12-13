@@ -15,7 +15,18 @@ trap 'rm -rf "$tmp"' EXIT
 
 echo "→ Piper (binaire Windows)…"
 curl -fsSL "$PIPER_URL" -o "$tmp/piper.zip"
-( cd "$tmp" && if command -v unzip >/dev/null 2>&1; then unzip -q piper.zip; else tar -xf piper.zip; fi )
+# Extraction robuste : unzip (si présent), sinon PowerShell Expand-Archive (toujours dispo sur
+# les runners Windows ; le tar de git-bash ne sait pas lire un .zip → ancien échec), sinon tar.
+( cd "$tmp"
+  if command -v unzip >/dev/null 2>&1; then
+    unzip -q piper.zip
+  elif command -v powershell >/dev/null 2>&1; then
+    win="$(pwd -W 2>/dev/null || pwd)"
+    powershell -NoProfile -Command "Expand-Archive -Force -LiteralPath '$win\\piper.zip' -DestinationPath '$win'"
+  else
+    tar -xf piper.zip
+  fi )
+if [ ! -d "$tmp/piper" ]; then echo "ERREUR : dossier piper introuvable après extraction" >&2; ls -la "$tmp" >&2; exit 1; fi
 rm -rf "$DEST/piper"
 mv "$tmp/piper" "$DEST/piper"
 
