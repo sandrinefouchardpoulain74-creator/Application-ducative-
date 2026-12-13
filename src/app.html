@@ -399,22 +399,24 @@
   function stopSay() { token++; if (TTS) { try { speechSynthesis.cancel(); } catch (e) {} } try { VOIXN.stop(); } catch (e) {} }
   let onFirstSay = null;     // aide unique si seules des voix de faible qualité sont installées (réglée dans shell.js)
   // Repli : lit un segment avec la voix du téléphone (speechSynthesis)
-  function direSysteme(x, k, next) {
+  function direSysteme(x, k, next, spd) {
     if (!TTS) { next(); return; }
+    const sp = spd || VOICE_SPEED;
     const u = new SpeechSynthesisUtterance(x[0]), v = voiceFor(x[1]);
     u.lang = x[1]; if (v) { try { u.voice = v; u.lang = v.lang; } catch (e) {} }
-    u.rate = (BASE_RATE[k] || OTHER_RATE) * VOICE_SPEED; u.pitch = VOICE_PITCH; u.volume = 1;
+    u.rate = (BASE_RATE[k] || OTHER_RATE) * sp; u.pitch = VOICE_PITCH; u.volume = 1;
     let done = false, tm = null;
     const fin = () => { if (done) return; done = true; clearTimeout(tm); next(); };
     u.onend = fin; u.onerror = fin;
-    tm = setTimeout(fin, 4000 + x[0].length * 170 / VOICE_SPEED);
+    tm = setTimeout(fin, 4000 + x[0].length * 170 / sp);
     try { speechSynthesis.speak(u); } catch (e) { fin(); }
   }
   // parts : texte français, ou liste de [texte, langue] — chaque segment est lu avec la voix de sa langue
   // onDone (optionnel) : appelé quand toute la liste a été lue jusqu'au bout (pas en cas d'arrêt).
-  function say(parts, force, onDone) {
+  function say(parts, force, onDone, spd) {
     if (!soundOn && !force) return;
     if (!TTS && !VOIXN.dispo()) return;
+    const sp = spd || VOICE_SPEED;
     const list = [];
     (typeof parts === "string" ? [[parts, "fr-FR"]] : parts).forEach(x => { const t = clean(x[0], x[1]); if (t) phrases(t).forEach((p, i) => list.push([p, x[1], i > 0])); });
     stopSay();
@@ -429,13 +431,13 @@
         const x = list[i++], k = x[1].slice(0, 2).toLowerCase();
         const next = () => { if (my !== token) return; setTimeout(go, list[i] && list[i][2] ? 280 : 200); };
         if (neural) {
-          VOIXN.synth(x[0], x[1], (NEURAL_BASE[k] || NEURAL_OTHER) * VOICE_SPEED)
+          VOIXN.synth(x[0], x[1], (NEURAL_BASE[k] || NEURAL_OTHER) * sp)
             .then(blob => (my === token ? VOIXN.jouer(blob) : null))
             .then(() => { if (my === token) next(); })
-            .catch(() => direSysteme(x, k, next));   // repli ponctuel sur la voix du téléphone
+            .catch(() => direSysteme(x, k, next, sp));   // repli ponctuel sur la voix du téléphone
           return;
         }
-        direSysteme(x, k, next);
+        direSysteme(x, k, next, sp);
       };
       go();
     }, 80);
@@ -1595,6 +1597,7 @@
 /*@@DATA@@*/
 /*@@APP@@*/
 /*@@RECHERCHE@@*/
+/*@@DICTEES@@*/
 /*@@TRAIN@@*/
 /*@@AIDE@@*/
 /*@@CARTES@@*/

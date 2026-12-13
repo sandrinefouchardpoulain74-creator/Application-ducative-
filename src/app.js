@@ -81,7 +81,9 @@
   function openMatiere(m, niv) { chargerMatiere(m.id).catch(() => {}); mstate = { q: "", niv: niv && m.niveaux.includes(niv) ? niv : "" }; show("cp"); viewMatiere(m); }
   function resumeLast() {
     const a = lsGet(LAST, null); if (!a) return;
-    if (a.kind === "lettres") return openJeu(JEUX[0]);
+    if (a.kind === "lettres") return openJeu(JEUX.find(x => x[0] === "lettres"));
+    if (a.kind === "dictee") return a.lg && a.nv ? startDictee(a.lg, a.nv) : viewDicteeMenu();
+    if (a.kind === "oral") return a.lg && a.id ? startOral(a.lg, a.id) : viewOralMenu();
     if (a.kind === "carte") return CARTE(a.carte) ? viewCarte(a.carte) : viewCartes();
     if (a.mid === "qlm" && a.kind === "legacy") a.mid = ["sciences", "histoire", "geographie"].find(id => legacyFor(MAT(id), a.niv).some(x => x.ch.name === a.name)) || "sciences";   // ancienne matière fusionnée
     const m = MAT(a.mid); if (!m) return;

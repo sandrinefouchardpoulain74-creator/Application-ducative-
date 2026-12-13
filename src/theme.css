@@ -505,6 +505,50 @@ html.lecture-facile:not([data-theme="dark"]) { --text: #23283a; --muted: #5a6078
 .rb-grp b { flex: 1 1 auto; color: var(--text); font-size: .98rem; }
 .rb-grp small { color: var(--muted); font-weight: 700; font-size: .8rem; background: var(--surface); border-radius: 999px; padding: 2px 10px; }
 html[data-theme="dark"] .rb-grp { background: color-mix(in srgb, var(--tone, var(--surface-2)) 22%, var(--surface)); }
+/* ===================== Dictées et oral (Priorité 2) ===================== */
+.ec-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.ec-card { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; text-align: left; padding: 14px; border: 1px solid var(--line);
+  border-left: 5px solid var(--c, var(--brand)); border-radius: var(--r); background: var(--surface); color: var(--text); box-shadow: var(--sh-1); cursor: pointer; }
+.ec-card:active { transform: scale(.99); }
+.ec-card b { font-size: 1rem; }
+.ec-card small { color: var(--muted); font-size: .8rem; }
+.ec-card .ec-meta { color: var(--brand); font-weight: 700; }
+.ec-speed { display: flex; gap: 8px; margin: 10px 0 4px; flex-wrap: wrap; }
+.ec-vit { padding: 7px 13px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); font: inherit; font-size: .85rem; cursor: pointer; }
+.ec-vit.on { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 700; }
+.ec-dict, .ec-oral { padding: 16px; }
+.ec-lab { display: block; margin: 14px 0 6px; font-weight: 600; color: var(--text); }
+.ec-area { width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface-2, var(--surface)); color: var(--text); font: inherit; font-size: 1.05rem; line-height: 1.5; resize: vertical; }
+.ec-area:focus { outline: 2px solid var(--brand); border-color: var(--brand); }
+.ec-actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.ec-corr { margin-top: 14px; }
+.ec-corr:empty { display: none; }
+.ec-verdict { font-weight: 700; margin-bottom: 8px; padding: 8px 12px; border-radius: 10px; }
+.ec-v-ok { background: color-mix(in srgb, #22c55e 20%, var(--surface)); color: var(--text); }
+.ec-v-ko { background: color-mix(in srgb, #f59e0b 22%, var(--surface)); color: var(--text); }
+.ec-good { font-size: 1.12rem; line-height: 2; margin: 6px 0; }
+.ec-w { padding: 1px 3px; border-radius: 5px; }
+.ec-good .ec-w.ec-ok { background: color-mix(in srgb, #22c55e 24%, transparent); }
+.ec-good .ec-w.ec-ko { background: color-mix(in srgb, #ef4444 26%, transparent); text-decoration: underline wavy #ef4444; text-underline-offset: 3px; }
+.ec-you { margin: 6px 0 0; font-size: .9rem; }
+.ec-prog { margin: 10px 2px; font-size: .9rem; }
+.ec-bilan { text-align: center; padding: 26px 18px; }
+.ec-score { font-size: 3rem; font-weight: 800; color: var(--brand); line-height: 1; }
+.ec-msg { font-weight: 700; margin-top: 6px; }
+.ec-oral-intro { color: var(--muted); margin: 0 0 12px; line-height: 1.5; }
+.ec-q { padding: 14px 16px; margin-bottom: 12px; }
+.ec-qt { margin: 0 0 10px; line-height: 1.5; }
+.ec-opts { display: flex; flex-direction: column; gap: 8px; }
+.ec-opt { text-align: left; }
+.ec-opt.sel { border-color: var(--brand); box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 40%, transparent) inset; }
+.ec-opt.ec-ok { border-color: #22c55e; background: color-mix(in srgb, #22c55e 18%, var(--surface)); }
+.ec-opt.ec-ko { border-color: #ef4444; background: color-mix(in srgb, #ef4444 16%, var(--surface)); }
+.ec-ein { width: 100%; box-sizing: border-box; padding: 11px 13px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface-2, var(--surface)); color: var(--text); font: inherit; font-size: 1rem; }
+.ec-ein:focus { outline: 2px solid var(--brand); border-color: var(--brand); }
+.ec-sol { margin: 8px 0 0; font-weight: 600; }
+.ec-sol.ec-ok { color: #157347; } .ec-sol.ec-ko { color: #c23b3b; }
+.ec-texte { margin: 10px 0 0; padding: 12px; border-radius: 10px; background: var(--surface-2, var(--surface)); line-height: 1.6; }
+html[data-theme="dark"] .ec-sol.ec-ok { color: #4ade80; } html[data-theme="dark"] .ec-sol.ec-ko { color: #f87171; }
 /* ===================== Aide-mémoire (Lot B2) ===================== */
 .am-intro { color: var(--muted); margin: 2px 2px 14px; line-height: 1.5; }
 .am-chips { margin-bottom: 12px; }

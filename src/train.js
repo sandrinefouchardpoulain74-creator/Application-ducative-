@@ -717,6 +717,8 @@
 
   // ===== Accueil : jeux mis en avant =====
   const JEUX = [
+    ["dictee", null, "✍️", "Dictées", "La voix lit, tu écris"],
+    ["oral", null, "🎧", "Compréhension orale", "Écoute puis réponds (langues)"],
     ["lettres", null, "🔤", "Jeu des lettres", "Pays, prénoms, animaux…"],
     ["cartes", null, "🗺️", "Cartes", "Pays, capitales, drapeaux sur la carte"],
     ["anglais", "voc", "🇬🇧", "Anglais : 1000 mots", "QCM, écoute, dictée"],
@@ -733,6 +735,8 @@
   function openJeu(j) {
     stopSay();
     if (j[0] === "cartes") { bump("cartes"); return viewCartes(); }
+    if (j[0] === "dictee") return viewDicteeMenu();
+    if (j[0] === "oral") return viewOralMenu();
     if (j[0] === "lettres") { setLast({ kind: "lettres", label: "Jeu des lettres", sub: "Jeu" }); bump("lettres"); show("lettres"); enter("lettres", () => show("lettres")); return; }
     const md = TRAIN[j[0]].modes.find(x => x.id === j[1]);
     if (md.filtres) { show("cp"); viewTrainMode(j[0], md); } else startTrain(j[0], j[1]);

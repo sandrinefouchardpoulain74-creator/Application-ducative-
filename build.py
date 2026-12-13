@@ -55,6 +55,7 @@ page = page.replace("/*@@THEME@@*/", (src / "theme.css").read_text(encoding="utf
 page = page.replace("/*@@DATA@@*/", data)
 page = page.replace("/*@@APP@@*/", (src / "app.js").read_text(encoding="utf-8"))
 page = page.replace("/*@@RECHERCHE@@*/", (src / "recherche.js").read_text(encoding="utf-8"))
+page = page.replace("/*@@DICTEES@@*/", (src / "dictees.js").read_text(encoding="utf-8"))
 page = page.replace("/*@@TRAIN@@*/", (src / "train.js").read_text(encoding="utf-8"))
 page = page.replace("/*@@AIDE@@*/", (src / "aidememoire.js").read_text(encoding="utf-8"))
 page = page.replace("/*@@ECOLE@@*/", (src / "ecole.js").read_text(encoding="utf-8"))

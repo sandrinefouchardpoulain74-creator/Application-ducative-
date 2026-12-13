@@ -1,3 +1,12 @@
+# Version 2.19 (versionCode 55)
+
+**Dictées et compréhension orale (avec la voix embarquée).**
+
+- **Dictées** (✍️, onglet Jeux) : la voix lit une phrase, tu l'écris, l'appli **corrige mot à mot** — chaque mot est vert (juste) ou rouge souligné (faute), avec la bonne orthographe affichée. **Français** (orthographe, accords), **anglais** et **espagnol**, chacun en **3 niveaux**. Les accents comptent. **Réécoute** + **réglage de vitesse** (🐢 / normale / ⚡) et bilan en %.
+- **Compréhension orale** (🎧, langues) : la voix lit un court texte en **anglais / espagnol**, puis pose des **questions** (QCM + réponse à écrire) sur ce qui a été entendu. **Réécoute** à volonté ; correction avec le texte affiché.
+- Les deux activités **réutilisent la voix embarquée Piper**, avec repli automatique sur la voix du téléphone.
+- Contenu **100 % original et hors ligne**. Les meilleurs scores sont enregistrés et **ajoutés à l'Export/Import et au bouton « Réinitialiser »**.
+
 # Version 2.18 (versionCode 54)
 
 **Recherche globale : retrouve n'importe quoi dans toute l'appli.**
