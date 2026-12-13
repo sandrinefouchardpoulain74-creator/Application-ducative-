@@ -498,6 +498,13 @@ html.lecture-facile:not([data-theme="dark"]) { --text: #23283a; --muted: #5a6078
 .rb-txt .rb-no { color: var(--brand); font-size: .78rem; }
 .rb-count, .rb-hint { color: var(--muted); font-size: .85rem; margin: 2px 2px 10px; }
 .rb-hint { line-height: 1.5; }
+.rb-grp-sec { margin-bottom: 18px; }
+.rb-grp { display: flex; align-items: center; gap: 9px; margin: 0 2px 9px; padding: 7px 12px; border-radius: 12px;
+  background: color-mix(in srgb, var(--tone, var(--surface-2)) 45%, var(--surface)); border: 1px solid var(--line); }
+.rb-grp-ico { font-size: 1.2rem; line-height: 1; }
+.rb-grp b { flex: 1 1 auto; color: var(--text); font-size: .98rem; }
+.rb-grp small { color: var(--muted); font-weight: 700; font-size: .8rem; background: var(--surface); border-radius: 999px; padding: 2px 10px; }
+html[data-theme="dark"] .rb-grp { background: color-mix(in srgb, var(--tone, var(--surface-2)) 22%, var(--surface)); }
 /* ===================== Aide-mémoire (Lot B2) ===================== */
 .am-intro { color: var(--muted); margin: 2px 2px 14px; line-height: 1.5; }
 .am-chips { margin-bottom: 12px; }

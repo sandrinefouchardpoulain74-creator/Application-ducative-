@@ -1,3 +1,13 @@
+# Version 2.18 (versionCode 54)
+
+**Recherche globale : retrouve n'importe quoi dans toute l'appli.**
+
+- **Barre de recherche** accessible depuis l'**accueil** (🔎) et depuis **Matières** (🔎).
+- Trouve **n'importe quel chapitre, notion, mot de vocabulaire ou définition** dans toute l'appli, puis **ouvre directement** la fiche ou le test concerné (même si la matière n'était pas encore chargée).
+- **Tolérante aux accents** (« revolution » trouve « Révolution ») **et aux petites fautes de frappe** (« pythagre » → « Pythagore »).
+- **Résultats groupés par matière**, la matière la plus pertinente en tête, avec pour chaque chapitre : classe · thème · 📄 fiche · ✏️ nombre de questions · aperçu des notions.
+- **Rapide et hors ligne** : l'index est construit une seule fois au premier usage puis gardé en mémoire ; rien n'est chargé tant qu'on ne cherche pas (chargement paresseux respecté). Aucune donnée enregistrée (rien à exporter ni à réinitialiser).
+
 # Version 2.17.2 (versionCode 53)
 
 **Appli beaucoup plus légère et mémoire sécurisée (fini le plantage au lancement).**
