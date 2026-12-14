@@ -1265,6 +1265,23 @@ html[data-theme="dark"] .ec-sol.ec-ok { color: #4ade80; } html[data-theme="dark"
   --gold: #e69f00; --teal: #009e73;
 }
 
+/* ===== Priorité 5 : Récompenses (avatars + thèmes de couleur) ===== */
+.greet-ava { margin-top: 20px; width: 56px; height: 56px; display: grid; place-items: center; border: 2px solid var(--brand-soft); border-radius: 50%; background: var(--brand-soft); font-size: 1.9rem; line-height: 1; cursor: pointer; box-shadow: var(--sh-1); transition: transform .12s ease, border-color .12s ease; }
+.greet-ava:hover { transform: scale(1.06); border-color: var(--brand); }
+.greet-ava:active { transform: scale(.96); }
+.rc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; }
+.rc-ava, .rc-th { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 8px; border: 2px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--text); cursor: pointer; text-align: center; transition: border-color .12s ease, transform .12s ease; }
+.rc-ava:hover:not(.lock), .rc-th:hover:not(.lock) { border-color: var(--brand); transform: translateY(-2px); }
+.rc-ava .rc-em { font-size: 2rem; line-height: 1; }
+.rc-ava b, .rc-th b { font-size: .9rem; }
+.rc-ava small, .rc-th small { font-size: .72rem; color: var(--text-2); }
+.rc-ava.on, .rc-th.on { border-color: var(--brand); background: var(--brand-soft); }
+.rc-ava.on small, .rc-th.on small { color: var(--brand-ink); font-weight: 700; }
+.rc-ava.lock, .rc-th.lock { opacity: .55; cursor: not-allowed; }
+.rc-sw { width: 44px; height: 44px; border-radius: 12px; background: var(--sw); box-shadow: inset 0 0 0 2px rgba(255,255,255,.35); }
+.rc-th.on .rc-sw { box-shadow: inset 0 0 0 2px rgba(255,255,255,.6), 0 0 0 3px var(--brand); }
+.rc-next { margin-top: 18px; text-align: center; color: var(--text-2); font-size: .85rem; }
+
 </style>
 </head>
 <body>
@@ -7806,6 +7823,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     const mine = mats.filter(x => x.r.ready && x.m.section === "matieres").concat(mats.filter(x => x.m.section === "langues" && x.r.ready)).slice(0, 8);
     $("homeBody").innerHTML =
       '<header class="app-head"><div class="brandbar"><span class="logo" aria-hidden="true">' + LOGO_SVG + '</span><span class="brand-txt"><span class="app-name">Application éducative</span><span class="app-tag">Du CP à la Terminale</span></span></div>' +
+      (cl && typeof avatarBadgeHTML === "function" ? avatarBadgeHTML() : "") +
       '<h1 class="greet">' + hello + '</h1><p class="greet-sub">' + (cl ? 'Classe de <b>' + NIV(cl).nom + '</b> · <button class="linkish" id="chgClass" type="button">changer</button>' : 'Qu\'est-ce qu\'on apprend aujourd\'hui ?') + '</p></header>' +
       '<button class="home-search" id="homeSearch" type="button"><span class="hs-ico" aria-hidden="true">🔎</span><span>Rechercher un chapitre, une notion…</span></button>' +
       '<button class="home-search" id="homeAide" type="button"><span class="hs-ico" aria-hidden="true">📘</span><span>Aide-mémoire : conjugaison, formules, dates…</span></button>' +
@@ -7836,6 +7854,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     hb.querySelectorAll("[data-j]").forEach(b => b.onclick = () => openJeu(JEUX[+b.dataset.j]));
     hb.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => goTab(b.dataset.tab));
     hb.querySelectorAll("[data-rev7]").forEach(b => b.onclick = () => { if (typeof window.ecoleReviser === "function") window.ecoleReviser(+b.dataset.rev7); });
+    if ($("homeAva") && typeof viewRecompenses === "function") $("homeAva").onclick = () => viewRecompenses();
     if ($("homeSearch")) $("homeSearch").onclick = () => viewRecherche("");
     if ($("homeAide")) $("homeAide").onclick = () => viewAideMemoire();
     if ($("homeQuiz")) $("homeQuiz").onclick = () => viewQuizRapide();
@@ -12011,12 +12030,103 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   /*ECOLE-DEV-FIN*/
 
   // =====================================================================
+  //  PRIORITÉ 5 — RÉCOMPENSES À DÉBLOQUER
+  //  Avatars et thèmes de couleur, débloqués selon le NIVEAU (calculé à partir
+  //  des XP de la progression existante : voir xpTotal()/niveauXP()). On ne touche
+  //  ni aux badges ni aux séries : c'est purement cosmétique.
+  //  Rangement : avatar dans le profil (PROFIL.avatar), couleur dans les réglages
+  //  (REGL.accent) — donc déjà dans l'Export/Import. « Réinitialiser la progression »
+  //  conserve volontairement profil et réglages (comme le thème) ; si le niveau
+  //  rechute, un choix redevenu verrouillé revient simplement au défaut à l'affichage.
+  // =====================================================================
+  const RC_AVATARS = [
+    ["🦊", "Renard", 1], ["🐱", "Chat", 1], ["🐼", "Panda", 2], ["🦉", "Hibou", 3],
+    ["🐯", "Tigre", 4], ["🐺", "Loup", 5], ["🦁", "Lion", 6], ["🐲", "Dragon", 7],
+    ["🦄", "Licorne", 8], ["🚀", "Fusée", 9], ["🌟", "Étoile", 10], ["👑", "Couronne", 12]
+  ];
+  const RC_AVATAR_DEF = "🦊";
+  // id, nom, couleur de base (le clair/sombre s'adapte via color-mix), niveau requis
+  const RC_THEMES = [
+    ["indigo", "Indigo", "#4f46e5", 1], ["ocean", "Océan", "#0891b2", 2],
+    ["foret", "Forêt", "#059669", 3], ["rose", "Rose", "#e11d8f", 4],
+    ["violet", "Violet", "#7c3aed", 5], ["rubis", "Rubis", "#dc2626", 7],
+    ["ardoise", "Ardoise", "#475569", 9]
+  ];
+
+  function recompNiv() {
+    try { return niveauXP(xpTotal()).lvl; } catch (e) { return 1; }
+  }
+  // Avatar effectivement affiché : le choix s'il est encore débloqué, sinon le défaut.
+  function avatarChoisi() {
+    const a = profil().avatar || RC_AVATAR_DEF, e = RC_AVATARS.find(x => x[0] === a);
+    return (e && e[2] <= recompNiv()) ? a : RC_AVATAR_DEF;
+  }
+  // Thème de couleur effectif (objet [id,nom,couleur,niv]).
+  function accentChoisi() {
+    const id = regl().accent || "indigo", t = RC_THEMES.find(x => x[0] === id);
+    return (t && t[3] <= recompNiv()) ? t : RC_THEMES[0];
+  }
+  // Surcharge les variables --brand* sur :root (color-mix s'adapte au clair/sombre).
+  function appliquerAccent() {
+    const root = document.documentElement, t = accentChoisi(), c = t[2],
+      vars = ["--brand", "--brand-600", "--brand-ink", "--brand-soft", "--on-brand"];
+    if (t[0] === "indigo") { vars.forEach(v => root.style.removeProperty(v)); return; }
+    root.style.setProperty("--brand", c);
+    root.style.setProperty("--brand-600", "color-mix(in srgb, " + c + " 82%, #000)");
+    root.style.setProperty("--brand-ink", "color-mix(in srgb, " + c + " 66%, var(--text))");
+    root.style.setProperty("--brand-soft", "color-mix(in srgb, " + c + " 14%, var(--surface))");
+    root.style.setProperty("--on-brand", "#ffffff");
+  }
+  // Petit badge rond (avatar) cliquable, posé sur la salutation de l'accueil.
+  function avatarBadgeHTML() {
+    return '<button class="greet-ava" id="homeAva" type="button" aria-label="Mes récompenses">' + avatarChoisi() + '</button>';
+  }
+
+  function enregistrerAvatar(em) { lsSet(PROFIL, Object.assign(profil(), { avatar: em })); }
+
+  function viewRecompenses() {
+    st = null; T = null; nav = { view: "recompenses" }; show("cp"); enter("recompenses", viewRecompenses);
+    cpTitle.textContent = "Récompenses"; cpSub.textContent = "Avatars et couleurs à débloquer avec tes XP";
+    const lvl = recompNiv(), avaSel = avatarChoisi(), accSel = (regl().accent || "indigo");
+    const avaCards = RC_AVATARS.map(a => {
+      const open = a[2] <= lvl, on = a[0] === avaSel;
+      return '<button class="rc-ava' + (on ? " on" : "") + (open ? "" : " lock") + '" type="button"' +
+        (open ? ' data-ava="' + a[0] + '"' : ' disabled aria-disabled="true"') + '>' +
+        '<span class="rc-em" aria-hidden="true">' + a[0] + '</span><b>' + a[1] + '</b>' +
+        '<small>' + (open ? (on ? "✓ Choisi" : "Choisir") : "🔒 Niveau " + a[2]) + '</small></button>';
+    }).join("");
+    const thCards = RC_THEMES.map(t => {
+      const open = t[3] <= lvl, on = t[0] === accSel;
+      return '<button class="rc-th' + (on ? " on" : "") + (open ? "" : " lock") + '" type="button"' +
+        ' style="--sw:' + t[2] + '"' + (open ? ' data-th="' + t[0] + '"' : ' disabled aria-disabled="true"') + '>' +
+        '<span class="rc-sw" aria-hidden="true"></span><b>' + t[1] + '</b>' +
+        '<small>' + (open ? (on ? "✓ Choisi" : "Choisir") : "🔒 Niveau " + t[3]) + '</small></button>';
+    }).join("");
+    const nextA = RC_AVATARS.filter(a => a[2] > lvl).sort((a, b) => a[2] - b[2])[0];
+    const nextT = RC_THEMES.filter(t => t[3] > lvl).sort((a, b) => a[3] - b[3])[0];
+    const prochain = (nextA || nextT)
+      ? '<p class="rc-next">Prochain déblocage : ' + (nextA && (!nextT || nextA[2] <= nextT[3])
+          ? nextA[0] + ' ' + nextA[1] + ' au niveau ' + nextA[2]
+          : nextT[1] + ' au niveau ' + nextT[3]) + '.</p>'
+      : '<p class="rc-next">Tout est débloqué, bravo ! 🎉</p>';
+    cpBody.innerHTML =
+      xpBarHTML() +
+      '<section class="home-sec first"><h2 class="eyebrow">🙂 Mon avatar</h2>' +
+      '<div class="rc-grid">' + avaCards + '</div></section>' +
+      '<section class="home-sec"><h2 class="eyebrow">🎨 Couleur de l\'appli</h2>' +
+      '<div class="rc-grid">' + thCards + '</div></section>' +
+      prochain;
+    cpBody.querySelectorAll("[data-ava]").forEach(b => b.onclick = () => { enregistrerAvatar(b.dataset.ava); viewRecompenses(); });
+    cpBody.querySelectorAll("[data-th]").forEach(b => b.onclick = () => { setRegl({ accent: b.dataset.th }); viewRecompenses(); });
+  }
+
+  // =====================================================================
   //  COQUILLE DE L'APPLICATION : navigation (pile d'écrans + historique + bouton retour Android),
   //  barre d'onglets, premier lancement, onglets Matières / Jeux / Progrès, Réglages.
   //  Nouvelles clés localStorage : jeux-profil, jeux-reglages, jeux-jours-actifs, jeux-compteurs,
   //  jeux-notions-a-revoir (les clés existantes ne changent pas).
   // =====================================================================
-  const APP_VERSION = "2.21";   // remplacé par build.py (versionName de android/AndroidManifest.xml)
+  const APP_VERSION = "2.22";   // remplacé par build.py (versionName de android/AndroidManifest.xml)
   // Empreinte publique du certificat de la clé officielle (pas un secret) : un APK signé par une autre clé est signalé.
   const SIGNATURE_OFFICIELLE = "973c2f8862e25399a2d05f4dd323d6c011f0516244c7ed194714ec97e6ba7c38";
   function aproposVerif() {
@@ -12395,6 +12505,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     const review = S.toReview.slice(0, 12), canReview = S.toReview.length || N.length;
     cpBody.innerHTML =
       xpBarHTML() +
+      (typeof viewRecompenses === "function" ? '<button class="home-search" id="goRecomp" type="button"><span class="hs-ico" aria-hidden="true">🎁</span><span>Récompenses : avatars et couleurs à débloquer</span></button>' : "") +
       '<div class="kpis"><div class="kpi"><b>' + K.cur + '</b><span>jour' + (K.cur > 1 ? "s" : "") + ' de suite</span></div><div class="kpi"><b>' + Math.max(C.tests || 0, S.testsDone) + '</b><span>tests terminés</span></div><div class="kpi"><b>' + words + '</b><span>mots appris</span></div></div>' +
       '<button class="btn" id="reviseNow" type="button"' + (canReview ? "" : " disabled") + '>Réviser maintenant</button>' + (canReview ? "" : '<p class="muted center">Rien à réviser pour l\'instant : fais un test ou un entraînement.</p>') +
       '<button class="home-search" id="goStats" type="button"><span class="hs-ico" aria-hidden="true">📊</span><span>Statistiques détaillées : points forts, courbe, à revoir</span></button>' +
@@ -12414,6 +12525,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     cpBody.querySelectorAll("[data-carte]").forEach(b => b.onclick = () => viewCarte(b.dataset.carte));
     $("reviseNow").onclick = () => reviseNow(S, N);
     if ($("goStats")) $("goStats").onclick = () => viewStats();
+    if ($("goRecomp") && typeof viewRecompenses === "function") $("goRecomp").onclick = () => viewRecompenses();
   }
   // « Réviser maintenant » : une série sur les éléments ratés de l'exercice qui en compte le plus
   function reviseNow(S, N) {
@@ -12440,6 +12552,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     root.classList.toggle("cvd", !!r.daltonien);                 // palette daltonien (couleurs Okabe-Ito pour les retours et graphiques)
     VOICE_SPEED = r.vitesse || 1; VOICE_PITCH = r.hauteur || 1; VOICE_PREF = r.voix || {}; loadVoices();
     setSound(r.son !== false);
+    if (typeof appliquerAccent === "function") appliquerAccent();   // thème de couleur débloqué (Priorité 5)
     updateBars();
   }
   // Couleur de la barre d'état (navigateur et Android) assortie au thème

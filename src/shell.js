@@ -383,6 +383,7 @@
     const review = S.toReview.slice(0, 12), canReview = S.toReview.length || N.length;
     cpBody.innerHTML =
       xpBarHTML() +
+      (typeof viewRecompenses === "function" ? '<button class="home-search" id="goRecomp" type="button"><span class="hs-ico" aria-hidden="true">🎁</span><span>Récompenses : avatars et couleurs à débloquer</span></button>' : "") +
       '<div class="kpis"><div class="kpi"><b>' + K.cur + '</b><span>jour' + (K.cur > 1 ? "s" : "") + ' de suite</span></div><div class="kpi"><b>' + Math.max(C.tests || 0, S.testsDone) + '</b><span>tests terminés</span></div><div class="kpi"><b>' + words + '</b><span>mots appris</span></div></div>' +
       '<button class="btn" id="reviseNow" type="button"' + (canReview ? "" : " disabled") + '>Réviser maintenant</button>' + (canReview ? "" : '<p class="muted center">Rien à réviser pour l\'instant : fais un test ou un entraînement.</p>') +
       '<button class="home-search" id="goStats" type="button"><span class="hs-ico" aria-hidden="true">📊</span><span>Statistiques détaillées : points forts, courbe, à revoir</span></button>' +
@@ -402,6 +403,7 @@
     cpBody.querySelectorAll("[data-carte]").forEach(b => b.onclick = () => viewCarte(b.dataset.carte));
     $("reviseNow").onclick = () => reviseNow(S, N);
     if ($("goStats")) $("goStats").onclick = () => viewStats();
+    if ($("goRecomp") && typeof viewRecompenses === "function") $("goRecomp").onclick = () => viewRecompenses();
   }
   // « Réviser maintenant » : une série sur les éléments ratés de l'exercice qui en compte le plus
   function reviseNow(S, N) {
@@ -428,6 +430,7 @@
     root.classList.toggle("cvd", !!r.daltonien);                 // palette daltonien (couleurs Okabe-Ito pour les retours et graphiques)
     VOICE_SPEED = r.vitesse || 1; VOICE_PITCH = r.hauteur || 1; VOICE_PREF = r.voix || {}; loadVoices();
     setSound(r.son !== false);
+    if (typeof appliquerAccent === "function") appliquerAccent();   // thème de couleur débloqué (Priorité 5)
     updateBars();
   }
   // Couleur de la barre d'état (navigateur et Android) assortie au thème

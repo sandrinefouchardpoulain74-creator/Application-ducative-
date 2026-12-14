@@ -70,5 +70,6 @@ page = page.replace("/*@@SHELL@@*/", (src / "shell.js").read_text(encoding="utf-
 page = page.replace("/*@@STATS@@*/", (src / "stats.js").read_text(encoding="utf-8"))
 page = page.replace("/*@@FLASH@@*/", (src / "flashcards.js").read_text(encoding="utf-8"))
 page = page.replace("/*@@QUIZ@@*/", (src / "quizrapide.js").read_text(encoding="utf-8"))
+page = page.replace("/*@@RECOMPENSES@@*/", (src / "recompenses.js").read_text(encoding="utf-8"))
 (root / "index.html").write_text(page, encoding="utf-8")
 print("index.html :", len(page.encode("utf-8")) // 1024, "Ko ;", len(paresseux), "matières dans data/ :", sum(f.stat().st_size for f in sortie.glob("*.js")) // 1024, "Ko")

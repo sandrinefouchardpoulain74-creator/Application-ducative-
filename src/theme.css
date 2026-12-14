@@ -721,3 +721,20 @@ html[data-theme="dark"] .ec-sol.ec-ok { color: #4ade80; } html[data-theme="dark"
   --ko: #d55e00; --ko-soft: color-mix(in srgb, #d55e00 16%, var(--surface)); --ko-line: color-mix(in srgb, #d55e00 50%, var(--surface));
   --gold: #e69f00; --teal: #009e73;
 }
+
+/* ===== Priorité 5 : Récompenses (avatars + thèmes de couleur) ===== */
+.greet-ava { margin-top: 20px; width: 56px; height: 56px; display: grid; place-items: center; border: 2px solid var(--brand-soft); border-radius: 50%; background: var(--brand-soft); font-size: 1.9rem; line-height: 1; cursor: pointer; box-shadow: var(--sh-1); transition: transform .12s ease, border-color .12s ease; }
+.greet-ava:hover { transform: scale(1.06); border-color: var(--brand); }
+.greet-ava:active { transform: scale(.96); }
+.rc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; }
+.rc-ava, .rc-th { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 8px; border: 2px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--text); cursor: pointer; text-align: center; transition: border-color .12s ease, transform .12s ease; }
+.rc-ava:hover:not(.lock), .rc-th:hover:not(.lock) { border-color: var(--brand); transform: translateY(-2px); }
+.rc-ava .rc-em { font-size: 2rem; line-height: 1; }
+.rc-ava b, .rc-th b { font-size: .9rem; }
+.rc-ava small, .rc-th small { font-size: .72rem; color: var(--text-2); }
+.rc-ava.on, .rc-th.on { border-color: var(--brand); background: var(--brand-soft); }
+.rc-ava.on small, .rc-th.on small { color: var(--brand-ink); font-weight: 700; }
+.rc-ava.lock, .rc-th.lock { opacity: .55; cursor: not-allowed; }
+.rc-sw { width: 44px; height: 44px; border-radius: 12px; background: var(--sw); box-shadow: inset 0 0 0 2px rgba(255,255,255,.35); }
+.rc-th.on .rc-sw { box-shadow: inset 0 0 0 2px rgba(255,255,255,.6), 0 0 0 3px var(--brand); }
+.rc-next { margin-top: 18px; text-align: center; color: var(--text-2); font-size: .85rem; }

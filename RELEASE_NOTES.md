@@ -1,3 +1,12 @@
+# Version 2.22 (versionCode 58)
+
+**Récompenses à débloquer : avatars et couleurs de l'appli, avec tes XP.**
+
+- Nouvel écran **« Récompenses »** (depuis l'accueil en touchant l'avatar, ou depuis **Progrès**) : des **avatars** (🦊 🐱 🐼 🦉 🐯 🐺 🦁 🐲 🦄 🚀 🌟 👑) et des **thèmes de couleur** (Indigo, Océan, Forêt, Rose, Violet, Rubis, Ardoise) se **débloquent au fil des niveaux**.
+- Les niveaux sont **calculés à partir des XP existants** (progression, séries, examens…) : **rien n'est ajouté ni modifié** aux badges et aux séries. Chaque récompense indique son niveau requis et le **prochain déblocage**.
+- L'**avatar choisi** apparaît sur l'accueil ; la **couleur choisie** s'applique à toute l'appli, en clair comme en sombre.
+- Préférences cosmétiques rangées dans le profil et les réglages : donc **dans l'Export/Import**. « Réinitialiser la progression » conserve ces préférences (comme le thème).
+
 # Version 2.21 (versionCode 57)
 
 **Espace parent : suivre la progression de l'élève, en lecture seule.**
