@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="fr.jeuxcpterminale.app"
-    android:versionCode="58"
-    android:versionName="2.22">
+    android:versionCode="59"
+    android:versionName="2.23">
 
     <!-- Onglet École : connexion directe au serveur Pronote de l'établissement (aucun autre serveur) -->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -13,6 +13,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Reposer les rappels après un redémarrage du téléphone -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Exercice de prononciation (Priorité 6) : micro, demandé seulement au 1er usage de l'exercice -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34" />
 
@@ -20,6 +22,10 @@
     <queries>
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+        <!-- Reconnaissance vocale (exercice de prononciation) : déclarer le service consulté (Android 11+) -->
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
         </intent>
     </queries>
 

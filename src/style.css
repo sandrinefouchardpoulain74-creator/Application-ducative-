@@ -337,6 +337,14 @@
 .ec-etabs { list-style: none; padding: 0; margin: 8px 0 0; max-height: 280px; overflow: auto; } .ec-etabs .link { text-align: left; width: 100%; padding: 8px 4px; border-bottom: 1px solid var(--line, #e3e5ef); }
 .ec-etabs small { display: block; font-weight: 400; opacity: .7; }
 .ec-cours, .ec-auj, .ec-edt { text-align: left; }
+.ec-dv-wrap { margin: 6px 0; }
+.ec-dv-wrap .ec-dv { margin: 0; }
+.ec-rm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 10px 2px 37px; }
+.ec-rm-btn, .ec-rm-chip, .ec-rm-x { border: 1px solid var(--line-2, var(--line)); border-radius: var(--r-pill, 999px); background: var(--surface); color: var(--brand-ink); font-size: .8rem; font-weight: 600; padding: 5px 12px; cursor: pointer; }
+.ec-rm-btn:hover, .ec-rm-chip:hover { background: var(--brand-soft); border-color: var(--brand); }
+.ec-rm-chips { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.ec-rm-on { font-size: .82rem; font-weight: 700; color: var(--brand-ink); }
+.ec-rm-x { color: var(--text-2); font-weight: 600; }
 .ec-dv { display: flex; gap: 10px; align-items: flex-start; padding: 10px; margin: 6px 0; border-radius: 12px; border-left: 5px solid var(--mc); background: var(--surface-2, rgba(0,0,0,.03)); cursor: pointer; text-align: left; }
 .ec-dv input { width: 22px; height: 22px; margin-top: 2px; flex: none; accent-color: var(--brand); }
 .ec-dv b { display: block; } .ec-dv small { display: block; opacity: .75; } .ec-dv-t { display: block; margin-top: 4px; font-size: .92rem; }

@@ -514,6 +514,14 @@
 .ec-etabs { list-style: none; padding: 0; margin: 8px 0 0; max-height: 280px; overflow: auto; } .ec-etabs .link { text-align: left; width: 100%; padding: 8px 4px; border-bottom: 1px solid var(--line, #e3e5ef); }
 .ec-etabs small { display: block; font-weight: 400; opacity: .7; }
 .ec-cours, .ec-auj, .ec-edt { text-align: left; }
+.ec-dv-wrap { margin: 6px 0; }
+.ec-dv-wrap .ec-dv { margin: 0; }
+.ec-rm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 10px 2px 37px; }
+.ec-rm-btn, .ec-rm-chip, .ec-rm-x { border: 1px solid var(--line-2, var(--line)); border-radius: var(--r-pill, 999px); background: var(--surface); color: var(--brand-ink); font-size: .8rem; font-weight: 600; padding: 5px 12px; cursor: pointer; }
+.ec-rm-btn:hover, .ec-rm-chip:hover { background: var(--brand-soft); border-color: var(--brand); }
+.ec-rm-chips { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.ec-rm-on { font-size: .82rem; font-weight: 700; color: var(--brand-ink); }
+.ec-rm-x { color: var(--text-2); font-weight: 600; }
 .ec-dv { display: flex; gap: 10px; align-items: flex-start; padding: 10px; margin: 6px 0; border-radius: 12px; border-left: 5px solid var(--mc); background: var(--surface-2, rgba(0,0,0,.03)); cursor: pointer; text-align: left; }
 .ec-dv input { width: 22px; height: 22px; margin-top: 2px; flex: none; accent-color: var(--brand); }
 .ec-dv b { display: block; } .ec-dv small { display: block; opacity: .75; } .ec-dv-t { display: block; margin-top: 4px; font-size: .92rem; }
@@ -1281,6 +1289,30 @@ html[data-theme="dark"] .ec-sol.ec-ok { color: #4ade80; } html[data-theme="dark"
 .rc-sw { width: 44px; height: 44px; border-radius: 12px; background: var(--sw); box-shadow: inset 0 0 0 2px rgba(255,255,255,.35); }
 .rc-th.on .rc-sw { box-shadow: inset 0 0 0 2px rgba(255,255,255,.6), 0 0 0 3px var(--brand); }
 .rc-next { margin-top: 18px; text-align: center; color: var(--text-2); font-size: .85rem; }
+
+/* ===== Priorité 6 : Prononciation (reconnaissance vocale) ===== */
+.ec-best { margin-top: 4px; font-size: .72rem; font-weight: 700; color: var(--brand-ink); }
+.pr-ex { text-align: center; }
+.pr-cible { font-size: 2rem; font-weight: 800; margin: 6px 0 14px; letter-spacing: -.01em; }
+.pr-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 8px 0; }
+.pr-actions .btn { flex: 1 1 140px; max-width: 220px; }
+.btn.ecoute { background: var(--ko, #d55e00); color: #fff; }
+.pr-retour { margin-top: 12px; }
+.pr-verdict { font-weight: 800; font-size: 1.05rem; margin-bottom: 8px; }
+.pr-verdict.bon { color: #157347; } .pr-verdict.moyen { color: var(--brand-ink); }
+html[data-theme="dark"] .pr-verdict.bon { color: #4ade80; }
+.pr-mots { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
+.pr-mots .ec-ok { color: #157347; } .pr-mots .ec-ko { color: #c23b3b; text-decoration: underline wavy; }
+html[data-theme="dark"] .pr-mots .ec-ok { color: #4ade80; } html[data-theme="dark"] .pr-mots .ec-ko { color: #f87171; }
+.pr-entendu { color: var(--text-2); font-size: .9rem; margin-bottom: 12px; }
+.pr-err { color: #c23b3b; font-weight: 600; }
+html[data-theme="dark"] .pr-err { color: #f87171; }
+.pr-apres { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.pr-nav { margin-top: 14px; text-align: center; }
+.pr-bilan { text-align: center; }
+.pr-score { font-size: 2.4rem; font-weight: 800; }
+.pr-bar { height: 12px; border-radius: 999px; background: var(--brand-soft); overflow: hidden; margin: 12px 0; }
+.pr-bar i { display: block; height: 100%; border-radius: 999px; background: var(--brand); }
 
 </style>
 </head>
@@ -8627,6 +8659,218 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   }
 
   // =====================================================================
+  //  PRIORITÉ 6 — PRONONCIATION (reconnaissance vocale)
+  //  L'élève voit un mot/une phrase, l'écoute (voix modèle), puis le DIT ; l'appli
+  //  compare ce qu'elle entend à la cible et montre « ce que j'ai entendu ».
+  //   - Reconnaissance SUR L'APPAREIL d'abord (pont Android « AndroidMicro »,
+  //     SpeechRecognizer hors ligne) ; repli « nécessite Internet » clairement indiqué,
+  //     ou Web Speech dans un navigateur. Jamais de français sensible, jamais Pronote, jamais le nom.
+  //   - Micro : permission demandée au 1er usage ; exercice DÉSACTIVABLE (Réglages › Son).
+  //   - Scores (meilleur %) dans « jeux-prononciation » : Export/Import (SAUV_MAX) + Réinitialiser.
+  //   - Contenu 100 % original, tout hors ligne (hors reconnaissance si repli en ligne).
+  // =====================================================================
+  const PR_CLE = "jeux-prononciation";
+  const PR = () => lsGet(PR_CLE, {});
+  function prNote(cle, bons, total) {
+    if (!total) return; const o = PR(), pct = Math.round(bons / total * 100), cur = o[cle] || { best: 0, done: 0 };
+    o[cle] = { best: Math.max(cur.best || 0, pct), done: (cur.done || 0) + 1 }; lsSet(PR_CLE, o);
+  }
+  // [code BCP-47 pour la reconnaissance et la voix, étiquette, drapeau]
+  const PR_LANGS = [["en-US", "Anglais", "🇬🇧"], ["es-ES", "Espagnol", "🇪🇸"], ["de-DE", "Allemand", "🇩🇪"], ["it-IT", "Italien", "🇮🇹"]];
+  const PR_NIVS = [["facile", "Mots simples"], ["moyen", "Mots difficiles"], ["phrases", "Phrases"]];
+  // Contenu original, gradué, par langue.
+  const PR_LISTES = {
+    "en-US": {
+      facile: ["red", "blue", "dog", "cat", "house", "water", "apple", "school"],
+      moyen: ["beautiful", "Wednesday", "favourite", "comfortable", "breakfast", "vegetable", "chocolate"],
+      phrases: ["I would like some water", "She goes to school by bus", "The weather is nice today", "Can you help me please"]
+    },
+    "es-ES": {
+      facile: ["rojo", "azul", "perro", "gato", "casa", "agua", "libro", "escuela"],
+      moyen: ["desayuno", "biblioteca", "cumpleaños", "ciudad", "trabajar", "pequeño", "ventana"],
+      phrases: ["Me gusta mucho el chocolate", "¿Dónde está la estación?", "Hoy hace buen tiempo", "Quiero un vaso de agua"]
+    },
+    "de-DE": {
+      facile: ["rot", "blau", "Hund", "Katze", "Haus", "Wasser", "Buch", "Schule"],
+      moyen: ["Frühstück", "Geburtstag", "Bibliothek", "gemütlich", "Entschuldigung", "Freundschaft"],
+      phrases: ["Ich hätte gern ein Glas Wasser", "Wie geht es dir heute?", "Das Wetter ist heute schön", "Ich gehe gern zur Schule"]
+    },
+    "it-IT": {
+      facile: ["rosso", "blu", "cane", "gatto", "casa", "acqua", "libro", "scuola"],
+      moyen: ["colazione", "compleanno", "biblioteca", "simpatico", "finestra", "gentilezza"],
+      phrases: ["Mi piace molto la pizza", "Dov'è la stazione?", "Oggi fa bel tempo", "Vorrei un bicchiere d'acqua"]
+    }
+  };
+
+  // --- Disponibilité : matériel/moteur présent, et exercice non désactivé ---
+  function prononcMateriel() {
+    if (window.AndroidMicro && typeof AndroidMicro.dispo === "function") { try { return !!AndroidMicro.dispo(); } catch (e) { return false; } }
+    return typeof window.SpeechRecognition !== "undefined" || typeof window.webkitSpeechRecognition !== "undefined";
+  }
+  function prononcDispo() { return regl().micro !== false && prononcMateriel(); }
+  function prononcSurAppareil() {
+    if (window.AndroidMicro && typeof AndroidMicro.surAppareil === "function") { try { return !!AndroidMicro.surAppareil(); } catch (e) { return false; } }
+    return false;   // Web Speech : passe en général par le navigateur (Internet)
+  }
+
+  // --- Écoute : renvoie une fonction « annuler » ; onResult reçoit une chaîne (alternatives jointes par « | ») ---
+  function prononcEcouter(langCode, onResult, onError) {
+    if (window.AndroidMicro && typeof AndroidMicro.ecouter === "function") {
+      const id = "m" + Date.now();
+      window.__microRetour = (rid, texte, err) => { if (rid !== id) return; window.__microRetour = null; if (err) onError(err); else onResult(texte || ""); };
+      try { AndroidMicro.ecouter(id, langCode); } catch (e) { onError("err"); }
+      return () => { try { if (AndroidMicro.stop) AndroidMicro.stop(); } catch (e) {} };
+    }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { onError("indispo"); return () => {}; }
+    let r, fini = false;
+    try { r = new SR(); } catch (e) { onError("err"); return () => {}; }
+    r.lang = langCode; r.interimResults = false; r.maxAlternatives = 4;
+    r.onresult = e => { fini = true; const a = []; const res = e.results[0]; for (let i = 0; i < res.length; i++) a.push(res[i].transcript); onResult(a.join(" | ")); };
+    r.onerror = e => { if (!fini) onError(e.error || "err"); };
+    r.onend = () => { if (!fini) onError("rien"); };
+    try { r.start(); } catch (e) { onError("err"); }
+    return () => { try { r.abort(); } catch (e) {} };
+  }
+
+  // --- Comparaison tolérante (accents/casse/ponctuation ignorés ; petite marge d'erreur par mot) ---
+  function prDistance1(a, b) {   // vrai si distance d'édition ≤ 1
+    if (a === b) return true;
+    const la = a.length, lb = b.length; if (Math.abs(la - lb) > 1) return false;
+    if (la === lb) { let d = 0; for (let i = 0; i < la; i++) if (a[i] !== b[i]) if (++d > 1) return false; return true; }
+    const court = la < lb ? a : b, long = la < lb ? b : a;   // insertion/suppression d'un caractère
+    for (let i = 0, j = 0, saut = 0; i < court.length;) { if (court[i] === long[j]) { i++; j++; } else { if (++saut > 1) return false; j++; } }
+    return true;
+  }
+  function prMotProche(mot, ensemble) { return ensemble.some(m => prDistance1(mot, m)); }
+  function prononcEval(cible, entendu) {
+    const alts = String(entendu || "").split("|").map(s => norm(s).replace(/[^\p{L}\p{N}\s]/gu, " ").trim()).filter(Boolean);
+    const cibleMots = norm(cible).replace(/[^\p{L}\p{N}\s]/gu, " ").trim().split(/\s+/).filter(Boolean);
+    if (!alts.length || !cibleMots.length) return { ok: false, pct: 0, entendu: "", mots: cibleMots.map(() => false), cibleMots: cibleMots };
+    let best = { pct: -1, entendu: alts[0], mots: [] };
+    alts.forEach(a => {
+      const motsA = a.split(/\s+/).filter(Boolean);
+      const flags = cibleMots.map(m => prMotProche(m, motsA));
+      const pct = Math.round(flags.filter(Boolean).length / cibleMots.length * 100);
+      if (pct > best.pct) best = { pct: pct, entendu: a, mots: flags };
+    });
+    return { ok: best.pct >= 80, pct: best.pct, entendu: best.entendu, mots: best.mots, cibleMots: cibleMots };
+  }
+
+  // --- Vitesse de la voix modèle (réécoute) ---
+  const PR_VIT = [["0.7", "🐢 Lente"], ["1", "Normale"]];
+  let prVit = "1";
+  function prBarreVitesse() { return '<div class="ec-vit" role="group" aria-label="Vitesse de la voix">' + PR_VIT.map(v => '<button type="button" class="ec-vit-b' + (v[0] === prVit ? " on" : "") + '" data-prvit="' + v[0] + '">' + v[1] + '</button>').join("") + '</div>'; }
+  function prBrancherVitesse(box) { box.querySelectorAll("[data-prvit]").forEach(b => b.onclick = () => { prVit = b.dataset.prvit; box.querySelectorAll("[data-prvit]").forEach(x => x.classList.toggle("on", x === b)); }); }
+
+  // --- Mélange simple ---
+  function prMelange(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  // ----- Menu : choix de la langue et du niveau -----
+  function viewPrononcMenu() {
+    stopSay(); st = null; T = null; nav = { view: "prononcer" }; show("cp"); enter("prononcer", viewPrononcMenu);
+    cpTitle.textContent = "Prononciation"; cpSub.textContent = "Dis le mot, l'appli t'écoute";
+    if (!prononcMateriel()) {
+      cpBody.innerHTML = '<div class="qcard"><p>La reconnaissance vocale n\'est pas disponible sur cet appareil. Sur Android, elle fonctionne dans l\'application installée ; sur ordinateur, utilise un navigateur récent (Chrome).</p></div>';
+      return;
+    }
+    if (regl().micro === false) {
+      cpBody.innerHTML = '<div class="qcard"><p>L\'exercice de prononciation est désactivé. Tu peux le réactiver dans <b>Réglages › Son › Prononciation (micro)</b>.</p>' +
+        '<button class="btn" id="prGoReg" type="button">Ouvrir les Réglages</button></div>';
+      if ($("prGoReg")) $("prGoReg").onclick = () => viewReglages();
+      return;
+    }
+    const sur = prononcSurAppareil(), scores = PR();
+    cpBody.innerHTML =
+      '<div class="qcard ec-rappel"><b>🎤 Comment ça marche</b><p>Appuie sur « Écouter », puis sur le micro et dis le mot. L\'appli te montre ce qu\'elle a entendu.</p>' +
+      '<small>' + (sur ? "Reconnaissance sur l\'appareil (hors ligne)." : "Sur cet appareil, la reconnaissance peut nécessiter Internet. Rien de personnel n\'est enregistré.") + '</small></div>' +
+      PR_LANGS.map(lg => {
+        return '<section class="home-sec"><h2 class="eyebrow">' + lg[2] + ' ' + lg[1] + '</h2><div class="ec-grid">' +
+          PR_NIVS.map(nv => {
+            const sc = scores[lg[0] + "-" + nv[0]], n = (PR_LISTES[lg[0]] || {})[nv[0]] || [];
+            if (!n.length) return "";
+            return '<button class="ec-card" type="button" data-prlg="' + lg[0] + '" data-prnv="' + nv[0] + '">' +
+              '<b>' + nv[1] + '</b><small>' + n.length + ' éléments</small>' + (sc ? '<span class="ec-best">Record ' + sc.best + ' %</span>' : '') + '</button>';
+          }).join("") + '</div></section>';
+      }).join("");
+    cpBody.querySelectorAll("[data-prlg]").forEach(b => b.onclick = () => startPronc(b.dataset.prlg, b.dataset.prnv));
+  }
+
+  let prSession = null;
+  function startPronc(langCode, nvId) {
+    const items = prMelange(((PR_LISTES[langCode] || {})[nvId] || []));
+    prSession = { lang: langCode, nv: nvId, items: items, i: 0, bons: 0 };
+    showPronc();
+  }
+  function showPronc() {
+    const s = prSession; if (!s) return viewPrononcMenu();
+    stopSay(); st = null; T = null; nav = { view: "prononcer:ex" }; show("cp"); enter("prononcer:ex", showPronc);
+    const lg = PR_LANGS.find(x => x[0] === s.lang) || PR_LANGS[0];
+    cpTitle.textContent = lg[2] + " Prononciation";
+    cpSub.textContent = "Mot " + (s.i + 1) + " / " + s.items.length;
+    const cible = s.items[s.i];
+    cpBody.innerHTML =
+      '<div class="qcard pr-ex">' +
+      '<div class="pr-cible" lang="' + s.lang.split("-")[0] + '">' + esc(cible) + '</div>' +
+      prBarreVitesse() +
+      '<div class="pr-actions"><button class="btn alt" id="prEcouter" type="button">🔊 Écouter</button>' +
+      '<button class="btn" id="prParler" type="button">🎤 Parler</button></div>' +
+      '<div class="pr-retour" id="prRetour" aria-live="polite"></div>' +
+      '</div>' +
+      '<div class="pr-nav"><button class="btn alt" id="prPasser" type="button">Passer</button></div>';
+    prBrancherVitesse(cpBody);
+    const dire = () => { try { say([[cible, s.lang]], true, null, +prVit); } catch (e) {} };
+    $("prEcouter").onclick = dire;
+    $("prPasser").onclick = () => prSuivant(false);
+    let annuler = null;
+    $("prParler").onclick = () => {
+      const btn = $("prParler"), ret = $("prRetour");
+      if (annuler) { annuler(); annuler = null; btn.textContent = "🎤 Parler"; btn.classList.remove("ecoute"); return; }
+      btn.textContent = "⏹ J'écoute…"; btn.classList.add("ecoute"); ret.innerHTML = '<p class="muted">Parle maintenant…</p>';
+      annuler = prononcEcouter(s.lang,
+        texte => { annuler = null; btn.textContent = "🎤 Parler"; btn.classList.remove("ecoute"); prResultat(cible, texte); },
+        err => { annuler = null; btn.textContent = "🎤 Parler"; btn.classList.remove("ecoute"); ret.innerHTML = '<p class="pr-err">' + prErreurTxt(err) + '</p>'; });
+    };
+    dire();   // lit le modèle dès l'arrivée
+  }
+  function prErreurTxt(err) {
+    if (err === "perm") return "🎤 L\'accès au micro a été refusé. Tu peux l\'autoriser dans les réglages du téléphone.";
+    if (err === "rien" || err === "no-speech") return "Je n\'ai rien entendu. Appuie sur le micro et réessaie.";
+    if (err === "reseau" || err === "network") return "La reconnaissance a besoin d\'Internet sur cet appareil, et tu es hors ligne.";
+    if (err === "indispo") return "La reconnaissance vocale n\'est pas disponible ici.";
+    return "Oups, réessaie.";
+  }
+  function prResultat(cible, texte) {
+    const r = prononcEval(cible, texte), ret = $("prRetour");
+    const mots = r.cibleMots.map((m, k) => '<span class="' + (r.mots[k] ? "ec-ok" : "ec-ko") + '">' + esc(m) + '</span>').join(" ");
+    ret.innerHTML =
+      '<div class="pr-verdict ' + (r.ok ? "bon" : "moyen") + '">' + (r.ok ? "✅ Bravo !" : (r.pct >= 50 ? "🟡 Presque !" : "🔁 Réessaie")) + ' · ' + r.pct + ' %</div>' +
+      '<div class="pr-mots">' + mots + '</div>' +
+      '<div class="pr-entendu">Entendu : « ' + (esc(r.entendu) || "—") + ' »</div>' +
+      '<div class="pr-apres"><button class="btn alt" id="prReessayer" type="button">🎤 Réessayer</button><button class="btn" id="prSuite" type="button">' + (prSession.i + 1 < prSession.items.length ? "Suivant ›" : "Terminer") + '</button></div>';
+    prSession.compte = (prSession.compte || {}); // évite de compter deux fois le même item
+    if (!prSession.compte[prSession.i]) { prSession.compte[prSession.i] = true; if (r.ok) prSession.bons++; }
+    $("prReessayer").onclick = () => $("prParler").click();
+    $("prSuite").onclick = () => prSuivant(true);
+  }
+  function prSuivant() {
+    const s = prSession; if (!s) return;
+    if (s.i + 1 < s.items.length) { s.i++; showPronc(); }
+    else { prNote(s.lang + "-" + s.nv, s.bons, s.items.length); bilanPronc(); }
+  }
+  function bilanPronc() {
+    const s = prSession, lg = PR_LANGS.find(x => x[0] === s.lang) || PR_LANGS[0], pct = Math.round(s.bons / s.items.length * 100);
+    stopSay(); st = null; T = null; nav = { view: "prononcer:bilan" }; show("cp"); enter("prononcer:bilan", bilanPronc);
+    cpTitle.textContent = "Résultat"; cpSub.textContent = lg[2] + " " + lg[1];
+    cpBody.innerHTML = '<div class="qcard pr-bilan"><div class="pr-score">' + s.bons + ' / ' + s.items.length + '</div>' +
+      '<div class="pr-bar"><i style="width:' + pct + '%"></i></div>' +
+      '<p>' + (pct >= 80 ? "Excellente prononciation ! 🎉" : pct >= 50 ? "Bien, continue à t\'entraîner. 💪" : "Écoute le modèle et réessaie. 🔁") + '</p>' +
+      '<div class="pr-actions"><button class="btn alt" id="prRefaire" type="button">Recommencer</button><button class="btn" id="prMenu" type="button">Autres langues</button></div></div>';
+    $("prRefaire").onclick = () => startPronc(s.lang, s.nv);
+    $("prMenu").onclick = () => viewPrononcMenu();
+  }
+
+  // =====================================================================
   //  ENTRAÎNEMENT : un moteur commun (séries, saisie tolérante, écoute, chrono,
   //  répétition espacée, bilan) et des exercices propres à chaque matière.
   //  Pour ajouter une matière : entrainement("id-matière", { titre, intro, modes: [MODE…] })
@@ -9358,13 +9602,15 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     ["geographie", "cap", "🏙️", "Capitales", "QCM ou à écrire"],
     ["histoire", "frise", "↕️", "Frise", "remets dans l'ordre"],
     ["allemand", "art", "🇩🇪", "der, die, das", "le genre des noms"],
-    ["espagnol", "conj", "🇪🇸", "Présent espagnol", "ser, tener, ir…"]
+    ["espagnol", "conj", "🇪🇸", "Présent espagnol", "ser, tener, ir…"],
+    ["prononcer", null, "🎤", "Prononciation", "Dis le mot, l'appli t'écoute (langues)"]
   ];
   function openJeu(j) {
     stopSay();
     if (j[0] === "cartes") { bump("cartes"); return viewCartes(); }
     if (j[0] === "dictee") return viewDicteeMenu();
     if (j[0] === "oral") return viewOralMenu();
+    if (j[0] === "prononcer") return viewPrononcMenu();
     if (j[0] === "lettres") { setLast({ kind: "lettres", label: "Jeu des lettres", sub: "Jeu" }); bump("lettres"); show("lettres"); enter("lettres", () => show("lettres")); return; }
     const md = TRAIN[j[0]].modes.find(x => x.id === j[1]);
     if (md.filtres) { show("cp"); viewTrainMode(j[0], md); } else startTrain(j[0], j[1]);
@@ -11593,8 +11839,21 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       if (dd <= 7) return { ord: dd, lab: cap(new Date(x.pour).toLocaleDateString("fr-FR", { weekday: "long" })) + " (dans " + dd + " jours)" };
       return { ord: 8e15, lab: "Plus tard" };
     };
-    const ligne = x => '<label class="ec-dv' + (x.fait ? " fait" : "") + '" style="--mc:' + (couleurSure(x.c) || "var(--brand)") + '"><input type="checkbox" data-dv="' + esc(x.id) + '"' + (x.fait ? " checked" : "") + '>' +
-      '<span><b>' + esc(x.m) + '</b><small>' + (sansDate(x) ? "Sans date d'échéance" : "Pour le " + new Date(x.pour).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })) + (x.pj ? " · 📎 " + x.pj : "") + '</small><span class="ec-dv-t">' + esc(x.t).replace(/\n/g, "<br>") + '</span></span></label>';
+    const man = rappelsMan();
+    const rappelCtrl = x => {
+      if (x.fait) return "";
+      const date = !sansDate(x), rm = man[x.id];
+      if (rm) return '<div class="ec-rm"><span class="ec-rm-on">🔔 Rappel : ' + esc(rm.lab) + '</span>' +
+        '<button class="ec-rm-x" type="button" data-rmdel="' + esc(x.id) + '" aria-label="Annuler le rappel">Annuler</button></div>';
+      const chips = ["soir", "demain"].concat(date ? ["veille", "2j"] : []).map(c =>
+        '<button class="ec-rm-chip" type="button" data-rmset="' + esc(x.id) + '|' + c + '">' + RM_LABELS[c] + '</button>').join("");
+      return '<div class="ec-rm"><button class="ec-rm-btn" type="button" data-rmind="' + esc(x.id) + '">🔔 Me rappeler</button>' +
+        '<span class="ec-rm-chips" hidden>' + chips + '</span></div>';
+    };
+    const ligne = x => '<div class="ec-dv-wrap">' +
+      '<label class="ec-dv' + (x.fait ? " fait" : "") + '" style="--mc:' + (couleurSure(x.c) || "var(--brand)") + '"><input type="checkbox" data-dv="' + esc(x.id) + '"' + (x.fait ? " checked" : "") + '>' +
+      '<span><b>' + esc(x.m) + '</b><small>' + (sansDate(x) ? "Sans date d'échéance" : "Pour le " + new Date(x.pour).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })) + (x.pj ? " · 📎 " + x.pj : "") + '</small><span class="ec-dv-t">' + esc(x.t).replace(/\n/g, "<br>") + '</span></span></label>' +
+      rappelCtrl(x) + '</div>';
     const reste = l.filter(x => !x.fait).length;
     // tri du plus proche au plus lointain ; les devoirs sans date passent en dernier
     const map = new Map();
@@ -11611,10 +11870,25 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       x.fait = b.checked; b.closest(".ec-dv").classList.toggle("fait", x.fait); cacheSauver();
       // coché aussi dans Pronote (comme sur l'appli officielle) ; sans réseau, reste coché sur l'appareil
       if (ECO.session) ECO.pawnote.assignmentStatus(ECO.session, x.id, x.fait).catch(() => {});
+      if (x.fait) rappelManDel(x.id);   // devoir fait → on retire aussi son rappel « Me rappeler »
       const h = cpBody.querySelector(".ec-devoirs-titre"); if (h) h.textContent = "Devoirs · " + ECO.cache.devoirs.filter(d => !d.fait).length + " à faire";
       planifierRappels();   // recalcule les rappels de devoirs (point 10) : coché = retiré, décoché = remis
       majWidget();          // met à jour le widget (devoirs du jour)
+      peindreConnecte();    // rafraîchit l'état du bouton « Me rappeler »
     });
+    // Bouton « 🔔 Me rappeler » par devoir (Priorité 7) : ouvre le choix du délai
+    cpBody.querySelectorAll("[data-rmind]").forEach(b => b.onclick = () => {
+      const ouvrir = () => { const c = b.parentNode.querySelector(".ec-rm-chips"); if (c) c.hidden = false; b.hidden = true; };
+      if (!notifsPossibles()) return;   // navigateur/desktop : les rappels sont une fonction Android
+      if (!notifR().on) activerNotifs(ok => { if (ok) peindreConnecte(); }); else ouvrir();
+    });
+    cpBody.querySelectorAll("[data-rmset]").forEach(b => b.onclick = () => {
+      const [id, code] = b.dataset.rmset.split("|"), x = (ECO.cache && ECO.cache.devoirs || []).find(d => d.id === id);
+      const t = rmCalc(code, x ? x.pour : 0);
+      rappelManSet(id, t, RM_LABELS[code], x ? x.m : "");
+      planifierRappels(); peindreConnecte();
+    });
+    cpBody.querySelectorAll("[data-rmdel]").forEach(b => b.onclick = () => { rappelManDel(b.dataset.rmdel); planifierRappels(); peindreConnecte(); });
   }
   // ----- Notes -----
   const valeurNote = v => !v ? null : v.kind === 0 ? v.points : null;
@@ -11803,6 +12077,28 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   const notifR = () => { try { return Object.assign({}, NOTIF_DEF, JSON.parse(localStorage.getItem(NOTIF_CLE) || "{}")); } catch (e) { return Object.assign({}, NOTIF_DEF); } };
   const notifSet = o => { try { localStorage.setItem(NOTIF_CLE, JSON.stringify(Object.assign(notifR(), o))); } catch (e) {} };
   const notifsPossibles = () => !!(window.AndroidEcole && window.AndroidEcole.notifier);
+  // ----- Rappels de devoirs choisis « à la main » (Priorité 7) : un bouton par devoir -----
+  // Stockés 100 % sur l'appareil, sous une clé « ecole » volontairement EXCLUE de l'Export/Import
+  //   (rien de Pronote ne quitte l'appareil) ; ajoutée au bouton « Réinitialiser ».
+  //   Forme : { [idDevoir]: { t: horodatage, lab: "La veille", m: "Maths" } }.
+  const RAPPELS_MAN = "jeux-ecole-rappels-manuels";
+  const rappelsMan = () => { try { return JSON.parse(localStorage.getItem(RAPPELS_MAN) || "{}") || {}; } catch (e) { return {}; } };
+  const rappelsManEcrire = o => { try { localStorage.setItem(RAPPELS_MAN, JSON.stringify(o)); } catch (e) {} };
+  function rappelManSet(id, t, lab, m) { const o = rappelsMan(); o[id] = { t: t, lab: lab, m: m }; rappelsManEcrire(o); }
+  function rappelManDel(id) { const o = rappelsMan(); if (o[id]) { delete o[id]; rappelsManEcrire(o); } }
+  // Les quatre délais proposés (heure du soir = 18 h ; repli « dans 1 h » si l'instant est déjà passé)
+  const RM_SOIR = 18;
+  function rmHeure(base, h) { const d = new Date(base); d.setHours(h, 0, 0, 0); return d.getTime(); }
+  function rmCalc(code, pour) {
+    const now = Date.now(), mini = now + 36e5;   // au plus tôt dans 1 h
+    let t;
+    if (code === "soir") t = rmHeure(now, RM_SOIR);
+    else if (code === "demain") { const d = new Date(now); d.setDate(d.getDate() + 1); d.setHours(8, 0, 0, 0); t = d.getTime(); }
+    else if (code === "veille") t = rmHeure(pour - JOUR, RM_SOIR);
+    else if (code === "2j") t = rmHeure(pour - 2 * JOUR, RM_SOIR);
+    return (t && t > now) ? t : mini;
+  }
+  const RM_LABELS = { soir: "Ce soir", demain: "Demain matin", veille: "La veille", "2j": "2 jours avant" };
   // Autorisation demandée seulement quand l'élève active les rappels (Android 13+ : fenêtre du système)
   function activerNotifs(apres) {
     const id = "n" + Date.now();
@@ -11880,6 +12176,14 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
         if (t < now + 14 * JOUR) alarmes.push({ t: t, titre: "N'oublie pas : " + x.m, texte: "Pour " + new Date(x.pour).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + " — " + (x.t.split("\n")[0] || "devoir").slice(0, 80), action: "ecole" });
       });
     }
+    // Rappels de devoirs choisis « à la main » (Priorité 7) : indépendants de l'option automatique.
+    if (r.on) { const man = rappelsMan(), devs = (c.devoirs || []); Object.keys(man).forEach(id => {
+      const d = man[id]; if (!d || !d.t || d.t <= now || d.t > now + 60 * JOUR) return;
+      const x = devs.find(v => v.id === id); if (x && x.fait) return;   // devoir fait → plus de rappel
+      const nom = (x && x.m) || d.m || "devoir";
+      const quand = x && x.pour && !isNaN(x.pour) ? " — pour le " + new Date(x.pour).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) : "";
+      alarmes.push({ t: d.t, titre: "🔔 Devoir : " + nom, texte: (x ? (x.t.split("\n")[0] || "").slice(0, 70) : "À faire") + quand, action: "ecole" });
+    }); }
     rappelRevAlarmes().forEach(a => alarmes.push(a));   // rappel quotidien de révision (Lot B10), indépendant de Pronote
     try { window.AndroidEcole.planifier(JSON.stringify({ alarmes: alarmes })); window.AndroidEcole.synchroFond(!!r.on); } catch (e) {}
     planifierPendant();            // notification « en cours » (point 5)
@@ -12126,7 +12430,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   //  Nouvelles clés localStorage : jeux-profil, jeux-reglages, jeux-jours-actifs, jeux-compteurs,
   //  jeux-notions-a-revoir (les clés existantes ne changent pas).
   // =====================================================================
-  const APP_VERSION = "2.22";   // remplacé par build.py (versionName de android/AndroidManifest.xml)
+  const APP_VERSION = "2.23";   // remplacé par build.py (versionName de android/AndroidManifest.xml)
   // Empreinte publique du certificat de la clé officielle (pas un secret) : un APK signé par une autre clé est signalé.
   const SIGNATURE_OFFICIELLE = "973c2f8862e25399a2d05f4dd323d6c011f0516244c7ed194714ec97e6ba7c38";
   function aproposVerif() {
@@ -12255,7 +12559,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   }
   function updateChrome() {
     const k = CUR ? CUR.key : "home", hide = !CUR || CUR.transient || !screens.onb.hidden;
-    const tab = k === "home" ? "home" : /^(catalog|matiere:|fiche:|legacy|recherche)/.test(k) ? "matieres" : /^(jeux|train|lettres|cartes|dictee|oral)/.test(k) ? "jeux" : /^(progres|stats)/.test(k) ? "progres" : /^(revision|aide|flash)/.test(k) ? "revision" : /^ecole/.test(k) ? "ecole" : "";
+    const tab = k === "home" ? "home" : /^(catalog|matiere:|fiche:|legacy|recherche)/.test(k) ? "matieres" : /^(jeux|train|lettres|cartes|dictee|oral|prononcer)/.test(k) ? "jeux" : /^(progres|stats)/.test(k) ? "progres" : /^(revision|aide|flash)/.test(k) ? "revision" : /^ecole/.test(k) ? "ecole" : "";
     tabbar.hidden = hide; document.body.classList.toggle("with-tabs", !hide);
     tabbar.querySelectorAll(".tab").forEach(b => { if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     $("backCp").hidden = TAB_ROOTS.includes(k);
@@ -12296,7 +12600,8 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     st = null; T = null; nav = { view: "jeux" }; show("cp"); enter("jeux", viewJeux);
     cpTitle.textContent = "Jeux"; cpSub.textContent = "Jeux et entraînements rapides";
     const list = PROGRAMME.matieres.filter(m => TRAIN[m.id]);
-    cpBody.innerHTML = '<section class="home-sec first"><h2 class="eyebrow">Jeux</h2><div class="jeux-grid">' + JEUX.map((j, i) => jeuCard(i)).join("") + '</div></section>' +
+    const jeuVisible = j => j[0] !== "prononcer" || (typeof prononcDispo === "function" && prononcDispo());
+    cpBody.innerHTML = '<section class="home-sec first"><h2 class="eyebrow">Jeux</h2><div class="jeux-grid">' + JEUX.map((j, i) => jeuVisible(j) ? jeuCard(i) : "").join("") + '</div></section>' +
       '<section class="home-sec"><h2 class="eyebrow">Entraînements par matière</h2><p class="sec-sub">Séries de 10 ou 20 questions : ce que tu rates revient plus souvent.</p><div class="subj-grid">' +
       list.map(m => '<button class="subj-card" type="button" data-m="' + m.id + '" style="--c:' + m.couleur + '">' + iconHTML(m, "sc-emoji") + '<span class="sc-name">' + m.nom + '</span><span class="sc-range">' + TRAIN[m.id].modes.length + ' exercice' + (TRAIN[m.id].modes.length > 1 ? "s" : "") + '</span></button>').join("") + '</div></section>';
     cpBody.querySelectorAll("[data-j]").forEach(b => b.onclick = () => openJeu(JEUX[+b.dataset.j]));
@@ -12633,7 +12938,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   // Clés à bannir de toute sauvegarde/synchro : rien de Pronote/École ne quitte l'appareil.
   const SANS_PRONOTE = /ecole|école|pronote|coffre|identifiant/i;
   const SAUV_RECENT = [PROFIL, REGL, MYCLASS, LAST, OBJ, "jeux-rappel-revision", "jeux-parent-code"];   // « version la plus récente »
-  const SAUV_MAX = [BEST, TR_REC, SAUV_PRIM, "jeux-ecoute", "jeux-temps"]; // « maximum » (scores dictées/oral ; temps actif par jour)
+  const SAUV_MAX = [BEST, TR_REC, SAUV_PRIM, "jeux-ecoute", "jeux-temps", "jeux-prononciation"]; // « maximum » (scores dictées/oral/prononciation ; temps actif par jour)
   function appareilUID() { let d = lsGet(SAUV_DEV, ""); if (!d) { d = "a" + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, "0")).join(""); lsSet(SAUV_DEV, d); } return d; }
   // fusion « maximum » en profondeur (nombres : max ; objets : récursif)
   function fusionMax(a, b) {
@@ -12656,7 +12961,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   }
   function donneesSauvegarde() {
     const data = {};
-    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code"].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
+    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code", "jeux-prononciation"].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
     // SÉCURITÉ : aucune donnée Pronote/École (emploi du temps, devoirs, notes, identifiants, coffre)
     // ne doit JAMAIS sortir de l'appareil. Elle n'est de toute façon pas dans la liste blanche ci-dessus
     // (elle vit dans le coffre chiffré de l'appareil), mais on retire par précaution toute clé qui y ressemblerait.
@@ -12841,6 +13146,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       '<div class="set-row col"><span>Vitesse de la voix</span>' + chipsRow("vitesse", [[0.8, "Lente"], [1, "Normale"], [1.2, "Rapide"]], r.vitesse) + '</div>' +
       '<div class="set-row col"><span>Hauteur de la voix</span>' + chipsRow("hauteur", [[0.9, "Plus grave"], [1, "Normale"], [1.1, "Plus aiguë"]], r.hauteur) + '</div>' +
       '<div class="set-row"><button class="btn alt" id="voixTest" type="button">🔊 Tester la voix</button><span class="muted" id="voixTestEtat" aria-live="polite"></span></div>' +
+      (typeof prononcMateriel === "function" && prononcMateriel() ? '<div class="set-row col"><span>Prononciation (micro)<small class="set-aide">L\'exercice « Prononciation » où tu dis le mot. La reconnaissance se fait sur l\'appareil quand c\'est possible.</small></span>' + chipsRow("micro", [["1", "Activée"], ["0", "Désactivée"]], r.micro !== false ? "1" : "0") + '</div>' : "") +
       (TTS ? '<div id="voixListe" class="voix-liste"></div><details class="voix-det"><summary>Améliorer la voix</summary>' + aideVoixHTML() + '</details>' : '<p class="muted">La synthèse vocale du téléphone n\'est pas disponible ; la voix intégrée à l\'appli est utilisée si elle est présente.</p>') + '</div></section>' +
       '<section class="set-sec"><h2 class="eyebrow">Données</h2><div class="qcard set-card"><p class="muted">Par défaut, tout reste sur cet appareil : aucune publicité, jamais Pronote ni ton nom. Pour retrouver ta progression sur un autre appareil, deux options plus bas : un <b>compte</b> (synchro chiffrée automatique) ou la <b>Sauvegarde</b> (Exporter / Importer). Même avec un compte, seule ta progression de révision est envoyée, chiffrée sur l\'appareil, et jamais Pronote.</p><button class="btn danger" id="resetBtn2" type="button">Réinitialiser la progression</button>' +
       '<div class="confirm" id="confirmBox" hidden role="alertdialog" aria-labelledby="cfT"><b id="cfT">Effacer toute la progression ?</b><p>Scores, étoiles, séries, badges et éléments à revoir seront supprimés définitivement. Ton prénom, ta classe et tes réglages sont conservés.</p>' +
@@ -12876,6 +13182,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       else if (k === "son") setRegl({ son: v === "1" });
       else if (k === "vitesse") setRegl({ vitesse: +v });
       else if (k === "hauteur") setRegl({ hauteur: +v });
+      else if (k === "micro") setRegl({ micro: v === "1" });
     });
     if ($("voixTest")) {
       let enCours = false;
@@ -12892,7 +13199,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     $("resetBtn2").onclick = () => { confirmBox.hidden = false; $("cfNo").focus(); };
     $("cfNo").onclick = () => { confirmBox.hidden = true; };
     $("cfYes").onclick = () => {
-      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code", "jeux-ecole-rappels-manuels", "jeux-prononciation"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
       srs = {}; confirmBox.hidden = true; $("resetDone").hidden = false;
       if (typeof planifierRappels === "function") try { planifierRappels(); } catch (e) {}   // le rappel de révision ayant été retiré, on annule ses notifications
     };

@@ -730,13 +730,15 @@
     ["geographie", "cap", "🏙️", "Capitales", "QCM ou à écrire"],
     ["histoire", "frise", "↕️", "Frise", "remets dans l'ordre"],
     ["allemand", "art", "🇩🇪", "der, die, das", "le genre des noms"],
-    ["espagnol", "conj", "🇪🇸", "Présent espagnol", "ser, tener, ir…"]
+    ["espagnol", "conj", "🇪🇸", "Présent espagnol", "ser, tener, ir…"],
+    ["prononcer", null, "🎤", "Prononciation", "Dis le mot, l'appli t'écoute (langues)"]
   ];
   function openJeu(j) {
     stopSay();
     if (j[0] === "cartes") { bump("cartes"); return viewCartes(); }
     if (j[0] === "dictee") return viewDicteeMenu();
     if (j[0] === "oral") return viewOralMenu();
+    if (j[0] === "prononcer") return viewPrononcMenu();
     if (j[0] === "lettres") { setLast({ kind: "lettres", label: "Jeu des lettres", sub: "Jeu" }); bump("lettres"); show("lettres"); enter("lettres", () => show("lettres")); return; }
     const md = TRAIN[j[0]].modes.find(x => x.id === j[1]);
     if (md.filtres) { show("cp"); viewTrainMode(j[0], md); } else startTrain(j[0], j[1]);

@@ -496,8 +496,21 @@
       if (dd <= 7) return { ord: dd, lab: cap(new Date(x.pour).toLocaleDateString("fr-FR", { weekday: "long" })) + " (dans " + dd + " jours)" };
       return { ord: 8e15, lab: "Plus tard" };
     };
-    const ligne = x => '<label class="ec-dv' + (x.fait ? " fait" : "") + '" style="--mc:' + (couleurSure(x.c) || "var(--brand)") + '"><input type="checkbox" data-dv="' + esc(x.id) + '"' + (x.fait ? " checked" : "") + '>' +
-      '<span><b>' + esc(x.m) + '</b><small>' + (sansDate(x) ? "Sans date d'échéance" : "Pour le " + new Date(x.pour).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })) + (x.pj ? " · 📎 " + x.pj : "") + '</small><span class="ec-dv-t">' + esc(x.t).replace(/\n/g, "<br>") + '</span></span></label>';
+    const man = rappelsMan();
+    const rappelCtrl = x => {
+      if (x.fait) return "";
+      const date = !sansDate(x), rm = man[x.id];
+      if (rm) return '<div class="ec-rm"><span class="ec-rm-on">🔔 Rappel : ' + esc(rm.lab) + '</span>' +
+        '<button class="ec-rm-x" type="button" data-rmdel="' + esc(x.id) + '" aria-label="Annuler le rappel">Annuler</button></div>';
+      const chips = ["soir", "demain"].concat(date ? ["veille", "2j"] : []).map(c =>
+        '<button class="ec-rm-chip" type="button" data-rmset="' + esc(x.id) + '|' + c + '">' + RM_LABELS[c] + '</button>').join("");
+      return '<div class="ec-rm"><button class="ec-rm-btn" type="button" data-rmind="' + esc(x.id) + '">🔔 Me rappeler</button>' +
+        '<span class="ec-rm-chips" hidden>' + chips + '</span></div>';
+    };
+    const ligne = x => '<div class="ec-dv-wrap">' +
+      '<label class="ec-dv' + (x.fait ? " fait" : "") + '" style="--mc:' + (couleurSure(x.c) || "var(--brand)") + '"><input type="checkbox" data-dv="' + esc(x.id) + '"' + (x.fait ? " checked" : "") + '>' +
+      '<span><b>' + esc(x.m) + '</b><small>' + (sansDate(x) ? "Sans date d'échéance" : "Pour le " + new Date(x.pour).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })) + (x.pj ? " · 📎 " + x.pj : "") + '</small><span class="ec-dv-t">' + esc(x.t).replace(/\n/g, "<br>") + '</span></span></label>' +
+      rappelCtrl(x) + '</div>';
     const reste = l.filter(x => !x.fait).length;
     // tri du plus proche au plus lointain ; les devoirs sans date passent en dernier
     const map = new Map();
@@ -514,10 +527,25 @@
       x.fait = b.checked; b.closest(".ec-dv").classList.toggle("fait", x.fait); cacheSauver();
       // coché aussi dans Pronote (comme sur l'appli officielle) ; sans réseau, reste coché sur l'appareil
       if (ECO.session) ECO.pawnote.assignmentStatus(ECO.session, x.id, x.fait).catch(() => {});
+      if (x.fait) rappelManDel(x.id);   // devoir fait → on retire aussi son rappel « Me rappeler »
       const h = cpBody.querySelector(".ec-devoirs-titre"); if (h) h.textContent = "Devoirs · " + ECO.cache.devoirs.filter(d => !d.fait).length + " à faire";
       planifierRappels();   // recalcule les rappels de devoirs (point 10) : coché = retiré, décoché = remis
       majWidget();          // met à jour le widget (devoirs du jour)
+      peindreConnecte();    // rafraîchit l'état du bouton « Me rappeler »
     });
+    // Bouton « 🔔 Me rappeler » par devoir (Priorité 7) : ouvre le choix du délai
+    cpBody.querySelectorAll("[data-rmind]").forEach(b => b.onclick = () => {
+      const ouvrir = () => { const c = b.parentNode.querySelector(".ec-rm-chips"); if (c) c.hidden = false; b.hidden = true; };
+      if (!notifsPossibles()) return;   // navigateur/desktop : les rappels sont une fonction Android
+      if (!notifR().on) activerNotifs(ok => { if (ok) peindreConnecte(); }); else ouvrir();
+    });
+    cpBody.querySelectorAll("[data-rmset]").forEach(b => b.onclick = () => {
+      const [id, code] = b.dataset.rmset.split("|"), x = (ECO.cache && ECO.cache.devoirs || []).find(d => d.id === id);
+      const t = rmCalc(code, x ? x.pour : 0);
+      rappelManSet(id, t, RM_LABELS[code], x ? x.m : "");
+      planifierRappels(); peindreConnecte();
+    });
+    cpBody.querySelectorAll("[data-rmdel]").forEach(b => b.onclick = () => { rappelManDel(b.dataset.rmdel); planifierRappels(); peindreConnecte(); });
   }
   // ----- Notes -----
   const valeurNote = v => !v ? null : v.kind === 0 ? v.points : null;
@@ -706,6 +734,28 @@
   const notifR = () => { try { return Object.assign({}, NOTIF_DEF, JSON.parse(localStorage.getItem(NOTIF_CLE) || "{}")); } catch (e) { return Object.assign({}, NOTIF_DEF); } };
   const notifSet = o => { try { localStorage.setItem(NOTIF_CLE, JSON.stringify(Object.assign(notifR(), o))); } catch (e) {} };
   const notifsPossibles = () => !!(window.AndroidEcole && window.AndroidEcole.notifier);
+  // ----- Rappels de devoirs choisis « à la main » (Priorité 7) : un bouton par devoir -----
+  // Stockés 100 % sur l'appareil, sous une clé « ecole » volontairement EXCLUE de l'Export/Import
+  //   (rien de Pronote ne quitte l'appareil) ; ajoutée au bouton « Réinitialiser ».
+  //   Forme : { [idDevoir]: { t: horodatage, lab: "La veille", m: "Maths" } }.
+  const RAPPELS_MAN = "jeux-ecole-rappels-manuels";
+  const rappelsMan = () => { try { return JSON.parse(localStorage.getItem(RAPPELS_MAN) || "{}") || {}; } catch (e) { return {}; } };
+  const rappelsManEcrire = o => { try { localStorage.setItem(RAPPELS_MAN, JSON.stringify(o)); } catch (e) {} };
+  function rappelManSet(id, t, lab, m) { const o = rappelsMan(); o[id] = { t: t, lab: lab, m: m }; rappelsManEcrire(o); }
+  function rappelManDel(id) { const o = rappelsMan(); if (o[id]) { delete o[id]; rappelsManEcrire(o); } }
+  // Les quatre délais proposés (heure du soir = 18 h ; repli « dans 1 h » si l'instant est déjà passé)
+  const RM_SOIR = 18;
+  function rmHeure(base, h) { const d = new Date(base); d.setHours(h, 0, 0, 0); return d.getTime(); }
+  function rmCalc(code, pour) {
+    const now = Date.now(), mini = now + 36e5;   // au plus tôt dans 1 h
+    let t;
+    if (code === "soir") t = rmHeure(now, RM_SOIR);
+    else if (code === "demain") { const d = new Date(now); d.setDate(d.getDate() + 1); d.setHours(8, 0, 0, 0); t = d.getTime(); }
+    else if (code === "veille") t = rmHeure(pour - JOUR, RM_SOIR);
+    else if (code === "2j") t = rmHeure(pour - 2 * JOUR, RM_SOIR);
+    return (t && t > now) ? t : mini;
+  }
+  const RM_LABELS = { soir: "Ce soir", demain: "Demain matin", veille: "La veille", "2j": "2 jours avant" };
   // Autorisation demandée seulement quand l'élève active les rappels (Android 13+ : fenêtre du système)
   function activerNotifs(apres) {
     const id = "n" + Date.now();
@@ -783,6 +833,14 @@
         if (t < now + 14 * JOUR) alarmes.push({ t: t, titre: "N'oublie pas : " + x.m, texte: "Pour " + new Date(x.pour).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + " — " + (x.t.split("\n")[0] || "devoir").slice(0, 80), action: "ecole" });
       });
     }
+    // Rappels de devoirs choisis « à la main » (Priorité 7) : indépendants de l'option automatique.
+    if (r.on) { const man = rappelsMan(), devs = (c.devoirs || []); Object.keys(man).forEach(id => {
+      const d = man[id]; if (!d || !d.t || d.t <= now || d.t > now + 60 * JOUR) return;
+      const x = devs.find(v => v.id === id); if (x && x.fait) return;   // devoir fait → plus de rappel
+      const nom = (x && x.m) || d.m || "devoir";
+      const quand = x && x.pour && !isNaN(x.pour) ? " — pour le " + new Date(x.pour).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) : "";
+      alarmes.push({ t: d.t, titre: "🔔 Devoir : " + nom, texte: (x ? (x.t.split("\n")[0] || "").slice(0, 70) : "À faire") + quand, action: "ecole" });
+    }); }
     rappelRevAlarmes().forEach(a => alarmes.push(a));   // rappel quotidien de révision (Lot B10), indépendant de Pronote
     try { window.AndroidEcole.planifier(JSON.stringify({ alarmes: alarmes })); window.AndroidEcole.synchroFond(!!r.on); } catch (e) {}
     planifierPendant();            // notification « en cours » (point 5)

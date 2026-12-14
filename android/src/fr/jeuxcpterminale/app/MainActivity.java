@@ -61,6 +61,10 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         try {   // voix neuronale embarquée (modèles Piper via sherpa-onnx), hors ligne
             web.addJavascriptInterface(new VoixBridge(this), "AndroidVoix");
         } catch (Throwable t) { /* pas de voix embarquée : repli sur la voix du téléphone */ }
+        try {   // reconnaissance vocale (exercice de prononciation) : SpeechRecognizer du système, hors ligne si possible
+            micro = new MicroBridge(this);
+            web.addJavascriptInterface(micro, "AndroidMicro");
+        } catch (Throwable t) { micro = null; /* pas de reconnaissance : l'exercice est masqué */ }
 
         tts = new TextToSpeech(this, this);
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
@@ -158,8 +162,26 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         web.post(new JsCall(web, "window.__posRetour && window.__posRetour(" + jsString(id) + "," + lat + "," + lon + "," + (erreur == null ? "null" : jsString(erreur)) + ")"));
     }
 
+    // ----- Reconnaissance vocale (exercice de prononciation, Priorité 6) -----
+    static final int DEMANDE_MICRO = 45;
+    private MicroBridge micro;
+    private String microId, microLang;
+    void demanderMicro(String id, String lang) {
+        microId = id; microLang = lang;
+        requestPermissions(new String[] { android.Manifest.permission.RECORD_AUDIO }, DEMANDE_MICRO);
+    }
+    void microRetour(String id, String texte, String err) {
+        web.post(new JsCall(web, "window.__microRetour && window.__microRetour(" + jsString(id) + "," +
+            (texte == null ? "null" : jsString(texte)) + "," + (err == null ? "null" : jsString(err)) + ")"));
+    }
+
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        if (requestCode == DEMANDE_MICRO) {
+            boolean ok = results.length > 0 && results[0] == android.content.pm.PackageManager.PERMISSION_GRANTED;
+            if (micro != null) { if (ok) micro.demarrer(microId, microLang); else micro.echec(microId, "perm"); }
+            return;
+        }
         if (requestCode == DEMANDE_NOTIF) { js("window.__notifPerm && window.__notifPerm(" + jsString(notifId == null ? "" : notifId) + "," + Notifs.autorisees(this) + ")"); return; }
         if (requestCode == EcolePosition.DEMANDE) { position().reponse(results.length > 0 && results[0] == android.content.pm.PackageManager.PERMISSION_GRANTED); return; }
         super.onRequestPermissionsResult(requestCode, permissions, results);

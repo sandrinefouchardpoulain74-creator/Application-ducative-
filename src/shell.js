@@ -133,7 +133,7 @@
   }
   function updateChrome() {
     const k = CUR ? CUR.key : "home", hide = !CUR || CUR.transient || !screens.onb.hidden;
-    const tab = k === "home" ? "home" : /^(catalog|matiere:|fiche:|legacy|recherche)/.test(k) ? "matieres" : /^(jeux|train|lettres|cartes|dictee|oral)/.test(k) ? "jeux" : /^(progres|stats)/.test(k) ? "progres" : /^(revision|aide|flash)/.test(k) ? "revision" : /^ecole/.test(k) ? "ecole" : "";
+    const tab = k === "home" ? "home" : /^(catalog|matiere:|fiche:|legacy|recherche)/.test(k) ? "matieres" : /^(jeux|train|lettres|cartes|dictee|oral|prononcer)/.test(k) ? "jeux" : /^(progres|stats)/.test(k) ? "progres" : /^(revision|aide|flash)/.test(k) ? "revision" : /^ecole/.test(k) ? "ecole" : "";
     tabbar.hidden = hide; document.body.classList.toggle("with-tabs", !hide);
     tabbar.querySelectorAll(".tab").forEach(b => { if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     $("backCp").hidden = TAB_ROOTS.includes(k);
@@ -174,7 +174,8 @@
     st = null; T = null; nav = { view: "jeux" }; show("cp"); enter("jeux", viewJeux);
     cpTitle.textContent = "Jeux"; cpSub.textContent = "Jeux et entraînements rapides";
     const list = PROGRAMME.matieres.filter(m => TRAIN[m.id]);
-    cpBody.innerHTML = '<section class="home-sec first"><h2 class="eyebrow">Jeux</h2><div class="jeux-grid">' + JEUX.map((j, i) => jeuCard(i)).join("") + '</div></section>' +
+    const jeuVisible = j => j[0] !== "prononcer" || (typeof prononcDispo === "function" && prononcDispo());
+    cpBody.innerHTML = '<section class="home-sec first"><h2 class="eyebrow">Jeux</h2><div class="jeux-grid">' + JEUX.map((j, i) => jeuVisible(j) ? jeuCard(i) : "").join("") + '</div></section>' +
       '<section class="home-sec"><h2 class="eyebrow">Entraînements par matière</h2><p class="sec-sub">Séries de 10 ou 20 questions : ce que tu rates revient plus souvent.</p><div class="subj-grid">' +
       list.map(m => '<button class="subj-card" type="button" data-m="' + m.id + '" style="--c:' + m.couleur + '">' + iconHTML(m, "sc-emoji") + '<span class="sc-name">' + m.nom + '</span><span class="sc-range">' + TRAIN[m.id].modes.length + ' exercice' + (TRAIN[m.id].modes.length > 1 ? "s" : "") + '</span></button>').join("") + '</div></section>';
     cpBody.querySelectorAll("[data-j]").forEach(b => b.onclick = () => openJeu(JEUX[+b.dataset.j]));
@@ -511,7 +512,7 @@
   // Clés à bannir de toute sauvegarde/synchro : rien de Pronote/École ne quitte l'appareil.
   const SANS_PRONOTE = /ecole|école|pronote|coffre|identifiant/i;
   const SAUV_RECENT = [PROFIL, REGL, MYCLASS, LAST, OBJ, "jeux-rappel-revision", "jeux-parent-code"];   // « version la plus récente »
-  const SAUV_MAX = [BEST, TR_REC, SAUV_PRIM, "jeux-ecoute", "jeux-temps"]; // « maximum » (scores dictées/oral ; temps actif par jour)
+  const SAUV_MAX = [BEST, TR_REC, SAUV_PRIM, "jeux-ecoute", "jeux-temps", "jeux-prononciation"]; // « maximum » (scores dictées/oral/prononciation ; temps actif par jour)
   function appareilUID() { let d = lsGet(SAUV_DEV, ""); if (!d) { d = "a" + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, "0")).join(""); lsSet(SAUV_DEV, d); } return d; }
   // fusion « maximum » en profondeur (nombres : max ; objets : récursif)
   function fusionMax(a, b) {
@@ -534,7 +535,7 @@
   }
   function donneesSauvegarde() {
     const data = {};
-    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code"].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
+    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code", "jeux-prononciation"].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
     // SÉCURITÉ : aucune donnée Pronote/École (emploi du temps, devoirs, notes, identifiants, coffre)
     // ne doit JAMAIS sortir de l'appareil. Elle n'est de toute façon pas dans la liste blanche ci-dessus
     // (elle vit dans le coffre chiffré de l'appareil), mais on retire par précaution toute clé qui y ressemblerait.
@@ -719,6 +720,7 @@
       '<div class="set-row col"><span>Vitesse de la voix</span>' + chipsRow("vitesse", [[0.8, "Lente"], [1, "Normale"], [1.2, "Rapide"]], r.vitesse) + '</div>' +
       '<div class="set-row col"><span>Hauteur de la voix</span>' + chipsRow("hauteur", [[0.9, "Plus grave"], [1, "Normale"], [1.1, "Plus aiguë"]], r.hauteur) + '</div>' +
       '<div class="set-row"><button class="btn alt" id="voixTest" type="button">🔊 Tester la voix</button><span class="muted" id="voixTestEtat" aria-live="polite"></span></div>' +
+      (typeof prononcMateriel === "function" && prononcMateriel() ? '<div class="set-row col"><span>Prononciation (micro)<small class="set-aide">L\'exercice « Prononciation » où tu dis le mot. La reconnaissance se fait sur l\'appareil quand c\'est possible.</small></span>' + chipsRow("micro", [["1", "Activée"], ["0", "Désactivée"]], r.micro !== false ? "1" : "0") + '</div>' : "") +
       (TTS ? '<div id="voixListe" class="voix-liste"></div><details class="voix-det"><summary>Améliorer la voix</summary>' + aideVoixHTML() + '</details>' : '<p class="muted">La synthèse vocale du téléphone n\'est pas disponible ; la voix intégrée à l\'appli est utilisée si elle est présente.</p>') + '</div></section>' +
       '<section class="set-sec"><h2 class="eyebrow">Données</h2><div class="qcard set-card"><p class="muted">Par défaut, tout reste sur cet appareil : aucune publicité, jamais Pronote ni ton nom. Pour retrouver ta progression sur un autre appareil, deux options plus bas : un <b>compte</b> (synchro chiffrée automatique) ou la <b>Sauvegarde</b> (Exporter / Importer). Même avec un compte, seule ta progression de révision est envoyée, chiffrée sur l\'appareil, et jamais Pronote.</p><button class="btn danger" id="resetBtn2" type="button">Réinitialiser la progression</button>' +
       '<div class="confirm" id="confirmBox" hidden role="alertdialog" aria-labelledby="cfT"><b id="cfT">Effacer toute la progression ?</b><p>Scores, étoiles, séries, badges et éléments à revoir seront supprimés définitivement. Ton prénom, ta classe et tes réglages sont conservés.</p>' +
@@ -754,6 +756,7 @@
       else if (k === "son") setRegl({ son: v === "1" });
       else if (k === "vitesse") setRegl({ vitesse: +v });
       else if (k === "hauteur") setRegl({ hauteur: +v });
+      else if (k === "micro") setRegl({ micro: v === "1" });
     });
     if ($("voixTest")) {
       let enCours = false;
@@ -770,7 +773,7 @@
     $("resetBtn2").onclick = () => { confirmBox.hidden = false; $("cfNo").focus(); };
     $("cfNo").onclick = () => { confirmBox.hidden = true; };
     $("cfYes").onclick = () => {
-      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code", "jeux-ecole-rappels-manuels", "jeux-prononciation"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
       srs = {}; confirmBox.hidden = true; $("resetDone").hidden = false;
       if (typeof planifierRappels === "function") try { planifierRappels(); } catch (e) {}   // le rappel de révision ayant été retiré, on annule ses notifications
     };

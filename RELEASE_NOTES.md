@@ -1,3 +1,12 @@
+# Version 2.23 (versionCode 59)
+
+**Prononciation (reconnaissance vocale) + rappel « Me rappeler » par devoir.**
+
+- **🎤 Prononciation** (nouveau jeu, langues) : un mot ou une phrase s'affiche, tu l'écoutes (voix modèle, vitesse réglable) puis tu le **dis** ; l'appli te montre **ce qu'elle a entendu**, surligne les mots justes/à retravailler et donne un pourcentage. Anglais, espagnol, allemand, italien, en 3 niveaux (mots simples, mots difficiles, phrases).
+  - La reconnaissance se fait **sur l'appareil** quand c'est possible (hors ligne) ; sinon l'appli l'indique clairement. **Micro** demandé au 1er usage, comparaison **tolérante** (accents, casse, petites erreurs). **Désactivable** dans Réglages › Son. Rien de personnel n'est enregistré, jamais le français sensible, jamais Pronote.
+  - Meilleurs scores ajoutés à l'**Export/Import** et au bouton **« Réinitialiser »**.
+- **🔔 Me rappeler** (onglet École) : sur chaque devoir, un bouton pour programmer un **rappel local** avec le délai de ton choix (ce soir, demain matin, la veille, 2 jours avant), en plus du rappel automatique. **100 % sur l'appareil** (rien ne quitte le téléphone) ; cocher le devoir annule son rappel. Ajouté au bouton « Réinitialiser ».
+
 # Version 2.22 (versionCode 58)
 
 **Récompenses à débloquer : avatars et couleurs de l'appli, avec tes XP.**

@@ -738,3 +738,27 @@ html[data-theme="dark"] .ec-sol.ec-ok { color: #4ade80; } html[data-theme="dark"
 .rc-sw { width: 44px; height: 44px; border-radius: 12px; background: var(--sw); box-shadow: inset 0 0 0 2px rgba(255,255,255,.35); }
 .rc-th.on .rc-sw { box-shadow: inset 0 0 0 2px rgba(255,255,255,.6), 0 0 0 3px var(--brand); }
 .rc-next { margin-top: 18px; text-align: center; color: var(--text-2); font-size: .85rem; }
+
+/* ===== Priorité 6 : Prononciation (reconnaissance vocale) ===== */
+.ec-best { margin-top: 4px; font-size: .72rem; font-weight: 700; color: var(--brand-ink); }
+.pr-ex { text-align: center; }
+.pr-cible { font-size: 2rem; font-weight: 800; margin: 6px 0 14px; letter-spacing: -.01em; }
+.pr-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 8px 0; }
+.pr-actions .btn { flex: 1 1 140px; max-width: 220px; }
+.btn.ecoute { background: var(--ko, #d55e00); color: #fff; }
+.pr-retour { margin-top: 12px; }
+.pr-verdict { font-weight: 800; font-size: 1.05rem; margin-bottom: 8px; }
+.pr-verdict.bon { color: #157347; } .pr-verdict.moyen { color: var(--brand-ink); }
+html[data-theme="dark"] .pr-verdict.bon { color: #4ade80; }
+.pr-mots { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
+.pr-mots .ec-ok { color: #157347; } .pr-mots .ec-ko { color: #c23b3b; text-decoration: underline wavy; }
+html[data-theme="dark"] .pr-mots .ec-ok { color: #4ade80; } html[data-theme="dark"] .pr-mots .ec-ko { color: #f87171; }
+.pr-entendu { color: var(--text-2); font-size: .9rem; margin-bottom: 12px; }
+.pr-err { color: #c23b3b; font-weight: 600; }
+html[data-theme="dark"] .pr-err { color: #f87171; }
+.pr-apres { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.pr-nav { margin-top: 14px; text-align: center; }
+.pr-bilan { text-align: center; }
+.pr-score { font-size: 2.4rem; font-weight: 800; }
+.pr-bar { height: 12px; border-radius: 999px; background: var(--brand-soft); overflow: hidden; margin: 12px 0; }
+.pr-bar i { display: block; height: 100%; border-radius: 999px; background: var(--brand); }
