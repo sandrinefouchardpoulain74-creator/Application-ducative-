@@ -1,3 +1,11 @@
+# Version 2.21 (versionCode 57)
+
+**Espace parent : suivre la progression de l'élève, en lecture seule.**
+
+- Nouveau **« Espace parent »** dans Réglages, protégé par un **code à 4 chiffres** (créé au premier accès).
+- **Lecture seule** : il affiche la progression de l'élève sans rien pouvoir modifier — **temps passé** (cette semaine et au total), **série de jours**, **points forts** et **points à renforcer** (dont les notions à revoir), et les **derniers examens blancs** avec la note.
+- Le **code** est enregistré sur l'appareil, **ajouté à l'Export/Import et au bouton « Réinitialiser »**. Rien d'autre n'est modifié.
+
 # Version 2.20 (versionCode 56)
 
 **Objectifs de la semaine : fixe-toi un but et débloque un trophée.**

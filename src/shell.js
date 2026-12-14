@@ -507,7 +507,7 @@
   const SAUV_AT = "jeux-sauvegarde-at", SAUV_DEV = "jeux-appareil-id", SAUV_AUTRES = "jeux-compteurs-autres", SAUV_PRIM = "jeux-primaire-progression";
   // Clés à bannir de toute sauvegarde/synchro : rien de Pronote/École ne quitte l'appareil.
   const SANS_PRONOTE = /ecole|école|pronote|coffre|identifiant/i;
-  const SAUV_RECENT = [PROFIL, REGL, MYCLASS, LAST, OBJ, "jeux-rappel-revision"];   // « version la plus récente »
+  const SAUV_RECENT = [PROFIL, REGL, MYCLASS, LAST, OBJ, "jeux-rappel-revision", "jeux-parent-code"];   // « version la plus récente »
   const SAUV_MAX = [BEST, TR_REC, SAUV_PRIM, "jeux-ecoute", "jeux-temps"]; // « maximum » (scores dictées/oral ; temps actif par jour)
   function appareilUID() { let d = lsGet(SAUV_DEV, ""); if (!d) { d = "a" + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, "0")).join(""); lsSet(SAUV_DEV, d); } return d; }
   // fusion « maximum » en profondeur (nombres : max ; objets : récursif)
@@ -531,7 +531,7 @@
   }
   function donneesSauvegarde() {
     const data = {};
-    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees"].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
+    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code"].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
     // SÉCURITÉ : aucune donnée Pronote/École (emploi du temps, devoirs, notes, identifiants, coffre)
     // ne doit JAMAIS sortir de l'appareil. Elle n'est de toute façon pas dans la liste blanche ci-dessus
     // (elle vit dans le coffre chiffré de l'appareil), mais on retire par précaution toute clé qui y ressemblerait.
@@ -627,6 +627,79 @@
   if (location.hash === "#test") window.__SAUV = { donnees: donneesSauvegarde, importer: importerSauvegarde, total: compteursTotal, bump: bump };
   if (location.hash === "#test") window.__VOIX = { say: say, stop: stopSay, dispo: function () { return VOIXN.dispo(); } };
   /*TEST-DEV-FIN*/
+  // ===== Espace parent (Priorité 4) : écran en LECTURE SEULE, protégé par un code à 4 chiffres.
+  //  Ne modifie aucune progression. Donnée persistante : jeux-parent-code (ajoutée à l'Export/Import
+  //  et au Réinitialiser). Le code est un simple verrou enfant (pas un secret de sécurité).
+  const PARENT = "jeux-parent-code";
+  let parentBuf = "";
+  const parentDefini = () => !!lsGet(PARENT, "");
+  function dateCourte(t) { try { return new Date(t).toLocaleDateString("fr-FR", { day: "2-digit", month: "short" }); } catch (e) { return ""; } }
+  function fmtMin(m) { return m >= 60 ? Math.floor(m / 60) + " h " + (m % 60 < 10 ? "0" : "") + (m % 60) + " min" : m + " min"; }
+  function viewParent() {
+    st = null; T = null; nav = { view: "parent" }; show("cp"); enter("parent", viewParent);
+    parentBuf = "";
+    const creer = !parentDefini();
+    cpTitle.textContent = "Espace parent"; cpSub.textContent = creer ? "Choisis un code à 4 chiffres" : "Entre le code à 4 chiffres";
+    cpBody.innerHTML = '<div class="qcard par-lock"><p class="par-intro">' +
+      (creer ? "Crée un code à 4 chiffres. Il protège l'espace parent (progression en lecture seule). Note-le bien : il n'est pas récupérable."
+             : "Cet espace montre la progression de l'élève, en lecture seule. Il ne modifie rien.") + '</p>' +
+      '<div class="par-dots" id="parDots" aria-hidden="true">' + [0, 1, 2, 3].map(() => "<span></span>").join("") + '</div>' +
+      '<div class="par-err" id="parErr" role="alert" aria-live="assertive"></div>' +
+      '<div class="par-pad">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, "", 0, "⌫"].map(k => k === "" ? "<span></span>" : '<button type="button" class="par-key' + (k === "⌫" ? " par-del" : "") + '" data-k="' + k + '">' + k + '</button>').join("") + '</div></div>';
+    const maj = () => { const d = $("parDots"); if (d) [].forEach.call(d.children, (s, i) => s.classList.toggle("on", i < parentBuf.length)); };
+    const valider = () => {
+      if (creer) { lsSet(PARENT, parentBuf); viewParentDash(); return; }
+      if (parentBuf === String(lsGet(PARENT, ""))) viewParentDash();
+      else { const e = $("parErr"); if (e) e.textContent = "Code incorrect. Réessaie."; parentBuf = ""; maj(); }
+    };
+    cpBody.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
+      const k = b.dataset.k;
+      if (k === "⌫") parentBuf = parentBuf.slice(0, -1);
+      else if (parentBuf.length < 4) parentBuf += k;
+      maj();
+      if (parentBuf.length === 4) setTimeout(valider, 140);
+    });
+    window.scrollTo(0, 0);
+  }
+  function parLigne(r) {
+    return '<div class="par-row" style="--c:' + r.m.couleur + '">' + iconHTML(r.m, "pr-ico") +
+      '<span class="par-main"><b>' + esc(r.m.nom) + '</b><span class="pbar"><i style="width:' + Math.round(r.pct * 100) + '%"></i></span></span>' +
+      '<span class="par-pct">' + Math.round(r.pct * 100) + ' %</span></div>';
+  }
+  function viewParentDash() {
+    nav = { view: "parent-dash" }; show("cp"); enter("parent-dash", viewParentDash);
+    cpTitle.textContent = "Espace parent"; cpSub.textContent = "Progression de l'élève · lecture seule";
+    const S = stats(), K = streaks(), N = Object.values(lsGet(NOTIONS, {}) || {}), EX = lsGet(EXAMENS, []) || [];
+    const temps = lsGet(TEMPS, {}) || {}; let totSec = 0; for (const d in temps) totSec += temps[d];
+    const totMin = Math.round(totSec / 60), semMin = minutesSemaine();
+    const rows = Object.entries(S.per).map(([mid, g]) => {
+      const m = MAT(mid); if (!m) return null;
+      const pct = g.tests ? g.pct / g.tests : g.ex ? g.stars / (3 * g.ex) : g.seen ? g.ok / g.seen : 0;
+      const act = (g.tests || 0) * 10 + (g.ex || 0) * 3 + (g.seen || 0);
+      return act ? { m: m, pct: pct, act: act } : null;
+    }).filter(Boolean).sort((a, b) => b.pct - a.pct);
+    const forts = rows.filter(r => r.pct >= 0.7).slice(0, 4);
+    const faibles = rows.filter(r => r.pct < 0.6).sort((a, b) => a.pct - b.pct).slice(0, 4);
+    const prenom = (profil().prenom || "").trim(), cl = maClasse();
+    cpBody.innerHTML =
+      '<p class="par-hello">' + (prenom ? esc(prenom) : "L'élève") + (cl ? ' · classe de <b>' + NIV(cl).nom + '</b>' : '') + '</p>' +
+      '<div class="kpis"><div class="kpi"><b>' + fmtMin(semMin) + '</b><span>cette semaine</span></div>' +
+      '<div class="kpi"><b>' + K.cur + '</b><span>jour' + (K.cur > 1 ? "s" : "") + ' de suite</span></div>' +
+      '<div class="kpi"><b>' + Math.max(S.testsDone || 0, 0) + '</b><span>tests faits</span></div></div>' +
+      '<p class="par-note muted">Temps total passé : <b>' + fmtMin(totMin) + '</b> — mesuré sur l\'appareil, uniquement pendant l\'usage.</p>' +
+      '<section class="home-sec"><h2 class="eyebrow">Points forts</h2>' + (forts.length ? '<div class="qcard par-list">' + forts.map(parLigne).join("") + '</div>' : '<p class="lvl-empty">Encore trop peu d\'activité pour le dire.</p>') + '</section>' +
+      '<section class="home-sec"><h2 class="eyebrow">À renforcer</h2>' + (faibles.length || N.length ? '<div class="qcard par-list">' + faibles.map(parLigne).join("") +
+        (N.length ? '<div class="par-rev">📌 ' + N.length + ' notion' + (N.length > 1 ? "s" : "") + ' à revoir</div>' : "") + '</div>' : '<p class="lvl-empty">Rien de particulier à signaler. 👏</p>') + '</section>' +
+      '<section class="home-sec"><h2 class="eyebrow">Derniers examens blancs</h2>' + (EX.length ? '<div class="qcard par-list">' +
+        EX.slice(0, 5).map(e => '<div class="par-test"><span class="par-note2">' + e.note + '<small>/20</small></span><span class="par-tmeta"><b>' +
+          (e.mids && e.mids.length === 1 ? esc((MAT(e.mids[0]) || {}).nom || "Examen") : "Plusieurs matières") + '</b><small>' + dateCourte(e.date) + ' · ' + e.n + ' questions</small></span></div>').join("") + '</div>'
+        : '<p class="lvl-empty">Aucun examen blanc pour l\'instant.</p>') + '</section>' +
+      '<div class="par-actions"><button class="btn alt" id="parChg" type="button">Changer le code</button><button class="btn" id="parQuit" type="button">Quitter</button></div>';
+    $("parQuit").onclick = () => viewReglages();
+    $("parChg").onclick = () => { try { localStorage.removeItem(PARENT); } catch (e) {} viewParent(); };
+    window.scrollTo(0, 0);
+  }
+
   function viewReglages() {
     st = null; T = null; nav = { view: "reglages" }; show("cp"); enter("reglages", viewReglages);
     const r = regl(), p = profil(), cl = maClasse();
@@ -651,6 +724,7 @@
       (typeof reglagesEcole === "function" ? reglagesEcole() : "") +
       (typeof syncSection === "function" ? syncSection() : "") +
       (typeof viewAmis === "function" ? '<section class="set-sec"><h2 class="eyebrow">Défis entre amis</h2><button class="qcard sc-lien" id="setAmis" type="button"><b>🏆 Défis & classement entre amis</b><small>Facultatif · pseudo + score seulement · désactivé par défaut</small></button></section>' : "") +
+      '<section class="set-sec"><h2 class="eyebrow">Espace parent</h2><button class="qcard sc-lien" id="setParent" type="button"><b>👪 Espace parent</b><small>Progression en lecture seule · protégé par un code à 4 chiffres</small></button></section>' +
       '<section class="set-sec"><h2 class="eyebrow">Sauvegarde</h2><button class="qcard sc-lien" id="setSauv" type="button"><b>💾 Exporter / Importer ma progression</b><small>Fichier ou QR code · fusion, rien n\'est écrasé</small></button></section>' +
       '<section class="set-sec"><h2 class="eyebrow">À propos</h2><div class="qcard set-card about"><div class="about-head"><span class="logo" aria-hidden="true">' + LOGO_SVG + '</span><span><b>Application éducative</b><small>Version ' + APP_VERSION + ' · du CP à la Terminale · hors ligne</small></span></div>' +
       aproposVerif() +
@@ -663,6 +737,7 @@
     if (typeof brancherReglagesEcole === "function") brancherReglagesEcole();
     if (typeof brancherSync === "function") brancherSync();
     if ($("setSauv")) $("setSauv").onclick = () => { show("cp"); enter("sauvegarde", viewSauvegarde); cpTitle.textContent = "Ma progression"; cpSub.textContent = "Exporter ou importer"; viewSauvegarde(); };
+    if ($("setParent")) $("setParent").onclick = () => viewParent();
     if ($("setAmis") && typeof viewAmis === "function") $("setAmis").onclick = () => viewAmis();
     cpBody.querySelectorAll("[data-set]").forEach(b => b.onclick = () => {
       const k = b.dataset.set, v = b.dataset.v;
@@ -692,7 +767,7 @@
     $("resetBtn2").onclick = () => { confirmBox.hidden = false; $("cfNo").focus(); };
     $("cfNo").onclick = () => { confirmBox.hidden = true; };
     $("cfYes").onclick = () => {
-      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
       srs = {}; confirmBox.hidden = true; $("resetDone").hidden = false;
       if (typeof planifierRappels === "function") try { planifierRappels(); } catch (e) {}   // le rappel de révision ayant été retiré, on annule ses notifications
     };

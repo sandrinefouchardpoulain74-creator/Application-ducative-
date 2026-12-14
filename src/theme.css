@@ -678,6 +678,36 @@ html[data-theme="dark"] .ec-sol.ec-ok { color: #4ade80; } html[data-theme="dark"
 .obj-reward.pop .obj-tro { animation: objPop 1s ease; transform-origin: center; }
 @keyframes objPop { 0% { transform: scale(.3) rotate(-18deg); opacity: 0; } 55% { transform: scale(1.45) rotate(10deg); } 100% { transform: scale(1) rotate(0); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .obj-reward.pop .obj-tro { animation: none; } }
+/* ===================== Espace parent (Priorité 4) ===================== */
+.par-lock { max-width: 320px; margin: 10px auto; text-align: center; padding: 22px 18px; }
+.par-intro { color: var(--muted); line-height: 1.5; margin: 0 0 16px; font-size: .92rem; }
+.par-dots { display: flex; gap: 14px; justify-content: center; margin: 6px 0 10px; }
+.par-dots span { width: 15px; height: 15px; border-radius: 50%; border: 2px solid var(--line-2); background: transparent; transition: background .15s, border-color .15s; }
+.par-dots span.on { background: var(--brand); border-color: var(--brand); }
+.par-err { min-height: 20px; color: var(--ko, #c23b3b); font-size: .85rem; font-weight: 600; margin-bottom: 6px; }
+.par-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.par-key { padding: 16px 0; border: 1px solid var(--line-2); border-radius: 14px; background: var(--surface-2); color: var(--text); font-size: 1.4rem; font-weight: 700; cursor: pointer; }
+.par-key:active { transform: scale(.96); background: var(--brand-soft); }
+.par-del { font-size: 1.2rem; }
+.par-hello { margin: 2px 2px 12px; color: var(--text); font-size: .95rem; }
+.par-note { margin: 10px 2px 0; font-size: .85rem; line-height: 1.5; }
+.par-list { padding: 6px 12px; }
+.par-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.par-row:last-child { border-bottom: 0; }
+.par-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.par-main b { font-size: .92rem; }
+.par-row .pbar { height: 7px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.par-row .pbar i { display: block; height: 100%; border-radius: 999px; background: var(--c, var(--brand)); }
+.par-pct { font-weight: 800; color: var(--brand-ink); font-variant-numeric: tabular-nums; font-size: .95rem; }
+.par-rev { padding: 10px 0 2px; color: var(--muted); font-size: .88rem; }
+.par-test { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.par-test:last-child { border-bottom: 0; }
+.par-note2 { font-size: 1.3rem; font-weight: 800; color: var(--brand-ink); font-variant-numeric: tabular-nums; }
+.par-note2 small { font-size: .7rem; color: var(--muted); font-weight: 600; }
+.par-tmeta { display: flex; flex-direction: column; gap: 2px; }
+.par-tmeta small { color: var(--muted); font-size: .8rem; }
+.par-actions { display: flex; gap: 10px; margin-top: 16px; }
+.par-actions .btn { flex: 1 1 0; }
 /* ===================== Palette daltonien (Lot B8) =====================
    Les retours « juste / faux », barres et graphiques utilisent le vert (--ok)
    et le rouge (--ko), difficiles à distinguer pour un daltonien. En mode
