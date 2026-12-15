@@ -29,7 +29,7 @@
   const HISTO = "jeux-historique-scores";   // Lot B3 : courbe des scores dans le temps (agrégé par jour)
   const FLASH = "jeux-flashcards";     // Lot B5 : cartes recto/verso créées par l'élève (révision espacée)
   const profil = () => lsGet(PROFIL, {});
-  const regl = () => Object.assign({ zoom: 0, son: true, vitesse: 1, hauteur: 1, volume: 1, voix: {}, theme: "auto", police: "defaut", lecture: false, daltonien: false, mascotte: true, animReduites: false }, lsGet(REGL, {}));
+  const regl = () => Object.assign({ zoom: 0, son: true, vitesse: 1, hauteur: 1, volume: 1, voix: {}, theme: "auto", police: "defaut", lecture: false, daltonien: false, mascotte: true, animReduites: false, effets: true, sfx: true }, lsGet(REGL, {}));
   function bump(k) { const c = lsGet(COMPT, {}); c[k] = (c[k] || 0) + 1; lsSet(COMPT, c); if (typeof syncAuto === "function") syncAuto(); if (typeof amisAuto === "function") amisAuto(); }
   const ymd = t => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   // Historique des scores (Lot B3) : un point agrégé par jour { s: somme des % (0..1), n: nombre de tests }.
@@ -718,8 +718,10 @@
       '<div class="set-row col"><span>Lecture facile<small class="set-aide">Plus d\'espace, contrastes doux</small></span>' + chipsRow("lecture", [["0", "Non"], ["1", "Oui"]], r.lecture ? "1" : "0") + '</div>' +
       '<div class="set-row col"><span>Couleurs adaptées (daltonien)<small class="set-aide">Vert/rouge remplacés par des couleurs distinguables par tous (retours, barres, graphiques)</small></span>' + chipsRow("daltonien", [["0", "Non"], ["1", "Oui"]], r.daltonien ? "1" : "0") + '</div>' +
       '<div class="set-row col"><span>Mascotte<small class="set-aide">Un petit personnage qui t\'encourage (accueil et bilans)</small></span>' + chipsRow("mascotte", [["1", "Oui"], ["0", "Non"]], r.mascotte === false ? "0" : "1") + '</div>' +
+      '<div class="set-row col"><span>Effets de victoire<small class="set-aide">Confettis et étoiles sur un sans-faute, un record ou un niveau gagné</small></span>' + chipsRow("effets", [["1", "Oui"], ["0", "Non"]], r.effets === false ? "0" : "1") + '</div>' +
       '<div class="set-row col"><span>Animations réduites<small class="set-aide">Moins de mouvements et d\'effets, pour le confort</small></span>' + chipsRow("animReduites", [["0", "Non"], ["1", "Oui"]], r.animReduites ? "1" : "0") + '</div></div></section>' +
-      '<section class="set-sec"><h2 class="eyebrow">Son</h2><div class="qcard set-card"><div class="set-row col"><span>Lecture à voix haute</span>' + chipsRow("son", [["1", "Activée"], ["0", "Coupée"]], r.son !== false ? "1" : "0") + '</div>' +
+      '<section class="set-sec"><h2 class="eyebrow">Son</h2><div class="qcard set-card"><div class="set-row col"><span>Sons des jeux<small class="set-aide">Petits sons de bonne réponse, de victoire et de niveau gagné</small></span>' + chipsRow("sfx", [["1", "Activés"], ["0", "Coupés"]], r.sfx === false ? "0" : "1") + '</div>' +
+      '<div class="set-row col"><span>Lecture à voix haute</span>' + chipsRow("son", [["1", "Activée"], ["0", "Coupée"]], r.son !== false ? "1" : "0") + '</div>' +
       '<div class="set-row col"><span>Vitesse de la voix</span>' + chipsRow("vitesse", [[0.8, "Lente"], [1, "Normale"], [1.2, "Rapide"]], r.vitesse) + '</div>' +
       '<div class="set-row col"><span>Hauteur de la voix</span>' + chipsRow("hauteur", [[0.9, "Plus grave"], [1, "Normale"], [1.1, "Plus aiguë"]], r.hauteur) + '</div>' +
       '<div class="set-row col"><span>Volume de la voix<small class="set-aide">La voix est amplifiée sans saturer. Règle aussi le volume multimédia du téléphone.</small></span>' + chipsRow("volume", [[0.7, "Doux"], [1, "Normal"], [1.5, "Fort"]], r.volume) + '</div>' +
@@ -759,6 +761,8 @@
       else if (k === "daltonien") setRegl({ daltonien: v === "1" });
       else if (k === "mascotte") setRegl({ mascotte: v === "1" });
       else if (k === "animReduites") setRegl({ animReduites: v === "1" });
+      else if (k === "effets") setRegl({ effets: v === "1" });
+      else if (k === "sfx") { setRegl({ sfx: v === "1" }); if (v === "1" && typeof sfxJouer === "function") sfxJouer("bonne"); }
       else if (k === "son") setRegl({ son: v === "1" });
       else if (k === "vitesse") setRegl({ vitesse: +v });
       else if (k === "hauteur") setRegl({ hauteur: +v });

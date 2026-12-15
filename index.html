@@ -2622,7 +2622,8 @@ html[data-theme="dark"] .pr-err { color: #f87171; }
     const earned = Math.max(1, Math.round(3 * st.stars / n));
     if (st.chapter) progSave(st.sj, st.chapter, earned);
     cpTitle.textContent = st.title; cpSub.textContent = lvl.name + " · bilan";
-    cpBody.innerHTML = (typeof mascotteBilanHTML === "function" ? mascotteBilanHTML(st.stars, n) : "") +
+    const mReac = (typeof mascReaction === "function") ? mascReaction(st.stars, n, false) : null;
+    cpBody.innerHTML = (typeof mascotteBilanHTML === "function" ? mascotteBilanHTML(mReac) : "") +
       '<div class="qcard"><div class="stars big">' + "★".repeat(Math.max(1, Math.round(3 * st.stars / n))) + '</div><div class="score">' + st.stars + '<small> étoiles</small></div>' +
       '<div class="q">' + msg + '</div><p class="muted">' + st.stars + ' réussies du premier coup · ' + st.helped + ' réussies avec de l\'aide · ' + (n - st.stars - st.helped) + ' à revoir</p></div>' +
       '<div class="qcard recap"><h3>Fiche récapitulative</h3>' +
@@ -2634,6 +2635,7 @@ html[data-theme="dark"] .pr-err { color: #f87171; }
     $("again").onclick = () => start({ title: st.title, slots: st.detail === "subject" ? classSlots() : st.detail === "chapter" ? subjectSlots(st.sj) : st.slots, origin: st.origin, sj: st.sj, detail: st.detail });
     $("other").onclick = () => legacyBack();
     say("Bilan. " + st.stars + " réussites du premier coup. " + msg);
+    if (typeof celebrer === "function" && typeof mascFxType === "function") { const fx = mascFxType(mReac); if (fx) celebrer(fx); }
   }
   // Flèche « retour » : revient à l'écran précédent (pile de navigation, voir shell.js)
   $("backCp").onclick = () => { stopSay(); uiBack(); };
@@ -8101,18 +8103,22 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     $("tAct").appendChild(b); b.focus({ preventScroll: true });
     say([[msg + (good ? "" : " La bonne réponse est : " + (x.ok || correctText) + ". ") + " " + x.e, "fr-FR"]]);
     vibrate(good ? 20 : [30, 40, 30]);
+    if (good && typeof sfxJouer === "function") sfxJouer("bonne");
   }
   function endTest() {
     const t = T, n = t.qs.length, pct = t.score / n, note = Math.round(pct * 200) / 10;
     nav = { view: "bilan" }; enter("bilan", null, true);
-    bestSave(bestKey(t.m, t.niv, t.ch), t.score);
+    const bk = bestKey(t.m, t.niv, t.ch), prevBest = (typeof bestLoad === "function" ? (bestLoad()[bk] || 0) : 0);
+    const record = t.score > prevBest && t.score > 0 && !t.counted;
+    bestSave(bk, t.score);
     if (!t.counted) { t.counted = 1; bump("tests"); if (t.score === n) bump("sansFaute"); saveNotions(t); if (typeof histAjout === "function") histAjout(pct); }
+    const reaction = (typeof mascReaction === "function") ? mascReaction(t.score, n, record) : null;
     const byD = [1, 2, 3].map(d => { const l = t.log.filter(y => y.x.d === d); return { d: d, n: l.length, ok: l.filter(y => y.good).length }; }).filter(y => y.n);
     const miss = t.log.filter(y => !y.good), notions = [...new Set(miss.map(y => y.x.notion))];
     const msg = pct >= 0.9 ? "Remarquable : ce chapitre est maîtrisé !" : pct >= 0.7 ? "Très bon travail, encore quelques détails à consolider." : pct >= 0.5 ? "C'est un bon début : relis la fiche et retente le test." : "Pas de panique : relis la fiche tranquillement, puis réessaie. Tu vas progresser !";
     cpTitle.textContent = t.ch.titre; cpSub.textContent = t.m.nom + " · " + NIV(t.niv).nom + " · bilan";
     const et = pct < 1 / 3 ? 0 : pct >= 0.9 ? 3 : pct >= 0.6 ? 2 : 1;
-    cpBody.innerHTML = (typeof mascotteBilanHTML === "function" ? mascotteBilanHTML(t.score, n) : "") +
+    cpBody.innerHTML = (typeof mascotteBilanHTML === "function" ? mascotteBilanHTML(reaction) : "") +
       '<div class="qcard"><div class="stars big">' + "★".repeat(et) + "☆".repeat(3 - et) + '</div>' +
       '<div class="score">' + fmtScore(t.score) + '<small> / ' + n + '</small></div><p class="muted">soit ' + String(note).replace(".", ",") + ' / 20</p><div class="q">' + msg + '</div>' +
       '<div class="diffs">' + byD.map(y => '<span class="pill ' + DIFF[y.d][1] + '">' + DIFF[y.d][0] + ' : ' + y.ok + '/' + y.n + '</span>').join("") + '</div></div>' +
@@ -8127,6 +8133,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     $("other").onclick = () => viewMatiere(t.m);
     say("Ton score : " + fmtScore(t.score) + " sur " + n + ". " + msg);
     window.scrollTo(0, 0);
+    if (typeof celebrer === "function" && typeof mascFxType === "function") { const fx = mascFxType(reaction); if (fx) celebrer(fx); }
   }
   const APP_BACK = {};
   document.addEventListener("keydown", e => {
@@ -12579,24 +12586,31 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       '<small>' + mascMessageIdle() + '</small>' +
       '<small class="masc-home-niv">⭐ Niveau ' + n.lvl + '</small></span></button>';
   }
-  // Réaction au bilan d'un test, selon le score (st.stars / n) + passage de niveau.
-  function mascEtatBilan(reussies, total) {
+  // Réaction au bilan d'un test, selon le score + record + passage de niveau.
+  // Calculée UNE fois (met à jour PROFIL.mascNiv) ; sert à la fois à la mascotte
+  // et aux effets de victoire (LOT 2), pour partager la même détection de level-up.
+  function mascReaction(reussies, total, record) {
     const niv = mascNivActuel(), prev = profil().mascNiv;
     const levelUp = (typeof prev === "number") && niv > prev;
     if (typeof prev !== "number" || levelUp) lsSet(PROFIL, Object.assign(profil(), { mascNiv: niv }));
-    const ratio = total ? reussies / total : 0;
-    const state = levelUp ? "niveau" : (reussies >= total && total > 0 ? "fete" : ratio >= 0.5 ? "content" : "encourage");
+    const perfect = total > 0 && reussies >= total, ratio = total ? reussies / total : 0;
+    const state = levelUp ? "niveau" : perfect ? "fete" : ratio >= 0.5 ? "content" : "encourage";
     const msg = levelUp ? ("Niveau " + niv + " atteint ! 🎉")
-      : state === "fete" ? mascPick(["Incroyable, sans faute ! 🎉", "Parfait, bravo ! 🌟"])
-      : state === "content" ? mascPick(["Bien joué, continue comme ça !", "Super travail !"])
+      : perfect ? mascPick(["Incroyable, sans faute ! 🎉", "Parfait, bravo ! 🌟"])
+      : record ? mascPick(["Nouveau record ! 🏆", "Ton meilleur score ! 🏆"])
+      : ratio >= 0.5 ? mascPick(["Bien joué, continue comme ça !", "Super travail !"])
       : mascPick(["Bravo d'avoir essayé, tu progresses !", "On apprend de ses erreurs, continue !"]);
-    return { state: state, msg: msg };
+    return { state: state, msg: msg, levelUp: levelUp, perfect: perfect, record: !!record };
   }
-  function mascotteBilanHTML(reussies, total) {
-    if (regl().mascotte === false) return "";
-    const r = mascEtatBilan(reussies, total);
-    return '<div class="masc-bilan masc-' + r.state + '">' + mascotteSVG(r.state, { size: 104 }) +
-      '<p class="masc-bulle">' + esc(r.msg) + '</p></div>';
+  function mascotteBilanHTML(reaction) {
+    if (regl().mascotte === false || !reaction) return "";
+    return '<div class="masc-bilan masc-' + reaction.state + '">' + mascotteSVG(reaction.state, { size: 104 }) +
+      '<p class="masc-bulle">' + esc(reaction.msg) + '</p></div>';
+  }
+  // Type d'effet de victoire à déclencher pour une réaction (ou null).
+  function mascFxType(reaction) {
+    if (!reaction) return null;
+    return reaction.levelUp ? "niveau" : reaction.perfect ? "sansfaute" : reaction.record ? "record" : null;
   }
 
   // Section « Ma mascotte » de l'écran Récompenses (apparences + couleurs à débloquer).
@@ -12628,7 +12642,95 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
 
   // Accès pour les tests headless (#test), retiré de la version publiée (tools/release.js).
   /*TEST-DEV-DEBUT*/
-  if (location.hash === "#test") window.__MASC = { svg: mascotteSVG, params: mascParams, etatBilan: mascEtatBilan, set: mascSet };
+  if (location.hash === "#test") window.__MASC = { svg: mascotteSVG, params: mascParams, reaction: mascReaction, fxType: mascFxType, set: mascSet };
+  /*TEST-DEV-FIN*/
+
+  // =====================================================================
+  //  LOT 2 — EFFETS DE VICTOIRE (confettis / étoiles) + PETITS SONS
+  //  - Confettis et étoiles dessinés sur un <canvas> plein écran (léger, 0 fichier).
+  //  - Sons générés à la volée avec Web Audio (bonne réponse, victoire, level-up) :
+  //    aucun fichier audio embarqué → 0 octet ajouté à l'APK, 100 % hors ligne.
+  //  - Réglages séparés : « Effets de victoire » (REGL.effets) et « Sons » (REGL.sfx).
+  //  - Respecte « animations réduites » ET prefers-reduced-motion (aucun confetti alors).
+  //  Ces réglages sont dans REGL → déjà couverts par l'Export/Import ; purement
+  //  cosmétiques, ils ne touchent ni la progression ni le « Réinitialiser ».
+  // =====================================================================
+  const FX_COULEURS = ["#f5c026", "#38bdf8", "#fb7185", "#34d399", "#a78bfa", "#fb923c"];
+  function fxAnimReduite() {
+    try { return regl().animReduites === true || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) { return false; }
+  }
+  function fxEffetsOn() { try { return regl().effets !== false && !fxAnimReduite(); } catch (e) { return !fxAnimReduite(); } }
+
+  let fxCv = null, fxCtx = null, fxParts = [], fxRAF = 0, fxLast = 0;
+  function fxInit() {
+    if (fxCv) return;
+    fxCv = document.createElement("canvas"); fxCv.className = "fx-canvas"; fxCv.setAttribute("aria-hidden", "true");
+    fxCv.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999";
+    document.body.appendChild(fxCv); fxCtx = fxCv.getContext("2d");
+    const resize = () => { const d = window.devicePixelRatio || 1; fxCv.width = Math.floor(innerWidth * d); fxCv.height = Math.floor(innerHeight * d); fxCtx.setTransform(d, 0, 0, d, 0, 0); };
+    resize(); window.addEventListener("resize", resize);
+  }
+  function fxEtoile(ctx, r) {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) { const a = Math.PI / 5 * i - Math.PI / 2, rr = i % 2 ? r * 0.45 : r; ctx[i ? "lineTo" : "moveTo"](rr * Math.cos(a), rr * Math.sin(a)); }
+    ctx.closePath();
+  }
+  function confettis(intensite) {
+    if (!fxEffetsOn()) return; fxInit();
+    const N = Math.round(70 * (intensite || 1)), W = innerWidth;
+    for (let i = 0; i < N; i++) fxParts.push({
+      x: W * (0.15 + 0.7 * Math.random()), y: -20 - Math.random() * 80,
+      vx: (Math.random() - 0.5) * 4.5, vy: 2 + Math.random() * 4, g: 0.1 + Math.random() * 0.08,
+      s: 5 + Math.random() * 7, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.3,
+      col: FX_COULEURS[i % FX_COULEURS.length], star: Math.random() < 0.38, life: 0, max: 70 + Math.random() * 45
+    });
+    if (!fxRAF) { fxLast = performance.now(); fxRAF = requestAnimationFrame(fxLoop); }
+  }
+  function fxLoop(now) {
+    const dt = Math.min(2.2, (now - fxLast) / 16.67); fxLast = now;
+    fxCtx.clearRect(0, 0, fxCv.width, fxCv.height);
+    for (let i = fxParts.length - 1; i >= 0; i--) {
+      const p = fxParts[i]; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; p.life += dt;
+      fxCtx.globalAlpha = Math.max(0, 1 - p.life / p.max);
+      fxCtx.save(); fxCtx.translate(p.x, p.y); fxCtx.rotate(p.rot); fxCtx.fillStyle = p.col;
+      if (p.star) { fxEtoile(fxCtx, p.s * 0.8); fxCtx.fill(); } else fxCtx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.62);
+      fxCtx.restore();
+      if (p.life >= p.max || p.y > innerHeight + 50) fxParts.splice(i, 1);
+    }
+    fxCtx.globalAlpha = 1;
+    fxRAF = fxParts.length ? requestAnimationFrame(fxLoop) : 0;
+  }
+
+  // ----- Sons courts générés (Web Audio) -----
+  let fxAC = null;
+  function fxAudio() {
+    try { if (!fxAC) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; fxAC = new C(); } if (fxAC.state === "suspended") fxAC.resume(); } catch (e) { fxAC = null; }
+    return fxAC;
+  }
+  function fxTon(c, freq, t0, dur, type, vol) {
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + dur + 0.03);
+  }
+  function sfxJouer(name) {
+    try { if (regl().sfx === false) return; } catch (e) {}
+    const c = fxAudio(); if (!c) return; const t = c.currentTime;
+    if (name === "bonne") { fxTon(c, 660, t, 0.12, "triangle", 0.16); fxTon(c, 990, t + 0.08, 0.14, "triangle", 0.16); }
+    else if (name === "victoire") { [523, 659, 784, 1047].forEach((f, i) => fxTon(c, f, t + i * 0.1, 0.2, "triangle", 0.15)); }
+    else if (name === "niveau") { [523, 659, 784, 1047, 1319].forEach((f, i) => fxTon(c, f, t + i * 0.085, 0.22, "triangle", 0.15)); fxTon(c, 1568, t + 0.52, 0.3, "triangle", 0.12); }
+    else if (name === "erreur") { fxTon(c, 300, t, 0.16, "sine", 0.10); }
+  }
+  // Déclenche l'effet complet (visuel + son) selon le type de victoire.
+  function celebrer(type) {
+    if (type === "niveau") { confettis(1.4); sfxJouer("niveau"); }
+    else if (type === "sansfaute") { confettis(1.1); sfxJouer("victoire"); }
+    else if (type === "record") { confettis(1.0); sfxJouer("victoire"); }
+    else if (type === "serie") { confettis(0.8); sfxJouer("victoire"); }
+  }
+
+  /*TEST-DEV-DEBUT*/
+  if (location.hash === "#test") window.__FX = { confettis: confettis, sfx: sfxJouer, celebrer: celebrer, parts: () => fxParts.length };
   /*TEST-DEV-FIN*/
 
   // =====================================================================
@@ -12662,7 +12764,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   const HISTO = "jeux-historique-scores";   // Lot B3 : courbe des scores dans le temps (agrégé par jour)
   const FLASH = "jeux-flashcards";     // Lot B5 : cartes recto/verso créées par l'élève (révision espacée)
   const profil = () => lsGet(PROFIL, {});
-  const regl = () => Object.assign({ zoom: 0, son: true, vitesse: 1, hauteur: 1, volume: 1, voix: {}, theme: "auto", police: "defaut", lecture: false, daltonien: false, mascotte: true, animReduites: false }, lsGet(REGL, {}));
+  const regl = () => Object.assign({ zoom: 0, son: true, vitesse: 1, hauteur: 1, volume: 1, voix: {}, theme: "auto", police: "defaut", lecture: false, daltonien: false, mascotte: true, animReduites: false, effets: true, sfx: true }, lsGet(REGL, {}));
   function bump(k) { const c = lsGet(COMPT, {}); c[k] = (c[k] || 0) + 1; lsSet(COMPT, c); if (typeof syncAuto === "function") syncAuto(); if (typeof amisAuto === "function") amisAuto(); }
   const ymd = t => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   // Historique des scores (Lot B3) : un point agrégé par jour { s: somme des % (0..1), n: nombre de tests }.
@@ -13351,8 +13453,10 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       '<div class="set-row col"><span>Lecture facile<small class="set-aide">Plus d\'espace, contrastes doux</small></span>' + chipsRow("lecture", [["0", "Non"], ["1", "Oui"]], r.lecture ? "1" : "0") + '</div>' +
       '<div class="set-row col"><span>Couleurs adaptées (daltonien)<small class="set-aide">Vert/rouge remplacés par des couleurs distinguables par tous (retours, barres, graphiques)</small></span>' + chipsRow("daltonien", [["0", "Non"], ["1", "Oui"]], r.daltonien ? "1" : "0") + '</div>' +
       '<div class="set-row col"><span>Mascotte<small class="set-aide">Un petit personnage qui t\'encourage (accueil et bilans)</small></span>' + chipsRow("mascotte", [["1", "Oui"], ["0", "Non"]], r.mascotte === false ? "0" : "1") + '</div>' +
+      '<div class="set-row col"><span>Effets de victoire<small class="set-aide">Confettis et étoiles sur un sans-faute, un record ou un niveau gagné</small></span>' + chipsRow("effets", [["1", "Oui"], ["0", "Non"]], r.effets === false ? "0" : "1") + '</div>' +
       '<div class="set-row col"><span>Animations réduites<small class="set-aide">Moins de mouvements et d\'effets, pour le confort</small></span>' + chipsRow("animReduites", [["0", "Non"], ["1", "Oui"]], r.animReduites ? "1" : "0") + '</div></div></section>' +
-      '<section class="set-sec"><h2 class="eyebrow">Son</h2><div class="qcard set-card"><div class="set-row col"><span>Lecture à voix haute</span>' + chipsRow("son", [["1", "Activée"], ["0", "Coupée"]], r.son !== false ? "1" : "0") + '</div>' +
+      '<section class="set-sec"><h2 class="eyebrow">Son</h2><div class="qcard set-card"><div class="set-row col"><span>Sons des jeux<small class="set-aide">Petits sons de bonne réponse, de victoire et de niveau gagné</small></span>' + chipsRow("sfx", [["1", "Activés"], ["0", "Coupés"]], r.sfx === false ? "0" : "1") + '</div>' +
+      '<div class="set-row col"><span>Lecture à voix haute</span>' + chipsRow("son", [["1", "Activée"], ["0", "Coupée"]], r.son !== false ? "1" : "0") + '</div>' +
       '<div class="set-row col"><span>Vitesse de la voix</span>' + chipsRow("vitesse", [[0.8, "Lente"], [1, "Normale"], [1.2, "Rapide"]], r.vitesse) + '</div>' +
       '<div class="set-row col"><span>Hauteur de la voix</span>' + chipsRow("hauteur", [[0.9, "Plus grave"], [1, "Normale"], [1.1, "Plus aiguë"]], r.hauteur) + '</div>' +
       '<div class="set-row col"><span>Volume de la voix<small class="set-aide">La voix est amplifiée sans saturer. Règle aussi le volume multimédia du téléphone.</small></span>' + chipsRow("volume", [[0.7, "Doux"], [1, "Normal"], [1.5, "Fort"]], r.volume) + '</div>' +
@@ -13392,6 +13496,8 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       else if (k === "daltonien") setRegl({ daltonien: v === "1" });
       else if (k === "mascotte") setRegl({ mascotte: v === "1" });
       else if (k === "animReduites") setRegl({ animReduites: v === "1" });
+      else if (k === "effets") setRegl({ effets: v === "1" });
+      else if (k === "sfx") { setRegl({ sfx: v === "1" }); if (v === "1" && typeof sfxJouer === "function") sfxJouer("bonne"); }
       else if (k === "son") setRegl({ son: v === "1" });
       else if (k === "vitesse") setRegl({ vitesse: +v });
       else if (k === "hauteur") setRegl({ hauteur: +v });

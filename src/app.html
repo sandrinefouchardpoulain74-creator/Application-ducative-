@@ -1458,7 +1458,8 @@
     const earned = Math.max(1, Math.round(3 * st.stars / n));
     if (st.chapter) progSave(st.sj, st.chapter, earned);
     cpTitle.textContent = st.title; cpSub.textContent = lvl.name + " · bilan";
-    cpBody.innerHTML = (typeof mascotteBilanHTML === "function" ? mascotteBilanHTML(st.stars, n) : "") +
+    const mReac = (typeof mascReaction === "function") ? mascReaction(st.stars, n, false) : null;
+    cpBody.innerHTML = (typeof mascotteBilanHTML === "function" ? mascotteBilanHTML(mReac) : "") +
       '<div class="qcard"><div class="stars big">' + "★".repeat(Math.max(1, Math.round(3 * st.stars / n))) + '</div><div class="score">' + st.stars + '<small> étoiles</small></div>' +
       '<div class="q">' + msg + '</div><p class="muted">' + st.stars + ' réussies du premier coup · ' + st.helped + ' réussies avec de l\'aide · ' + (n - st.stars - st.helped) + ' à revoir</p></div>' +
       '<div class="qcard recap"><h3>Fiche récapitulative</h3>' +
@@ -1470,6 +1471,7 @@
     $("again").onclick = () => start({ title: st.title, slots: st.detail === "subject" ? classSlots() : st.detail === "chapter" ? subjectSlots(st.sj) : st.slots, origin: st.origin, sj: st.sj, detail: st.detail });
     $("other").onclick = () => legacyBack();
     say("Bilan. " + st.stars + " réussites du premier coup. " + msg);
+    if (typeof celebrer === "function" && typeof mascFxType === "function") { const fx = mascFxType(mReac); if (fx) celebrer(fx); }
   }
   // Flèche « retour » : revient à l'écran précédent (pile de navigation, voir shell.js)
   $("backCp").onclick = () => { stopSay(); uiBack(); };
@@ -1598,6 +1600,7 @@
 /*@@ECOLE@@*/
 /*@@RECOMPENSES@@*/
 /*@@MASCOTTE@@*/
+/*@@EFFETS@@*/
 /*@@SHELL@@*/
 /*@@STATS@@*/
 /*@@FLASH@@*/

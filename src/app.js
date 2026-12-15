@@ -337,18 +337,22 @@
     $("tAct").appendChild(b); b.focus({ preventScroll: true });
     say([[msg + (good ? "" : " La bonne réponse est : " + (x.ok || correctText) + ". ") + " " + x.e, "fr-FR"]]);
     vibrate(good ? 20 : [30, 40, 30]);
+    if (good && typeof sfxJouer === "function") sfxJouer("bonne");
   }
   function endTest() {
     const t = T, n = t.qs.length, pct = t.score / n, note = Math.round(pct * 200) / 10;
     nav = { view: "bilan" }; enter("bilan", null, true);
-    bestSave(bestKey(t.m, t.niv, t.ch), t.score);
+    const bk = bestKey(t.m, t.niv, t.ch), prevBest = (typeof bestLoad === "function" ? (bestLoad()[bk] || 0) : 0);
+    const record = t.score > prevBest && t.score > 0 && !t.counted;
+    bestSave(bk, t.score);
     if (!t.counted) { t.counted = 1; bump("tests"); if (t.score === n) bump("sansFaute"); saveNotions(t); if (typeof histAjout === "function") histAjout(pct); }
+    const reaction = (typeof mascReaction === "function") ? mascReaction(t.score, n, record) : null;
     const byD = [1, 2, 3].map(d => { const l = t.log.filter(y => y.x.d === d); return { d: d, n: l.length, ok: l.filter(y => y.good).length }; }).filter(y => y.n);
     const miss = t.log.filter(y => !y.good), notions = [...new Set(miss.map(y => y.x.notion))];
     const msg = pct >= 0.9 ? "Remarquable : ce chapitre est maîtrisé !" : pct >= 0.7 ? "Très bon travail, encore quelques détails à consolider." : pct >= 0.5 ? "C'est un bon début : relis la fiche et retente le test." : "Pas de panique : relis la fiche tranquillement, puis réessaie. Tu vas progresser !";
     cpTitle.textContent = t.ch.titre; cpSub.textContent = t.m.nom + " · " + NIV(t.niv).nom + " · bilan";
     const et = pct < 1 / 3 ? 0 : pct >= 0.9 ? 3 : pct >= 0.6 ? 2 : 1;
-    cpBody.innerHTML = (typeof mascotteBilanHTML === "function" ? mascotteBilanHTML(t.score, n) : "") +
+    cpBody.innerHTML = (typeof mascotteBilanHTML === "function" ? mascotteBilanHTML(reaction) : "") +
       '<div class="qcard"><div class="stars big">' + "★".repeat(et) + "☆".repeat(3 - et) + '</div>' +
       '<div class="score">' + fmtScore(t.score) + '<small> / ' + n + '</small></div><p class="muted">soit ' + String(note).replace(".", ",") + ' / 20</p><div class="q">' + msg + '</div>' +
       '<div class="diffs">' + byD.map(y => '<span class="pill ' + DIFF[y.d][1] + '">' + DIFF[y.d][0] + ' : ' + y.ok + '/' + y.n + '</span>').join("") + '</div></div>' +
@@ -363,6 +367,7 @@
     $("other").onclick = () => viewMatiere(t.m);
     say("Ton score : " + fmtScore(t.score) + " sur " + n + ". " + msg);
     window.scrollTo(0, 0);
+    if (typeof celebrer === "function" && typeof mascFxType === "function") { const fx = mascFxType(reaction); if (fx) celebrer(fx); }
   }
   const APP_BACK = {};
   document.addEventListener("keydown", e => {

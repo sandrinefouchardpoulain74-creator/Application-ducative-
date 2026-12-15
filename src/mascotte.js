@@ -134,24 +134,31 @@
       '<small>' + mascMessageIdle() + '</small>' +
       '<small class="masc-home-niv">⭐ Niveau ' + n.lvl + '</small></span></button>';
   }
-  // Réaction au bilan d'un test, selon le score (st.stars / n) + passage de niveau.
-  function mascEtatBilan(reussies, total) {
+  // Réaction au bilan d'un test, selon le score + record + passage de niveau.
+  // Calculée UNE fois (met à jour PROFIL.mascNiv) ; sert à la fois à la mascotte
+  // et aux effets de victoire (LOT 2), pour partager la même détection de level-up.
+  function mascReaction(reussies, total, record) {
     const niv = mascNivActuel(), prev = profil().mascNiv;
     const levelUp = (typeof prev === "number") && niv > prev;
     if (typeof prev !== "number" || levelUp) lsSet(PROFIL, Object.assign(profil(), { mascNiv: niv }));
-    const ratio = total ? reussies / total : 0;
-    const state = levelUp ? "niveau" : (reussies >= total && total > 0 ? "fete" : ratio >= 0.5 ? "content" : "encourage");
+    const perfect = total > 0 && reussies >= total, ratio = total ? reussies / total : 0;
+    const state = levelUp ? "niveau" : perfect ? "fete" : ratio >= 0.5 ? "content" : "encourage";
     const msg = levelUp ? ("Niveau " + niv + " atteint ! 🎉")
-      : state === "fete" ? mascPick(["Incroyable, sans faute ! 🎉", "Parfait, bravo ! 🌟"])
-      : state === "content" ? mascPick(["Bien joué, continue comme ça !", "Super travail !"])
+      : perfect ? mascPick(["Incroyable, sans faute ! 🎉", "Parfait, bravo ! 🌟"])
+      : record ? mascPick(["Nouveau record ! 🏆", "Ton meilleur score ! 🏆"])
+      : ratio >= 0.5 ? mascPick(["Bien joué, continue comme ça !", "Super travail !"])
       : mascPick(["Bravo d'avoir essayé, tu progresses !", "On apprend de ses erreurs, continue !"]);
-    return { state: state, msg: msg };
+    return { state: state, msg: msg, levelUp: levelUp, perfect: perfect, record: !!record };
   }
-  function mascotteBilanHTML(reussies, total) {
-    if (regl().mascotte === false) return "";
-    const r = mascEtatBilan(reussies, total);
-    return '<div class="masc-bilan masc-' + r.state + '">' + mascotteSVG(r.state, { size: 104 }) +
-      '<p class="masc-bulle">' + esc(r.msg) + '</p></div>';
+  function mascotteBilanHTML(reaction) {
+    if (regl().mascotte === false || !reaction) return "";
+    return '<div class="masc-bilan masc-' + reaction.state + '">' + mascotteSVG(reaction.state, { size: 104 }) +
+      '<p class="masc-bulle">' + esc(reaction.msg) + '</p></div>';
+  }
+  // Type d'effet de victoire à déclencher pour une réaction (ou null).
+  function mascFxType(reaction) {
+    if (!reaction) return null;
+    return reaction.levelUp ? "niveau" : reaction.perfect ? "sansfaute" : reaction.record ? "record" : null;
   }
 
   // Section « Ma mascotte » de l'écran Récompenses (apparences + couleurs à débloquer).
@@ -183,5 +190,5 @@
 
   // Accès pour les tests headless (#test), retiré de la version publiée (tools/release.js).
   /*TEST-DEV-DEBUT*/
-  if (location.hash === "#test") window.__MASC = { svg: mascotteSVG, params: mascParams, etatBilan: mascEtatBilan, set: mascSet };
+  if (location.hash === "#test") window.__MASC = { svg: mascotteSVG, params: mascParams, reaction: mascReaction, fxType: mascFxType, set: mascSet };
   /*TEST-DEV-FIN*/
