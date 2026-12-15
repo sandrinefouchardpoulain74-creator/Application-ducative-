@@ -367,8 +367,10 @@
         '<div class="recap-box"><h4>Les questions manquées</h4><ul>' + miss.map(y => '<li>' + y.x.q + '<br>→ <b>' + y.x.ok + '</b>' + '<br><small>' + y.x.e + '</small></li>').join("") + '</ul></div>'
         : '<div class="recap-box ok"><p>Aucune : tout est juste, bravo !</p></div>') + '</div>' +
       '<button class="btn" id="again" type="button">Refaire le test</button>' +
+      ((pct >= 0.7 && typeof partageBoutonHTML === "function") ? partageBoutonHTML() : "") +
       '<button class="link" id="relire" type="button">📖 Relire la fiche de cours</button><button class="link" id="other" type="button">Retour aux chapitres</button>';
     if ($("carteGagnee") && typeof viewCollection === "function") $("carteGagnee").onclick = () => viewCollection();
+    if ($("partageRes") && typeof ouvrirPartage === "function") $("partageRes").onclick = () => ouvrirPartage({ note: note, score: t.score, total: n, matiere: t.m.nom, prenom: (profil().prenom || ""), niveau: (typeof recompNiv === "function" ? recompNiv() : 1) });
     $("again").onclick = () => startTest(t.m, t.niv, t.idx);
     $("relire").onclick = () => viewFiche(t.m, t.niv, t.idx, () => { T = t; endTest(); });
     $("other").onclick = () => viewMatiere(t.m);

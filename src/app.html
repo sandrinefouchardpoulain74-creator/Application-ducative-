@@ -1466,7 +1466,10 @@
       '<div class="recap-box ok"><h4>✅ Notions bien acquises</h4>' + (acquired.length ? '<ul>' + list(acquired) + '</ul>' : '<p class="muted">Pas encore : continue de t\'entraîner !</p>') + '</div>' +
       '<div class="recap-box todo"><h4>🔁 À revoir</h4>' + (review.length ? '<ul>' + list(review) + '</ul>' : '<p class="muted">Rien à revoir, bravo !</p>') + '</div>' +
       (missed.length ? '<div class="recap-box"><h4>Les questions à retravailler</h4><ul>' + missed.map(x => '<li>' + esc(x.t) + ' → <b>' + esc(x.ans) + '</b></li>').join("") + '</ul></div>' : '') + '</div>' +
-      '<button class="btn" id="again" type="button">Continuer à s\'entraîner</button><button class="link" id="other" type="button">' + (st.origin === "subject" ? "Retour aux chapitres" : "Retour aux matières") + '</button>';
+      '<button class="btn" id="again" type="button">Continuer à s\'entraîner</button>' +
+      ((st.stars / n >= 0.7 && typeof partageBoutonHTML === "function") ? partageBoutonHTML() : "") +
+      '<button class="link" id="other" type="button">' + (st.origin === "subject" ? "Retour aux chapitres" : "Retour aux matières") + '</button>';
+    if ($("partageRes") && typeof ouvrirPartage === "function") $("partageRes").onclick = () => ouvrirPartage({ note: Math.round(st.stars / n * 200) / 10, score: st.stars, total: n, matiere: st.title, prenom: (profil().prenom || ""), niveau: (typeof recompNiv === "function" ? recompNiv() : 1) });
     cpBody.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { const g = rows[+b.dataset.r], keep = st; renderLesson(g.sj, g.ch, () => startChapter(g.sj, g.ch), "S'entraîner sur ce chapitre ›", () => { st = keep; end(); }, "Revenir au bilan"); });
     $("again").onclick = () => start({ title: st.title, slots: st.detail === "subject" ? classSlots() : st.detail === "chapter" ? subjectSlots(st.sj) : st.slots, origin: st.origin, sj: st.sj, detail: st.detail });
     $("other").onclick = () => legacyBack();
@@ -1606,6 +1609,7 @@
 /*@@JOKERS@@*/
 /*@@TITRES@@*/
 /*@@AMBIANCES@@*/
+/*@@PARTAGE@@*/
 /*@@SHELL@@*/
 /*@@STATS@@*/
 /*@@FLASH@@*/

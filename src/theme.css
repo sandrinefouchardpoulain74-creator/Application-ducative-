@@ -875,3 +875,12 @@ button.carte:active { transform: scale(.95); }
 .amb-card.lock { opacity: .55; cursor: default; }
 .amb-card:not(.lock):active { transform: scale(.97); }
 :root.anim-reduites .amb-card { transition: none; }
+
+/* LOT 8 — Aperçu de la carte de résultat à partager */
+.part-ov { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(10,12,22,.62); backdrop-filter: blur(3px); animation: partIn .2s ease both; }
+@keyframes partIn { from { opacity: 0; } to { opacity: 1; } }
+.part-box { width: 100%; max-width: 380px; background: var(--surface); border-radius: 20px; padding: 16px; box-shadow: var(--sh-3); }
+.part-img { display: block; width: 100%; border-radius: 14px; border: 1px solid var(--line); }
+.part-btns { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.part-btns .btn { margin: 0; }
+:root.anim-reduites .part-ov { animation: none; }

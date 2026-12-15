@@ -75,6 +75,7 @@ page = page.replace("/*@@DEFI@@*/", (src / "defi.js").read_text(encoding="utf-8"
 page = page.replace("/*@@JOKERS@@*/", (src / "jokers.js").read_text(encoding="utf-8"))
 page = page.replace("/*@@TITRES@@*/", (src / "titres.js").read_text(encoding="utf-8"))
 page = page.replace("/*@@AMBIANCES@@*/", (src / "ambiances.js").read_text(encoding="utf-8"))
+page = page.replace("/*@@PARTAGE@@*/", (src / "partage.js").read_text(encoding="utf-8"))
 page = page.replace("/*@@RECOMPENSES@@*/", (src / "recompenses.js").read_text(encoding="utf-8"))
 page = page.replace("/*@@MASCOTTE@@*/", (src / "mascotte.js").read_text(encoding="utf-8"))
 page = page.replace("/*@@EFFETS@@*/", (src / "effets.js").read_text(encoding="utf-8"))
