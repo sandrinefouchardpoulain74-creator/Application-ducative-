@@ -1378,6 +1378,19 @@ button.carte:active { transform: scale(.95); }
 .jok-txt small { color: var(--muted); }
 :root.anim-reduites .jok-pt { transition: none; }
 
+/* LOT 6 — Titres / rangs */
+.tit-badge { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; padding: 4px 11px; border-radius: 999px; font-size: .82rem; font-weight: 700; color: var(--accent, #4f46e5); background: color-mix(in srgb, var(--accent, #4f46e5) 13%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent, #4f46e5) 28%, transparent); }
+.tit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.tit-chip { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 11px 13px; border-radius: 16px; border: 2px solid var(--line, color-mix(in srgb, var(--ink) 12%, transparent)); background: var(--surface); cursor: pointer; text-align: left; transition: border-color .15s, transform .1s; }
+.tit-chip .tit-e { font-size: 1.3rem; }
+.tit-chip b { font-size: .95rem; }
+.tit-chip small { color: var(--muted); font-size: .76rem; line-height: 1.2; }
+.tit-chip.sel { border-color: var(--accent, #4f46e5); background: color-mix(in srgb, var(--accent, #4f46e5) 10%, var(--surface)); }
+.tit-chip.lock { opacity: .55; cursor: default; }
+.tit-chip.lock .tit-e { filter: grayscale(1); }
+.tit-chip:not(.lock):active { transform: scale(.97); }
+:root.anim-reduites .tit-chip { transition: none; }
+
 </style>
 </head>
 <body>
@@ -7911,7 +7924,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     $("homeBody").innerHTML =
       '<header class="app-head"><div class="brandbar"><span class="logo" aria-hidden="true">' + LOGO_SVG + '</span><span class="brand-txt"><span class="app-name">Application éducative</span><span class="app-tag">Du CP à la Terminale</span></span></div>' +
       (cl && typeof avatarBadgeHTML === "function" ? avatarBadgeHTML() : "") +
-      '<h1 class="greet">' + hello + '</h1><p class="greet-sub">' + (cl ? 'Classe de <b>' + NIV(cl).nom + '</b> · <button class="linkish" id="chgClass" type="button">changer</button>' : 'Qu\'est-ce qu\'on apprend aujourd\'hui ?') + '</p></header>' +
+      '<h1 class="greet">' + hello + '</h1><p class="greet-sub">' + (cl ? 'Classe de <b>' + NIV(cl).nom + '</b> · <button class="linkish" id="chgClass" type="button">changer</button>' : 'Qu\'est-ce qu\'on apprend aujourd\'hui ?') + '</p>' + (cl && typeof titBadgeHTML === "function" ? titBadgeHTML() : "") + '</header>' +
       (cl && typeof mascotteHomeHTML === "function" ? mascotteHomeHTML() : "") +
       (cl && typeof djHomeHTML === "function" ? djHomeHTML() : "") +
       '<button class="home-search" id="homeSearch" type="button"><span class="hs-ico" aria-hidden="true">🔎</span><span>Rechercher un chapitre, une notion…</span></button>' +
@@ -12484,6 +12497,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     cpBody.innerHTML =
       xpBarHTML() +
       (typeof mascSectionHTML === "function" ? mascSectionHTML() : "") +
+      (typeof titSectionHTML === "function" ? titSectionHTML() : "") +
       '<section class="home-sec"><h2 class="eyebrow">🙂 Mon avatar</h2>' +
       '<div class="rc-grid">' + avaCards + '</div></section>' +
       '<section class="home-sec"><h2 class="eyebrow">🎨 Couleur de l\'appli</h2>' +
@@ -12492,6 +12506,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     cpBody.querySelectorAll("[data-ava]").forEach(b => b.onclick = () => { enregistrerAvatar(b.dataset.ava); viewRecompenses(); });
     cpBody.querySelectorAll("[data-th]").forEach(b => b.onclick = () => { setRegl({ accent: b.dataset.th }); viewRecompenses(); });
     if (typeof mascSectionWire === "function") mascSectionWire(cpBody, viewRecompenses);
+    if (typeof titSectionWire === "function") titSectionWire(cpBody, viewRecompenses);
   }
 
   // =====================================================================
@@ -13008,6 +13023,74 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   /*TEST-DEV-FIN*/
 
   // =====================================================================
+  //  LOT 6 — TITRES / RANGS
+  //  Des titres à débloquer selon les réussites par matière et l'XP, puis à
+  //  afficher sur le profil (accueil + Récompenses). L'élève choisit celui
+  //  qu'il porte. Stocké dans PROFIL.titre (voyage avec jeux-profil : Export/
+  //  Import OK). À la réinitialisation la progression repart, donc on n'affiche
+  //  un titre que s'il est TOUJOURS mérité. Désactivable en Réglages (titres).
+  // =====================================================================
+  function titCtx() {
+    const S = typeof stats === "function" ? stats() : { per: {}, learned: {} };
+    const K = typeof streaks === "function" ? streaks() : { best: 0 };
+    const lvl = typeof recompNiv === "function" ? recompNiv() : 1;
+    const moy = ids => { let t = 0, p = 0; ids.forEach(id => { const g = S.per[id]; if (g) { t += g.tests || 0; p += g.pct || 0; } }); return { tests: t, moy: t ? p / t : 0 }; };
+    const L = S.learned || {};
+    const langs = ["en", "es", "de", "it", "pt", "la"].filter(k => (L[k] || 0) >= 20).length;
+    return { S: S, K: K, lvl: lvl, moy: moy, langs: langs };
+  }
+  // Chaque titre : [id, emoji, nom, description/condition, test(ctx)->bool]
+  const TITRES = [
+    ["curieux", "🐣", "Petit curieux", "Commencer l'aventure", c => c.lvl >= 1],
+    ["apprenti", "📖", "Apprenti", "Atteindre le niveau 3", c => c.lvl >= 3],
+    ["erudit", "🌱", "Érudit en herbe", "Atteindre le niveau 5", c => c.lvl >= 5],
+    ["savant", "🎓", "Savant", "Atteindre le niveau 8", c => c.lvl >= 8],
+    ["maitre", "🧠", "Maître du savoir", "Atteindre le niveau 12", c => c.lvl >= 12],
+    ["sage", "🦉", "Grand sage", "Atteindre le niveau 18", c => c.lvl >= 18],
+    ["legende", "👑", "Légende de l'école", "Atteindre le niveau 25", c => c.lvl >= 25],
+    ["maths", "➗", "As des maths", "10 tests de maths à 75 % de moyenne", c => { const m = c.moy(["maths"]); return m.tests >= 10 && m.moy >= 0.75; }],
+    ["plume", "✒️", "Plume d'or", "10 tests de français à 75 % de moyenne", c => { const m = c.moy(["francais"]); return m.tests >= 10 && m.moy >= 0.75; }],
+    ["explorateur", "🗺️", "Explorateur du monde", "12 tests d'histoire-géo à 70 % de moyenne", c => { const m = c.moy(["histoire", "geographie"]); return m.tests >= 12 && m.moy >= 0.70; }],
+    ["scientifique", "🔬", "Petit scientifique", "10 tests de sciences à 70 % de moyenne", c => { const m = c.moy(["sciences", "svt", "pc", "ens-sci", "techno", "snt"]); return m.tests >= 10 && m.moy >= 0.70; }],
+    ["langues", "🗣️", "As des langues", "20 mots appris dans 2 langues", c => c.langs >= 2],
+    ["philosophe", "💭", "Philosophe", "6 tests de philosophie à 70 % de moyenne", c => { const m = c.moy(["philosophie", "hlp"]); return m.tests >= 6 && m.moy >= 0.70; }],
+    ["assidu", "🔥", "Champion de la régularité", "14 jours de révision d'affilée", c => c.K.best >= 14]
+  ];
+  function titActifReg() { return typeof regl === "function" ? regl().titres !== false : true; }
+  function titDebloques() { const c = titCtx(); return TITRES.filter(t => { try { return t[4](c); } catch (e) { return false; } }); }
+  function titMerite(id) { const c = titCtx(); const t = TITRES.find(x => x[0] === id); try { return !!t && t[4](c); } catch (e) { return false; } }
+  function titActuel() { const id = (profil().titre) || ""; return id && titMerite(id) ? TITRES.find(t => t[0] === id) : null; }
+  function titSet(id) { lsSet(PROFIL, Object.assign(profil(), { titre: id || "" })); }
+
+  // Petit badge sous la salutation (accueil). "" si désactivé ou aucun titre porté.
+  function titBadgeHTML() {
+    if (!titActifReg()) return "";
+    const t = titActuel(); if (!t) return "";
+    return '<span class="tit-badge" aria-label="Titre : ' + esc(t[2]) + '"><span aria-hidden="true">' + t[1] + '</span> ' + esc(t[2]) + '</span>';
+  }
+
+  // Section « Mon titre » dans Récompenses : titres débloqués (cliquables) + verrouillés (condition).
+  function titSectionHTML() {
+    const deb = new Set(titDebloques().map(t => t[0])), sel = (profil().titre) || "";
+    const chip = t => { const ok = deb.has(t[0]); return '<button class="tit-chip' + (ok ? "" : " lock") + (sel === t[0] && ok ? " sel" : "") + '" type="button" data-tit="' + t[0] + '"' + (ok ? "" : " disabled") +
+      ' title="' + esc(t[3]) + '"><span class="tit-e" aria-hidden="true">' + t[1] + '</span><b>' + esc(t[2]) + '</b><small>' + (ok ? "Débloqué" : esc(t[3])) + '</small></button>'; };
+    return '<section class="home-sec"><h2 class="eyebrow">Mon titre · ' + deb.size + ' / ' + TITRES.length + ' débloqué' + (deb.size > 1 ? "s" : "") + '</h2>' +
+      '<p class="muted" style="margin:-4px 0 10px">Choisis le titre affiché sur ton profil.</p>' +
+      '<div class="tit-grid"><button class="tit-chip' + (sel ? "" : " sel") + '" type="button" data-tit=""><span class="tit-e" aria-hidden="true">🚫</span><b>Aucun</b><small>Pas de titre</small></button>' +
+      TITRES.map(chip).join("") + '</div></section>';
+  }
+  function titSectionWire(root, rerender) {
+    (root || document).querySelectorAll("[data-tit]").forEach(b => {
+      if (b.disabled) return;
+      b.onclick = () => { titSet(b.dataset.tit); if (typeof rerender === "function") rerender(); };
+    });
+  }
+
+  /*TEST-DEV-DEBUT*/
+  if (location.hash === "#test") window.__TIT = { debloques: titDebloques, actuel: titActuel, set: titSet, merite: titMerite, badge: titBadgeHTML, liste: TITRES };
+  /*TEST-DEV-FIN*/
+
+  // =====================================================================
   //  COQUILLE DE L'APPLICATION : navigation (pile d'écrans + historique + bouton retour Android),
   //  barre d'onglets, premier lancement, onglets Matières / Jeux / Progrès, Réglages.
   //  Nouvelles clés localStorage : jeux-profil, jeux-reglages, jeux-jours-actifs, jeux-compteurs,
@@ -13038,7 +13121,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   const HISTO = "jeux-historique-scores";   // Lot B3 : courbe des scores dans le temps (agrégé par jour)
   const FLASH = "jeux-flashcards";     // Lot B5 : cartes recto/verso créées par l'élève (révision espacée)
   const profil = () => lsGet(PROFIL, {});
-  const regl = () => Object.assign({ zoom: 0, son: true, vitesse: 1, hauteur: 1, volume: 1, voix: {}, theme: "auto", police: "defaut", lecture: false, daltonien: false, mascotte: true, animReduites: false, effets: true, sfx: true, jokers: true }, lsGet(REGL, {}));
+  const regl = () => Object.assign({ zoom: 0, son: true, vitesse: 1, hauteur: 1, volume: 1, voix: {}, theme: "auto", police: "defaut", lecture: false, daltonien: false, mascotte: true, animReduites: false, effets: true, sfx: true, jokers: true, titres: true }, lsGet(REGL, {}));
   function bump(k) { const c = lsGet(COMPT, {}); c[k] = (c[k] || 0) + 1; lsSet(COMPT, c); if (typeof syncAuto === "function") syncAuto(); if (typeof amisAuto === "function") amisAuto(); }
   const ymd = t => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   // Historique des scores (Lot B3) : un point agrégé par jour { s: somme des % (0..1), n: nombre de tests }.
@@ -13731,7 +13814,8 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       '<div class="set-row col"><span>Mascotte<small class="set-aide">Un petit personnage qui t\'encourage (accueil et bilans)</small></span>' + chipsRow("mascotte", [["1", "Oui"], ["0", "Non"]], r.mascotte === false ? "0" : "1") + '</div>' +
       '<div class="set-row col"><span>Effets de victoire<small class="set-aide">Confettis et étoiles sur un sans-faute, un record ou un niveau gagné</small></span>' + chipsRow("effets", [["1", "Oui"], ["0", "Non"]], r.effets === false ? "0" : "1") + '</div>' +
       '<div class="set-row col"><span>Animations réduites<small class="set-aide">Moins de mouvements et d\'effets, pour le confort</small></span>' + chipsRow("animReduites", [["0", "Non"], ["1", "Oui"]], r.animReduites ? "1" : "0") + '</div>' +
-      '<div class="set-row col"><span>Joker de série<small class="set-aide">Sauve ta série si tu oublies un jour (1 gagné tous les 7 jours, 2 max)</small></span>' + chipsRow("jokers", [["1", "Oui"], ["0", "Non"]], r.jokers === false ? "0" : "1") + '</div></div></section>' +
+      '<div class="set-row col"><span>Joker de série<small class="set-aide">Sauve ta série si tu oublies un jour (1 gagné tous les 7 jours, 2 max)</small></span>' + chipsRow("jokers", [["1", "Oui"], ["0", "Non"]], r.jokers === false ? "0" : "1") + '</div>' +
+      '<div class="set-row col"><span>Afficher mon titre<small class="set-aide">Un titre débloqué (As des maths, Explorateur…) affiché sur l\'accueil</small></span>' + chipsRow("titres", [["1", "Oui"], ["0", "Non"]], r.titres === false ? "0" : "1") + '</div></div></section>' +
       '<section class="set-sec"><h2 class="eyebrow">Son</h2><div class="qcard set-card"><div class="set-row col"><span>Sons des jeux<small class="set-aide">Petits sons de bonne réponse, de victoire et de niveau gagné</small></span>' + chipsRow("sfx", [["1", "Activés"], ["0", "Coupés"]], r.sfx === false ? "0" : "1") + '</div>' +
       '<div class="set-row col"><span>Lecture à voix haute</span>' + chipsRow("son", [["1", "Activée"], ["0", "Coupée"]], r.son !== false ? "1" : "0") + '</div>' +
       '<div class="set-row col"><span>Vitesse de la voix</span>' + chipsRow("vitesse", [[0.8, "Lente"], [1, "Normale"], [1.2, "Rapide"]], r.vitesse) + '</div>' +
@@ -13774,6 +13858,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       else if (k === "mascotte") setRegl({ mascotte: v === "1" });
       else if (k === "animReduites") setRegl({ animReduites: v === "1" });
       else if (k === "jokers") setRegl({ jokers: v === "1" });
+      else if (k === "titres") setRegl({ titres: v === "1" });
       else if (k === "effets") setRegl({ effets: v === "1" });
       else if (k === "sfx") { setRegl({ sfx: v === "1" }); if (v === "1" && typeof sfxJouer === "function") sfxJouer("bonne"); }
       else if (k === "son") setRegl({ son: v === "1" });
@@ -13798,6 +13883,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     $("cfNo").onclick = () => { confirmBox.hidden = true; };
     $("cfYes").onclick = () => {
       [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code", "jeux-ecole-rappels-manuels", "jeux-prononciation", "jeux-collection", "jeux-defi", "jeux-jokers"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+      try { lsSet(PROFIL, Object.assign(profil(), { titre: "" })); } catch (e) {}   // le titre dépend de la progression, remise à zéro
       srs = {}; confirmBox.hidden = true; $("resetDone").hidden = false;
       if (typeof planifierRappels === "function") try { planifierRappels(); } catch (e) {}   // le rappel de révision ayant été retiré, on annule ses notifications
     };

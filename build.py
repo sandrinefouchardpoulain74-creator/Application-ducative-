@@ -73,6 +73,7 @@ page = page.replace("/*@@FLASH@@*/", (src / "flashcards.js").read_text(encoding=
 page = page.replace("/*@@QUIZ@@*/", (src / "quizrapide.js").read_text(encoding="utf-8"))
 page = page.replace("/*@@DEFI@@*/", (src / "defi.js").read_text(encoding="utf-8"))
 page = page.replace("/*@@JOKERS@@*/", (src / "jokers.js").read_text(encoding="utf-8"))
+page = page.replace("/*@@TITRES@@*/", (src / "titres.js").read_text(encoding="utf-8"))
 page = page.replace("/*@@RECOMPENSES@@*/", (src / "recompenses.js").read_text(encoding="utf-8"))
 page = page.replace("/*@@MASCOTTE@@*/", (src / "mascotte.js").read_text(encoding="utf-8"))
 page = page.replace("/*@@EFFETS@@*/", (src / "effets.js").read_text(encoding="utf-8"))

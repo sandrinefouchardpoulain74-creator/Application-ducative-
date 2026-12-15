@@ -81,6 +81,7 @@
     cpBody.innerHTML =
       xpBarHTML() +
       (typeof mascSectionHTML === "function" ? mascSectionHTML() : "") +
+      (typeof titSectionHTML === "function" ? titSectionHTML() : "") +
       '<section class="home-sec"><h2 class="eyebrow">🙂 Mon avatar</h2>' +
       '<div class="rc-grid">' + avaCards + '</div></section>' +
       '<section class="home-sec"><h2 class="eyebrow">🎨 Couleur de l\'appli</h2>' +
@@ -89,4 +90,5 @@
     cpBody.querySelectorAll("[data-ava]").forEach(b => b.onclick = () => { enregistrerAvatar(b.dataset.ava); viewRecompenses(); });
     cpBody.querySelectorAll("[data-th]").forEach(b => b.onclick = () => { setRegl({ accent: b.dataset.th }); viewRecompenses(); });
     if (typeof mascSectionWire === "function") mascSectionWire(cpBody, viewRecompenses);
+    if (typeof titSectionWire === "function") titSectionWire(cpBody, viewRecompenses);
   }

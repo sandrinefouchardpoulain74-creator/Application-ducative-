@@ -827,3 +827,16 @@ button.carte:active { transform: scale(.95); }
 .jok-txt b { display: block; font-size: .98rem; }
 .jok-txt small { color: var(--muted); }
 :root.anim-reduites .jok-pt { transition: none; }
+
+/* LOT 6 — Titres / rangs */
+.tit-badge { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; padding: 4px 11px; border-radius: 999px; font-size: .82rem; font-weight: 700; color: var(--accent, #4f46e5); background: color-mix(in srgb, var(--accent, #4f46e5) 13%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent, #4f46e5) 28%, transparent); }
+.tit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.tit-chip { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 11px 13px; border-radius: 16px; border: 2px solid var(--line, color-mix(in srgb, var(--ink) 12%, transparent)); background: var(--surface); cursor: pointer; text-align: left; transition: border-color .15s, transform .1s; }
+.tit-chip .tit-e { font-size: 1.3rem; }
+.tit-chip b { font-size: .95rem; }
+.tit-chip small { color: var(--muted); font-size: .76rem; line-height: 1.2; }
+.tit-chip.sel { border-color: var(--accent, #4f46e5); background: color-mix(in srgb, var(--accent, #4f46e5) 10%, var(--surface)); }
+.tit-chip.lock { opacity: .55; cursor: default; }
+.tit-chip.lock .tit-e { filter: grayscale(1); }
+.tit-chip:not(.lock):active { transform: scale(.97); }
+:root.anim-reduites .tit-chip { transition: none; }

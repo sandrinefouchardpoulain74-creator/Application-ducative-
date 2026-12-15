@@ -29,7 +29,7 @@
   const HISTO = "jeux-historique-scores";   // Lot B3 : courbe des scores dans le temps (agrégé par jour)
   const FLASH = "jeux-flashcards";     // Lot B5 : cartes recto/verso créées par l'élève (révision espacée)
   const profil = () => lsGet(PROFIL, {});
-  const regl = () => Object.assign({ zoom: 0, son: true, vitesse: 1, hauteur: 1, volume: 1, voix: {}, theme: "auto", police: "defaut", lecture: false, daltonien: false, mascotte: true, animReduites: false, effets: true, sfx: true, jokers: true }, lsGet(REGL, {}));
+  const regl = () => Object.assign({ zoom: 0, son: true, vitesse: 1, hauteur: 1, volume: 1, voix: {}, theme: "auto", police: "defaut", lecture: false, daltonien: false, mascotte: true, animReduites: false, effets: true, sfx: true, jokers: true, titres: true }, lsGet(REGL, {}));
   function bump(k) { const c = lsGet(COMPT, {}); c[k] = (c[k] || 0) + 1; lsSet(COMPT, c); if (typeof syncAuto === "function") syncAuto(); if (typeof amisAuto === "function") amisAuto(); }
   const ymd = t => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   // Historique des scores (Lot B3) : un point agrégé par jour { s: somme des % (0..1), n: nombre de tests }.
@@ -722,7 +722,8 @@
       '<div class="set-row col"><span>Mascotte<small class="set-aide">Un petit personnage qui t\'encourage (accueil et bilans)</small></span>' + chipsRow("mascotte", [["1", "Oui"], ["0", "Non"]], r.mascotte === false ? "0" : "1") + '</div>' +
       '<div class="set-row col"><span>Effets de victoire<small class="set-aide">Confettis et étoiles sur un sans-faute, un record ou un niveau gagné</small></span>' + chipsRow("effets", [["1", "Oui"], ["0", "Non"]], r.effets === false ? "0" : "1") + '</div>' +
       '<div class="set-row col"><span>Animations réduites<small class="set-aide">Moins de mouvements et d\'effets, pour le confort</small></span>' + chipsRow("animReduites", [["0", "Non"], ["1", "Oui"]], r.animReduites ? "1" : "0") + '</div>' +
-      '<div class="set-row col"><span>Joker de série<small class="set-aide">Sauve ta série si tu oublies un jour (1 gagné tous les 7 jours, 2 max)</small></span>' + chipsRow("jokers", [["1", "Oui"], ["0", "Non"]], r.jokers === false ? "0" : "1") + '</div></div></section>' +
+      '<div class="set-row col"><span>Joker de série<small class="set-aide">Sauve ta série si tu oublies un jour (1 gagné tous les 7 jours, 2 max)</small></span>' + chipsRow("jokers", [["1", "Oui"], ["0", "Non"]], r.jokers === false ? "0" : "1") + '</div>' +
+      '<div class="set-row col"><span>Afficher mon titre<small class="set-aide">Un titre débloqué (As des maths, Explorateur…) affiché sur l\'accueil</small></span>' + chipsRow("titres", [["1", "Oui"], ["0", "Non"]], r.titres === false ? "0" : "1") + '</div></div></section>' +
       '<section class="set-sec"><h2 class="eyebrow">Son</h2><div class="qcard set-card"><div class="set-row col"><span>Sons des jeux<small class="set-aide">Petits sons de bonne réponse, de victoire et de niveau gagné</small></span>' + chipsRow("sfx", [["1", "Activés"], ["0", "Coupés"]], r.sfx === false ? "0" : "1") + '</div>' +
       '<div class="set-row col"><span>Lecture à voix haute</span>' + chipsRow("son", [["1", "Activée"], ["0", "Coupée"]], r.son !== false ? "1" : "0") + '</div>' +
       '<div class="set-row col"><span>Vitesse de la voix</span>' + chipsRow("vitesse", [[0.8, "Lente"], [1, "Normale"], [1.2, "Rapide"]], r.vitesse) + '</div>' +
@@ -765,6 +766,7 @@
       else if (k === "mascotte") setRegl({ mascotte: v === "1" });
       else if (k === "animReduites") setRegl({ animReduites: v === "1" });
       else if (k === "jokers") setRegl({ jokers: v === "1" });
+      else if (k === "titres") setRegl({ titres: v === "1" });
       else if (k === "effets") setRegl({ effets: v === "1" });
       else if (k === "sfx") { setRegl({ sfx: v === "1" }); if (v === "1" && typeof sfxJouer === "function") sfxJouer("bonne"); }
       else if (k === "son") setRegl({ son: v === "1" });
@@ -789,6 +791,7 @@
     $("cfNo").onclick = () => { confirmBox.hidden = true; };
     $("cfYes").onclick = () => {
       [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code", "jeux-ecole-rappels-manuels", "jeux-prononciation", "jeux-collection", "jeux-defi", "jeux-jokers"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+      try { lsSet(PROFIL, Object.assign(profil(), { titre: "" })); } catch (e) {}   // le titre dépend de la progression, remise à zéro
       srs = {}; confirmBox.hidden = true; $("resetDone").hidden = false;
       if (typeof planifierRappels === "function") try { planifierRappels(); } catch (e) {}   // le rappel de révision ayant été retiré, on annule ses notifications
     };
