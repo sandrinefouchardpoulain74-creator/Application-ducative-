@@ -29,7 +29,7 @@
   const HISTO = "jeux-historique-scores";   // Lot B3 : courbe des scores dans le temps (agrégé par jour)
   const FLASH = "jeux-flashcards";     // Lot B5 : cartes recto/verso créées par l'élève (révision espacée)
   const profil = () => lsGet(PROFIL, {});
-  const regl = () => Object.assign({ zoom: 0, son: true, vitesse: 1, hauteur: 1, volume: 1, voix: {}, theme: "auto", police: "defaut", lecture: false, daltonien: false, mascotte: true, animReduites: false, effets: true, sfx: true, jokers: true, titres: true }, lsGet(REGL, {}));
+  const regl = () => Object.assign({ zoom: 0, son: true, vitesse: 1, hauteur: 1, volume: 1, voix: {}, theme: "auto", police: "defaut", lecture: false, daltonien: false, mascotte: true, animReduites: false, effets: true, sfx: true, jokers: true, titres: true, ambiance: "defaut" }, lsGet(REGL, {}));
   function bump(k) { const c = lsGet(COMPT, {}); c[k] = (c[k] || 0) + 1; lsSet(COMPT, c); if (typeof syncAuto === "function") syncAuto(); if (typeof amisAuto === "function") amisAuto(); }
   const ymd = t => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   // Historique des scores (Lot B3) : un point agrégé par jour { s: somme des % (0..1), n: nombre de tests }.
@@ -434,14 +434,19 @@
     root.classList.toggle("anim-reduites", !!r.animReduites);    // moins de mouvements/effets (en plus de prefers-reduced-motion)
     VOICE_SPEED = r.vitesse || 1; VOICE_PITCH = r.hauteur || 1; VOICE_VOL = r.volume || 1; VOICE_PREF = r.voix || {}; loadVoices();
     setSound(r.son !== false);
+    if (typeof appliquerAmbiance === "function") appliquerAmbiance();   // ambiance de couleur débloquée (LOT 7)
     if (typeof appliquerAccent === "function") appliquerAccent();   // thème de couleur débloqué (Priorité 5)
     updateBars();
   }
   // Couleur de la barre d'état (navigateur et Android) assortie au thème
   function updateBars() {
-    const dark = isDark(), bg = dark ? "#0f1220" : "#f6f7fb", nav = dark ? "#181c2e" : "#ffffff";
+    // Couleurs réelles lues sur le thème/ambiance en cours (pour que les barres suivent les ambiances du LOT 7).
+    let bg = isDark() ? "#0f1220" : "#f6f7fb", nav = isDark() ? "#181c2e" : "#ffffff";
+    try { const cs = getComputedStyle(document.documentElement); const b = cs.getPropertyValue("--bg").trim(), s = cs.getPropertyValue("--surface").trim(); if (b) bg = b; if (s) nav = s; } catch (e) {}
+    // Teinte des icônes : claire si le fond est foncé (ambiance Espace/Néar ou mode sombre).
+    const foncee = isDark() || /espace|neon/.test(document.documentElement.getAttribute("data-ambiance") || "");
     document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute("content", bg));
-    if (window.AndroidApp && AndroidApp.setBars) { try { AndroidApp.setBars(bg, !dark, nav, !dark); } catch (e) {} }
+    if (window.AndroidApp && AndroidApp.setBars) { try { AndroidApp.setBars(bg, !foncee, nav, !foncee); } catch (e) {} }
   }
   if (window.matchMedia) { const mq = matchMedia("(prefers-color-scheme: dark)"); const f = () => { if (regl().theme === "auto") updateBars(); }; if (mq.addEventListener) mq.addEventListener("change", f); else if (mq.addListener) mq.addListener(f); }
   const setRegl = patch => { lsSet(REGL, Object.assign(regl(), patch)); applyReglages(); };

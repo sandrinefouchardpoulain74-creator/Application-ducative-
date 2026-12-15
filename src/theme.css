@@ -840,3 +840,38 @@ button.carte:active { transform: scale(.95); }
 .tit-chip.lock .tit-e { filter: grayscale(1); }
 .tit-chip:not(.lock):active { transform: scale(.97); }
 :root.anim-reduites .tit-chip { transition: none; }
+
+/* =====================================================================
+   LOT 7 — AMBIANCES (thèmes de couleur débloquables), appliquées via
+   :root[data-ambiance="..."]. Chaque ambiance redéfinit la palette en
+   clair ET en sombre (lisibilité garantie). Placées après la palette de
+   base pour l'emporter à spécificité égale.
+   ===================================================================== */
+/* ---- Nature ---- */
+:root[data-ambiance="nature"] { --bg:#eef6ec; --surface:#ffffff; --surface-2:#e3efe0; --line:#d2e3cf; --line-2:#c2d8bd; --text:#1b2a1f; --text-2:#3c5142; --muted:#5d6f60; --brand:#2f9e52; --brand-600:#238043; --brand-soft:#e3f3e8; --brand-ink:#1f7a3e; --accent:#e0893a; --accent-soft:#fbeedd; }
+:root[data-ambiance="nature"][data-theme="dark"] { --bg:#0e1711; --surface:#15231a; --surface-2:#1d2f23; --line:#2a4231; --line-2:#36563f; --text:#e6f1e8; --text-2:#b5c9ba; --muted:#8ba593; --brand:#46c072; --brand-600:#37a55f; --brand-soft:#16301f; --brand-ink:#93e0ac; --accent:#f0a95a; --accent-soft:#2e2412; }
+@media (prefers-color-scheme: dark) { :root[data-ambiance="nature"]:not([data-theme="light"]) { --bg:#0e1711; --surface:#15231a; --surface-2:#1d2f23; --line:#2a4231; --line-2:#36563f; --text:#e6f1e8; --text-2:#b5c9ba; --muted:#8ba593; --brand:#46c072; --brand-600:#37a55f; --brand-soft:#16301f; --brand-ink:#93e0ac; --accent:#f0a95a; --accent-soft:#2e2412; } }
+/* ---- Bonbon ---- */
+:root[data-ambiance="bonbon"] { --bg:#fdeef6; --surface:#ffffff; --surface-2:#fbe1ef; --line:#f6cfe3; --line-2:#efb9d4; --text:#3a1a2c; --text-2:#7a3a58; --muted:#9a5c78; --brand:#e0479b; --brand-600:#c62f83; --brand-soft:#fde1f0; --brand-ink:#c23380; --accent:#8b5cf6; --accent-soft:#efe7fe; }
+:root[data-ambiance="bonbon"][data-theme="dark"] { --bg:#1b0f17; --surface:#281421; --surface-2:#331a2b; --line:#47283c; --line-2:#5a3349; --text:#f6e6f0; --text-2:#d3b3c7; --muted:#b08aa0; --brand:#f472b6; --brand-600:#e85aa3; --brand-soft:#3a1b2d; --brand-ink:#ffb3db; --accent:#a78bfa; --accent-soft:#241b3a; }
+@media (prefers-color-scheme: dark) { :root[data-ambiance="bonbon"]:not([data-theme="light"]) { --bg:#1b0f17; --surface:#281421; --surface-2:#331a2b; --line:#47283c; --line-2:#5a3349; --text:#f6e6f0; --text-2:#d3b3c7; --muted:#b08aa0; --brand:#f472b6; --brand-600:#e85aa3; --brand-soft:#3a1b2d; --brand-ink:#ffb3db; --accent:#a78bfa; --accent-soft:#241b3a; } }
+/* ---- Rétro ---- */
+:root[data-ambiance="retro"] { --bg:#f3e9d2; --surface:#fffaf0; --surface-2:#ece0c6; --line:#ddcba6; --line-2:#cdb98a; --text:#2e2416; --text-2:#5c4a32; --muted:#786446; --brand:#c2611f; --brand-600:#a04d13; --brand-soft:#f6e6d4; --brand-ink:#9c4e18; --accent:#2f8f80; --accent-soft:#d9efe9; }
+:root[data-ambiance="retro"][data-theme="dark"] { --bg:#17130b; --surface:#221c12; --surface-2:#2d2518; --line:#43381f; --line-2:#554627; --text:#efe6d4; --text-2:#cbbd9f; --muted:#a8977a; --brand:#e0863f; --brand-600:#c76f2c; --brand-soft:#322414; --brand-ink:#f3b57a; --accent:#4bbfab; --accent-soft:#0f2a26; }
+@media (prefers-color-scheme: dark) { :root[data-ambiance="retro"]:not([data-theme="light"]) { --bg:#17130b; --surface:#221c12; --surface-2:#2d2518; --line:#43381f; --line-2:#554627; --text:#efe6d4; --text-2:#cbbd9f; --muted:#a8977a; --brand:#e0863f; --brand-600:#c76f2c; --brand-soft:#322414; --brand-ink:#f3b57a; --accent:#4bbfab; --accent-soft:#0f2a26; } }
+/* ---- Espace (toujours sombre, même en clair) ---- */
+:root[data-ambiance="espace"] { color-scheme:dark; --bg:#0a0e23; --surface:#121735; --surface-2:#1a2048; --line:#272e5c; --line-2:#333c72; --text:#e6e9fb; --text-2:#b2b8e0; --muted:#8990c0; --brand:#8b7cf6; --brand-600:#7a68f0; --brand-soft:#1e2250; --brand-ink:#c3bbff; --accent:#22d3ee; --accent-soft:#0d2b33; --tint:20%; }
+/* ---- Néon (toujours sombre) ---- */
+:root[data-ambiance="neon"] { color-scheme:dark; --bg:#0b0b14; --surface:#15151f; --surface-2:#1d1d2c; --line:#2c2c42; --line-2:#3a3a56; --text:#f0f0f8; --text-2:#c0c0d6; --muted:#9393b0; --brand:#ff3dbb; --brand-600:#f020a8; --brand-soft:#351033; --brand-ink:#ff96dd; --accent:#22e0e0; --accent-soft:#0c2e2e; --tint:20%; }
+
+/* Cartes du sélecteur d'ambiance */
+.amb-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.amb-card { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px; border-radius: 16px; border: 2px solid var(--line); background: var(--surface); cursor: pointer; text-align: left; transition: border-color .15s, transform .1s; }
+.amb-prev { position: relative; display: block; width: 100%; height: 42px; border-radius: 10px; border: 1px solid rgba(0,0,0,.12); overflow: hidden; }
+.amb-prev i { position: absolute; right: 8px; bottom: 8px; width: 18px; height: 18px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(255,255,255,.6); }
+.amb-card b { font-size: .92rem; }
+.amb-card small { color: var(--muted); font-size: .76rem; }
+.amb-card.sel { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 10%, var(--surface)); }
+.amb-card.lock { opacity: .55; cursor: default; }
+.amb-card:not(.lock):active { transform: scale(.97); }
+:root.anim-reduites .amb-card { transition: none; }
