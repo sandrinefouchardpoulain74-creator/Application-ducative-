@@ -237,8 +237,7 @@
   .welcome { margin: 4px 0 18px; padding: 20px 20px 18px; border: var(--bd); border-radius: 24px; background: var(--card); box-shadow: 0 5px 0 var(--ink); }
   .welcome h1 { font-size: clamp(1.7rem, 6vw, 2.4rem); font-weight: 900; letter-spacing: -0.03em; line-height: 1.1; }
   .welcome p { margin-top: 8px; color: var(--muted); line-height: 1.5; }
-  .class-pick { margin-bottom: 18px; }
-  .class-pick .eyebrow, .home-sec .eyebrow { margin-top: 0; }
+  .home-sec .eyebrow { margin-top: 0; }
   .home-sec { margin: 26px 0 8px; }
   h2.eyebrow { font-size: 0.78rem; }
   .resume { display: flex; align-items: center; gap: 14px; width: 100%; margin: 4px 0 8px; padding: 14px 16px; border: var(--bd); border-radius: 20px; background: var(--gold); color: var(--ink); font: inherit; text-align: left; cursor: pointer; box-shadow: 0 5px 0 var(--ink); }
@@ -647,7 +646,6 @@
   .greet-sub { margin-top: 8px; color: var(--text-2); max-width: 36rem; }
   .eyebrow, h2.eyebrow { margin: 0 0 12px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; color: var(--muted); }
   .home-sec { margin: 32px 0 0; }
-  .class-pick { margin: 0 0 16px; }
   .sec-sub { margin: -4px 0 16px; color: var(--muted); font-size: 0.85rem; }
   .resume { margin: 8px 0 0; padding: 16px; gap: 16px; border: 1px solid color-mix(in srgb, var(--brand) 25%, var(--line)); border-radius: var(--r-lg); background: var(--brand-soft); color: var(--text); box-shadow: var(--sh-1); }
   .resume:active { transform: scale(.99); box-shadow: var(--sh-1); }
@@ -2426,20 +2424,6 @@ html[data-theme="dark"] .pr-err { color: #f87171; }
     l2: { fr: 8, ma: 10, hg: 7, pc: 7, svt: 6, en: 6, emc: 6 }, l1: { fr: 7, hg: 6, es: 6, en: 6, ma: 9, pc: 6, svt: 5, emc: 5 }, lt: { philo: 8, hg: 6, es: 6, en: 5, ma: 9, pc: 6, svt: 5, emc: 5 } };
   const NAMES = { c6: "6ème", c5: "5ème", c4: "4ème", c3: "3ème", l2: "Seconde", l1: "Première", lt: "Terminale" };
   ["c6", "c5", "c4", "c3"].forEach(l => { SUBJ_LAYOUT[l].splice(SUBJ_LAYOUT[l].indexOf("pc") + 1, 0, "tech"); MIXES[l] = { fr: 8, ma: 9, hg: 6, svt: 5, pc: 5, tech: 4, en: 7, emc: 6 }; });
-  const REFS = {
-    cp: "Français et mathématiques : BO du 31 octobre 2024 (cycle 2). Sciences et technologie : BO n° 24 du 11 juin 2026. Histoire-géographie : BO n° 22 du 28 mai 2026. Langues vivantes : BO n° 12 du 19 mars 2026.",
-    ce1: "Français et mathématiques : BO du 31 octobre 2024 (cycle 2). EMC : BO n° 24 du 13 juin 2024. Les programmes révisés de sciences, d'histoire-géographie et de langues vivantes arrivent en 2027 pour cette classe.",
-    ce2: "Français et mathématiques : BO du 31 octobre 2024 (cycle 2). EMC : BO n° 24 du 13 juin 2024. Les programmes révisés de sciences, d'histoire-géographie et de langues vivantes arrivent en 2027 pour cette classe.",
-    cm1: "Français et mathématiques (cycle 3) : BO n° 16 du 17 avril 2025. Sciences et technologie : BO n° 24 du 11 juin 2026. Histoire-géographie : BO n° 22 du 28 mai 2026. Langues vivantes : BO n° 12 du 19 mars 2026.",
-    cm2: "Français et mathématiques (cycle 3) : BO n° 16 du 17 avril 2025, en vigueur au CM2 dès la rentrée 2026. Les programmes révisés de sciences, d'histoire-géographie et de langues vivantes arrivent en 2027.",
-    c6: "Français et mathématiques (cycle 3) : BO n° 16 du 17 avril 2025. Langues vivantes : BO n° 22 du 29 mai 2025. Nouvel EMC dès 2026. Les nouveaux programmes de sciences et d'histoire-géographie arrivent en 2027.",
-    c5: "Nouveaux programmes de français, de mathématiques et de langues vivantes dès 2026 (arrêté du 18 février 2026).",
-    c4: "Nouveaux programmes de français, de mathématiques et de langues vivantes en 4e à la rentrée 2027.",
-    c3: "Nouveaux programmes de français, de mathématiques et de langues vivantes en 3e à la rentrée 2028 ; nouvel EMC et nouvelle technologie dès 2026.",
-    l2: "Mathématiques : nouveau programme (BO du 2 avril 2026) dès la rentrée 2026. Langues vivantes : nouveau programme appliqué depuis 2025.",
-    l1: "Mathématiques : nouveaux programmes (BO du 2 avril 2026) dès la rentrée 2026. Langues vivantes : nouveau programme dès 2026.",
-    lt: "Langues vivantes : nouveau programme dès 2026. Mathématiques : nouveau programme à la rentrée 2027."
-  };
   const secChapter = (lv, k, c) => {
     const chap = { name: c.name, gens: c.gens, n: c.n || 12, en: k === "en" };
     LESSONS[lv + "|" + c.name] = [c.rule, c.tip, c.ex];
@@ -2471,45 +2455,13 @@ html[data-theme="dark"] .pr-err { color: #f87171; }
   const progKey = (sj, ch) => (lvlKey === "cm1" && (sj.k === "hg" || sj.k === "sci")) ? lvlKey + "|" + sj.k + "|v2|" + ch.name : lvlKey + "|" + sj.k + "|" + sj.chapters.indexOf(ch);
   const progSave = (sj, ch, n) => { try { const d = progLoad(), k = progKey(sj, ch); d[k] = Math.max(d[k] || 0, n); localStorage.setItem(PROG, JSON.stringify(d)); } catch (e) {} };
 
-  // ----- Niveau 1 : les matières de la classe -----
-  function viewClass() {
-    st = null; nav = { view: "class" };
-    cpTitle.textContent = lvl.name; cpSub.textContent = "Choisis une matière ou le grand entraînement";
-    cpBody.innerHTML = row("test", ["🏆", "var(--red)"], "Grand entraînement " + lvl.name, CLASS_SET + " questions · toutes les matières", " feature") +
-      '<div class="eyebrow">Les matières</div>' +
-      lvl.subjects.map((s, i) => row(s.k, [s.icon, TONES[i % TONES.length]], s.name, s.chapters.length + " chapitres")).join("") +
-      '<p class="refs"><b>Repères officiels 2026-2027</b><br>' + (REFS[lvlKey] || "") + '<br>Textes complets : eduscol.education.gouv.fr</p>';
-    bindRows(k => k === "test" ? start({ title: "Grand entraînement " + lvl.name, slots: classSlots(), origin: "class", detail: "subject" }) : viewSubject(lvl.subjects.find(s => s.k === k)));
-  }
-  // ----- Niveau 2 : les chapitres d'une matière -----
-  function viewSubject(sj) {
-    st = null; nav = { view: "subject", sj: sj };
-    cpTitle.textContent = sj.name; cpSub.textContent = lvl.name + " · choisis un chapitre";
-    cpBody.innerHTML = row("eval", ["🏆", "var(--red)"], "Entraînement de la matière", SUBJECT_SET + " questions · tous les chapitres", " feature") +
-      '<div class="eyebrow">Les chapitres · leçon puis exercices</div>' +
-      sj.chapters.map((c, i) => { const best = progLoad()[progKey(sj, c)] || 0; return row(String(i), [i + 1, TONES[i % TONES.length]], c.name, c.n + " questions" + (best ? " · " + "★".repeat(best) + "☆".repeat(3 - best) : "")); }).join("");
-    bindRows(k => k === "eval"
-      ? start({ title: "Entraînement · " + sj.name, slots: subjectSlots(sj), origin: "subject", sj: sj, detail: "chapter" })
-      : viewLesson(sj, sj.chapters[+k], () => viewSubject(sj)));
-  }
-  // ----- Niveau 3 : la leçon du chapitre (à projeter ou à écouter) -----
+  // ----- La leçon du chapitre (à projeter ou à écouter) -----
   function lessonHTML(secs) {
     return secs.map(s => '<section class="lesson-sec' + (s.note ? ' sec-' + s.note : '') + '"><h3>' + s.h + '</h3>' + (s.t ? '<p>' + s.t + '</p>' : '') +
       (s.svg ? '<div class="lesson-svg" role="img"' + (s.alt ? ' aria-label="' + s.alt + '"' : '') + '>' + s.svg + '</div>' : '') +
       (s.pairs ? '<div class="pairs">' + s.pairs.map(p => '<span>' + p[0] + '</span><b>' + p[1] + '</b>').join("") + '</div>' : '') +
       (s.steps ? '<ol class="steps">' + s.steps.map(i => '<li>' + i + '</li>').join("") + '</ol>' : '') +
       (s.items ? '<ul>' + s.items.map(i => '<li>' + i + '</li>').join("") + '</ul>' : '') + '</section>').join("");
-  }
-  function lessonParts(ch, secs) {
-    const parts = [["Leçon : " + ch.name + ".", "fr-FR"]];
-    secs.forEach(s => {
-      parts.push([s.h + ".", "fr-FR"]);
-      if (s.t) parts.push([s.t, ch.en && s.h === "Exemple" ? "en-US" : "fr-FR"]);
-      if (s.pairs) s.pairs.forEach(p => { parts.push([p[0], "en-US"]); parts.push([p[1], "fr-FR"]); });
-      if (s.steps) s.steps.forEach(i => parts.push([i, "fr-FR"]));
-      if (s.items) s.items.forEach(i => parts.push([i, ch.en ? "en-US" : "fr-FR"]));
-    });
-    return parts;
   }
   function renderLesson(sj, ch, go, goLabel, back, backLabel) {
     enter("legacyLesson", null, true);
@@ -7931,7 +7883,6 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     if (typeof objEditing !== "undefined") objEditing = false;   // l'édition de l'objectif est un état ponctuel
   }
   const jeuCard = i => { const j = JEUX[i]; return '<button class="jeu-card" type="button" data-j="' + i + '"><span class="jc-emoji" aria-hidden="true">' + j[2] + '</span><b>' + j[3] + '</b><small>' + j[4] + '</small></button>'; };
-  function viewAllTrain() { viewJeux(); }
   function goHome() { stopSay(); st = null; T = null; TS = null; show("menu"); renderHome(); window.scrollTo(0, 0); }
 
   // ----- Page d'une matière : tous les chapitres, regroupés par niveau -----
@@ -8457,7 +8408,6 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   // ---------- Données enregistrées : meilleurs scores ----------
   const ECOUTE = "jeux-ecoute";                 // { dictee:{ "fr-facile":{best,done} }, oral:{ "en-morning":{best,done} } }
   function ecGet() { return lsGet(ECOUTE, {}) || {}; }
-  function ecBest(cat, cle) { const d = ecGet()[cat] || {}; return d[cle] || null; }
   function ecNote(cat, cle, bons, total) {
     const d = ecGet(); d[cat] = d[cat] || {};
     const pct = total ? Math.round(bons * 100 / total) : 0, ex = d[cat][cle] || { best: 0, done: 0 };
@@ -12464,7 +12414,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   //  Nouvelles clés localStorage : jeux-profil, jeux-reglages, jeux-jours-actifs, jeux-compteurs,
   //  jeux-notions-a-revoir (les clés existantes ne changent pas).
   // =====================================================================
-  const APP_VERSION = "2.24";   // remplacé par build.py (versionName de android/AndroidManifest.xml)
+  const APP_VERSION = "2.25";   // remplacé par build.py (versionName de android/AndroidManifest.xml)
   // Empreinte publique du certificat de la clé officielle (pas un secret) : un APK signé par une autre clé est signalé.
   const SIGNATURE_OFFICIELLE = "973c2f8862e25399a2d05f4dd323d6c011f0516244c7ed194714ec97e6ba7c38";
   function aproposVerif() {

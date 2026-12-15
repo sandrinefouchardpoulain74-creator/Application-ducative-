@@ -145,7 +145,6 @@
   // ---------- Données enregistrées : meilleurs scores ----------
   const ECOUTE = "jeux-ecoute";                 // { dictee:{ "fr-facile":{best,done} }, oral:{ "en-morning":{best,done} } }
   function ecGet() { return lsGet(ECOUTE, {}) || {}; }
-  function ecBest(cat, cle) { const d = ecGet()[cat] || {}; return d[cle] || null; }
   function ecNote(cat, cle, bons, total) {
     const d = ecGet(); d[cat] = d[cat] || {};
     const pct = total ? Math.round(bons * 100 / total) : 0, ex = d[cat][cle] || { best: 0, done: 0 };

@@ -1,3 +1,11 @@
+# Version 2.25 (versionCode 61)
+
+**Nettoyage du code mort (lot 2) — aucun changement visible.**
+
+- Suppression de code **jamais utilisé** sur la version source lisible : ancien écran de navigation hérité (`viewClass`/`viewSubject` + repères `REFS`), petites fonctions mortes (`ecBest`, `viewAllTrain`, `lessonParts`) et une classe CSS inutilisée (`.class-pick`).
+- Suppression d'un **échafaudage abandonné** « Pronote maison » (`src/ecole-maison.js` + son plan), jamais inclus dans l'application. **La partie Pronote active (Pawnote) n'est pas touchée.**
+- **0 régression** : build, audit (0 erreur JS) et parcours (onglets, matière → chapitre → test, fiches, voix, dictée) vérifiés.
+
 # Version 2.24 (versionCode 60)
 
 **Voix plus forte + APK nettement plus léger (nettoyage, lot 1).**

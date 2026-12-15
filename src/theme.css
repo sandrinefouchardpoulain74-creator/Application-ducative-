@@ -96,7 +96,6 @@
   .greet-sub { margin-top: 8px; color: var(--text-2); max-width: 36rem; }
   .eyebrow, h2.eyebrow { margin: 0 0 12px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; color: var(--muted); }
   .home-sec { margin: 32px 0 0; }
-  .class-pick { margin: 0 0 16px; }
   .sec-sub { margin: -4px 0 16px; color: var(--muted); font-size: 0.85rem; }
   .resume { margin: 8px 0 0; padding: 16px; gap: 16px; border: 1px solid color-mix(in srgb, var(--brand) 25%, var(--line)); border-radius: var(--r-lg); background: var(--brand-soft); color: var(--text); box-shadow: var(--sh-1); }
   .resume:active { transform: scale(.99); box-shadow: var(--sh-1); }

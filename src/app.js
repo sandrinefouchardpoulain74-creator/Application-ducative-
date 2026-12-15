@@ -149,7 +149,6 @@
     if (typeof objEditing !== "undefined") objEditing = false;   // l'édition de l'objectif est un état ponctuel
   }
   const jeuCard = i => { const j = JEUX[i]; return '<button class="jeu-card" type="button" data-j="' + i + '"><span class="jc-emoji" aria-hidden="true">' + j[2] + '</span><b>' + j[3] + '</b><small>' + j[4] + '</small></button>'; };
-  function viewAllTrain() { viewJeux(); }
   function goHome() { stopSay(); st = null; T = null; TS = null; show("menu"); renderHome(); window.scrollTo(0, 0); }
 
   // ----- Page d'une matière : tous les chapitres, regroupés par niveau -----

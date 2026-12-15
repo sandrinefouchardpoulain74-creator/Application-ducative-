@@ -1289,20 +1289,6 @@
     l2: { fr: 8, ma: 10, hg: 7, pc: 7, svt: 6, en: 6, emc: 6 }, l1: { fr: 7, hg: 6, es: 6, en: 6, ma: 9, pc: 6, svt: 5, emc: 5 }, lt: { philo: 8, hg: 6, es: 6, en: 5, ma: 9, pc: 6, svt: 5, emc: 5 } };
   const NAMES = { c6: "6ème", c5: "5ème", c4: "4ème", c3: "3ème", l2: "Seconde", l1: "Première", lt: "Terminale" };
   ["c6", "c5", "c4", "c3"].forEach(l => { SUBJ_LAYOUT[l].splice(SUBJ_LAYOUT[l].indexOf("pc") + 1, 0, "tech"); MIXES[l] = { fr: 8, ma: 9, hg: 6, svt: 5, pc: 5, tech: 4, en: 7, emc: 6 }; });
-  const REFS = {
-    cp: "Français et mathématiques : BO du 31 octobre 2024 (cycle 2). Sciences et technologie : BO n° 24 du 11 juin 2026. Histoire-géographie : BO n° 22 du 28 mai 2026. Langues vivantes : BO n° 12 du 19 mars 2026.",
-    ce1: "Français et mathématiques : BO du 31 octobre 2024 (cycle 2). EMC : BO n° 24 du 13 juin 2024. Les programmes révisés de sciences, d'histoire-géographie et de langues vivantes arrivent en 2027 pour cette classe.",
-    ce2: "Français et mathématiques : BO du 31 octobre 2024 (cycle 2). EMC : BO n° 24 du 13 juin 2024. Les programmes révisés de sciences, d'histoire-géographie et de langues vivantes arrivent en 2027 pour cette classe.",
-    cm1: "Français et mathématiques (cycle 3) : BO n° 16 du 17 avril 2025. Sciences et technologie : BO n° 24 du 11 juin 2026. Histoire-géographie : BO n° 22 du 28 mai 2026. Langues vivantes : BO n° 12 du 19 mars 2026.",
-    cm2: "Français et mathématiques (cycle 3) : BO n° 16 du 17 avril 2025, en vigueur au CM2 dès la rentrée 2026. Les programmes révisés de sciences, d'histoire-géographie et de langues vivantes arrivent en 2027.",
-    c6: "Français et mathématiques (cycle 3) : BO n° 16 du 17 avril 2025. Langues vivantes : BO n° 22 du 29 mai 2025. Nouvel EMC dès 2026. Les nouveaux programmes de sciences et d'histoire-géographie arrivent en 2027.",
-    c5: "Nouveaux programmes de français, de mathématiques et de langues vivantes dès 2026 (arrêté du 18 février 2026).",
-    c4: "Nouveaux programmes de français, de mathématiques et de langues vivantes en 4e à la rentrée 2027.",
-    c3: "Nouveaux programmes de français, de mathématiques et de langues vivantes en 3e à la rentrée 2028 ; nouvel EMC et nouvelle technologie dès 2026.",
-    l2: "Mathématiques : nouveau programme (BO du 2 avril 2026) dès la rentrée 2026. Langues vivantes : nouveau programme appliqué depuis 2025.",
-    l1: "Mathématiques : nouveaux programmes (BO du 2 avril 2026) dès la rentrée 2026. Langues vivantes : nouveau programme dès 2026.",
-    lt: "Langues vivantes : nouveau programme dès 2026. Mathématiques : nouveau programme à la rentrée 2027."
-  };
   const secChapter = (lv, k, c) => {
     const chap = { name: c.name, gens: c.gens, n: c.n || 12, en: k === "en" };
     LESSONS[lv + "|" + c.name] = [c.rule, c.tip, c.ex];
@@ -1334,45 +1320,13 @@
   const progKey = (sj, ch) => (lvlKey === "cm1" && (sj.k === "hg" || sj.k === "sci")) ? lvlKey + "|" + sj.k + "|v2|" + ch.name : lvlKey + "|" + sj.k + "|" + sj.chapters.indexOf(ch);
   const progSave = (sj, ch, n) => { try { const d = progLoad(), k = progKey(sj, ch); d[k] = Math.max(d[k] || 0, n); localStorage.setItem(PROG, JSON.stringify(d)); } catch (e) {} };
 
-  // ----- Niveau 1 : les matières de la classe -----
-  function viewClass() {
-    st = null; nav = { view: "class" };
-    cpTitle.textContent = lvl.name; cpSub.textContent = "Choisis une matière ou le grand entraînement";
-    cpBody.innerHTML = row("test", ["🏆", "var(--red)"], "Grand entraînement " + lvl.name, CLASS_SET + " questions · toutes les matières", " feature") +
-      '<div class="eyebrow">Les matières</div>' +
-      lvl.subjects.map((s, i) => row(s.k, [s.icon, TONES[i % TONES.length]], s.name, s.chapters.length + " chapitres")).join("") +
-      '<p class="refs"><b>Repères officiels 2026-2027</b><br>' + (REFS[lvlKey] || "") + '<br>Textes complets : eduscol.education.gouv.fr</p>';
-    bindRows(k => k === "test" ? start({ title: "Grand entraînement " + lvl.name, slots: classSlots(), origin: "class", detail: "subject" }) : viewSubject(lvl.subjects.find(s => s.k === k)));
-  }
-  // ----- Niveau 2 : les chapitres d'une matière -----
-  function viewSubject(sj) {
-    st = null; nav = { view: "subject", sj: sj };
-    cpTitle.textContent = sj.name; cpSub.textContent = lvl.name + " · choisis un chapitre";
-    cpBody.innerHTML = row("eval", ["🏆", "var(--red)"], "Entraînement de la matière", SUBJECT_SET + " questions · tous les chapitres", " feature") +
-      '<div class="eyebrow">Les chapitres · leçon puis exercices</div>' +
-      sj.chapters.map((c, i) => { const best = progLoad()[progKey(sj, c)] || 0; return row(String(i), [i + 1, TONES[i % TONES.length]], c.name, c.n + " questions" + (best ? " · " + "★".repeat(best) + "☆".repeat(3 - best) : "")); }).join("");
-    bindRows(k => k === "eval"
-      ? start({ title: "Entraînement · " + sj.name, slots: subjectSlots(sj), origin: "subject", sj: sj, detail: "chapter" })
-      : viewLesson(sj, sj.chapters[+k], () => viewSubject(sj)));
-  }
-  // ----- Niveau 3 : la leçon du chapitre (à projeter ou à écouter) -----
+  // ----- La leçon du chapitre (à projeter ou à écouter) -----
   function lessonHTML(secs) {
     return secs.map(s => '<section class="lesson-sec' + (s.note ? ' sec-' + s.note : '') + '"><h3>' + s.h + '</h3>' + (s.t ? '<p>' + s.t + '</p>' : '') +
       (s.svg ? '<div class="lesson-svg" role="img"' + (s.alt ? ' aria-label="' + s.alt + '"' : '') + '>' + s.svg + '</div>' : '') +
       (s.pairs ? '<div class="pairs">' + s.pairs.map(p => '<span>' + p[0] + '</span><b>' + p[1] + '</b>').join("") + '</div>' : '') +
       (s.steps ? '<ol class="steps">' + s.steps.map(i => '<li>' + i + '</li>').join("") + '</ol>' : '') +
       (s.items ? '<ul>' + s.items.map(i => '<li>' + i + '</li>').join("") + '</ul>' : '') + '</section>').join("");
-  }
-  function lessonParts(ch, secs) {
-    const parts = [["Leçon : " + ch.name + ".", "fr-FR"]];
-    secs.forEach(s => {
-      parts.push([s.h + ".", "fr-FR"]);
-      if (s.t) parts.push([s.t, ch.en && s.h === "Exemple" ? "en-US" : "fr-FR"]);
-      if (s.pairs) s.pairs.forEach(p => { parts.push([p[0], "en-US"]); parts.push([p[1], "fr-FR"]); });
-      if (s.steps) s.steps.forEach(i => parts.push([i, "fr-FR"]));
-      if (s.items) s.items.forEach(i => parts.push([i, ch.en ? "en-US" : "fr-FR"]));
-    });
-    return parts;
   }
   function renderLesson(sj, ch, go, goLabel, back, backLabel) {
     enter("legacyLesson", null, true);
