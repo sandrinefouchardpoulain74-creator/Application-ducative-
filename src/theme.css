@@ -818,3 +818,12 @@ button.carte:active { transform: scale(.95); }
 .carte-gagnee { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; margin: 0 0 14px; padding: 12px 16px; border: 2px solid #f5c026; border-radius: 18px; background: color-mix(in srgb, #f5c026 12%, var(--surface)); cursor: pointer; text-align: left; }
 .carte-gagnee .cg-txt b { display: block; font-size: 1.02rem; }
 .carte-gagnee .cg-txt small { color: var(--muted); }
+
+/* LOT 5 — Joker de série (protection) */
+.jok-row { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line, color-mix(in srgb, var(--ink) 12%, transparent)); }
+.jok-pts { display: flex; gap: 4px; flex: 0 0 auto; }
+.jok-pt { font-size: 1.25rem; filter: grayscale(1) opacity(0.35); transition: filter .2s; }
+.jok-pt.on { filter: none; }
+.jok-txt b { display: block; font-size: .98rem; }
+.jok-txt small { color: var(--muted); }
+:root.anim-reduites .jok-pt { transition: none; }
