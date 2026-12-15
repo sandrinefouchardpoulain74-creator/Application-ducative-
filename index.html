@@ -50,7 +50,7 @@
     --font: ui-rounded, "SF Pro Rounded", "Nunito", "Quicksand", "Trebuchet MS", system-ui, sans-serif;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  html { height: 100%; font-size: calc(clamp(16px, 1.45vw, 24px) * var(--zoom, 1)); }
+  html { height: 100%; font-size: calc(clamp(16px, 1.45vw, 24px) * var(--zoom, 1) * var(--dys, 1)); }
   body {
     min-height: 100vh; min-height: 100dvh;
     display: flex; justify-content: center;
@@ -675,6 +675,8 @@
 
   /* Cartes de matière : carte blanche, icône dans une pastille teintée de la couleur de la matière */
   .subj-grid { gap: 12px; }
+  .subj-grid > * { min-width: 0; }   /* les cartes peuvent rétrécir sous la largeur du contenu (évite tout débordement, surtout police dyslexie) */
+  .sc-name, .sc-range, .sc-tags { overflow-wrap: break-word; min-width: 0; }
   .subj-card { min-height: 8.5rem; padding: 16px; gap: 2px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); color: var(--text); box-shadow: var(--sh-1); transition: box-shadow .15s, transform .1s; }
   .subj-card:hover { box-shadow: var(--sh-2); }
   .subj-card:active { transform: scale(.98); box-shadow: var(--sh-1); }
@@ -864,7 +866,7 @@
 
   @media (max-width: 480px) {
     body { padding-left: 16px; padding-right: 16px; }
-    .subj-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .subj-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
     .subj-card { min-height: 8rem; padding: 16px 12px 12px; }
     .brandbar { padding-right: 140px; }
     .home-tools .icon-btn { width: 38px; height: 38px; }
@@ -1029,8 +1031,14 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; -ms-user-
 @font-face { font-family: "OpenDyslexic"; src: url("fonts/opendyslexic-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
 @font-face { font-family: "OpenDyslexic"; src: url("fonts/opendyslexic-400i.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
 html.police-dys body, html.police-dys button, html.police-dys input, html.police-dys select, html.police-dys textarea {
-  font-family: "OpenDyslexic", "Comic Sans MS", "Trebuchet MS", sans-serif !important; letter-spacing: .02em; }
-html.police-dys { line-height: 1.6; }
+  font-family: "OpenDyslexic", "Comic Sans MS", "Trebuchet MS", sans-serif !important; letter-spacing: normal; overflow-wrap: break-word; word-break: break-word; }
+/* OpenDyslexic « rend » nettement plus gros/large à taille égale : on réduit la base (0,86×)
+   pour qu'elle occupe à peu près la même place qu'avant, tout en restant bien lisible. Le
+   facteur se MULTIPLIE à --zoom (Taille du texte) : la proportion Normale / Grande / Très
+   grande est donc conservée (réduction par-dessus, pas à la place). line-height relatif → aéré. */
+html.police-dys { --dys: .86; line-height: 1.45; }
+html.police-dys h1, html.police-dys h2, html.police-dys .greet, html.police-dys .score { line-height: 1.2; }
+html.police-dys p, html.police-dys li { line-height: 1.5; }
 /* Thème « lecture facile » : plus d'espace, contrastes doux, texte plus aéré */
 html.lecture-facile body { line-height: 1.8; letter-spacing: .01em; }
 html.lecture-facile p, html.lecture-facile li, html.lecture-facile .set-row, html.lecture-facile .q { margin-bottom: .45em; }
@@ -13347,7 +13355,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   //  Nouvelles clés localStorage : jeux-profil, jeux-reglages, jeux-jours-actifs, jeux-compteurs,
   //  jeux-notions-a-revoir (les clés existantes ne changent pas).
   // =====================================================================
-  const APP_VERSION = "2.26";   // remplacé par build.py (versionName de android/AndroidManifest.xml)
+  const APP_VERSION = "2.27";   // remplacé par build.py (versionName de android/AndroidManifest.xml)
   // Empreinte publique du certificat de la clé officielle (pas un secret) : un APK signé par une autre clé est signalé.
   const SIGNATURE_OFFICIELLE = "973c2f8862e25399a2d05f4dd323d6c011f0516244c7ed194714ec97e6ba7c38";
   function aproposVerif() {
