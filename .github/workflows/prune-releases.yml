@@ -1,0 +1,38 @@
+# Garde seulement les 7 versions les plus récentes sur la page Releases.
+# S'exécute automatiquement à chaque nouvelle version publiée, et à la demande.
+name: Nettoyage des versions
+
+on:
+  workflow_dispatch:     # bouton « Run workflow » pour nettoyer à la demande
+                         # (le nettoyage automatique à chaque version est intégré au workflow APK)
+
+permissions:
+  contents: write
+
+concurrency:
+  group: prune-releases
+  cancel-in-progress: false
+
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Garder les 7 versions les plus récentes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          GARDER: 7
+        run: |
+          set -euo pipefail
+          # Les versions sont renvoyées de la plus récente à la plus ancienne.
+          mapfile -t TAGS < <(gh api --paginate "repos/$REPO/releases?per_page=100" --jq '.[].tag_name')
+          echo "Versions présentes : ${#TAGS[@]} (on en garde $GARDER)"
+          if [ "${#TAGS[@]}" -le "$GARDER" ]; then
+            echo "Rien à supprimer."
+            exit 0
+          fi
+          for TAG in "${TAGS[@]:$GARDER}"; do
+            echo "Suppression de l'ancienne version : $TAG"
+            gh release delete "$TAG" --yes --cleanup-tag --repo "$REPO" || echo "  (échec sur $TAG, on continue)"
+          done
+          echo "Terminé : il reste les $GARDER versions les plus récentes."

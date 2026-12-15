@@ -117,3 +117,25 @@ jobs:
             gh release create "$TAG" android/build/application-educative.apk --target "$GITHUB_SHA" \
               --title "Application éducative ${{ steps.v.outputs.name }}" --notes-file RELEASE_NOTES.md
           fi
+
+      - name: Garder seulement les 7 versions les plus récentes
+        if: steps.apk.outputs.signed == 'true'
+        continue-on-error: true   # un souci de ménage ne doit jamais faire échouer une publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          GARDER: 7
+        run: |
+          set -uo pipefail
+          # Les versions sont renvoyées de la plus récente à la plus ancienne.
+          mapfile -t TAGS < <(gh api --paginate "repos/$REPO/releases?per_page=100" --jq '.[].tag_name')
+          echo "Versions présentes : ${#TAGS[@]} (on en garde $GARDER)"
+          if [ "${#TAGS[@]}" -le "$GARDER" ]; then
+            echo "Rien à supprimer."
+          else
+            for OLD in "${TAGS[@]:$GARDER}"; do
+              echo "Suppression de l'ancienne version : $OLD"
+              gh release delete "$OLD" --yes --cleanup-tag --repo "$REPO" || echo "  (échec sur $OLD, on continue)"
+            done
+            echo "Terminé : il reste les $GARDER versions les plus récentes."
+          fi
