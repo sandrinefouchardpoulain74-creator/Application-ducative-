@@ -113,6 +113,7 @@
       '<button class="home-search" id="homeSearch" type="button"><span class="hs-ico" aria-hidden="true">🔎</span><span>Rechercher un chapitre, une notion…</span></button>' +
       '<button class="home-search" id="homeAide" type="button"><span class="hs-ico" aria-hidden="true">📘</span><span>Aide-mémoire : conjugaison, formules, dates…</span></button>' +
       (cl ? '<button class="home-search" id="homeQuiz" type="button"><span class="hs-ico" aria-hidden="true">⚡</span><span>Quiz rapide général : toutes tes matières, chrono…</span></button>' : "") +
+      (cl && typeof collecTotalPossede === "function" ? '<button class="home-search" id="homeCollec" type="button"><span class="hs-ico" aria-hidden="true">🃏</span><span>Ma collection de cartes · ' + collecTotalPossede() + ' obtenues</span></button>' : "") +
       (cl && typeof xpBarHTML === "function" ? xpBarHTML(true) : "") +
       (cl && typeof objHebdoHTML === "function" ? objHebdoHTML(objEditing) : "") +
       (!cl ? '<section class="home-sec first" aria-label="Ma classe"><h2 class="eyebrow">Choisis ta classe</h2><div class="chips wrap" role="group" aria-label="Choisir ma classe">' +
@@ -144,6 +145,7 @@
     if ($("homeSearch")) $("homeSearch").onclick = () => viewRecherche("");
     if ($("homeAide")) $("homeAide").onclick = () => viewAideMemoire();
     if ($("homeQuiz")) $("homeQuiz").onclick = () => viewQuizRapide();
+    if ($("homeCollec") && typeof viewCollection === "function") $("homeCollec").onclick = () => viewCollection();
     if (typeof objWire === "function") objWire(hb, renderHome);
     if ($("seanceBtn")) $("seanceBtn").onclick = () => seanceDuJour();
     if ($("chgClass")) $("chgClass").onclick = () => viewReglages();
@@ -343,16 +345,18 @@
     const t = T, n = t.qs.length, pct = t.score / n, note = Math.round(pct * 200) / 10;
     nav = { view: "bilan" }; enter("bilan", null, true);
     const bk = bestKey(t.m, t.niv, t.ch), prevBest = (typeof bestLoad === "function" ? (bestLoad()[bk] || 0) : 0);
-    const record = t.score > prevBest && t.score > 0 && !t.counted;
+    const premierPassage = !t.counted, record = t.score > prevBest && t.score > 0 && premierPassage;
     bestSave(bk, t.score);
     if (!t.counted) { t.counted = 1; bump("tests"); if (t.score === n) bump("sansFaute"); saveNotions(t); if (typeof histAjout === "function") histAjout(pct); }
     const reaction = (typeof mascReaction === "function") ? mascReaction(t.score, n, record) : null;
+    const carteGagnee = (premierPassage && typeof carteRecompenseTest === "function") ? carteRecompenseTest(reaction, t.score, n) : null;
     const byD = [1, 2, 3].map(d => { const l = t.log.filter(y => y.x.d === d); return { d: d, n: l.length, ok: l.filter(y => y.good).length }; }).filter(y => y.n);
     const miss = t.log.filter(y => !y.good), notions = [...new Set(miss.map(y => y.x.notion))];
     const msg = pct >= 0.9 ? "Remarquable : ce chapitre est maîtrisé !" : pct >= 0.7 ? "Très bon travail, encore quelques détails à consolider." : pct >= 0.5 ? "C'est un bon début : relis la fiche et retente le test." : "Pas de panique : relis la fiche tranquillement, puis réessaie. Tu vas progresser !";
     cpTitle.textContent = t.ch.titre; cpSub.textContent = t.m.nom + " · " + NIV(t.niv).nom + " · bilan";
     const et = pct < 1 / 3 ? 0 : pct >= 0.9 ? 3 : pct >= 0.6 ? 2 : 1;
     cpBody.innerHTML = (typeof mascotteBilanHTML === "function" ? mascotteBilanHTML(reaction) : "") +
+      (typeof carteGagneeHTML === "function" ? carteGagneeHTML(carteGagnee) : "") +
       '<div class="qcard"><div class="stars big">' + "★".repeat(et) + "☆".repeat(3 - et) + '</div>' +
       '<div class="score">' + fmtScore(t.score) + '<small> / ' + n + '</small></div><p class="muted">soit ' + String(note).replace(".", ",") + ' / 20</p><div class="q">' + msg + '</div>' +
       '<div class="diffs">' + byD.map(y => '<span class="pill ' + DIFF[y.d][1] + '">' + DIFF[y.d][0] + ' : ' + y.ok + '/' + y.n + '</span>').join("") + '</div></div>' +
@@ -362,6 +366,7 @@
         : '<div class="recap-box ok"><p>Aucune : tout est juste, bravo !</p></div>') + '</div>' +
       '<button class="btn" id="again" type="button">Refaire le test</button>' +
       '<button class="link" id="relire" type="button">📖 Relire la fiche de cours</button><button class="link" id="other" type="button">Retour aux chapitres</button>';
+    if ($("carteGagnee") && typeof viewCollection === "function") $("carteGagnee").onclick = () => viewCollection();
     $("again").onclick = () => startTest(t.m, t.niv, t.idx);
     $("relire").onclick = () => viewFiche(t.m, t.niv, t.idx, () => { T = t; endTest(); });
     $("other").onclick = () => viewMatiere(t.m);
