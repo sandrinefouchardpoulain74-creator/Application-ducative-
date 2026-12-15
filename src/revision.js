@@ -329,19 +329,22 @@
     // de sa hauteur réelle pour ne masquer ni le titre ni le premier élément.
     const pad = (el.offsetHeight + 14) + "px"; if (document.body.style.paddingTop !== pad) document.body.style.paddingTop = pad;
   }
-  function pomoBascule() { if (pomo.actif) { pomo.pause = !pomo.pause; pomoRender(); const c = $("pomoCard"); if (c) pomoCarte(); } }
+  function pomoBascule() { if (pomo.actif) { pomo.pause = !pomo.pause; pomoMusique(); pomoRender(); const c = $("pomoCard"); if (c) pomoCarte(); } }
   function pomoDemarrer(phase) {
     pomo.phase = phase; pomo.reste = pomoRegl()[phase] * 60; pomo.actif = true; pomo.pause = false;
     clearInterval(pomo.timer);
     pomo.timer = setInterval(() => {
       if (pomo.pause) return;
       pomo.reste--;
-      if (pomo.reste <= 0) { pomoBip(); const suiv = pomo.phase === "travail" ? "pause" : "travail"; pomo.phase = suiv; pomo.reste = pomoRegl()[suiv] * 60; const c = $("pomoCard"); if (c) pomoCarte(); }
+      if (pomo.reste <= 0) { pomoBip(); const suiv = pomo.phase === "travail" ? "pause" : "travail"; pomo.phase = suiv; pomo.reste = pomoRegl()[suiv] * 60; pomoMusique(); const c = $("pomoCard"); if (c) pomoCarte(); }
       pomoRender();
     }, 1000);
-    pomoRender();
+    pomoMusique(); pomoRender();
   }
-  function pomoStop() { clearInterval(pomo.timer); pomo.timer = null; pomo.actif = false; pomo.pause = false; pomoRender(); }
+  // Musique de concentration (LOT 9) : seulement en phase de travail active.
+  function pomoEnTravail() { return pomo.actif && pomo.phase === "travail" && !pomo.pause; }
+  function pomoMusique() { if (typeof musConcentration === "function") musConcentration(pomoEnTravail()); }
+  function pomoStop() { clearInterval(pomo.timer); pomo.timer = null; pomo.actif = false; pomo.pause = false; pomoMusique(); pomoRender(); }
   function pomoCarte() {
     const box = $("pomoCard"); if (!box) return; const r = pomoRegl();
     box.innerHTML = '<p class="muted">Travaille par sessions : <b>' + r.travail + ' min</b> de travail puis <b>' + r.pause + ' min</b> de pause. Le minuteur reste affiché et continue pendant que tu fais tes exercices.</p>' +

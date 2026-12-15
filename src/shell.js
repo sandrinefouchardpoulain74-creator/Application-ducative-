@@ -29,7 +29,7 @@
   const HISTO = "jeux-historique-scores";   // Lot B3 : courbe des scores dans le temps (agrégé par jour)
   const FLASH = "jeux-flashcards";     // Lot B5 : cartes recto/verso créées par l'élève (révision espacée)
   const profil = () => lsGet(PROFIL, {});
-  const regl = () => Object.assign({ zoom: 0, son: true, vitesse: 1, hauteur: 1, volume: 1, voix: {}, theme: "auto", police: "defaut", lecture: false, daltonien: false, mascotte: true, animReduites: false, effets: true, sfx: true, jokers: true, titres: true, ambiance: "defaut", partage: true }, lsGet(REGL, {}));
+  const regl = () => Object.assign({ zoom: 0, son: true, vitesse: 1, hauteur: 1, volume: 1, voix: {}, theme: "auto", police: "defaut", lecture: false, daltonien: false, mascotte: true, animReduites: false, effets: true, sfx: true, jokers: true, titres: true, ambiance: "defaut", partage: true, musique: false, musiqueVol: 0.6 }, lsGet(REGL, {}));
   function bump(k) { const c = lsGet(COMPT, {}); c[k] = (c[k] || 0) + 1; lsSet(COMPT, c); if (typeof syncAuto === "function") syncAuto(); if (typeof amisAuto === "function") amisAuto(); }
   const ymd = t => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   // Historique des scores (Lot B3) : un point agrégé par jour { s: somme des % (0..1), n: nombre de tests }.
@@ -434,6 +434,7 @@
     root.classList.toggle("anim-reduites", !!r.animReduites);    // moins de mouvements/effets (en plus de prefers-reduced-motion)
     VOICE_SPEED = r.vitesse || 1; VOICE_PITCH = r.hauteur || 1; VOICE_VOL = r.volume || 1; VOICE_PREF = r.voix || {}; loadVoices();
     setSound(r.son !== false);
+    if (typeof musRefresh === "function") musRefresh();   // volume/activation de la musique de concentration (LOT 9)
     if (typeof appliquerAmbiance === "function") appliquerAmbiance();   // ambiance de couleur débloquée (LOT 7)
     if (typeof appliquerAccent === "function") appliquerAccent();   // thème de couleur débloqué (Priorité 5)
     updateBars();
@@ -731,6 +732,8 @@
       '<div class="set-row col"><span>Afficher mon titre<small class="set-aide">Un titre débloqué (As des maths, Explorateur…) affiché sur l\'accueil</small></span>' + chipsRow("titres", [["1", "Oui"], ["0", "Non"]], r.titres === false ? "0" : "1") + '</div>' +
       '<div class="set-row col"><span>Carte de résultat à partager<small class="set-aide">Après un bon score, créer une image à partager ou enregistrer</small></span>' + chipsRow("partage", [["1", "Oui"], ["0", "Non"]], r.partage === false ? "0" : "1") + '</div></div></section>' +
       '<section class="set-sec"><h2 class="eyebrow">Son</h2><div class="qcard set-card"><div class="set-row col"><span>Sons des jeux<small class="set-aide">Petits sons de bonne réponse, de victoire et de niveau gagné</small></span>' + chipsRow("sfx", [["1", "Activés"], ["0", "Coupés"]], r.sfx === false ? "0" : "1") + '</div>' +
+      '<div class="set-row col"><span>Musique de concentration<small class="set-aide">Une nappe douce pendant les phases de travail du minuteur de révision</small></span>' + chipsRow("musique", [["1", "Oui"], ["0", "Non"]], r.musique === true ? "1" : "0") + '</div>' +
+      '<div class="set-row col"><span>Volume de la musique</span>' + chipsRow("musiqueVol", [[0.3, "Doux"], [0.6, "Moyen"], [1, "Fort"]], r.musiqueVol || 0.6) + '</div>' +
       '<div class="set-row col"><span>Lecture à voix haute</span>' + chipsRow("son", [["1", "Activée"], ["0", "Coupée"]], r.son !== false ? "1" : "0") + '</div>' +
       '<div class="set-row col"><span>Vitesse de la voix</span>' + chipsRow("vitesse", [[0.8, "Lente"], [1, "Normale"], [1.2, "Rapide"]], r.vitesse) + '</div>' +
       '<div class="set-row col"><span>Hauteur de la voix</span>' + chipsRow("hauteur", [[0.9, "Plus grave"], [1, "Normale"], [1.1, "Plus aiguë"]], r.hauteur) + '</div>' +
@@ -780,6 +783,8 @@
       else if (k === "vitesse") setRegl({ vitesse: +v });
       else if (k === "hauteur") setRegl({ hauteur: +v });
       else if (k === "volume") setRegl({ volume: +v });
+      else if (k === "musique") { setRegl({ musique: v === "1" }); if (typeof musConcentration === "function" && typeof pomoEnTravail === "function") musConcentration(pomoEnTravail()); }
+      else if (k === "musiqueVol") { setRegl({ musiqueVol: +v }); if (typeof musConcentration === "function" && typeof pomoEnTravail === "function" && pomoEnTravail()) musConcentration(true); }
       else if (k === "micro") setRegl({ micro: v === "1" });
     });
     if ($("voixTest")) {

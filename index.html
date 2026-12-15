@@ -10886,19 +10886,22 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     // de sa hauteur réelle pour ne masquer ni le titre ni le premier élément.
     const pad = (el.offsetHeight + 14) + "px"; if (document.body.style.paddingTop !== pad) document.body.style.paddingTop = pad;
   }
-  function pomoBascule() { if (pomo.actif) { pomo.pause = !pomo.pause; pomoRender(); const c = $("pomoCard"); if (c) pomoCarte(); } }
+  function pomoBascule() { if (pomo.actif) { pomo.pause = !pomo.pause; pomoMusique(); pomoRender(); const c = $("pomoCard"); if (c) pomoCarte(); } }
   function pomoDemarrer(phase) {
     pomo.phase = phase; pomo.reste = pomoRegl()[phase] * 60; pomo.actif = true; pomo.pause = false;
     clearInterval(pomo.timer);
     pomo.timer = setInterval(() => {
       if (pomo.pause) return;
       pomo.reste--;
-      if (pomo.reste <= 0) { pomoBip(); const suiv = pomo.phase === "travail" ? "pause" : "travail"; pomo.phase = suiv; pomo.reste = pomoRegl()[suiv] * 60; const c = $("pomoCard"); if (c) pomoCarte(); }
+      if (pomo.reste <= 0) { pomoBip(); const suiv = pomo.phase === "travail" ? "pause" : "travail"; pomo.phase = suiv; pomo.reste = pomoRegl()[suiv] * 60; pomoMusique(); const c = $("pomoCard"); if (c) pomoCarte(); }
       pomoRender();
     }, 1000);
-    pomoRender();
+    pomoMusique(); pomoRender();
   }
-  function pomoStop() { clearInterval(pomo.timer); pomo.timer = null; pomo.actif = false; pomo.pause = false; pomoRender(); }
+  // Musique de concentration (LOT 9) : seulement en phase de travail active.
+  function pomoEnTravail() { return pomo.actif && pomo.phase === "travail" && !pomo.pause; }
+  function pomoMusique() { if (typeof musConcentration === "function") musConcentration(pomoEnTravail()); }
+  function pomoStop() { clearInterval(pomo.timer); pomo.timer = null; pomo.actif = false; pomo.pause = false; pomoMusique(); pomoRender(); }
   function pomoCarte() {
     const box = $("pomoCard"); if (!box) return; const r = pomoRegl();
     box.innerHTML = '<p class="muted">Travaille par sessions : <b>' + r.travail + ' min</b> de travail puis <b>' + r.pause + ' min</b> de pause. Le minuteur reste affiché et continue pendant que tu fais tes exercices.</p>' +
@@ -13287,6 +13290,58 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   /*TEST-DEV-FIN*/
 
   // =====================================================================
+  //  LOT 9 — MUSIQUE DE CONCENTRATION (Pomodoro)
+  //  Une nappe sonore douce et discrète pendant les phases de TRAVAIL du
+  //  minuteur de révision (pas en pause). Entièrement synthétisée (Web Audio) :
+  //  0 fichier, 0 octet ajouté à l'APK, 100 % hors ligne. Optionnelle, réglable
+  //  en volume. Désactivée par défaut (REGL.musique). Rien d'autre enregistré.
+  // =====================================================================
+  let musCtx = null, musNodes = null;
+  function musActif() { return typeof regl === "function" ? regl().musique === true : false; }
+  function musVol() { const v = (typeof regl === "function" ? regl().musiqueVol : 0.6); return (typeof v === "number" ? Math.max(0, Math.min(1, v)) : 0.6) * 0.13; }
+  function musEnsure() { if (musCtx) return musCtx; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; try { musCtx = new AC(); } catch (e) { return null; } return musCtx; }
+
+  function musStart() {
+    if (musNodes) { musRefresh(); return; }
+    const a = musEnsure(); if (!a) return;
+    try { if (a.state === "suspended") a.resume(); } catch (e) {}
+    try {
+      const master = a.createGain(); master.gain.value = 0.0001; master.connect(a.destination);
+      const filt = a.createBiquadFilter(); filt.type = "lowpass"; filt.frequency.value = 850; filt.Q.value = 0.6; filt.connect(master);
+      // Accord doux et grave (La majeur) : des sinus/triangles qui respirent lentement.
+      const freqs = [164.81, 220.0, 277.18, 329.63];   // E3, A3, C#4, E4
+      const oscs = freqs.map((f, i) => {
+        const o = a.createOscillator(); o.type = i % 2 ? "sine" : "triangle"; o.frequency.value = f;
+        const g = a.createGain(); g.gain.value = 0.10 / (i + 1); o.connect(g); g.connect(filt);
+        const lfo = a.createOscillator(); lfo.frequency.value = 0.04 + 0.025 * i; const lg = a.createGain(); lg.gain.value = 2.5;
+        lfo.connect(lg); lg.connect(o.detune); lfo.start(); o.start();
+        return { o: o, lfo: lfo };
+      });
+      // Léger balancement du volume (respiration) via un LFO très lent sur le filtre.
+      const swell = a.createOscillator(); swell.frequency.value = 0.07; const sg = a.createGain(); sg.gain.value = 180;
+      swell.connect(sg); sg.connect(filt.frequency); swell.start();
+      master.gain.setTargetAtTime(musVol(), a.currentTime, 2.5);
+      musNodes = { master: master, filt: filt, oscs: oscs, swell: swell };
+    } catch (e) { musNodes = null; }
+  }
+  function musStop() {
+    if (!musNodes || !musCtx) { musNodes = null; return; }
+    const a = musCtx, n = musNodes; musNodes = null;
+    try { n.master.gain.setTargetAtTime(0.0001, a.currentTime, 0.6); } catch (e) {}
+    setTimeout(() => { try { n.oscs.forEach(x => { x.o.stop(); x.lfo.stop(); }); n.swell.stop(); n.master.disconnect(); } catch (e) {} }, 1500);
+  }
+  function musRefresh() {
+    if (!musActif()) { musStop(); return; }
+    if (musNodes && musCtx) { try { musNodes.master.gain.setTargetAtTime(musVol(), musCtx.currentTime, 0.4); } catch (e) {} }
+  }
+  // Appelée par le minuteur : joue seulement si l'option est active ET qu'on doit jouer (phase travail en cours).
+  function musConcentration(doitJouer) { if (doitJouer && musActif()) musStart(); else musStop(); }
+
+  /*TEST-DEV-DEBUT*/
+  if (location.hash === "#test") window.__MUS = { actif: musActif, start: musStart, stop: musStop, conc: musConcentration, on: () => !!musNodes, vol: musVol };
+  /*TEST-DEV-FIN*/
+
+  // =====================================================================
   //  COQUILLE DE L'APPLICATION : navigation (pile d'écrans + historique + bouton retour Android),
   //  barre d'onglets, premier lancement, onglets Matières / Jeux / Progrès, Réglages.
   //  Nouvelles clés localStorage : jeux-profil, jeux-reglages, jeux-jours-actifs, jeux-compteurs,
@@ -13317,7 +13372,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   const HISTO = "jeux-historique-scores";   // Lot B3 : courbe des scores dans le temps (agrégé par jour)
   const FLASH = "jeux-flashcards";     // Lot B5 : cartes recto/verso créées par l'élève (révision espacée)
   const profil = () => lsGet(PROFIL, {});
-  const regl = () => Object.assign({ zoom: 0, son: true, vitesse: 1, hauteur: 1, volume: 1, voix: {}, theme: "auto", police: "defaut", lecture: false, daltonien: false, mascotte: true, animReduites: false, effets: true, sfx: true, jokers: true, titres: true, ambiance: "defaut", partage: true }, lsGet(REGL, {}));
+  const regl = () => Object.assign({ zoom: 0, son: true, vitesse: 1, hauteur: 1, volume: 1, voix: {}, theme: "auto", police: "defaut", lecture: false, daltonien: false, mascotte: true, animReduites: false, effets: true, sfx: true, jokers: true, titres: true, ambiance: "defaut", partage: true, musique: false, musiqueVol: 0.6 }, lsGet(REGL, {}));
   function bump(k) { const c = lsGet(COMPT, {}); c[k] = (c[k] || 0) + 1; lsSet(COMPT, c); if (typeof syncAuto === "function") syncAuto(); if (typeof amisAuto === "function") amisAuto(); }
   const ymd = t => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   // Historique des scores (Lot B3) : un point agrégé par jour { s: somme des % (0..1), n: nombre de tests }.
@@ -13722,6 +13777,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     root.classList.toggle("anim-reduites", !!r.animReduites);    // moins de mouvements/effets (en plus de prefers-reduced-motion)
     VOICE_SPEED = r.vitesse || 1; VOICE_PITCH = r.hauteur || 1; VOICE_VOL = r.volume || 1; VOICE_PREF = r.voix || {}; loadVoices();
     setSound(r.son !== false);
+    if (typeof musRefresh === "function") musRefresh();   // volume/activation de la musique de concentration (LOT 9)
     if (typeof appliquerAmbiance === "function") appliquerAmbiance();   // ambiance de couleur débloquée (LOT 7)
     if (typeof appliquerAccent === "function") appliquerAccent();   // thème de couleur débloqué (Priorité 5)
     updateBars();
@@ -14019,6 +14075,8 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       '<div class="set-row col"><span>Afficher mon titre<small class="set-aide">Un titre débloqué (As des maths, Explorateur…) affiché sur l\'accueil</small></span>' + chipsRow("titres", [["1", "Oui"], ["0", "Non"]], r.titres === false ? "0" : "1") + '</div>' +
       '<div class="set-row col"><span>Carte de résultat à partager<small class="set-aide">Après un bon score, créer une image à partager ou enregistrer</small></span>' + chipsRow("partage", [["1", "Oui"], ["0", "Non"]], r.partage === false ? "0" : "1") + '</div></div></section>' +
       '<section class="set-sec"><h2 class="eyebrow">Son</h2><div class="qcard set-card"><div class="set-row col"><span>Sons des jeux<small class="set-aide">Petits sons de bonne réponse, de victoire et de niveau gagné</small></span>' + chipsRow("sfx", [["1", "Activés"], ["0", "Coupés"]], r.sfx === false ? "0" : "1") + '</div>' +
+      '<div class="set-row col"><span>Musique de concentration<small class="set-aide">Une nappe douce pendant les phases de travail du minuteur de révision</small></span>' + chipsRow("musique", [["1", "Oui"], ["0", "Non"]], r.musique === true ? "1" : "0") + '</div>' +
+      '<div class="set-row col"><span>Volume de la musique</span>' + chipsRow("musiqueVol", [[0.3, "Doux"], [0.6, "Moyen"], [1, "Fort"]], r.musiqueVol || 0.6) + '</div>' +
       '<div class="set-row col"><span>Lecture à voix haute</span>' + chipsRow("son", [["1", "Activée"], ["0", "Coupée"]], r.son !== false ? "1" : "0") + '</div>' +
       '<div class="set-row col"><span>Vitesse de la voix</span>' + chipsRow("vitesse", [[0.8, "Lente"], [1, "Normale"], [1.2, "Rapide"]], r.vitesse) + '</div>' +
       '<div class="set-row col"><span>Hauteur de la voix</span>' + chipsRow("hauteur", [[0.9, "Plus grave"], [1, "Normale"], [1.1, "Plus aiguë"]], r.hauteur) + '</div>' +
@@ -14068,6 +14126,8 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       else if (k === "vitesse") setRegl({ vitesse: +v });
       else if (k === "hauteur") setRegl({ hauteur: +v });
       else if (k === "volume") setRegl({ volume: +v });
+      else if (k === "musique") { setRegl({ musique: v === "1" }); if (typeof musConcentration === "function" && typeof pomoEnTravail === "function") musConcentration(pomoEnTravail()); }
+      else if (k === "musiqueVol") { setRegl({ musiqueVol: +v }); if (typeof musConcentration === "function" && typeof pomoEnTravail === "function" && pomoEnTravail()) musConcentration(true); }
       else if (k === "micro") setRegl({ micro: v === "1" });
     });
     if ($("voixTest")) {
