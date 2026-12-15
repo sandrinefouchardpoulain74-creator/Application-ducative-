@@ -1,3 +1,11 @@
+# Version 2.24 (versionCode 60)
+
+**Voix plus forte + APK nettement plus léger (nettoyage, lot 1).**
+
+- **Volume de la voix corrigé** : la voix embarquée était trop faible, surtout en dictée. Le son est maintenant **normalisé au pic puis amplifié** avant lecture, avec un **limiteur** qui évite toute saturation. S'applique partout (dictée, compréhension orale, lecture des fiches et des questions), sur Android, Windows et navigateur.
+- Nouveau réglage **« Volume de la voix »** (Doux / Normal / Fort) dans Réglages › Son. La voix sort sur le canal multimédia : les boutons de volume du téléphone la contrôlent.
+- **APK allégé** : on ne garde que le **64 bits (arm64-v8a)** et on retire toutes les bibliothèques natives **32 bits** (onnxruntime, sherpa-onnx, ML Kit). Compatible avec tous les téléphones récents.
+
 # Version 2.23 (versionCode 59)
 
 **Prononciation (reconnaissance vocale) + rappel « Me rappeler » par devoir.**

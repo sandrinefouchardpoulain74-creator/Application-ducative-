@@ -29,7 +29,7 @@
   const HISTO = "jeux-historique-scores";   // Lot B3 : courbe des scores dans le temps (agrégé par jour)
   const FLASH = "jeux-flashcards";     // Lot B5 : cartes recto/verso créées par l'élève (révision espacée)
   const profil = () => lsGet(PROFIL, {});
-  const regl = () => Object.assign({ zoom: 0, son: true, vitesse: 1, hauteur: 1, voix: {}, theme: "auto", police: "defaut", lecture: false, daltonien: false }, lsGet(REGL, {}));
+  const regl = () => Object.assign({ zoom: 0, son: true, vitesse: 1, hauteur: 1, volume: 1, voix: {}, theme: "auto", police: "defaut", lecture: false, daltonien: false }, lsGet(REGL, {}));
   function bump(k) { const c = lsGet(COMPT, {}); c[k] = (c[k] || 0) + 1; lsSet(COMPT, c); if (typeof syncAuto === "function") syncAuto(); if (typeof amisAuto === "function") amisAuto(); }
   const ymd = t => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   // Historique des scores (Lot B3) : un point agrégé par jour { s: somme des % (0..1), n: nombre de tests }.
@@ -429,7 +429,7 @@
     root.classList.toggle("police-dys", r.police === "dys");     // police pour la dyslexie (OpenDyslexic, embarquée)
     root.classList.toggle("lecture-facile", !!r.lecture);        // thème « lecture facile » (plus d'espace, contrastes doux)
     root.classList.toggle("cvd", !!r.daltonien);                 // palette daltonien (couleurs Okabe-Ito pour les retours et graphiques)
-    VOICE_SPEED = r.vitesse || 1; VOICE_PITCH = r.hauteur || 1; VOICE_PREF = r.voix || {}; loadVoices();
+    VOICE_SPEED = r.vitesse || 1; VOICE_PITCH = r.hauteur || 1; VOICE_VOL = r.volume || 1; VOICE_PREF = r.voix || {}; loadVoices();
     setSound(r.son !== false);
     if (typeof appliquerAccent === "function") appliquerAccent();   // thème de couleur débloqué (Priorité 5)
     updateBars();
@@ -719,6 +719,7 @@
       '<section class="set-sec"><h2 class="eyebrow">Son</h2><div class="qcard set-card"><div class="set-row col"><span>Lecture à voix haute</span>' + chipsRow("son", [["1", "Activée"], ["0", "Coupée"]], r.son !== false ? "1" : "0") + '</div>' +
       '<div class="set-row col"><span>Vitesse de la voix</span>' + chipsRow("vitesse", [[0.8, "Lente"], [1, "Normale"], [1.2, "Rapide"]], r.vitesse) + '</div>' +
       '<div class="set-row col"><span>Hauteur de la voix</span>' + chipsRow("hauteur", [[0.9, "Plus grave"], [1, "Normale"], [1.1, "Plus aiguë"]], r.hauteur) + '</div>' +
+      '<div class="set-row col"><span>Volume de la voix<small class="set-aide">La voix est amplifiée sans saturer. Règle aussi le volume multimédia du téléphone.</small></span>' + chipsRow("volume", [[0.7, "Doux"], [1, "Normal"], [1.5, "Fort"]], r.volume) + '</div>' +
       '<div class="set-row"><button class="btn alt" id="voixTest" type="button">🔊 Tester la voix</button><span class="muted" id="voixTestEtat" aria-live="polite"></span></div>' +
       (typeof prononcMateriel === "function" && prononcMateriel() ? '<div class="set-row col"><span>Prononciation (micro)<small class="set-aide">L\'exercice « Prononciation » où tu dis le mot. La reconnaissance se fait sur l\'appareil quand c\'est possible.</small></span>' + chipsRow("micro", [["1", "Activée"], ["0", "Désactivée"]], r.micro !== false ? "1" : "0") + '</div>' : "") +
       (TTS ? '<div id="voixListe" class="voix-liste"></div><details class="voix-det"><summary>Améliorer la voix</summary>' + aideVoixHTML() + '</details>' : '<p class="muted">La synthèse vocale du téléphone n\'est pas disponible ; la voix intégrée à l\'appli est utilisée si elle est présente.</p>') + '</div></section>' +
@@ -756,6 +757,7 @@
       else if (k === "son") setRegl({ son: v === "1" });
       else if (k === "vitesse") setRegl({ vitesse: +v });
       else if (k === "hauteur") setRegl({ hauteur: +v });
+      else if (k === "volume") setRegl({ volume: +v });
       else if (k === "micro") setRegl({ micro: v === "1" });
     });
     if ($("voixTest")) {
