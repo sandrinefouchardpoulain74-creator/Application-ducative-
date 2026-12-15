@@ -7904,6 +7904,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       (cl && typeof avatarBadgeHTML === "function" ? avatarBadgeHTML() : "") +
       '<h1 class="greet">' + hello + '</h1><p class="greet-sub">' + (cl ? 'Classe de <b>' + NIV(cl).nom + '</b> · <button class="linkish" id="chgClass" type="button">changer</button>' : 'Qu\'est-ce qu\'on apprend aujourd\'hui ?') + '</p></header>' +
       (cl && typeof mascotteHomeHTML === "function" ? mascotteHomeHTML() : "") +
+      (cl && typeof djHomeHTML === "function" ? djHomeHTML() : "") +
       '<button class="home-search" id="homeSearch" type="button"><span class="hs-ico" aria-hidden="true">🔎</span><span>Rechercher un chapitre, une notion…</span></button>' +
       '<button class="home-search" id="homeAide" type="button"><span class="hs-ico" aria-hidden="true">📘</span><span>Aide-mémoire : conjugaison, formules, dates…</span></button>' +
       (cl ? '<button class="home-search" id="homeQuiz" type="button"><span class="hs-ico" aria-hidden="true">⚡</span><span>Quiz rapide général : toutes tes matières, chrono…</span></button>' : "") +
@@ -7940,6 +7941,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     if ($("homeAide")) $("homeAide").onclick = () => viewAideMemoire();
     if ($("homeQuiz")) $("homeQuiz").onclick = () => viewQuizRapide();
     if ($("homeCollec") && typeof viewCollection === "function") $("homeCollec").onclick = () => viewCollection();
+    if ($("djBtn") && typeof djLancer === "function") $("djBtn").onclick = () => djLancer();
     if (typeof objWire === "function") objWire(hb, renderHome);
     if ($("seanceBtn")) $("seanceBtn").onclick = () => seanceDuJour();
     if ($("chgClass")) $("chgClass").onclick = () => viewReglages();
@@ -12894,6 +12896,59 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   /*TEST-DEV-FIN*/
 
   // =====================================================================
+  //  LOT 4 — DÉFI DU JOUR  (préfixe dj* / DEFIJOUR pour éviter toute
+  //  collision avec le « défi entre amis » d'amis.js : defiLancer, etc.)
+  //  Un petit challenge quotidien (10 questions tirées dans les matières de la
+  //  classe, contre la montre) avec une récompense : une carte à collectionner.
+  //  Un seul par jour, visible sur l'accueil. Réutilise le moteur du Quiz rapide.
+  //  Donnée persistante : DEFIJOUR = "jeux-defi" { date, fait, score, total, carte }.
+  //  AJOUTÉE à l'Export/Import et au « Réinitialiser » (progression de jeu).
+  // =====================================================================
+  const DEFIJOUR = "jeux-defi";
+  function djDate() { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function djEtat() { const e = lsGet(DEFIJOUR, {}) || {}; return e.date === djDate() ? e : { date: djDate(), fait: false }; }
+  function djFait() { return djEtat().fait === true; }
+  const DJ_LABELS = [
+    "10 questions dans tes matières, contre la montre ⏱️",
+    "Quiz surprise : 10 questions de ta classe 🎲",
+    "10 questions au hasard : vise le sans-faute ! 🎯",
+    "Défi chrono : 10 questions en 2 minutes ⚡"
+  ];
+  function djLabel() { const j = djDate(); let h = 0; for (let i = 0; i < j.length; i++) h = (h * 31 + j.charCodeAt(i)) >>> 0; return DJ_LABELS[h % DJ_LABELS.length]; }
+
+  function djHomeHTML() {
+    if (!maClasse()) return "";
+    if (djFait()) return '<div class="resume defi-ok"><span class="rs-ico" aria-hidden="true">✅</span><span class="rs-txt"><small>Défi du jour</small><b>Défi réussi, bravo !</b><small>Reviens demain pour un nouveau défi.</small></span></div>';
+    return '<button class="resume defi" id="djBtn" type="button"><span class="rs-ico" aria-hidden="true">🎯</span><span class="rs-txt"><small>Défi du jour</small><b>' + djLabel() + '</b><small>Récompense : une carte à collectionner 🃏</small></span><span class="chev" aria-hidden="true">›</span></button>';
+  }
+  function djLancer() {
+    const cl = maClasse(); if (!cl) { goHome(); return; }
+    if (djFait()) { goHome(); return; }
+    st = null; T = null; nav = { view: "quiz" }; show("cp"); enter("quiz", djLancer);
+    cpTitle.textContent = "Défi du jour"; cpSub.textContent = "Prépare-toi…";
+    cpBody.innerHTML = '<section class="home-sec first"><div class="qcard"><p class="muted" id="djMsg">Préparation du défi…</p></div></section>';
+    window.scrollTo(0, 0);
+    chargerTout().then(() => {
+      if (nav.view !== "quiz") return;
+      const pool = (typeof qrPool === "function") ? qrPool(cl) : [];
+      if (!pool.length) { const m = $("djMsg"); if (m) m.textContent = "Aucune question disponible pour l'instant."; return; }
+      qrStart(Math.min(10, pool.length), 120, pool); if (typeof qrS !== "undefined" && qrS) qrS.defi = true;
+    }, () => { const m = $("djMsg"); if (m) m.textContent = "Impossible de charger le défi."; });
+  }
+  // Appelé par qrFinish quand la partie était un défi : enregistre + récompense (une seule fois/jour).
+  function djTerminer(score, total) {
+    if (djFait()) return null;
+    const carte = (typeof carteGagner === "function") ? carteGagner() : null;
+    lsSet(DEFIJOUR, { date: djDate(), fait: true, score: score, total: total, carte: carte ? carte.c.id : null });
+    if (typeof celebrer === "function") celebrer("record");
+    return carte;
+  }
+
+  /*TEST-DEV-DEBUT*/
+  if (location.hash === "#test") window.__DEFI = { fait: djFait, label: djLabel, lancer: djLancer, terminer: djTerminer, etat: djEtat };
+  /*TEST-DEV-FIN*/
+
+  // =====================================================================
   //  COQUILLE DE L'APPLICATION : navigation (pile d'écrans + historique + bouton retour Android),
   //  barre d'onglets, premier lancement, onglets Matières / Jeux / Progrès, Réglages.
   //  Nouvelles clés localStorage : jeux-profil, jeux-reglages, jeux-jours-actifs, jeux-compteurs,
@@ -13431,7 +13486,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   }
   function donneesSauvegarde() {
     const data = {};
-    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code", "jeux-prononciation", "jeux-collection"].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
+    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code", "jeux-prononciation", "jeux-collection", "jeux-defi"].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
     // SÉCURITÉ : aucune donnée Pronote/École (emploi du temps, devoirs, notes, identifiants, coffre)
     // ne doit JAMAIS sortir de l'appareil. Elle n'est de toute façon pas dans la liste blanche ci-dessus
     // (elle vit dans le coffre chiffré de l'appareil), mais on retire par précaution toute clé qui y ressemblerait.
@@ -13679,7 +13734,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     $("resetBtn2").onclick = () => { confirmBox.hidden = false; $("cfNo").focus(); };
     $("cfNo").onclick = () => { confirmBox.hidden = true; };
     $("cfYes").onclick = () => {
-      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code", "jeux-ecole-rappels-manuels", "jeux-prononciation", "jeux-collection"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code", "jeux-ecole-rappels-manuels", "jeux-prononciation", "jeux-collection", "jeux-defi"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
       srs = {}; confirmBox.hidden = true; $("resetDone").hidden = false;
       if (typeof planifierRappels === "function") try { planifierRappels(); } catch (e) {}   // le rappel de révision ayant été retiré, on annule ses notifications
     };
@@ -13983,7 +14038,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   //  Noms préfixés « qr ».
   // =====================================================================
   const QR_PRESETS = [[10, 90], [20, 180], [30, 300]];   // [nb questions, secondes]
-  let qrS = null;   // { qs, i, score, secs, end, timer, answered } pendant une partie
+  var qrS = null;   // { qs, i, score, secs, end, timer, answered } pendant une partie — var : hoisté en tête d'IIFE (sécurise show()→qrLeave()→qrStop() appelé au démarrage, avant cette ligne)
   const qrFmt = s => { s = Math.max(0, Math.round(s)); const m = Math.floor(s / 60); return m ? m + " min" + (s % 60 ? " " + String(s % 60).padStart(2, "0") : "") : s + " s"; };
   const qrMot = p => p >= 0.9 ? "Excellent ! 🏆" : p >= 0.7 ? "Bravo, beau score ! 🎉" : p >= 0.5 ? "Bien joué, continue !" : "C'est en t'entraînant qu'on progresse 💪";
 
@@ -14067,9 +14122,21 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   function qrFinish() {
     if (!qrS) return;
     qrStop();
-    const n = qrS.qs.length, sc = qrS.score, pct = n ? sc / n : 0, answered = qrS.i;
+    const n = qrS.qs.length, sc = qrS.score, pct = n ? sc / n : 0, answered = qrS.i, estDefi = qrS.defi;
     qrS = null;
     nav = { view: "quiz" }; enter("quiz", null, true);
+    if (estDefi && typeof djTerminer === "function") {
+      const carte = djTerminer(sc, n);
+      cpTitle.textContent = "Défi réussi !"; cpSub.textContent = "Reviens demain pour un nouveau défi";
+      cpBody.innerHTML = '<div class="qcard qr-bilan"><div class="qr-score">' + sc + ' / ' + n + '</div><p class="qr-mot">' + qrMot(pct) + '</p>' +
+        '<p class="muted">' + Math.round(pct * 100) + ' % de bonnes réponses</p></div>' +
+        (carte && typeof carteGagneeHTML === "function" ? carteGagneeHTML(carte) : '<p class="muted" style="text-align:center">Tu as déjà toutes les cartes, bravo ! 🎉</p>') +
+        '<div class="qr-end-btns"><button class="btn" id="qrHome" type="button">Terminer</button></div>';
+      if ($("carteGagnee") && typeof viewCollection === "function") $("carteGagnee").onclick = () => viewCollection();
+      $("qrHome").onclick = () => { if (!navBack()) goHome(); };
+      window.scrollTo(0, 0);
+      return;
+    }
     cpTitle.textContent = "Quiz terminé"; cpSub.textContent = "Bravo d'avoir joué !";
     cpBody.innerHTML = '<div class="qcard qr-bilan"><div class="qr-score">' + sc + ' / ' + n + '</div><p class="qr-mot">' + qrMot(pct) + '</p>' +
       '<p class="muted">' + Math.round(pct * 100) + ' % de bonnes réponses' + (answered < n ? ' · ' + answered + ' question' + (answered > 1 ? "s" : "") + ' atteinte' + (answered > 1 ? "s" : "") + ' avant la fin du temps' : '') + '</p>' +

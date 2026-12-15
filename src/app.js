@@ -110,6 +110,7 @@
       (cl && typeof avatarBadgeHTML === "function" ? avatarBadgeHTML() : "") +
       '<h1 class="greet">' + hello + '</h1><p class="greet-sub">' + (cl ? 'Classe de <b>' + NIV(cl).nom + '</b> · <button class="linkish" id="chgClass" type="button">changer</button>' : 'Qu\'est-ce qu\'on apprend aujourd\'hui ?') + '</p></header>' +
       (cl && typeof mascotteHomeHTML === "function" ? mascotteHomeHTML() : "") +
+      (cl && typeof djHomeHTML === "function" ? djHomeHTML() : "") +
       '<button class="home-search" id="homeSearch" type="button"><span class="hs-ico" aria-hidden="true">🔎</span><span>Rechercher un chapitre, une notion…</span></button>' +
       '<button class="home-search" id="homeAide" type="button"><span class="hs-ico" aria-hidden="true">📘</span><span>Aide-mémoire : conjugaison, formules, dates…</span></button>' +
       (cl ? '<button class="home-search" id="homeQuiz" type="button"><span class="hs-ico" aria-hidden="true">⚡</span><span>Quiz rapide général : toutes tes matières, chrono…</span></button>' : "") +
@@ -146,6 +147,7 @@
     if ($("homeAide")) $("homeAide").onclick = () => viewAideMemoire();
     if ($("homeQuiz")) $("homeQuiz").onclick = () => viewQuizRapide();
     if ($("homeCollec") && typeof viewCollection === "function") $("homeCollec").onclick = () => viewCollection();
+    if ($("djBtn") && typeof djLancer === "function") $("djBtn").onclick = () => djLancer();
     if (typeof objWire === "function") objWire(hb, renderHome);
     if ($("seanceBtn")) $("seanceBtn").onclick = () => seanceDuJour();
     if ($("chgClass")) $("chgClass").onclick = () => viewReglages();

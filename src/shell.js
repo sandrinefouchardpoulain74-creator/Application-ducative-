@@ -536,7 +536,7 @@
   }
   function donneesSauvegarde() {
     const data = {};
-    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code", "jeux-prononciation", "jeux-collection"].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
+    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code", "jeux-prononciation", "jeux-collection", "jeux-defi"].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
     // SÉCURITÉ : aucune donnée Pronote/École (emploi du temps, devoirs, notes, identifiants, coffre)
     // ne doit JAMAIS sortir de l'appareil. Elle n'est de toute façon pas dans la liste blanche ci-dessus
     // (elle vit dans le coffre chiffré de l'appareil), mais on retire par précaution toute clé qui y ressemblerait.
@@ -784,7 +784,7 @@
     $("resetBtn2").onclick = () => { confirmBox.hidden = false; $("cfNo").focus(); };
     $("cfNo").onclick = () => { confirmBox.hidden = true; };
     $("cfYes").onclick = () => {
-      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code", "jeux-ecole-rappels-manuels", "jeux-prononciation", "jeux-collection"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code", "jeux-ecole-rappels-manuels", "jeux-prononciation", "jeux-collection", "jeux-defi"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
       srs = {}; confirmBox.hidden = true; $("resetDone").hidden = false;
       if (typeof planifierRappels === "function") try { planifierRappels(); } catch (e) {}   // le rappel de révision ayant été retiré, on annule ses notifications
     };

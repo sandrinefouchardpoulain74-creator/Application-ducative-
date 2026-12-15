@@ -5,7 +5,7 @@
   //  Noms préfixés « qr ».
   // =====================================================================
   const QR_PRESETS = [[10, 90], [20, 180], [30, 300]];   // [nb questions, secondes]
-  let qrS = null;   // { qs, i, score, secs, end, timer, answered } pendant une partie
+  var qrS = null;   // { qs, i, score, secs, end, timer, answered } pendant une partie — var : hoisté en tête d'IIFE (sécurise show()→qrLeave()→qrStop() appelé au démarrage, avant cette ligne)
   const qrFmt = s => { s = Math.max(0, Math.round(s)); const m = Math.floor(s / 60); return m ? m + " min" + (s % 60 ? " " + String(s % 60).padStart(2, "0") : "") : s + " s"; };
   const qrMot = p => p >= 0.9 ? "Excellent ! 🏆" : p >= 0.7 ? "Bravo, beau score ! 🎉" : p >= 0.5 ? "Bien joué, continue !" : "C'est en t'entraînant qu'on progresse 💪";
 
@@ -89,9 +89,21 @@
   function qrFinish() {
     if (!qrS) return;
     qrStop();
-    const n = qrS.qs.length, sc = qrS.score, pct = n ? sc / n : 0, answered = qrS.i;
+    const n = qrS.qs.length, sc = qrS.score, pct = n ? sc / n : 0, answered = qrS.i, estDefi = qrS.defi;
     qrS = null;
     nav = { view: "quiz" }; enter("quiz", null, true);
+    if (estDefi && typeof djTerminer === "function") {
+      const carte = djTerminer(sc, n);
+      cpTitle.textContent = "Défi réussi !"; cpSub.textContent = "Reviens demain pour un nouveau défi";
+      cpBody.innerHTML = '<div class="qcard qr-bilan"><div class="qr-score">' + sc + ' / ' + n + '</div><p class="qr-mot">' + qrMot(pct) + '</p>' +
+        '<p class="muted">' + Math.round(pct * 100) + ' % de bonnes réponses</p></div>' +
+        (carte && typeof carteGagneeHTML === "function" ? carteGagneeHTML(carte) : '<p class="muted" style="text-align:center">Tu as déjà toutes les cartes, bravo ! 🎉</p>') +
+        '<div class="qr-end-btns"><button class="btn" id="qrHome" type="button">Terminer</button></div>';
+      if ($("carteGagnee") && typeof viewCollection === "function") $("carteGagnee").onclick = () => viewCollection();
+      $("qrHome").onclick = () => { if (!navBack()) goHome(); };
+      window.scrollTo(0, 0);
+      return;
+    }
     cpTitle.textContent = "Quiz terminé"; cpSub.textContent = "Bravo d'avoir joué !";
     cpBody.innerHTML = '<div class="qcard qr-bilan"><div class="qr-score">' + sc + ' / ' + n + '</div><p class="qr-mot">' + qrMot(pct) + '</p>' +
       '<p class="muted">' + Math.round(pct * 100) + ' % de bonnes réponses' + (answered < n ? ' · ' + answered + ' question' + (answered > 1 ? "s" : "") + ' atteinte' + (answered > 1 ? "s" : "") + ' avant la fin du temps' : '') + '</p>' +
