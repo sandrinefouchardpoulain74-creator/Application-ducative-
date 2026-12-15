@@ -1458,7 +1458,8 @@
     const earned = Math.max(1, Math.round(3 * st.stars / n));
     if (st.chapter) progSave(st.sj, st.chapter, earned);
     cpTitle.textContent = st.title; cpSub.textContent = lvl.name + " · bilan";
-    cpBody.innerHTML = '<div class="qcard"><div class="stars big">' + "★".repeat(Math.max(1, Math.round(3 * st.stars / n))) + '</div><div class="score">' + st.stars + '<small> étoiles</small></div>' +
+    cpBody.innerHTML = (typeof mascotteBilanHTML === "function" ? mascotteBilanHTML(st.stars, n) : "") +
+      '<div class="qcard"><div class="stars big">' + "★".repeat(Math.max(1, Math.round(3 * st.stars / n))) + '</div><div class="score">' + st.stars + '<small> étoiles</small></div>' +
       '<div class="q">' + msg + '</div><p class="muted">' + st.stars + ' réussies du premier coup · ' + st.helped + ' réussies avec de l\'aide · ' + (n - st.stars - st.helped) + ' à revoir</p></div>' +
       '<div class="qcard recap"><h3>Fiche récapitulative</h3>' +
       '<div class="recap-box ok"><h4>✅ Notions bien acquises</h4>' + (acquired.length ? '<ul>' + list(acquired) + '</ul>' : '<p class="muted">Pas encore : continue de t\'entraîner !</p>') + '</div>' +
@@ -1596,6 +1597,7 @@
 /*@@AMIS@@*/
 /*@@ECOLE@@*/
 /*@@RECOMPENSES@@*/
+/*@@MASCOTTE@@*/
 /*@@SHELL@@*/
 /*@@STATS@@*/
 /*@@FLASH@@*/
