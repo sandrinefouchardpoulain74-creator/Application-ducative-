@@ -115,6 +115,7 @@
       (cl && typeof djHomeHTML === "function" ? djHomeHTML() : "") +
       (cl && typeof ligueHomeHTML === "function" ? ligueHomeHTML() : "") +
       (cl && typeof coffresHomeHTML === "function" ? coffresHomeHTML() : "") +
+      (cl && typeof saisonHomeHTML === "function" ? saisonHomeHTML() : "") +
       '<button class="home-search" id="homeSearch" type="button"><span class="hs-ico" aria-hidden="true">🔎</span><span>Rechercher un chapitre, une notion…</span></button>' +
       '<button class="home-search" id="homeAide" type="button"><span class="hs-ico" aria-hidden="true">📘</span><span>Aide-mémoire : conjugaison, formules, dates…</span></button>' +
       (cl ? '<button class="home-search" id="homeQuiz" type="button"><span class="hs-ico" aria-hidden="true">⚡</span><span>Quiz rapide général : toutes tes matières, chrono…</span></button>' : "") +
@@ -154,6 +155,7 @@
     if ($("homeAvent") && typeof viewAvent === "function") $("homeAvent").onclick = () => viewAvent();
     if ($("ligueBtn") && typeof viewLigue === "function") $("ligueBtn").onclick = () => viewLigue();
     if ($("coffresBtn") && typeof viewCoffres === "function") $("coffresBtn").onclick = () => viewCoffres();
+    if ($("saisonBtn") && typeof viewSaison === "function") $("saisonBtn").onclick = () => viewSaison();
     if ($("djBtn") && typeof djLancer === "function") $("djBtn").onclick = () => djLancer();
     if (typeof objWire === "function") objWire(hb, renderHome);
     if ($("seanceBtn")) $("seanceBtn").onclick = () => seanceDuJour();
