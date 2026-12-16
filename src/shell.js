@@ -600,6 +600,18 @@
       for (const an in b) out[an] = Object.assign({}, a[an] || {}, b[an] || {});
       lsSet("jeux-avent", out);
     }
+    // cartes à collectionner : RÉUNION des cartes possédées (débloqué = pour toujours, idempotent).
+    if (d["jeux-collection"]) lsSet("jeux-collection", Object.assign({}, lsGet("jeux-collection", {}) || {}, d["jeux-collection"] || {}));
+    // jokers : réserve au MAXIMUM, journées protégées RÉUNIES, mérités au maximum (idempotent).
+    if (d["jeux-jokers"]) {
+      const a = lsGet("jeux-jokers", {}) || {}, b = d["jeux-jokers"] || {};
+      lsSet("jeux-jokers", { n: Math.max(+a.n || 0, +b.n || 0), prot: [...new Set((a.prot || []).concat(b.prot || []))].slice(-60), gained: Math.max(+a.gained || 0, +b.gained || 0) });
+    }
+    // défi du jour : on garde l'état du jour le plus récent, mais la SÉRIE au maximum (idempotent).
+    if (d["jeux-defi"]) {
+      const a = lsGet("jeux-defi", {}) || {}, b = d["jeux-defi"] || {}, recent = (b.date || "") > (a.date || "") ? b : a;
+      lsSet("jeux-defi", Object.assign({}, recent, { serie: Math.max(+a.serie || 0, +b.serie || 0) }));
+    }
     // compteurs : rangés par appareil, puis additionnés (idempotent à la ré-importation)
     const autres = lsGet(SAUV_AUTRES, {}), moi = appareilUID();
     if (f.dev && f.dev !== moi && d[COMPT]) autres[f.dev] = fusionMax(autres[f.dev] || {}, d[COMPT]);
