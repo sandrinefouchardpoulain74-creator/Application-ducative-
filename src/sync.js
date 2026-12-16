@@ -85,7 +85,7 @@
     if (!COMPTES_PRETS) return "";
     const c = cptCfg(), co = cptConnecte();
     return '<section class="set-sec"><h2 class="eyebrow">Synchronisation (mon compte)</h2><div class="qcard set-card">' +
-      '<p class="muted">Facultatif. Connecte-toi avec un <b>e-mail ou pseudo + mot de passe</b> : ta progression te suit sur tous tes appareils. Elle est <b>chiffrée sur l\'appareil</b> ; le serveur ne peut jamais la lire, et aucune donnée Pronote n\'est jamais envoyée.</p>' +
+      '<div class="set-note">Facultatif : connecte-toi pour retrouver ta progression sur tous tes appareils.<details class="info-i"><summary aria-label="En savoir plus">ⓘ</summary><span>Avec un <b>e-mail ou pseudo + mot de passe</b>. Ta progression est <b>chiffrée sur l\'appareil</b> ; le serveur ne peut jamais la lire, et aucune donnée Pronote n\'est jamais envoyée.</span></details></div>' +
       (co
         ? '<p><b>Connecté : ' + esc(c.pseudo) + '</b></p><div id="syEtat" aria-live="polite"></div>' +
           '<div class="sc-btns"><button class="btn" id="syNow" type="button">Synchroniser maintenant</button></div>' +
@@ -94,7 +94,7 @@
         : '<label class="rv-l rv-full">E-mail ou pseudo<input id="syPseudo" maxlength="64" autocomplete="username" placeholder="ex. Micah74 ou micah@mail.fr"></label>' +
           '<label class="rv-l rv-full">Mot de passe<input id="syPw" type="password" autocomplete="current-password"></label>' +
           '<div class="sc-btns"><button class="btn" id="syLogin" type="button">Se connecter</button><button class="btn alt" id="syReg" type="button">Créer un compte</button></div>' +
-          '<p class="muted ec-avert">⚠️ Sans e-mail vérifié, pas de récupération de mot de passe : si tu l\'oublies, tes données chiffrées sont perdues. Garde ton <b>Export de progression</b> (Réglages › Sauvegarde) comme sauvegarde.</p>' +
+          '<div class="set-note">⚠️ Si tu oublies ton mot de passe, il n\'est pas récupérable.<details class="info-i"><summary aria-label="En savoir plus">ⓘ</summary><span>Sans e-mail vérifié, tes données chiffrées seraient perdues. Garde ton <b>Export de progression</b> (Réglages › Sauvegarde) comme sauvegarde.</span></details></div>' +
           '<div id="syEtat" aria-live="polite"></div>') +
       '</div></section>';
   }

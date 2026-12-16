@@ -8,17 +8,14 @@
   // Empreinte publique du certificat de la clé officielle (pas un secret) : un APK signé par une autre clé est signalé.
   const SIGNATURE_OFFICIELLE = "973c2f8862e25399a2d05f4dd323d6c011f0516244c7ed194714ec97e6ba7c38";
   function aproposVerif() {
-    let plate = "Version web (navigateur)", sig = "";
+    let sig = "";
     if (window.AndroidApp) {
-      plate = "Application Android";
       let e = ""; try { e = window.AndroidApp.signature ? window.AndroidApp.signature() : ""; } catch (x) { e = ""; }
-      sig = !e ? '<p class="sig-ko">Signature : impossible à lire sur cet appareil.</p>'
-        : e === SIGNATURE_OFFICIELLE ? '<p class="sig-ok">✓ Signature vérifiée : cet APK a été signé avec la clé officielle de l\'appli.</p>'
-        : '<p class="sig-ko">⚠ Signature différente de la clé officielle : cet APK ne vient pas de la Release officielle. Désinstalle-le et télécharge l\'appli depuis GitHub.</p>';
-    } else if (window.__TAURI_INTERNALS__ || /tauri/.test(location.hostname)) plate = "Application Windows";
-    let ch = 0, q = 0;
-    PROGRAMME.matieres.forEach(m => Object.values(m.chapitres).forEach(l => l.forEach(c => { if (hasTest(c)) { ch++; q += c.questions.length; } })));
-    return '<p><b>' + plate + '</b> · ' + ch.toLocaleString("fr-FR") + ' chapitres · ' + q.toLocaleString("fr-FR") + ' questions</p>' + sig +
+      sig = !e ? ""
+        : e === SIGNATURE_OFFICIELLE ? '<p class="sig-ok">✓ Version officielle vérifiée.</p>'
+        : '<p class="sig-ko">⚠ Cette copie n\'est pas la version officielle. Télécharge l\'appli depuis GitHub.</p>';
+    }
+    return sig +
       '<p><b>Confidentialité</b> : l\'appli fonctionne hors ligne. Seul l\'onglet École se connecte à Internet, directement au serveur Pronote de ton établissement (aucun autre serveur) ; tes identifiants y sont chiffrés sur l\'appareil. Aucune intelligence artificielle en ligne, aucune publicité ; ta progression reste sur cet appareil.</p>' +
       '<p><b>Logiciel libre</b> : licence GNU GPL version 3 ou ultérieure (tu peux l\'utiliser, l\'étudier, la modifier et la partager sous la même licence). Code source : github.com/sandrinefouchardpoulain74-creator/Application-ducative-.</p>' +
       '<p><b>Onglet École</b> : bibliothèque Pawnote-LTS (équipe Papillon, d\'après Pawnote de LiterateInk, GPL-3.0). Lecture du QR code de connexion hors ligne avec jsQR (Cosmo Wolfe, licence Apache 2.0). ' + AVERT_PRONOTE + ' PRONOTE est une marque d\'Index-Education.</p>';
@@ -724,8 +721,8 @@
       '<div class="set-row col"><span>Thème</span>' + chipsRow("theme", [["auto", "Automatique"], ["light", "Clair"], ["dark", "Sombre"]], r.theme) + '</div>' +
       '<div class="set-row col"><span>Police</span>' + chipsRow("police", [["defaut", "Standard"], ["dys", "Pour la dyslexie"]], r.police) + '</div>' +
       '<div class="set-row col"><span>Lecture facile<small class="set-aide">Plus d\'espace, contrastes doux</small></span>' + chipsRow("lecture", [["0", "Non"], ["1", "Oui"]], r.lecture ? "1" : "0") + '</div>' +
-      '<div class="set-row col"><span>Couleurs adaptées (daltonien)<small class="set-aide">Vert/rouge remplacés par des couleurs distinguables par tous (retours, barres, graphiques)</small></span>' + chipsRow("daltonien", [["0", "Non"], ["1", "Oui"]], r.daltonien ? "1" : "0") + '</div>' +
-      '<div class="set-row col"><span>Mascotte<small class="set-aide">Un petit personnage qui t\'encourage (accueil et bilans)</small></span>' + chipsRow("mascotte", [["1", "Oui"], ["0", "Non"]], r.mascotte === false ? "0" : "1") + '</div>' +
+      '<div class="set-row col"><span>Couleurs adaptées (daltonien)<small class="set-aide">Vert/rouge remplacés par des couleurs distinguables par tous (retours, barres, graphiques)</small></span>' + chipsRow("daltonien", [["0", "Non"], ["1", "Oui"]], r.daltonien ? "1" : "0") + '</div></div></section>' +
+      '<section class="set-sec"><h2 class="eyebrow">Encouragements</h2><div class="qcard set-card"><div class="set-row col"><span>Mascotte<small class="set-aide">Un petit personnage qui t\'encourage (accueil et bilans)</small></span>' + chipsRow("mascotte", [["1", "Oui"], ["0", "Non"]], r.mascotte === false ? "0" : "1") + '</div>' +
       '<div class="set-row col"><span>Effets de victoire<small class="set-aide">Confettis et étoiles sur un sans-faute, un record ou un niveau gagné</small></span>' + chipsRow("effets", [["1", "Oui"], ["0", "Non"]], r.effets === false ? "0" : "1") + '</div>' +
       '<div class="set-row col"><span>Animations réduites<small class="set-aide">Moins de mouvements et d\'effets, pour le confort</small></span>' + chipsRow("animReduites", [["0", "Non"], ["1", "Oui"]], r.animReduites ? "1" : "0") + '</div>' +
       '<div class="set-row col"><span>Joker de série<small class="set-aide">Sauve ta série si tu oublies un jour (1 gagné tous les 7 jours, 2 max)</small></span>' + chipsRow("jokers", [["1", "Oui"], ["0", "Non"]], r.jokers === false ? "0" : "1") + '</div>' +
@@ -741,7 +738,7 @@
       '<div class="set-row"><button class="btn alt" id="voixTest" type="button">🔊 Tester la voix</button><span class="muted" id="voixTestEtat" aria-live="polite"></span></div>' +
       (typeof prononcMateriel === "function" && prononcMateriel() ? '<div class="set-row col"><span>Prononciation (micro)<small class="set-aide">L\'exercice « Prononciation » où tu dis le mot. La reconnaissance se fait sur l\'appareil quand c\'est possible.</small></span>' + chipsRow("micro", [["1", "Activée"], ["0", "Désactivée"]], r.micro !== false ? "1" : "0") + '</div>' : "") +
       (TTS ? '<div id="voixListe" class="voix-liste"></div><details class="voix-det"><summary>Améliorer la voix</summary>' + aideVoixHTML() + '</details>' : '<p class="muted">La synthèse vocale du téléphone n\'est pas disponible ; la voix intégrée à l\'appli est utilisée si elle est présente.</p>') + '</div></section>' +
-      '<section class="set-sec"><h2 class="eyebrow">Données</h2><div class="qcard set-card"><p class="muted">Par défaut, tout reste sur cet appareil : aucune publicité, jamais Pronote ni ton nom. Pour retrouver ta progression sur un autre appareil, deux options plus bas : un <b>compte</b> (synchro chiffrée automatique) ou la <b>Sauvegarde</b> (Exporter / Importer). Même avec un compte, seule ta progression de révision est envoyée, chiffrée sur l\'appareil, et jamais Pronote.</p><button class="btn danger" id="resetBtn2" type="button">Réinitialiser la progression</button>' +
+      '<section class="set-sec"><h2 class="eyebrow">Données</h2><div class="qcard set-card"><div class="set-note">Tout reste sur cet appareil : aucune publicité, jamais ton nom ni Pronote.<details class="info-i"><summary aria-label="En savoir plus">ⓘ</summary><span>Pour retrouver ta progression sur un autre appareil, deux options plus bas : un <b>compte</b> (synchro chiffrée automatique) ou la <b>Sauvegarde</b> (Exporter / Importer). Même avec un compte, seule ta progression de révision est envoyée, chiffrée sur l\'appareil, et jamais Pronote.</span></details></div><button class="btn danger" id="resetBtn2" type="button">Réinitialiser la progression</button>' +
       '<div class="confirm" id="confirmBox" hidden role="alertdialog" aria-labelledby="cfT"><b id="cfT">Effacer toute la progression ?</b><p>Scores, étoiles, séries, badges et éléments à revoir seront supprimés définitivement. Ton prénom, ta classe et tes réglages sont conservés.</p>' +
       '<div class="cf-btns"><button class="btn alt" id="cfNo" type="button">Annuler</button><button class="btn danger" id="cfYes" type="button">Effacer</button></div></div><p class="muted" id="resetDone" hidden>✓ Progression réinitialisée.</p></div></section>' +
       (typeof reglagesRappelRev === "function" ? reglagesRappelRev() : "") +
@@ -750,18 +747,14 @@
       (typeof viewAmis === "function" ? '<section class="set-sec"><h2 class="eyebrow">Défis entre amis</h2><button class="qcard sc-lien" id="setAmis" type="button"><b>🏆 Défis & classement entre amis</b><small>Facultatif · pseudo + score seulement · désactivé par défaut</small></button></section>' : "") +
       '<section class="set-sec"><h2 class="eyebrow">Espace parent</h2><button class="qcard sc-lien" id="setParent" type="button"><b>👪 Espace parent</b><small>Progression en lecture seule · protégé par un code à 4 chiffres</small></button></section>' +
       '<section class="set-sec"><h2 class="eyebrow">Sauvegarde</h2><button class="qcard sc-lien" id="setSauv" type="button"><b>💾 Exporter / Importer ma progression</b><small>Fichier ou QR code · fusion, rien n\'est écrasé</small></button></section>' +
-      '<section class="set-sec"><h2 class="eyebrow">À propos</h2><div class="qcard set-card about"><div class="about-head"><span class="logo" aria-hidden="true">' + LOGO_SVG + '</span><span><b>Application éducative</b><small>Version ' + APP_VERSION + ' · du CP à la Terminale · hors ligne</small></span></div>' +
-      aproposVerif() +
-      '<p><b>Programmes officiels</b> : Éducation nationale, Bulletin officiel et Éduscol (eduscol.education.gouv.fr). Les références précises sont rappelées en bas de chaque page matière : programmes du cycle 2 et 3 (2024-2025), histoire-géographie de cycle 3 et 4 (2015, modifiés en 2020), lycée (2019), philosophie de Terminale (BO spécial n° 8 du 25 juillet 2019).</p>' +
-      '<p><b>Cartes</b> : jeu « Cartes » réalisé à partir des données Natural Earth (naturalearthdata.com), dans le domaine public, simplifiées pour l\'appli ; frontières selon le point de vue français proposé par Natural Earth.</p>' +
-      '<p><b>Vocabulaire</b> : classement par fréquence d\'après les données wordfreq (R. Speer, corpus multi-sources).</p>' +
-      '<p><b>Voix de lecture intégrée</b> : synthèse vocale hors ligne avec le moteur <b>sherpa-onnx</b> (licence Apache-2.0) et des voix <b>Piper</b> — « fr_FR-siwis-low » (français) et « en_GB-cori-medium » (anglais britannique), licences libres. La conversion du texte en sons utilise <b>espeak-ng</b>, publié sous licence <b>GNU GPL v3</b>. Le code source complet d\'espeak-ng est disponible sur github.com/espeak-ng/espeak-ng, et celui de sherpa-onnx sur github.com/k2-fsa/sherpa-onnx. Aucune de ces briques n\'envoie de données : tout fonctionne sur l\'appareil.</p></div></section>';
+      '<section class="set-sec"><h2 class="eyebrow">À propos</h2><button class="qcard sc-lien" id="setApropos" type="button"><b>ⓘ À propos &amp; mentions légales</b><small>Application éducative · Version ' + APP_VERSION + '</small></button></section>';
     $("setName").oninput = () => lsSet(PROFIL, Object.assign(profil(), { prenom: $("setName").value.trim() }));
     if (typeof brancherReglagesRappelRev === "function") brancherReglagesRappelRev();
     if (typeof brancherReglagesEcole === "function") brancherReglagesEcole();
     if (typeof brancherSync === "function") brancherSync();
     if ($("setSauv")) $("setSauv").onclick = () => { show("cp"); enter("sauvegarde", viewSauvegarde); cpTitle.textContent = "Ma progression"; cpSub.textContent = "Exporter ou importer"; viewSauvegarde(); };
     if ($("setParent")) $("setParent").onclick = () => viewParent();
+    if ($("setApropos")) $("setApropos").onclick = () => viewApropos();
     if ($("setAmis") && typeof viewAmis === "function") $("setAmis").onclick = () => viewAmis();
     cpBody.querySelectorAll("[data-set]").forEach(b => b.onclick = () => {
       const k = b.dataset.set, v = b.dataset.v;
@@ -807,6 +800,20 @@
       srs = {}; confirmBox.hidden = true; $("resetDone").hidden = false;
       if (typeof planifierRappels === "function") try { planifierRappels(); } catch (e) {}   // le rappel de révision ayant été retiré, on annule ses notifications
     };
+  }
+
+  // ----- Sous-page « À propos / Mentions légales » : tout le pavé technique et juridique, hors des Réglages principaux -----
+  function viewApropos() {
+    st = null; T = null; nav = { view: "apropos" }; show("cp"); enter("apropos", viewApropos);
+    cpTitle.textContent = "À propos"; cpSub.textContent = "Mentions légales et crédits";
+    cpBody.innerHTML =
+      '<section class="set-sec"><div class="qcard set-card about"><div class="about-head"><span class="logo" aria-hidden="true">' + LOGO_SVG + '</span><span><b>Application éducative</b><small>Version ' + APP_VERSION + ' · du CP à la Terminale · hors ligne</small></span></div>' +
+      aproposVerif() +
+      '<p><b>Programmes officiels</b> : Éducation nationale, Bulletin officiel et Éduscol (eduscol.education.gouv.fr). Les références précises sont rappelées en bas de chaque page matière : programmes du cycle 2 et 3 (2024-2025), histoire-géographie de cycle 3 et 4 (2015, modifiés en 2020), lycée (2019), philosophie de Terminale (BO spécial n° 8 du 25 juillet 2019).</p>' +
+      '<p><b>Cartes</b> : jeu « Cartes » réalisé à partir des données Natural Earth (naturalearthdata.com), dans le domaine public, simplifiées pour l\'appli ; frontières selon le point de vue français proposé par Natural Earth.</p>' +
+      '<p><b>Vocabulaire</b> : classement par fréquence d\'après les données wordfreq (R. Speer, corpus multi-sources).</p>' +
+      '<p><b>Voix de lecture intégrée</b> : synthèse vocale hors ligne avec le moteur <b>sherpa-onnx</b> (licence Apache-2.0) et des voix <b>Piper</b> — « fr_FR-siwis-low » (français) et « en_GB-cori-medium » (anglais britannique), licences libres. La conversion du texte en sons utilise <b>espeak-ng</b>, publié sous licence <b>GNU GPL v3</b>. Le code source complet d\'espeak-ng est disponible sur github.com/espeak-ng/espeak-ng, et celui de sherpa-onnx sur github.com/k2-fsa/sherpa-onnx. Aucune de ces briques n\'envoie de données : tout fonctionne sur l\'appareil.</p></div></section>';
+    window.scrollTo(0, 0);
   }
 
   // ----- Migration : « Questionner le monde » a été fusionné dans Sciences, Histoire et Géographie -----

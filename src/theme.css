@@ -440,6 +440,14 @@
   .about-head { display: flex; align-items: center; gap: 12px; } .about-head b { display: block; } .about-head small { color: var(--muted); }
   .about p.sig-ok { color: var(--ok); background: var(--ok-soft); border: 1px solid var(--ok-line); border-radius: 10px; padding: 8px 10px; }
   .about p.sig-ko { color: var(--ko); background: var(--ko-soft); border: 1px solid var(--ko-line); border-radius: 10px; padding: 8px 10px; }
+  /* Note courte + détails repliés sous une petite icône ⓘ */
+  .set-note { font-size: 0.9rem; color: var(--text-2); line-height: 1.5; }
+  .set-card .set-note + .btn, .set-card .set-note + .confirm { margin-top: 16px; }
+  .info-i { display: inline; }
+  .info-i > summary { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin-left: 4px; vertical-align: -4px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); font-size: 0.78rem; font-weight: 700; cursor: pointer; list-style: none; }
+  .info-i > summary::-webkit-details-marker { display: none; }
+  .info-i[open] > summary { background: var(--brand-soft); color: var(--brand-ink); border-color: var(--brand); }
+  .info-i > span { display: block; margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); color: var(--muted); font-size: 0.85rem; line-height: 1.5; }
 
   /* Premier lancement */
   .onb { display: flex; align-items: center; justify-content: center; min-height: calc(100dvh - 48px); }
