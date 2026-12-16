@@ -1526,6 +1526,33 @@ button.carte:active { transform: scale(.95); }
   .dj-serie { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 999px; background: color-mix(in srgb, #ff6b35 18%, transparent); color: #ff6b35; font-weight: 800; font-size: 0.82em; vertical-align: middle; }
   :root[data-theme="dark"] .dj-serie { color: #ffa270; background: color-mix(in srgb, #ff6b35 26%, transparent); }
 
+  /* LOT 4 — Ligue hebdomadaire */
+  .lig-div { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px; font-weight: 800; color: #fff; background: var(--lig, #888); font-size: 0.9rem; }
+  .lig-div.sm { padding: 1px 8px; font-size: 0.78rem; }
+  .lig-hero { text-align: center; border: 2px solid color-mix(in srgb, var(--lig) 45%, transparent); background: color-mix(in srgb, var(--lig) 10%, var(--card)); }
+  .lig-hero-div { margin-bottom: 8px; }
+  .lig-hero-xp { line-height: 1.1; }
+  .lig-hero-xp b { font-size: 2.1rem; color: var(--lig); }
+  .lig-hero-xp small { display: block; color: var(--text-2); font-size: 0.86rem; }
+  .lig-hero-meta { margin-top: 8px; color: var(--text-2); font-size: 0.9rem; }
+  .lig-table { display: flex; flex-direction: column; gap: 2px; }
+  .lig-row { display: grid; grid-template-columns: 2.1rem 1fr auto; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 10px; font-size: 0.95rem; }
+  .lig-row .lig-pos { font-weight: 800; color: var(--text-2); text-align: center; }
+  .lig-row .lig-nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lig-row .lig-xp { font-weight: 700; color: var(--text-2); font-variant-numeric: tabular-nums; }
+  .lig-table.big .lig-row.promo { background: color-mix(in srgb, #16a34a 14%, transparent); }
+  .lig-table.big .lig-row.releg { background: color-mix(in srgb, #dc2626 12%, transparent); }
+  .lig-table.big .lig-row.promo .lig-pos { color: #16a34a; }
+  .lig-table.big .lig-row.releg .lig-pos { color: #dc2626; }
+  .lig-row.moi { outline: 2px solid var(--accent); outline-offset: -2px; font-weight: 800; }
+  .lig-promo { text-align: center; font-weight: 800; }
+  .lig-promo.up { background: color-mix(in srgb, #16a34a 16%, var(--card)); color: #16a34a; }
+  .lig-promo.down { background: color-mix(in srgb, #dc2626 14%, var(--card)); color: #dc2626; }
+  .lig-promo.stay { background: color-mix(in srgb, var(--accent) 12%, var(--card)); }
+  .lig-offline p { margin: 0 0 10px; color: var(--text-2); font-size: 0.92rem; }
+  :root[data-theme="dark"] .lig-table.big .lig-row.promo { background: color-mix(in srgb, #16a34a 22%, transparent); }
+  :root[data-theme="dark"] .lig-table.big .lig-row.releg { background: color-mix(in srgb, #dc2626 20%, transparent); }
+
 </style>
 </head>
 <body>
@@ -8067,6 +8094,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       (cl && typeof mascotteHomeHTML === "function" ? mascotteHomeHTML() : "") +
       (cl && typeof aventHomeHTML === "function" ? aventHomeHTML() : "") +
       (cl && typeof djHomeHTML === "function" ? djHomeHTML() : "") +
+      (cl && typeof ligueHomeHTML === "function" ? ligueHomeHTML() : "") +
       '<button class="home-search" id="homeSearch" type="button"><span class="hs-ico" aria-hidden="true">🔎</span><span>Rechercher un chapitre, une notion…</span></button>' +
       '<button class="home-search" id="homeAide" type="button"><span class="hs-ico" aria-hidden="true">📘</span><span>Aide-mémoire : conjugaison, formules, dates…</span></button>' +
       (cl ? '<button class="home-search" id="homeQuiz" type="button"><span class="hs-ico" aria-hidden="true">⚡</span><span>Quiz rapide général : toutes tes matières, chrono…</span></button>' : "") +
@@ -8104,6 +8132,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     if ($("homeQuiz")) $("homeQuiz").onclick = () => viewQuizRapide();
     if ($("homeCollec") && typeof viewMaCollection === "function") $("homeCollec").onclick = () => viewMaCollection();
     if ($("homeAvent") && typeof viewAvent === "function") $("homeAvent").onclick = () => viewAvent();
+    if ($("ligueBtn") && typeof viewLigue === "function") $("ligueBtn").onclick = () => viewLigue();
     if ($("djBtn") && typeof djLancer === "function") $("djBtn").onclick = () => djLancer();
     if (typeof objWire === "function") objWire(hb, renderHome);
     if ($("seanceBtn")) $("seanceBtn").onclick = () => seanceDuJour();
@@ -13570,6 +13599,151 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   /*TEST-DEV-FIN*/
 
   // =====================================================================
+  //  LOT 4 — LIGUES HEBDOMADAIRES + CLASSEMENT
+  //  Une ligue façon « division » : chaque semaine (du lundi au dimanche) tu
+  //  cumules de l'XP ; tu es classé dans une division de 15 avec un groupe
+  //  d'adversaires. En fin de semaine : le haut du tableau MONTE d'une division,
+  //  le bas DESCEND. Monter rapporte des étoiles de fête (économie d'événement).
+  //
+  //  100 % HORS LIGNE : le groupe d'adversaires est simulé localement (aucune
+  //  donnée ne sort de l'appareil). Le vrai classement entre personnes réelles
+  //  n'est possible qu'avec un compte/des amis (section « Classement en ligne »,
+  //  qui réutilise amisClassement du serveur de synchro) ; sinon il est annoncé
+  //  comme indisponible et la ligue reste jouable en local.
+  //
+  //  Donnée persistante : LIGUE = "jeux-ligue" { sem, base, div, seed, promo }.
+  //  AJOUTÉE à l'Export/Import et au « Réinitialiser ».
+  // =====================================================================
+  const LIGUE = "jeux-ligue";
+  const LIGUE_DIV = [
+    { nom: "Bois", e: "🪵", c: "#9c6b3f" },
+    { nom: "Bronze", e: "🥉", c: "#cd7f32" },
+    { nom: "Argent", e: "🥈", c: "#9aa3ad" },
+    { nom: "Or", e: "🥇", c: "#e0a800" },
+    { nom: "Saphir", e: "💠", c: "#2f86d6" },
+    { nom: "Rubis", e: "🔺", c: "#d6335a" },
+    { nom: "Diamant", e: "💎", c: "#19c3c9" },
+    { nom: "Légende", e: "👑", c: "#8a5cf6" }
+  ];
+  const LIGUE_TAILLE = 15, LIGUE_PROMO = 5, LIGUE_RELEG = 5, LIGUE_SEMAINE = 7 * 864e5;
+  const LIGUE_NOMS = ["Lily", "Noah", "Jade", "Sam", "Léo", "Mia", "Tom", "Zoé", "Arthur", "Lina",
+    "Hugo", "Eva", "Naël", "Rose", "Milo", "Anna", "Ethan", "Chloé", "Gabin", "Inès",
+    "Yanis", "Alba", "Raphaël", "Nora", "Lucas", "Maya", "Adam", "June", "Sacha", "Lou"];
+  function ligueRng(s) { let a = s >>> 0; return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function ligueLundi() { return (typeof lundiDe === "function") ? lundiDe(Date.now()) : (function () { const d = new Date(); const j = (d.getDay() + 6) % 7; d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - j); return d.getTime(); })(); }
+  function ligueXP() { return (typeof xpTotal === "function" ? xpTotal() : 0); }
+
+  // Lit l'état et le remet à jour si on a changé de semaine (promotion/relégation de la semaine écoulée).
+  function ligueEtat() {
+    let s = lsGet(LIGUE, null);
+    const lundi = ligueLundi();
+    if (!s || typeof s.div !== "number") { s = { sem: lundi, base: ligueXP(), div: 0, seed: (lundi / 864e5) | 0, promo: null }; lsSet(LIGUE, s); return s; }
+    if (s.sem !== lundi) {
+      // clôture de la semaine précédente : on fige le classement final et on applique montée/descente
+      const fin = ligueStandings(s, 1);                       // progression = 1 (fin de semaine)
+      const rang = fin.findIndex(x => x.moi) + 1;             // 1 = premier
+      let div = s.div, gagne = 0;
+      if (rang >= 1 && rang <= LIGUE_PROMO && s.div < LIGUE_DIV.length - 1) { div = s.div + 1; gagne = 20 + (rang === 1 ? 20 : 0); }
+      else if (rang >= 1 && rang <= LIGUE_PROMO) { gagne = 15; }  // déjà en Légende : prime de maintien au sommet
+      else if (rang > LIGUE_TAILLE - LIGUE_RELEG && s.div > 0) { div = s.div - 1; }
+      if (gagne > 0 && typeof etoilesAjout === "function") etoilesAjout(gagne);
+      const promo = { divAvant: s.div, divApres: div, rang: rang, gagne: gagne, quand: lundi };
+      s = { sem: lundi, base: ligueXP(), div: div, seed: (lundi / 864e5) | 0, promo: promo };
+      lsSet(LIGUE, s);
+    }
+    return s;
+  }
+  function ligueXPsemaine(s) { s = s || ligueEtat(); return Math.max(0, ligueXP() - (s.base || 0)); }
+  function ligueProgression(s) { s = s || ligueEtat(); return Math.max(0, Math.min(1, (Date.now() - s.sem) / LIGUE_SEMAINE)); }
+  function ligueJoursRestants(s) { s = s || ligueEtat(); return Math.max(0, Math.ceil((s.sem + LIGUE_SEMAINE - Date.now()) / 864e5)); }
+
+  // Classement de la division : toi + 14 adversaires simulés (déterministes par semaine+division).
+  // prog : 0..1 ; si non fourni, on prend la progression réelle de la semaine en cours.
+  function ligueStandings(s, prog) {
+    s = s || ligueEtat();
+    if (prog == null) prog = ligueProgression(s);
+    const rng = ligueRng((s.seed || 0) * 131 + s.div * 977 + 7);
+    const avg = 110 + s.div * 75;                              // XP hebdo moyen visé, croît avec la division
+    const noms = LIGUE_NOMS.slice();
+    const bots = [];
+    for (let i = 0; i < LIGUE_TAILLE - 1; i++) {
+      const cible = Math.round(avg * (0.45 + rng() * 1.45));   // objectif de fin de semaine de ce bot
+      const pace = 0.65 + rng() * 0.8;                          // certains démarrent fort, d'autres finissent fort
+      const idx = Math.floor(rng() * noms.length), nom = noms.splice(idx, 1)[0] || ("Joueur " + (i + 1));
+      const xp = Math.round(cible * Math.pow(prog, pace));
+      bots.push({ nom: nom, xp: xp, moi: false });
+    }
+    bots.push({ nom: "Toi", xp: ligueXPsemaine(s), moi: true });
+    bots.sort((a, b) => (b.xp - a.xp) || (a.moi ? 1 : b.moi ? -1 : 0));
+    return bots;
+  }
+  function ligueMonRang(s) { s = s || ligueEtat(); return ligueStandings(s).findIndex(x => x.moi) + 1; }
+
+  function ligueDivHTML(div, petit) {
+    const d = LIGUE_DIV[Math.max(0, Math.min(LIGUE_DIV.length - 1, div))];
+    return '<span class="lig-div' + (petit ? " sm" : "") + '" style="--lig:' + d.c + '"><span aria-hidden="true">' + d.e + '</span> ' + d.nom + '</span>';
+  }
+
+  // Carte d'accueil : division + XP de la semaine + rang.
+  function ligueHomeHTML() {
+    if (!maClasse()) return "";
+    const s = ligueEtat(), rang = ligueMonRang(s), xpS = ligueXPsemaine(s);
+    return '<button class="resume ligue" id="ligueBtn" type="button"><span class="rs-ico" aria-hidden="true">🏆</span>' +
+      '<span class="rs-txt"><small>Ligue de la semaine · ' + ligueDivHTML(s.div, true) + '</small>' +
+      '<b>' + xpS + ' XP cette semaine</b>' +
+      '<small>' + (rang <= LIGUE_PROMO ? '🔼 ' + rang + 'ᵉ — zone de montée !' : rang > LIGUE_TAILLE - LIGUE_RELEG ? '🔽 ' + rang + 'ᵉ — attention à la descente' : rang + 'ᵉ sur ' + LIGUE_TAILLE) + '</small></span>' +
+      '<span class="chev" aria-hidden="true">›</span></button>';
+  }
+
+  // Classement en ligne (amis) : réutilise amisClassement (pseudo + XP uniquement), seulement si activé.
+  function ligueEnLigneHTML() {
+    const actif = (typeof amisCfg === "function") && amisCfg().on && (typeof amisServeur === "function") && amisServeur();
+    if (!actif) {
+      return '<section class="home-sec"><h2 class="eyebrow">Classement en ligne</h2>' +
+        '<div class="qcard lig-offline"><p>Le classement entre vraies personnes a besoin d\'un <b>compte/des amis</b> (réglages › Amis). ' +
+        'Sans connexion, la ligue ci-dessus reste jouable : tes adversaires sont simulés sur ton appareil.</p>' +
+        (typeof viewAmis === "function" ? '<button class="btn alt" id="ligAmis" type="button">Activer les amis</button>' : '') + '</div></section>';
+    }
+    const cl = (typeof amisClassement === "function") ? amisClassement() : [];
+    const lignes = cl.map((a, i) => '<div class="lig-row' + (a.moi ? " moi" : "") + '"><span class="lig-pos">' + (i + 1) + '</span><span class="lig-nom">' + esc(a.pseudo || "Ami") + '</span><span class="lig-xp">' + (a.xp || 0) + ' XP</span></div>').join("");
+    return '<section class="home-sec"><h2 class="eyebrow">Classement en ligne · amis</h2><div class="qcard"><div class="lig-table">' + lignes + '</div>' +
+      '<p class="muted" style="margin:10px 0 0;font-size:.86rem">XP total — seuls un pseudo et un score sont échangés, jamais de nom réel ni de données scolaires.</p></div></section>';
+  }
+
+  function viewLigue() {
+    const s = ligueEtat();
+    nav = { view: "ligue" }; show("cp"); enter("ligue", viewLigue);
+    cpTitle.textContent = "Ligue de la semaine"; cpSub.textContent = "Monte dans les divisions";
+    const st = ligueStandings(s), rang = st.findIndex(x => x.moi) + 1, jr = ligueJoursRestants(s);
+    const promo = s.promo && s.promo.quand === s.sem ? s.promo : null;
+    const promoHTML = promo ? '<div class="qcard lig-promo ' + (promo.divApres > promo.divAvant ? "up" : promo.divApres < promo.divAvant ? "down" : "stay") + '">' +
+      (promo.divApres > promo.divAvant ? '🎉 Promotion ! Tu montes en ' + LIGUE_DIV[promo.divApres].nom + (promo.gagne ? ' · ✨ +' + promo.gagne + ' étoiles' : '') :
+        promo.divApres < promo.divAvant ? '⬇️ Tu redescends en ' + LIGUE_DIV[promo.divApres].nom + '. On remonte cette semaine !' :
+          '✅ Tu te maintiens' + (promo.gagne ? ' · ✨ +' + promo.gagne + ' étoiles' : '')) + '</div>' : "";
+    const rows = st.map((x, i) => {
+      const zone = i < LIGUE_PROMO ? "promo" : i >= LIGUE_TAILLE - LIGUE_RELEG ? "releg" : "";
+      return '<div class="lig-row ' + zone + (x.moi ? " moi" : "") + '"><span class="lig-pos">' + (i + 1) + '</span>' +
+        '<span class="lig-nom">' + esc(x.nom) + (x.moi ? ' <b>(toi)</b>' : '') + '</span><span class="lig-xp">' + x.xp + ' XP</span></div>';
+    }).join("");
+    cpBody.innerHTML =
+      '<section class="home-sec first"><div class="qcard lig-hero" style="--lig:' + LIGUE_DIV[s.div].c + '">' +
+      '<div class="lig-hero-div">' + ligueDivHTML(s.div) + '</div>' +
+      '<div class="lig-hero-xp"><b>' + ligueXPsemaine(s) + '</b><small>XP cette semaine</small></div>' +
+      '<div class="lig-hero-meta">' + rang + 'ᵉ sur ' + LIGUE_TAILLE + ' · ' + (jr <= 0 ? "dernier jour" : jr + " jour" + (jr > 1 ? "s" : "") + " restant" + (jr > 1 ? "s" : "")) + '</div></div></section>' +
+      promoHTML +
+      '<section class="home-sec"><h2 class="eyebrow">Division ' + LIGUE_DIV[s.div].nom + '</h2>' +
+      '<p class="muted" style="margin:-4px 0 10px">Les <b>' + LIGUE_PROMO + ' premiers</b> montent 🔼, les <b>' + LIGUE_RELEG + ' derniers</b> descendent 🔽. Gagne de l\'XP en révisant, en jouant et au défi du jour.</p>' +
+      '<div class="qcard"><div class="lig-table big">' + rows + '</div></div></section>' +
+      ligueEnLigneHTML();
+    window.scrollTo(0, 0);
+    if ($("ligAmis") && typeof viewAmis === "function") $("ligAmis").onclick = () => viewAmis();
+  }
+
+  /*TEST-DEV-DEBUT*/
+  if (location.hash === "#test") window.__LIGUE = { etat: ligueEtat, xpSemaine: ligueXPsemaine, standings: ligueStandings, rang: ligueMonRang, voir: viewLigue, div: () => LIGUE_DIV, forcer: (o) => { lsSet(LIGUE, Object.assign(lsGet(LIGUE, {}) || {}, o)); } };
+  /*TEST-DEV-FIN*/
+
+  // =====================================================================
   //  LOT 5 — PROTECTION DE SÉRIE (JOKER)
   //  Un « joker » sauve la série quand une seule journée est manquée.
   //  On gagne 1 joker tous les 7 jours actifs, 2 en réserve au maximum.
@@ -13888,7 +14062,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   //  Nouvelles clés localStorage : jeux-profil, jeux-reglages, jeux-jours-actifs, jeux-compteurs,
   //  jeux-notions-a-revoir (les clés existantes ne changent pas).
   // =====================================================================
-  const APP_VERSION = "2.31";   // remplacé par build.py (versionName de android/AndroidManifest.xml)
+  const APP_VERSION = "2.32";   // remplacé par build.py (versionName de android/AndroidManifest.xml)
   // Empreinte publique du certificat de la clé officielle (pas un secret) : un APK signé par une autre clé est signalé.
   const SIGNATURE_OFFICIELLE = "973c2f8862e25399a2d05f4dd323d6c011f0516244c7ed194714ec97e6ba7c38";
   function aproposVerif() {
@@ -14426,7 +14600,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   }
   function donneesSauvegarde() {
     const data = {};
-    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code", "jeux-prononciation", "jeux-collection", "jeux-defi", "jeux-jokers", "jeux-inventaire", "jeux-avent"].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
+    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code", "jeux-prononciation", "jeux-collection", "jeux-defi", "jeux-jokers", "jeux-inventaire", "jeux-avent", "jeux-ligue"].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
     // SÉCURITÉ : aucune donnée Pronote/École (emploi du temps, devoirs, notes, identifiants, coffre)
     // ne doit JAMAIS sortir de l'appareil. Elle n'est de toute façon pas dans la liste blanche ci-dessus
     // (elle vit dans le coffre chiffré de l'appareil), mais on retire par précaution toute clé qui y ressemblerait.
@@ -14495,6 +14669,11 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     if (d["jeux-defi"]) {
       const a = lsGet("jeux-defi", {}) || {}, b = d["jeux-defi"] || {}, recent = (b.date || "") > (a.date || "") ? b : a;
       lsSet("jeux-defi", Object.assign({}, recent, { serie: Math.max(+a.serie || 0, +b.serie || 0) }));
+    }
+    // ligue : on garde l'état de la semaine la plus récente, division au MAXIMUM (idempotent).
+    if (d["jeux-ligue"]) {
+      const a = lsGet("jeux-ligue", {}) || {}, b = d["jeux-ligue"] || {}, recent = (+b.sem || 0) > (+a.sem || 0) ? b : a;
+      lsSet("jeux-ligue", Object.assign({}, recent, { div: Math.max(+a.div || 0, +b.div || 0) }));
     }
     // compteurs : rangés par appareil, puis additionnés (idempotent à la ré-importation)
     const autres = lsGet(SAUV_AUTRES, {}), moi = appareilUID();
@@ -14704,7 +14883,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     $("resetBtn2").onclick = () => { confirmBox.hidden = false; $("cfNo").focus(); };
     $("cfNo").onclick = () => { confirmBox.hidden = true; };
     $("cfYes").onclick = () => {
-      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code", "jeux-ecole-rappels-manuels", "jeux-prononciation", "jeux-collection", "jeux-defi", "jeux-jokers", "jeux-inventaire", "jeux-avent"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code", "jeux-ecole-rappels-manuels", "jeux-prononciation", "jeux-collection", "jeux-defi", "jeux-jokers", "jeux-inventaire", "jeux-avent", "jeux-ligue"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
       try { lsSet(PROFIL, Object.assign(profil(), { titre: "" })); } catch (e) {}   // le titre dépend de la progression, remise à zéro
       srs = {}; confirmBox.hidden = true; $("resetDone").hidden = false;
       if (typeof planifierRappels === "function") try { planifierRappels(); } catch (e) {}   // le rappel de révision ayant été retiré, on annule ses notifications
