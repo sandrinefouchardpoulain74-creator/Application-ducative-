@@ -1058,3 +1058,13 @@ button.carte:active { transform: scale(.95); }
   .sai-palier.ok { background: color-mix(in srgb, #16a34a 13%, transparent); }
   .sai-palier.ok .sai-etat { color: #16a34a; }
   :root[data-theme="dark"] .sai-palier.ok .sai-etat { color: #4ade80; }
+
+  /* LOT 9 — Atelier mascotte (personnalisation) */
+  .masc-atelier { display: block; margin: 0 auto 14px; }
+  .atl-preview { text-align: center; }
+  .atl-scene { display: flex; justify-content: center; align-items: flex-end; min-height: 170px; }
+  .atl-moods { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 10px 0; }
+  .atl-mood { padding: 6px 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--text-2) 22%, transparent); background: var(--card); color: var(--text); font-weight: 700; font-size: 0.86rem; cursor: pointer; }
+  .atl-mood.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .atl-surprise { margin: 2px auto 4px; }
+  .atl-compte { display: block; margin-top: 8px; color: var(--text-2); }

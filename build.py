@@ -76,6 +76,7 @@ page = page.replace("/*@@LIGUE@@*/", (src / "ligue.js").read_text(encoding="utf-
 page = page.replace("/*@@BOUTIQUE@@*/", (src / "boutique.js").read_text(encoding="utf-8"))
 page = page.replace("/*@@COFFRES@@*/", (src / "coffres.js").read_text(encoding="utf-8"))
 page = page.replace("/*@@SAISONS@@*/", (src / "saisons.js").read_text(encoding="utf-8"))
+page = page.replace("/*@@ATELIER@@*/", (src / "atelier.js").read_text(encoding="utf-8"))
 page = page.replace("/*@@JOKERS@@*/", (src / "jokers.js").read_text(encoding="utf-8"))
 page = page.replace("/*@@TITRES@@*/", (src / "titres.js").read_text(encoding="utf-8"))
 page = page.replace("/*@@AMBIANCES@@*/", (src / "ambiances.js").read_text(encoding="utf-8"))

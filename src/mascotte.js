@@ -251,12 +251,14 @@
     }).join("");
     return '<section class="home-sec first"><h2 class="eyebrow">🐣 Ma mascotte</h2>' +
       '<div class="masc-preview">' + mascotteSVG("content", { size: 120 }) + '</div>' +
+      (typeof viewMascotteAtelier === "function" ? '<button class="btn alt masc-atelier" id="mascAtelier" type="button">🎨 Personnaliser ma mascotte</button>' : "") +
       '<h3 class="masc-subttl">Apparence</h3><div class="rc-grid">' + skins + '</div>' +
       '<h3 class="masc-subttl">Couleur</h3><div class="rc-grid">' + cols + '</div></section>';
   }
   function mascSectionWire(root, rerender) {
     root.querySelectorAll("[data-mskin]").forEach(b => b.onclick = () => { mascSet({ skin: b.dataset.mskin }); rerender(); });
     root.querySelectorAll("[data-mcol]").forEach(b => b.onclick = () => { mascSet({ color: b.dataset.mcol }); rerender(); });
+    const at = root.querySelector("#mascAtelier"); if (at && typeof viewMascotteAtelier === "function") at.onclick = () => viewMascotteAtelier();
   }
 
   // Accès pour les tests headless (#test), retiré de la version publiée (tools/release.js).

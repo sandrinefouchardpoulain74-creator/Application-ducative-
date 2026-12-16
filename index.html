@@ -1609,6 +1609,16 @@ button.carte:active { transform: scale(.95); }
   .sai-palier.ok .sai-etat { color: #16a34a; }
   :root[data-theme="dark"] .sai-palier.ok .sai-etat { color: #4ade80; }
 
+  /* LOT 9 — Atelier mascotte (personnalisation) */
+  .masc-atelier { display: block; margin: 0 auto 14px; }
+  .atl-preview { text-align: center; }
+  .atl-scene { display: flex; justify-content: center; align-items: flex-end; min-height: 170px; }
+  .atl-moods { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 10px 0; }
+  .atl-mood { padding: 6px 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--text-2) 22%, transparent); background: var(--card); color: var(--text); font-weight: 700; font-size: 0.86rem; cursor: pointer; }
+  .atl-mood.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .atl-surprise { margin: 2px auto 4px; }
+  .atl-compte { display: block; margin-top: 8px; color: var(--text-2); }
+
 </style>
 </head>
 <body>
@@ -13005,12 +13015,14 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     }).join("");
     return '<section class="home-sec first"><h2 class="eyebrow">🐣 Ma mascotte</h2>' +
       '<div class="masc-preview">' + mascotteSVG("content", { size: 120 }) + '</div>' +
+      (typeof viewMascotteAtelier === "function" ? '<button class="btn alt masc-atelier" id="mascAtelier" type="button">🎨 Personnaliser ma mascotte</button>' : "") +
       '<h3 class="masc-subttl">Apparence</h3><div class="rc-grid">' + skins + '</div>' +
       '<h3 class="masc-subttl">Couleur</h3><div class="rc-grid">' + cols + '</div></section>';
   }
   function mascSectionWire(root, rerender) {
     root.querySelectorAll("[data-mskin]").forEach(b => b.onclick = () => { mascSet({ skin: b.dataset.mskin }); rerender(); });
     root.querySelectorAll("[data-mcol]").forEach(b => b.onclick = () => { mascSet({ color: b.dataset.mcol }); rerender(); });
+    const at = root.querySelector("#mascAtelier"); if (at && typeof viewMascotteAtelier === "function") at.onclick = () => viewMascotteAtelier();
   }
 
   // Accès pour les tests headless (#test), retiré de la version publiée (tools/release.js).
@@ -14172,6 +14184,67 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   /*TEST-DEV-FIN*/
 
   // =====================================================================
+  //  LOT 9 — PERSONNALISER SA MASCOTTE (atelier)
+  //  Un écran dédié pour COMPOSER le look de sa mascotte à partir de ce qu'on a
+  //  gagné : chapeau/accessoire (skin) + couleur du corps, avec un grand aperçu
+  //  en direct et plusieurs humeurs. Un bouton « Surprise » tire une combinaison
+  //  au hasard parmi les éléments possédés. Les éléments non possédés sont
+  //  verrouillés (« 🔒 En événement ») : ils se gagnent dans les événements ou à
+  //  la boutique — la règle « cosmétiques via événements » reste respectée.
+  //  Aucune nouvelle donnée : le choix est enregistré dans profil().masc comme
+  //  avant (déjà couvert par l'Export/Import et le « Réinitialiser »).
+  // =====================================================================
+  let atelierMood = "content";
+  const ATELIER_MOODS = [["content", "😊 Content"], ["fete", "🎉 Fête"], ["encourage", "💪 Motivé"], ["idle", "😌 Calme"]];
+
+  function viewMascotteAtelier() {
+    if (typeof mascParams !== "function") return;
+    st = null; T = null; nav = { view: "atelier-masc" }; show("cp"); enter("atelier-masc", viewMascotteAtelier);
+    const p = mascParams();
+    cpTitle.textContent = "Ma mascotte"; cpSub.textContent = "Compose ton look avec ce que tu as gagné";
+    const skins = MASC_SKINS.map(s => {
+      const open = mascSkinPossede(s[0]), on = s[0] === p.skinId;
+      return '<button class="rc-ava' + (on ? " on" : "") + (open ? "" : " lock") + '" type="button"' +
+        (open ? ' data-askin="' + s[0] + '"' : ' disabled aria-disabled="true"') + '>' +
+        '<span class="masc-mini" aria-hidden="true">' + mascotteSVG("idle", { skin: s[0], size: 40 }) + '</span>' +
+        '<b>' + s[1] + '</b><small>' + (open ? (on ? "✓ Choisi" : "Choisir") : "🔒 En événement") + '</small></button>';
+    }).join("");
+    const cols = MASC_COLORS.map(c => {
+      const open = mascColPossede(c[0]), on = c[0] === p.colorId;
+      return '<button class="rc-th' + (on ? " on" : "") + (open ? "" : " lock") + '" type="button" style="--sw:' + c[2] + '"' +
+        (open ? ' data-acol="' + c[0] + '"' : ' disabled aria-disabled="true"') + '>' +
+        '<span class="rc-sw" aria-hidden="true"></span><b>' + c[1] + '</b>' +
+        '<small>' + (open ? (on ? "✓ Choisi" : "Choisir") : "🔒 En événement") + '</small></button>';
+    }).join("");
+    const moodBtns = ATELIER_MOODS.map(m => '<button class="atl-mood' + (m[0] === atelierMood ? " on" : "") + '" type="button" data-mood="' + m[0] + '">' + m[1] + '</button>').join("");
+    const nbSkins = MASC_SKINS.filter(s => mascSkinPossede(s[0])).length, nbCols = MASC_COLORS.filter(c => mascColPossede(c[0])).length;
+    cpBody.innerHTML =
+      '<section class="home-sec first"><div class="qcard atl-preview">' +
+      '<div class="atl-scene">' + mascotteSVG(atelierMood, { skin: p.skinId, color: p.color, size: 150 }) + '</div>' +
+      '<div class="atl-moods">' + moodBtns + '</div>' +
+      '<button class="btn alt atl-surprise" id="atlSurprise" type="button">🎲 Surprise</button>' +
+      '<small class="atl-compte">' + nbSkins + ' chapeau' + (nbSkins > 1 ? "x" : "") + ' · ' + nbCols + ' couleur' + (nbCols > 1 ? "s" : "") + ' débloqués</small></div></section>' +
+      '<section class="home-sec"><h2 class="eyebrow">🎩 Chapeau & accessoire</h2><div class="rc-grid">' + skins + '</div></section>' +
+      '<section class="home-sec"><h2 class="eyebrow">🎨 Couleur du corps</h2><div class="rc-grid">' + cols + '</div></section>' +
+      '<p class="muted" style="text-align:center">Il te manque un look ? Gagne-le dans les événements (Avent, défi, ligue, coffres) ou à la boutique.</p>';
+    cpBody.querySelectorAll("[data-askin]").forEach(b => b.onclick = () => { mascSet({ skin: b.dataset.askin }); viewMascotteAtelier(); });
+    cpBody.querySelectorAll("[data-acol]").forEach(b => b.onclick = () => { mascSet({ color: b.dataset.acol }); viewMascotteAtelier(); });
+    cpBody.querySelectorAll("[data-mood]").forEach(b => b.onclick = () => { atelierMood = b.dataset.mood; viewMascotteAtelier(); });
+    if ($("atlSurprise")) $("atlSurprise").onclick = () => {
+      const sk = MASC_SKINS.filter(s => mascSkinPossede(s[0])), co = MASC_COLORS.filter(c => mascColPossede(c[0]));
+      if (sk.length) mascSet({ skin: sk[Math.floor(Math.random() * sk.length)][0] });
+      if (co.length) mascSet({ color: co[Math.floor(Math.random() * co.length)][0] });
+      if (typeof celebrer === "function") try { celebrer("bien"); } catch (e) {}
+      viewMascotteAtelier();
+    };
+    window.scrollTo(0, 0);
+  }
+
+  /*TEST-DEV-DEBUT*/
+  if (location.hash === "#test") window.__ATELIER = { voir: viewMascotteAtelier, mood: () => atelierMood };
+  /*TEST-DEV-FIN*/
+
+  // =====================================================================
   //  LOT 5 — PROTECTION DE SÉRIE (JOKER)
   //  Un « joker » sauve la série quand une seule journée est manquée.
   //  On gagne 1 joker tous les 7 jours actifs, 2 en réserve au maximum.
@@ -14490,7 +14563,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   //  Nouvelles clés localStorage : jeux-profil, jeux-reglages, jeux-jours-actifs, jeux-compteurs,
   //  jeux-notions-a-revoir (les clés existantes ne changent pas).
   // =====================================================================
-  const APP_VERSION = "2.36";   // remplacé par build.py (versionName de android/AndroidManifest.xml)
+  const APP_VERSION = "2.37";   // remplacé par build.py (versionName de android/AndroidManifest.xml)
   // Empreinte publique du certificat de la clé officielle (pas un secret) : un APK signé par une autre clé est signalé.
   const SIGNATURE_OFFICIELLE = "973c2f8862e25399a2d05f4dd323d6c011f0516244c7ed194714ec97e6ba7c38";
   function aproposVerif() {
