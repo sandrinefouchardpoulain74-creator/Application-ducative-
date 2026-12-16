@@ -43,11 +43,13 @@
       const fin = ligueStandings(s, 1);                       // progression = 1 (fin de semaine)
       const rang = fin.findIndex(x => x.moi) + 1;             // 1 = premier
       let div = s.div, gagne = 0;
-      if (rang >= 1 && rang <= LIGUE_PROMO && s.div < LIGUE_DIV.length - 1) { div = s.div + 1; gagne = 20 + (rang === 1 ? 20 : 0); }
-      else if (rang >= 1 && rang <= LIGUE_PROMO) { gagne = 15; }  // déjà en Légende : prime de maintien au sommet
+      let coffre = false;
+      if (rang >= 1 && rang <= LIGUE_PROMO && s.div < LIGUE_DIV.length - 1) { div = s.div + 1; gagne = 20 + (rang === 1 ? 20 : 0); coffre = true; }
+      else if (rang >= 1 && rang <= LIGUE_PROMO) { gagne = 15; coffre = true; }  // déjà en Légende : prime de maintien au sommet
       else if (rang > LIGUE_TAILLE - LIGUE_RELEG && s.div > 0) { div = s.div - 1; }
       if (gagne > 0 && typeof etoilesAjout === "function") etoilesAjout(gagne);
-      const promo = { divAvant: s.div, divApres: div, rang: rang, gagne: gagne, quand: lundi };
+      if (coffre && typeof coffreGagner === "function") coffreGagner("argent", 1);   // promotion/maintien : un coffre argent
+      const promo = { divAvant: s.div, divApres: div, rang: rang, gagne: gagne, coffre: coffre, quand: lundi };
       s = { sem: lundi, base: ligueXP(), div: div, seed: (lundi / 864e5) | 0, promo: promo };
       lsSet(LIGUE, s);
     }
@@ -117,9 +119,9 @@
     const st = ligueStandings(s), rang = st.findIndex(x => x.moi) + 1, jr = ligueJoursRestants(s);
     const promo = s.promo && s.promo.quand === s.sem ? s.promo : null;
     const promoHTML = promo ? '<div class="qcard lig-promo ' + (promo.divApres > promo.divAvant ? "up" : promo.divApres < promo.divAvant ? "down" : "stay") + '">' +
-      (promo.divApres > promo.divAvant ? '🎉 Promotion ! Tu montes en ' + LIGUE_DIV[promo.divApres].nom + (promo.gagne ? ' · ✨ +' + promo.gagne + ' étoiles' : '') :
+      (promo.divApres > promo.divAvant ? '🎉 Promotion ! Tu montes en ' + LIGUE_DIV[promo.divApres].nom + (promo.gagne ? ' · ✨ +' + promo.gagne + ' étoiles' : '') + (promo.coffre ? ' · 🎁 coffre argent' : '') :
         promo.divApres < promo.divAvant ? '⬇️ Tu redescends en ' + LIGUE_DIV[promo.divApres].nom + '. On remonte cette semaine !' :
-          '✅ Tu te maintiens' + (promo.gagne ? ' · ✨ +' + promo.gagne + ' étoiles' : '')) + '</div>' : "";
+          '✅ Tu te maintiens' + (promo.gagne ? ' · ✨ +' + promo.gagne + ' étoiles' : '') + (promo.coffre ? ' · 🎁 coffre argent' : '')) + '</div>' : "";
     const rows = st.map((x, i) => {
       const zone = i < LIGUE_PROMO ? "promo" : i >= LIGUE_TAILLE - LIGUE_RELEG ? "releg" : "";
       return '<div class="lig-row ' + zone + (x.moi ? " moi" : "") + '"><span class="lig-pos">' + (i + 1) + '</span>' +

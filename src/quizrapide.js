@@ -97,7 +97,7 @@
       cpTitle.textContent = "Défi réussi !"; cpSub.textContent = "Reviens demain pour garder ta série";
       cpBody.innerHTML = '<div class="qcard qr-bilan"><div class="qr-score">' + sc + ' / ' + n + '</div><p class="qr-mot">' + qrMot(pct) + '</p>' +
         '<p class="muted">' + Math.round(pct * 100) + ' % de bonnes réponses</p>' +
-        (rec ? '<p class="dj-gain">✨ +' + rec.etoiles + ' étoiles de fête' + (rec.parfait ? ' · sans-faute !' : '') + (rec.serie > 1 ? ' · 🔥 série de ' + rec.serie + ' jours' : '') + '</p>' : '') + '</div>' +
+        (rec ? '<p class="dj-gain">✨ +' + rec.etoiles + ' étoiles de fête' + (rec.parfait ? ' · sans-faute !' : '') + (rec.serie > 1 ? ' · 🔥 série de ' + rec.serie + ' jours' : '') + (rec.coffre ? ' · 🎁 coffre bronze !' : '') + '</p>' : '') + '</div>' +
         (carte && typeof carteGagneeHTML === "function" ? carteGagneeHTML(carte) : '<p class="muted" style="text-align:center">Tu as déjà toutes les cartes, bravo ! 🎉</p>') +
         '<div class="qr-end-btns"><button class="btn" id="qrHome" type="button">Terminer</button></div>';
       if ($("carteGagnee") && typeof viewCollection === "function") $("carteGagnee").onclick = () => viewCollection();

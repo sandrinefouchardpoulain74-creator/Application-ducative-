@@ -542,7 +542,7 @@
   }
   function donneesSauvegarde() {
     const data = {};
-    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code", "jeux-prononciation", "jeux-collection", "jeux-defi", "jeux-jokers", "jeux-inventaire", "jeux-avent", "jeux-ligue"].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
+    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code", "jeux-prononciation", "jeux-collection", "jeux-defi", "jeux-jokers", "jeux-inventaire", "jeux-avent", "jeux-ligue", "jeux-cadeaux"].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
     // SÉCURITÉ : aucune donnée Pronote/École (emploi du temps, devoirs, notes, identifiants, coffre)
     // ne doit JAMAIS sortir de l'appareil. Elle n'est de toute façon pas dans la liste blanche ci-dessus
     // (elle vit dans le coffre chiffré de l'appareil), mais on retire par précaution toute clé qui y ressemblerait.
@@ -616,6 +616,11 @@
     if (d["jeux-ligue"]) {
       const a = lsGet("jeux-ligue", {}) || {}, b = d["jeux-ligue"] || {}, recent = (+b.sem || 0) > (+a.sem || 0) ? b : a;
       lsSet("jeux-ligue", Object.assign({}, recent, { div: Math.max(+a.div || 0, +b.div || 0) }));
+    }
+    // coffres : réserves et total ouverts au MAXIMUM (idempotent à la ré-importation).
+    if (d["jeux-cadeaux"]) {
+      const a = lsGet("jeux-cadeaux", {}) || {}, b = d["jeux-cadeaux"] || {};
+      lsSet("jeux-cadeaux", { bronze: Math.max(+a.bronze || 0, +b.bronze || 0), argent: Math.max(+a.argent || 0, +b.argent || 0), or: Math.max(+a.or || 0, +b.or || 0), ouverts: Math.max(+a.ouverts || 0, +b.ouverts || 0) });
     }
     // compteurs : rangés par appareil, puis additionnés (idempotent à la ré-importation)
     const autres = lsGet(SAUV_AUTRES, {}), moi = appareilUID();
@@ -825,7 +830,7 @@
     $("resetBtn2").onclick = () => { confirmBox.hidden = false; $("cfNo").focus(); };
     $("cfNo").onclick = () => { confirmBox.hidden = true; };
     $("cfYes").onclick = () => {
-      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code", "jeux-ecole-rappels-manuels", "jeux-prononciation", "jeux-collection", "jeux-defi", "jeux-jokers", "jeux-inventaire", "jeux-avent", "jeux-ligue"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code", "jeux-ecole-rappels-manuels", "jeux-prononciation", "jeux-collection", "jeux-defi", "jeux-jokers", "jeux-inventaire", "jeux-avent", "jeux-ligue", "jeux-cadeaux"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
       try { lsSet(PROFIL, Object.assign(profil(), { titre: "" })); } catch (e) {}   // le titre dépend de la progression, remise à zéro
       srs = {}; confirmBox.hidden = true; $("resetDone").hidden = false;
       if (typeof planifierRappels === "function") try { planifierRappels(); } catch (e) {}   // le rappel de révision ayant été retiré, on annule ses notifications

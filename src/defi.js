@@ -55,9 +55,12 @@
     const etoiles = 10 + (parfait ? 5 : 0) + bonusSerie;       // base 10, +5 sans-faute, + série
     const carte = (typeof carteGagner === "function") ? carteGagner() : null;
     if (typeof etoilesAjout === "function") etoilesAjout(etoiles);
+    // tous les 7 jours de série : un coffre bronze en récompense
+    const coffre = (serie % 7 === 0 && typeof coffreGagner === "function");
+    if (coffre) coffreGagner("bronze", 1);
     lsSet(DEFIJOUR, { date: djDate(), fait: true, score: score, total: total, carte: carte ? carte.c.id : null, serie: serie, dernier: djDate() });
     if (typeof celebrer === "function") celebrer("record");
-    return { carte: carte, etoiles: etoiles, serie: serie, parfait: parfait };
+    return { carte: carte, etoiles: etoiles, serie: serie, parfait: parfait, coffre: coffre ? "bronze" : null };
   }
 
   /*TEST-DEV-DEBUT*/

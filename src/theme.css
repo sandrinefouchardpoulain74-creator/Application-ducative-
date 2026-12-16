@@ -1029,3 +1029,14 @@ button.carte:active { transform: scale(.95); }
   .bout-buy.off { background: color-mix(in srgb, var(--text-2) 25%, transparent); color: var(--text-2); cursor: not-allowed; }
   .bout-etat { margin-top: 2px; font-size: 0.78rem; font-weight: 800; color: #16a34a; }
   :root[data-theme="dark"] .bout-etat { color: #4ade80; }
+
+  /* LOT 7 — Coffres surprises */
+  .coffre-home { background: linear-gradient(120deg, color-mix(in srgb, #e0a800 20%, var(--card)), var(--card)); }
+  .cof-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; }
+  .cof-card { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 16px 10px; border-radius: 16px; background: var(--card); border: 2px solid color-mix(in srgb, var(--cof) 45%, transparent); text-align: center; }
+  .cof-em { font-size: 2.6rem; line-height: 1; filter: drop-shadow(0 3px 6px color-mix(in srgb, var(--cof) 40%, transparent)); }
+  .cof-nom { font-size: 0.9rem; }
+  .cof-nb { font-size: 0.82rem; color: var(--text-2); font-weight: 700; }
+  .cof-open { margin: 0; padding: 7px 18px; background: var(--cof); color: #1b1b1b; font-weight: 800; }
+  .cof-vide { color: var(--text-2); }
+  .cof-card .bout-buy { margin-top: 0; }

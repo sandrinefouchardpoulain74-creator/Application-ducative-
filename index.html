@@ -1580,6 +1580,17 @@ button.carte:active { transform: scale(.95); }
   .bout-etat { margin-top: 2px; font-size: 0.78rem; font-weight: 800; color: #16a34a; }
   :root[data-theme="dark"] .bout-etat { color: #4ade80; }
 
+  /* LOT 7 — Coffres surprises */
+  .coffre-home { background: linear-gradient(120deg, color-mix(in srgb, #e0a800 20%, var(--card)), var(--card)); }
+  .cof-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; }
+  .cof-card { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 16px 10px; border-radius: 16px; background: var(--card); border: 2px solid color-mix(in srgb, var(--cof) 45%, transparent); text-align: center; }
+  .cof-em { font-size: 2.6rem; line-height: 1; filter: drop-shadow(0 3px 6px color-mix(in srgb, var(--cof) 40%, transparent)); }
+  .cof-nom { font-size: 0.9rem; }
+  .cof-nb { font-size: 0.82rem; color: var(--text-2); font-weight: 700; }
+  .cof-open { margin: 0; padding: 7px 18px; background: var(--cof); color: #1b1b1b; font-weight: 800; }
+  .cof-vide { color: var(--text-2); }
+  .cof-card .bout-buy { margin-top: 0; }
+
 </style>
 </head>
 <body>
@@ -8122,6 +8133,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       (cl && typeof aventHomeHTML === "function" ? aventHomeHTML() : "") +
       (cl && typeof djHomeHTML === "function" ? djHomeHTML() : "") +
       (cl && typeof ligueHomeHTML === "function" ? ligueHomeHTML() : "") +
+      (cl && typeof coffresHomeHTML === "function" ? coffresHomeHTML() : "") +
       '<button class="home-search" id="homeSearch" type="button"><span class="hs-ico" aria-hidden="true">🔎</span><span>Rechercher un chapitre, une notion…</span></button>' +
       '<button class="home-search" id="homeAide" type="button"><span class="hs-ico" aria-hidden="true">📘</span><span>Aide-mémoire : conjugaison, formules, dates…</span></button>' +
       (cl ? '<button class="home-search" id="homeQuiz" type="button"><span class="hs-ico" aria-hidden="true">⚡</span><span>Quiz rapide général : toutes tes matières, chrono…</span></button>' : "") +
@@ -8160,6 +8172,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     if ($("homeCollec") && typeof viewMaCollection === "function") $("homeCollec").onclick = () => viewMaCollection();
     if ($("homeAvent") && typeof viewAvent === "function") $("homeAvent").onclick = () => viewAvent();
     if ($("ligueBtn") && typeof viewLigue === "function") $("ligueBtn").onclick = () => viewLigue();
+    if ($("coffresBtn") && typeof viewCoffres === "function") $("coffresBtn").onclick = () => viewCoffres();
     if ($("djBtn") && typeof djLancer === "function") $("djBtn").onclick = () => djLancer();
     if (typeof objWire === "function") objWire(hb, renderHome);
     if ($("seanceBtn")) $("seanceBtn").onclick = () => seanceDuJour();
@@ -13407,6 +13420,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       '<div class="ch-stat"><b>' + cartesOk + ' / ' + cartesTot + '</b><small>cartes</small></div></div>' +
       '<p class="muted collec-intro">Les mascottes, couleurs, thèmes, bannières, cadres et cartes se débloquent dans les <b>événements</b> (calendrier de l\'Avent, défis, coffres, boutique…), pas avec les niveaux.</p>' +
       (typeof viewBoutique === "function" ? '<button class="qcard sc-lien bout-entree" id="ouvrirBoutique" type="button"><b>🛍️ Boutique d\'événement</b><small>Dépense tes étoiles de fête pour débloquer des cosmétiques</small></button>' : "") +
+      (typeof viewCoffres === "function" ? '<button class="qcard sc-lien bout-entree" id="ouvrirCoffres" type="button"><b>🎁 Coffres surprises' + (typeof coffresTotal === "function" && coffresTotal() > 0 ? ' · ' + coffresTotal() + ' à ouvrir' : '') + '</b><small>Étoiles, cartes ou cosmétiques au hasard</small></button>' : "") +
       (typeof mascSectionHTML === "function" ? mascSectionHTML() : "") +
       (typeof themesSectionHTML === "function" ? themesSectionHTML() : "") +
       (typeof ambSectionHTML === "function" ? ambSectionHTML() : "") +
@@ -13424,6 +13438,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     cpBody.querySelectorAll("[data-cad]").forEach(b => b.onclick = () => { setRegl({ cadre: b.dataset.cad }); if (typeof appliquerCadre === "function") appliquerCadre(); viewMaCollection(); });
     if ($("collecCartes") && typeof viewCollection === "function") $("collecCartes").onclick = () => viewCollection();
     if ($("ouvrirBoutique") && typeof viewBoutique === "function") $("ouvrirBoutique").onclick = () => viewBoutique();
+    if ($("ouvrirCoffres") && typeof viewCoffres === "function") $("ouvrirCoffres").onclick = () => viewCoffres();
     window.scrollTo(0, 0);
   }
 
@@ -13657,9 +13672,12 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     const etoiles = 10 + (parfait ? 5 : 0) + bonusSerie;       // base 10, +5 sans-faute, + série
     const carte = (typeof carteGagner === "function") ? carteGagner() : null;
     if (typeof etoilesAjout === "function") etoilesAjout(etoiles);
+    // tous les 7 jours de série : un coffre bronze en récompense
+    const coffre = (serie % 7 === 0 && typeof coffreGagner === "function");
+    if (coffre) coffreGagner("bronze", 1);
     lsSet(DEFIJOUR, { date: djDate(), fait: true, score: score, total: total, carte: carte ? carte.c.id : null, serie: serie, dernier: djDate() });
     if (typeof celebrer === "function") celebrer("record");
-    return { carte: carte, etoiles: etoiles, serie: serie, parfait: parfait };
+    return { carte: carte, etoiles: etoiles, serie: serie, parfait: parfait, coffre: coffre ? "bronze" : null };
   }
 
   /*TEST-DEV-DEBUT*/
@@ -13711,11 +13729,13 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       const fin = ligueStandings(s, 1);                       // progression = 1 (fin de semaine)
       const rang = fin.findIndex(x => x.moi) + 1;             // 1 = premier
       let div = s.div, gagne = 0;
-      if (rang >= 1 && rang <= LIGUE_PROMO && s.div < LIGUE_DIV.length - 1) { div = s.div + 1; gagne = 20 + (rang === 1 ? 20 : 0); }
-      else if (rang >= 1 && rang <= LIGUE_PROMO) { gagne = 15; }  // déjà en Légende : prime de maintien au sommet
+      let coffre = false;
+      if (rang >= 1 && rang <= LIGUE_PROMO && s.div < LIGUE_DIV.length - 1) { div = s.div + 1; gagne = 20 + (rang === 1 ? 20 : 0); coffre = true; }
+      else if (rang >= 1 && rang <= LIGUE_PROMO) { gagne = 15; coffre = true; }  // déjà en Légende : prime de maintien au sommet
       else if (rang > LIGUE_TAILLE - LIGUE_RELEG && s.div > 0) { div = s.div - 1; }
       if (gagne > 0 && typeof etoilesAjout === "function") etoilesAjout(gagne);
-      const promo = { divAvant: s.div, divApres: div, rang: rang, gagne: gagne, quand: lundi };
+      if (coffre && typeof coffreGagner === "function") coffreGagner("argent", 1);   // promotion/maintien : un coffre argent
+      const promo = { divAvant: s.div, divApres: div, rang: rang, gagne: gagne, coffre: coffre, quand: lundi };
       s = { sem: lundi, base: ligueXP(), div: div, seed: (lundi / 864e5) | 0, promo: promo };
       lsSet(LIGUE, s);
     }
@@ -13785,9 +13805,9 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     const st = ligueStandings(s), rang = st.findIndex(x => x.moi) + 1, jr = ligueJoursRestants(s);
     const promo = s.promo && s.promo.quand === s.sem ? s.promo : null;
     const promoHTML = promo ? '<div class="qcard lig-promo ' + (promo.divApres > promo.divAvant ? "up" : promo.divApres < promo.divAvant ? "down" : "stay") + '">' +
-      (promo.divApres > promo.divAvant ? '🎉 Promotion ! Tu montes en ' + LIGUE_DIV[promo.divApres].nom + (promo.gagne ? ' · ✨ +' + promo.gagne + ' étoiles' : '') :
+      (promo.divApres > promo.divAvant ? '🎉 Promotion ! Tu montes en ' + LIGUE_DIV[promo.divApres].nom + (promo.gagne ? ' · ✨ +' + promo.gagne + ' étoiles' : '') + (promo.coffre ? ' · 🎁 coffre argent' : '') :
         promo.divApres < promo.divAvant ? '⬇️ Tu redescends en ' + LIGUE_DIV[promo.divApres].nom + '. On remonte cette semaine !' :
-          '✅ Tu te maintiens' + (promo.gagne ? ' · ✨ +' + promo.gagne + ' étoiles' : '')) + '</div>' : "";
+          '✅ Tu te maintiens' + (promo.gagne ? ' · ✨ +' + promo.gagne + ' étoiles' : '') + (promo.coffre ? ' · 🎁 coffre argent' : '')) + '</div>' : "";
     const rows = st.map((x, i) => {
       const zone = i < LIGUE_PROMO ? "promo" : i >= LIGUE_TAILLE - LIGUE_RELEG ? "releg" : "";
       return '<div class="lig-row ' + zone + (x.moi ? " moi" : "") + '"><span class="lig-pos">' + (i + 1) + '</span>' +
@@ -13895,6 +13915,112 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
 
   /*TEST-DEV-DEBUT*/
   if (location.hash === "#test") window.__BOUT = { catalogue: boutCatalogue, acheter: boutAcheter, prix: BOUT_PRIX, dispo: boutDispo, voir: viewBoutique };
+  /*TEST-DEV-FIN*/
+
+  // =====================================================================
+  //  LOT 7 — COFFRES SURPRISES
+  //  Des coffres (bronze / argent / or) qui s'ouvrent pour une récompense
+  //  aléatoire : étoiles de fête, une carte, ou un cosmétique. On en gagne dans
+  //  les événements (série du défi, promotion en ligue) ou on les achète avec
+  //  des étoiles de fête (jamais d'XP). Ouvrir un coffre reste un ÉVÉNEMENT : les
+  //  cosmétiques y restent conformes à la règle (débloqués par événement).
+  //  Donnée persistante : COFFRES = "jeux-cadeaux" { bronze, argent, or, ouverts }.
+  //  (Nom volontairement sans « coffre » : le filtre de sécurité SANS_PRONOTE écarte
+  //  toute clé contenant « coffre » de l'Export/Import ; ce serait perdre les coffres.)
+  //  AJOUTÉE à l'Export/Import et au « Réinitialiser ».
+  // =====================================================================
+  const COFFRES = "jeux-cadeaux";
+  const COFFRE_DEF = {
+    bronze: { nom: "Coffre bronze", e: "🥉", prix: 30, c: "#cd7f32" },
+    argent: { nom: "Coffre argent", e: "🥈", prix: 70, c: "#9aa3ad" },
+    or: { nom: "Coffre or", e: "🥇", prix: 140, c: "#e0a800" }
+  };
+  const COFFRE_ORDRE = ["bronze", "argent", "or"];
+  function coffresData() { const d = lsGet(COFFRES, {}) || {}; return { bronze: +d.bronze || 0, argent: +d.argent || 0, or: +d.or || 0, ouverts: +d.ouverts || 0 }; }
+  function coffresSave(d) { lsSet(COFFRES, { bronze: Math.max(0, d.bronze | 0), argent: Math.max(0, d.argent | 0), or: Math.max(0, d.or | 0), ouverts: Math.max(0, d.ouverts | 0) }); }
+  function coffreGagner(tier, n) { if (!COFFRE_DEF[tier]) return; const d = coffresData(); d[tier] = (d[tier] || 0) + (n || 1); coffresSave(d); }
+  function coffresTotal() { const d = coffresData(); return d.bronze + d.argent + d.or; }
+  function coffreAcheter(tier) { const def = COFFRE_DEF[tier]; if (!def) return "non"; if (etoiles() < def.prix) return "pauvre"; etoilesRetire(def.prix); coffreGagner(tier, 1); return "ok"; }
+
+  // Un cosmétique encore verrouillé, au hasard (toutes catégories). null si tout possédé.
+  function coffreCosmoAleatoire() {
+    const pool = [];
+    (typeof boutCatalogue === "function" ? boutCatalogue() : []).forEach(g => g.items.forEach(it => {
+      const k = cosmoK(g.cat, it.id); if (!COSMO_DEF_SET.has(k) && !cosmoPossede(k)) pool.push({ cat: g.cat, id: it.id, nom: it.nom, key: k });
+    }));
+    return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+  }
+  // Tire et APPLIQUE la récompense d'un coffre. Renvoie un objet décrivant le gain.
+  function coffreRoll(tier) {
+    const seuils = { bronze: [0.70, 0.95], argent: [0.45, 0.80], or: [0.25, 0.55] }[tier] || [0.70, 0.95];
+    const r = Math.random();
+    if (r < seuils[0]) {
+      const amt = { bronze: 8 + Math.floor(Math.random() * 8), argent: 18 + Math.floor(Math.random() * 13), or: 40 + Math.floor(Math.random() * 31) }[tier] || 10;
+      if (typeof etoilesAjout === "function") etoilesAjout(amt);
+      return { type: "etoiles", n: amt };
+    }
+    if (r < seuils[1] && typeof carteTirer === "function") {
+      const tir = carteTirer();
+      if (tir.doublon) return { type: "carteDouble", carte: tir.carte, etoiles: tir.etoiles };
+      return { type: "carte", carte: tir.carte, album: tir.pick ? tir.pick.al : null, bonus: tir.pick ? tir.pick.bonus : 0, albumFini: tir.pick ? tir.pick.albumFini : false };
+    }
+    const c = coffreCosmoAleatoire();
+    if (c) { if (typeof cosmoDebloquer === "function") cosmoDebloquer(c.key); return { type: "cosmo", nom: c.nom, cat: c.cat }; }
+    const amt = 20; if (typeof etoilesAjout === "function") etoilesAjout(amt); return { type: "etoiles", n: amt };
+  }
+  function coffreOuvrir(tier) { const d = coffresData(); if ((d[tier] || 0) <= 0) return null; d[tier]--; d.ouverts++; coffresSave(d); return coffreRoll(tier); }
+
+  function coffreDetail(rec) {
+    if (!rec) return { em: "🎁", t: "" };
+    if (rec.type === "etoiles") return { em: "✨", t: "+" + rec.n + " étoiles de fête" };
+    if (rec.type === "carte") return { em: rec.carte.emoji, t: "Carte « " + rec.carte.nom + " »" + (rec.albumFini ? " · album complété ✨ +" + rec.bonus : "") };
+    if (rec.type === "carteDouble") return { em: rec.carte.emoji, t: "Carte en double → ✨ +" + rec.etoiles + " étoiles" };
+    if (rec.type === "cosmo") return { em: "🎁", t: "Cosmétique débloqué : " + rec.nom + " — à équiper dans « Ma collection »" };
+    return { em: "🎁", t: "" };
+  }
+
+  // Carte d'accueil, seulement si on a au moins un coffre à ouvrir.
+  function coffresHomeHTML() {
+    if (!maClasse() || coffresTotal() <= 0) return "";
+    const n = coffresTotal();
+    return '<button class="resume coffre-home" id="coffresBtn" type="button"><span class="rs-ico" aria-hidden="true">🎁</span>' +
+      '<span class="rs-txt"><small>Coffres surprises</small><b>' + n + ' coffre' + (n > 1 ? "s" : "") + ' à ouvrir !</b><small>Étoiles, cartes ou cosmétiques</small></span>' +
+      '<span class="chev" aria-hidden="true">›</span></button>';
+  }
+
+  function viewCoffres() {
+    st = null; T = null; nav = { view: "coffres" }; show("cp"); enter("coffres", viewCoffres);
+    cpTitle.textContent = "Coffres surprises"; cpSub.textContent = "Ouvre tes coffres ou achète-en avec tes étoiles";
+    const d = coffresData(), solde = etoiles();
+    const cartes = COFFRE_ORDRE.map(tier => {
+      const def = COFFRE_DEF[tier], nb = d[tier] || 0, assez = solde >= def.prix;
+      return '<div class="cof-card" style="--cof:' + def.c + '"><div class="cof-em" aria-hidden="true">' + def.e + '</div>' +
+        '<b class="cof-nom">' + def.nom + '</b><span class="cof-nb">' + (nb > 0 ? "× " + nb : "aucun") + '</span>' +
+        (nb > 0 ? '<button class="btn cof-open" type="button" data-open="' + tier + '">Ouvrir</button>' : '<span class="cof-vide">—</span>') +
+        '<button class="bout-buy' + (assez ? "" : " off") + '" type="button" data-buycof="' + tier + '"' + (assez ? "" : " disabled aria-disabled=\"true\"") + '>✨ ' + def.prix + '</button></div>';
+    }).join("");
+    cpBody.innerHTML =
+      '<div class="collec-hero bout-hero"><div class="ch-wallet"><span class="ch-star" aria-hidden="true">✨</span><b>' + solde + '</b><small>étoiles de fête</small></div></div>' +
+      '<p class="muted collec-intro">Chaque coffre donne une récompense au hasard : des étoiles de fête, une carte à collectionner ou un cosmétique. On gagne des coffres au fil des événements (série du défi, montée en ligue) ou on en achète ici avec ses étoiles. Les coffres d\'or offrent le plus de cosmétiques.</p>' +
+      '<div class="cof-grid">' + cartes + '</div>' +
+      '<p class="muted" style="text-align:center;margin-top:14px">Coffres ouverts en tout : ' + d.ouverts + '</p>' +
+      '<div class="av-pop" id="cofPop" hidden><div class="av-pop-card"><span class="av-pop-em" id="cofPopEm" aria-hidden="true">🎁</span><h3 id="cofPopT">Surprise !</h3><p id="cofPopD"></p><button class="btn" id="cofPopOk" type="button">Super !</button></div></div>';
+    cpBody.querySelectorAll("[data-buycof]").forEach(b => b.onclick = () => { if (coffreAcheter(b.dataset.buycof) === "ok" && typeof son === "function") try { son("clic"); } catch (e) {} viewCoffres(); });
+    cpBody.querySelectorAll("[data-open]").forEach(b => b.onclick = () => {
+      const rec = coffreOuvrir(b.dataset.open);
+      if (!rec) { viewCoffres(); return; }
+      const det = coffreDetail(rec), pop = $("cofPop");
+      if ($("cofPopEm")) $("cofPopEm").textContent = det.em;
+      if ($("cofPopD")) $("cofPopD").textContent = det.t;
+      if (pop) pop.hidden = false;
+      if (typeof celebrer === "function") try { celebrer(rec.type === "cosmo" ? "record" : "bien"); } catch (e) {}
+      if ($("cofPopOk")) $("cofPopOk").onclick = () => { if (pop) pop.hidden = true; viewCoffres(); };
+    });
+    window.scrollTo(0, 0);
+  }
+
+  /*TEST-DEV-DEBUT*/
+  if (location.hash === "#test") window.__COFFRE = { data: coffresData, gagner: coffreGagner, acheter: coffreAcheter, ouvrir: coffreOuvrir, roll: coffreRoll, total: coffresTotal, voir: viewCoffres };
   /*TEST-DEV-FIN*/
 
   // =====================================================================
@@ -14216,7 +14342,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   //  Nouvelles clés localStorage : jeux-profil, jeux-reglages, jeux-jours-actifs, jeux-compteurs,
   //  jeux-notions-a-revoir (les clés existantes ne changent pas).
   // =====================================================================
-  const APP_VERSION = "2.34";   // remplacé par build.py (versionName de android/AndroidManifest.xml)
+  const APP_VERSION = "2.35";   // remplacé par build.py (versionName de android/AndroidManifest.xml)
   // Empreinte publique du certificat de la clé officielle (pas un secret) : un APK signé par une autre clé est signalé.
   const SIGNATURE_OFFICIELLE = "973c2f8862e25399a2d05f4dd323d6c011f0516244c7ed194714ec97e6ba7c38";
   function aproposVerif() {
@@ -14754,7 +14880,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   }
   function donneesSauvegarde() {
     const data = {};
-    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code", "jeux-prononciation", "jeux-collection", "jeux-defi", "jeux-jokers", "jeux-inventaire", "jeux-avent", "jeux-ligue"].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
+    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code", "jeux-prononciation", "jeux-collection", "jeux-defi", "jeux-jokers", "jeux-inventaire", "jeux-avent", "jeux-ligue", "jeux-cadeaux"].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
     // SÉCURITÉ : aucune donnée Pronote/École (emploi du temps, devoirs, notes, identifiants, coffre)
     // ne doit JAMAIS sortir de l'appareil. Elle n'est de toute façon pas dans la liste blanche ci-dessus
     // (elle vit dans le coffre chiffré de l'appareil), mais on retire par précaution toute clé qui y ressemblerait.
@@ -14828,6 +14954,11 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     if (d["jeux-ligue"]) {
       const a = lsGet("jeux-ligue", {}) || {}, b = d["jeux-ligue"] || {}, recent = (+b.sem || 0) > (+a.sem || 0) ? b : a;
       lsSet("jeux-ligue", Object.assign({}, recent, { div: Math.max(+a.div || 0, +b.div || 0) }));
+    }
+    // coffres : réserves et total ouverts au MAXIMUM (idempotent à la ré-importation).
+    if (d["jeux-cadeaux"]) {
+      const a = lsGet("jeux-cadeaux", {}) || {}, b = d["jeux-cadeaux"] || {};
+      lsSet("jeux-cadeaux", { bronze: Math.max(+a.bronze || 0, +b.bronze || 0), argent: Math.max(+a.argent || 0, +b.argent || 0), or: Math.max(+a.or || 0, +b.or || 0), ouverts: Math.max(+a.ouverts || 0, +b.ouverts || 0) });
     }
     // compteurs : rangés par appareil, puis additionnés (idempotent à la ré-importation)
     const autres = lsGet(SAUV_AUTRES, {}), moi = appareilUID();
@@ -15037,7 +15168,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     $("resetBtn2").onclick = () => { confirmBox.hidden = false; $("cfNo").focus(); };
     $("cfNo").onclick = () => { confirmBox.hidden = true; };
     $("cfYes").onclick = () => {
-      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code", "jeux-ecole-rappels-manuels", "jeux-prononciation", "jeux-collection", "jeux-defi", "jeux-jokers", "jeux-inventaire", "jeux-avent", "jeux-ligue"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code", "jeux-ecole-rappels-manuels", "jeux-prononciation", "jeux-collection", "jeux-defi", "jeux-jokers", "jeux-inventaire", "jeux-avent", "jeux-ligue", "jeux-cadeaux"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
       try { lsSet(PROFIL, Object.assign(profil(), { titre: "" })); } catch (e) {}   // le titre dépend de la progression, remise à zéro
       srs = {}; confirmBox.hidden = true; $("resetDone").hidden = false;
       if (typeof planifierRappels === "function") try { planifierRappels(); } catch (e) {}   // le rappel de révision ayant été retiré, on annule ses notifications
@@ -15449,7 +15580,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       cpTitle.textContent = "Défi réussi !"; cpSub.textContent = "Reviens demain pour garder ta série";
       cpBody.innerHTML = '<div class="qcard qr-bilan"><div class="qr-score">' + sc + ' / ' + n + '</div><p class="qr-mot">' + qrMot(pct) + '</p>' +
         '<p class="muted">' + Math.round(pct * 100) + ' % de bonnes réponses</p>' +
-        (rec ? '<p class="dj-gain">✨ +' + rec.etoiles + ' étoiles de fête' + (rec.parfait ? ' · sans-faute !' : '') + (rec.serie > 1 ? ' · 🔥 série de ' + rec.serie + ' jours' : '') + '</p>' : '') + '</div>' +
+        (rec ? '<p class="dj-gain">✨ +' + rec.etoiles + ' étoiles de fête' + (rec.parfait ? ' · sans-faute !' : '') + (rec.serie > 1 ? ' · 🔥 série de ' + rec.serie + ' jours' : '') + (rec.coffre ? ' · 🎁 coffre bronze !' : '') + '</p>' : '') + '</div>' +
         (carte && typeof carteGagneeHTML === "function" ? carteGagneeHTML(carte) : '<p class="muted" style="text-align:center">Tu as déjà toutes les cartes, bravo ! 🎉</p>') +
         '<div class="qr-end-btns"><button class="btn" id="qrHome" type="button">Terminer</button></div>';
       if ($("carteGagnee") && typeof viewCollection === "function") $("carteGagnee").onclick = () => viewCollection();
