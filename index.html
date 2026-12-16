@@ -1562,6 +1562,24 @@ button.carte:active { transform: scale(.95); }
   .cg-bonus { display: block; color: #e0a800; font-weight: 800; margin-top: 2px; }
   .carte-gagnee.doublon { background: color-mix(in srgb, var(--accent) 8%, var(--card)); cursor: default; }
 
+  /* LOT 6 — Boutique d'événement */
+  .bout-entree { text-align: left; background: linear-gradient(120deg, color-mix(in srgb, var(--accent) 16%, var(--card)), var(--card)); }
+  .bout-hero { grid-template-columns: 1fr; }
+  .bout-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+  .bout-card { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px; border-radius: 14px; background: var(--card); border: 1px solid var(--bord, color-mix(in srgb, var(--text-2) 16%, transparent)); text-align: center; }
+  .bout-card.poss { opacity: 0.75; }
+  .bout-card .bout-nom { font-size: 0.82rem; line-height: 1.15; }
+  .bout-sw { width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 2px rgba(0,0,0,.08); }
+  .bout-amb-em { font-size: 1.1rem; }
+  .bout-grad { width: 54px; height: 26px; border-radius: 7px; }
+  .bout-ring { width: 40px; height: 40px; border-radius: 50%; box-shadow: inset 0 0 0 6px var(--card); }
+  .bout-em { font-size: 2rem; line-height: 1; }
+  .bout-card .masc-mini { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+  .bout-buy { margin-top: 2px; padding: 5px 12px; border-radius: 999px; border: 0; background: var(--accent); color: #fff; font-weight: 800; font-size: 0.86rem; cursor: pointer; }
+  .bout-buy.off { background: color-mix(in srgb, var(--text-2) 25%, transparent); color: var(--text-2); cursor: not-allowed; }
+  .bout-etat { margin-top: 2px; font-size: 0.78rem; font-weight: 800; color: #16a34a; }
+  :root[data-theme="dark"] .bout-etat { color: #4ade80; }
+
 </style>
 </head>
 <body>
@@ -13388,6 +13406,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       '<div class="ch-stat"><b>' + cs.ok + ' / ' + cs.tot + '</b><small>cosmétiques</small></div>' +
       '<div class="ch-stat"><b>' + cartesOk + ' / ' + cartesTot + '</b><small>cartes</small></div></div>' +
       '<p class="muted collec-intro">Les mascottes, couleurs, thèmes, bannières, cadres et cartes se débloquent dans les <b>événements</b> (calendrier de l\'Avent, défis, coffres, boutique…), pas avec les niveaux.</p>' +
+      (typeof viewBoutique === "function" ? '<button class="qcard sc-lien bout-entree" id="ouvrirBoutique" type="button"><b>🛍️ Boutique d\'événement</b><small>Dépense tes étoiles de fête pour débloquer des cosmétiques</small></button>' : "") +
       (typeof mascSectionHTML === "function" ? mascSectionHTML() : "") +
       (typeof themesSectionHTML === "function" ? themesSectionHTML() : "") +
       (typeof ambSectionHTML === "function" ? ambSectionHTML() : "") +
@@ -13404,6 +13423,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     cpBody.querySelectorAll("[data-ban]").forEach(b => b.onclick = () => { setRegl({ banniere: b.dataset.ban }); viewMaCollection(); });
     cpBody.querySelectorAll("[data-cad]").forEach(b => b.onclick = () => { setRegl({ cadre: b.dataset.cad }); if (typeof appliquerCadre === "function") appliquerCadre(); viewMaCollection(); });
     if ($("collecCartes") && typeof viewCollection === "function") $("collecCartes").onclick = () => viewCollection();
+    if ($("ouvrirBoutique") && typeof viewBoutique === "function") $("ouvrirBoutique").onclick = () => viewBoutique();
     window.scrollTo(0, 0);
   }
 
@@ -13792,6 +13812,92 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   /*TEST-DEV-FIN*/
 
   // =====================================================================
+  //  LOT 6 — BOUTIQUE D'ÉVÉNEMENT
+  //  On DÉPENSE des étoiles de fête (gagnées dans les événements : Avent, défi,
+  //  ligue, coffres, cartes en double) pour débloquer des cosmétiques. L'XP et
+  //  les niveaux ne s'achètent PAS et ne servent JAMAIS ici : la boutique ne
+  //  touche qu'au porte-monnaie d'étoiles (etoilesRetire) et à l'inventaire
+  //  (cosmoDebloquer). Aucune nouvelle donnée persistante : tout passe par
+  //  jeux-inventaire, déjà couvert par l'Export/Import et le « Réinitialiser ».
+  // =====================================================================
+  const BOUT_PRIX = { ms: 60, mc: 40, th: 50, amb: 90, av: 30, ban: 45, cad: 55 };
+
+  // Catalogue : on réutilise les listes de cosmétiques des autres modules (lues au
+  // moment de l'affichage, jamais à l'évaluation → pas de dépendance d'ordre).
+  function boutCatalogue() {
+    const c = [];
+    if (typeof MASC_SKINS !== "undefined") c.push({ cat: "ms", titre: "🐣 Mascottes", items: MASC_SKINS.map(s => ({ id: s[0], nom: s[1] })) });
+    if (typeof MASC_COLORS !== "undefined") c.push({ cat: "mc", titre: "🎨 Couleurs de mascotte", items: MASC_COLORS.map(x => ({ id: x[0], nom: x[1], sw: x[2] })) });
+    if (typeof RC_THEMES !== "undefined") c.push({ cat: "th", titre: "🖌️ Couleurs de l'appli", items: RC_THEMES.map(x => ({ id: x[0], nom: x[1], sw: x[2] })) });
+    if (typeof AMBIANCES !== "undefined") c.push({ cat: "amb", titre: "🌈 Ambiances complètes", items: AMBIANCES.map(x => ({ id: x[0], nom: x[1], em: x[2], sw: x[4] })) });
+    if (typeof BANNIERES !== "undefined") c.push({ cat: "ban", titre: "🎏 Bannières de profil", items: BANNIERES.map(x => ({ id: x[0], nom: x[1], grad: x[2] })) });
+    if (typeof CADRES !== "undefined") c.push({ cat: "cad", titre: "⭕ Cadres d'avatar", items: CADRES.map(x => ({ id: x[0], nom: x[1], grad: x[2] })) });
+    if (typeof RC_AVATARS !== "undefined") c.push({ cat: "av", titre: "😀 Avatars", items: RC_AVATARS.map(x => ({ id: x[0], nom: x[1], em: x[0] })) });
+    return c;
+  }
+  function boutPreview(cat, it) {
+    if (cat === "ms") return '<span class="masc-mini" aria-hidden="true">' + (typeof mascotteSVG === "function" ? mascotteSVG("idle", { skin: it.id, size: 40 }) : "🐣") + '</span>';
+    if (cat === "mc" || cat === "th") return '<span class="bout-sw" aria-hidden="true" style="background:' + it.sw + '"></span>';
+    if (cat === "amb") return '<span class="bout-sw" aria-hidden="true" style="background:' + it.sw + '"><span class="bout-amb-em">' + it.em + '</span></span>';
+    if (cat === "ban") return '<span class="bout-grad" aria-hidden="true" style="background:' + it.grad + '"></span>';
+    if (cat === "cad") return '<span class="bout-ring" aria-hidden="true" style="background:' + it.grad + '"></span>';
+    if (cat === "av") return '<span class="bout-em" aria-hidden="true">' + it.em + '</span>';
+    return "";
+  }
+  // Achète un cosmétique : "deja" / "pauvre" / "ok". Ne dépense QUE des étoiles de fête.
+  function boutAcheter(cat, id) {
+    const key = cosmoK(cat, id);
+    if (cosmoPossede(key)) return "deja";
+    const prix = BOUT_PRIX[cat] || 50;
+    if (etoiles() < prix) return "pauvre";
+    etoilesRetire(prix);
+    cosmoDebloquer(key);
+    return "ok";
+  }
+  // Nombre d'objets encore achetables (non possédés, hors gratuits) — pour la pastille d'accueil.
+  function boutDispo() {
+    let n = 0;
+    boutCatalogue().forEach(g => g.items.forEach(it => { const k = cosmoK(g.cat, it.id); if (!COSMO_DEF_SET.has(k) && !cosmoPossede(k)) n++; }));
+    return n;
+  }
+
+  function viewBoutique() {
+    st = null; T = null; nav = { view: "boutique" }; show("cp"); enter("boutique", viewBoutique);
+    cpTitle.textContent = "Boutique d'événement"; cpSub.textContent = "Dépense tes étoiles de fête";
+    const solde = etoiles();
+    const sections = boutCatalogue().map(g => {
+      const items = g.items.filter(it => !COSMO_DEF_SET.has(cosmoK(g.cat, it.id)));
+      if (!items.length) return "";
+      const prix = BOUT_PRIX[g.cat] || 50;
+      const cards = items.map(it => {
+        const key = cosmoK(g.cat, it.id), poss = cosmoPossede(key), assez = solde >= prix;
+        return '<div class="bout-card' + (poss ? " poss" : "") + '">' + boutPreview(g.cat, it) +
+          '<b class="bout-nom">' + esc(it.nom) + '</b>' +
+          (poss ? '<span class="bout-etat">✓ Possédé</span>'
+            : '<button class="bout-buy' + (assez ? "" : " off") + '" type="button" data-buy="' + g.cat + "\u001f" + it.id + '"' + (assez ? "" : " disabled aria-disabled=\"true\"") + '>✨ ' + prix + '</button>') +
+          '</div>';
+      }).join("");
+      return '<section class="home-sec"><div class="sec-head"><h2 class="eyebrow">' + g.titre + '</h2><span class="muted">✨ ' + prix + ' / pièce</span></div><div class="bout-grid">' + cards + '</div></section>';
+    }).join("");
+    cpBody.innerHTML =
+      '<div class="collec-hero bout-hero"><div class="ch-wallet"><span class="ch-star" aria-hidden="true">✨</span><b>' + solde + '</b><small>étoiles de fête</small></div></div>' +
+      '<p class="muted collec-intro">Dépense <b>uniquement</b> tes étoiles de fête, gagnées dans les événements (Avent, défi du jour, ligue, coffres, cartes en double). ' +
+      'L\'XP et les niveaux ne s\'achètent pas et ne servent jamais ici. Équipe ensuite tes objets dans « Ma collection ».</p>' +
+      (sections || '<p class="muted">Tu possèdes déjà tous les cosmétiques, bravo ! 🎉</p>');
+    cpBody.querySelectorAll("[data-buy]").forEach(b => b.onclick = () => {
+      const parts = b.dataset.buy.split("\u001f"), r = boutAcheter(parts[0], parts[1]);
+      if (r === "ok" && typeof celebrer === "function") celebrer("record");
+      if (r === "ok" && typeof appliquerCadre === "function") appliquerCadre();
+      viewBoutique();
+    });
+    window.scrollTo(0, 0);
+  }
+
+  /*TEST-DEV-DEBUT*/
+  if (location.hash === "#test") window.__BOUT = { catalogue: boutCatalogue, acheter: boutAcheter, prix: BOUT_PRIX, dispo: boutDispo, voir: viewBoutique };
+  /*TEST-DEV-FIN*/
+
+  // =====================================================================
   //  LOT 5 — PROTECTION DE SÉRIE (JOKER)
   //  Un « joker » sauve la série quand une seule journée est manquée.
   //  On gagne 1 joker tous les 7 jours actifs, 2 en réserve au maximum.
@@ -14110,7 +14216,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   //  Nouvelles clés localStorage : jeux-profil, jeux-reglages, jeux-jours-actifs, jeux-compteurs,
   //  jeux-notions-a-revoir (les clés existantes ne changent pas).
   // =====================================================================
-  const APP_VERSION = "2.33";   // remplacé par build.py (versionName de android/AndroidManifest.xml)
+  const APP_VERSION = "2.34";   // remplacé par build.py (versionName de android/AndroidManifest.xml)
   // Empreinte publique du certificat de la clé officielle (pas un secret) : un APK signé par une autre clé est signalé.
   const SIGNATURE_OFFICIELLE = "973c2f8862e25399a2d05f4dd323d6c011f0516244c7ed194714ec97e6ba7c38";
   function aproposVerif() {

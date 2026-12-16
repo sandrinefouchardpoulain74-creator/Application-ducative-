@@ -165,6 +165,7 @@
       '<div class="ch-stat"><b>' + cs.ok + ' / ' + cs.tot + '</b><small>cosmétiques</small></div>' +
       '<div class="ch-stat"><b>' + cartesOk + ' / ' + cartesTot + '</b><small>cartes</small></div></div>' +
       '<p class="muted collec-intro">Les mascottes, couleurs, thèmes, bannières, cadres et cartes se débloquent dans les <b>événements</b> (calendrier de l\'Avent, défis, coffres, boutique…), pas avec les niveaux.</p>' +
+      (typeof viewBoutique === "function" ? '<button class="qcard sc-lien bout-entree" id="ouvrirBoutique" type="button"><b>🛍️ Boutique d\'événement</b><small>Dépense tes étoiles de fête pour débloquer des cosmétiques</small></button>' : "") +
       (typeof mascSectionHTML === "function" ? mascSectionHTML() : "") +
       (typeof themesSectionHTML === "function" ? themesSectionHTML() : "") +
       (typeof ambSectionHTML === "function" ? ambSectionHTML() : "") +
@@ -181,6 +182,7 @@
     cpBody.querySelectorAll("[data-ban]").forEach(b => b.onclick = () => { setRegl({ banniere: b.dataset.ban }); viewMaCollection(); });
     cpBody.querySelectorAll("[data-cad]").forEach(b => b.onclick = () => { setRegl({ cadre: b.dataset.cad }); if (typeof appliquerCadre === "function") appliquerCadre(); viewMaCollection(); });
     if ($("collecCartes") && typeof viewCollection === "function") $("collecCartes").onclick = () => viewCollection();
+    if ($("ouvrirBoutique") && typeof viewBoutique === "function") $("ouvrirBoutique").onclick = () => viewBoutique();
     window.scrollTo(0, 0);
   }
 
