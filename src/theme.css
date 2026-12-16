@@ -1002,3 +1002,12 @@ button.carte:active { transform: scale(.95); }
   .lig-offline p { margin: 0 0 10px; color: var(--text-2); font-size: 0.92rem; }
   :root[data-theme="dark"] .lig-table.big .lig-row.promo { background: color-mix(in srgb, #16a34a 22%, transparent); }
   :root[data-theme="dark"] .lig-table.big .lig-row.releg { background: color-mix(in srgb, #dc2626 20%, transparent); }
+
+  /* LOT 5 — Cartes : barre de progression d'album, badge complet, bonus, doublon */
+  .alb-bar { height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--text-2) 22%, transparent); overflow: hidden; margin: 0 0 10px; }
+  .alb-bar i { display: block; height: 100%; border-radius: 999px; background: var(--accent); transition: width .4s ease; }
+  .alb-ok { font-size: 0.72rem; font-weight: 800; color: #16a34a; margin-left: 6px; }
+  :root[data-theme="dark"] .alb-ok { color: #4ade80; }
+  .collec-info { margin: -4px 0 14px; font-size: 0.88rem; }
+  .cg-bonus { display: block; color: #e0a800; font-weight: 800; margin-top: 2px; }
+  .carte-gagnee.doublon { background: color-mix(in srgb, var(--accent) 8%, var(--card)); cursor: default; }

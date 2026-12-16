@@ -68,11 +68,21 @@
     ]}
   ];
 
+  // LOT 5 : un doublon se convertit en étoiles de fête (selon la rareté), et compléter
+  // un album rapporte un bonus unique. Les méta-clés (_alb_*, _dupE) sont rangées dans le
+  // même objet COLLEC ; elles commencent par « _ » et ne correspondent à aucun id de carte,
+  // donc elles sont ignorées par les compteurs et fusionnent sans heurt à l'import.
+  const CARTE_DUP_ETOILES = { 1: 2, 2: 4, 3: 8 };
+  const CARTE_ALBUM_BONUS = 25;
   function collecGet() { return lsGet(COLLEC, {}) || {}; }
   function collecPossede(id) { return !!collecGet()[id]; }
   function collecCartes() { return CARTES_ALBUMS.reduce((a, al) => a.concat(al.cartes.map(c => ({ al: al, c: c }))), []); }
   function collecTotalPossede() { const o = collecGet(); return collecCartes().filter(x => o[x.c.id]).length; }
-  // Tire une carte encore manquante (pondérée par rareté), l'enregistre et la renvoie. null si album complet.
+  function collecAlbumComplet(alId, owned) { owned = owned || collecGet(); const al = CARTES_ALBUMS.find(a => a.id === alId); return !!al && al.cartes.every(c => owned[c.id]); }
+  function collecAlbumsFinis() { const o = collecGet(); return CARTES_ALBUMS.filter(al => al.cartes.every(c => o[c.id])).length; }
+  function collecDupEtoiles() { return +(collecGet()["_dupE"] || 0); }
+  // Tire une carte encore manquante (pondérée par rareté), l'enregistre et la renvoie. null si tout possédé.
+  // Si la carte complète son album pour la première fois : bonus d'étoiles (pick.albumFini / pick.bonus).
   function carteGagner() {
     const owned = collecGet(), manquantes = collecCartes().filter(x => !owned[x.c.id]);
     if (!manquantes.length) return null;
@@ -80,8 +90,26 @@
     let tot = poids.reduce((a, b) => a + b, 0), r = Math.random() * tot, idx = 0;
     for (; idx < poids.length; idx++) { r -= poids[idx]; if (r <= 0) break; }
     const pick = manquantes[Math.min(idx, manquantes.length - 1)];
-    owned[pick.c.id] = Date.now(); lsSet(COLLEC, owned);
+    owned[pick.c.id] = Date.now();
+    let bonus = 0, albumFini = false;
+    if (collecAlbumComplet(pick.al.id, owned) && !owned["_alb_" + pick.al.id]) {
+      owned["_alb_" + pick.al.id] = Date.now(); bonus = CARTE_ALBUM_BONUS; albumFini = true;
+      if (typeof etoilesAjout === "function") etoilesAjout(bonus);
+    }
+    lsSet(COLLEC, owned);
+    pick.albumFini = albumFini; pick.bonus = bonus;
     return pick;
+  }
+  // Tirage unifié pour les événements (défi, Avent, coffres, boutique) : une nouvelle carte si
+  // possible, sinon un DOUBLON converti en étoiles de fête. Renvoie { pick, doublon, carte, etoiles }.
+  function carteTirer() {
+    const pick = carteGagner();
+    if (pick) return { pick: pick, doublon: false, carte: pick.c, etoiles: pick.bonus || 0 };
+    const all = collecCartes(), x = all[Math.floor(Math.random() * all.length)] || all[0];
+    const et = CARTE_DUP_ETOILES[x.c.rarete] || 2, owned = collecGet();
+    owned["_dupE"] = (+owned["_dupE"] || 0) + et; lsSet(COLLEC, owned);
+    if (typeof etoilesAjout === "function") etoilesAjout(et);
+    return { pick: null, doublon: true, carte: x.c, album: x.al, etoiles: et };
   }
   // Récompense de fin de test : garantie sur sans-faute/record, sinon 50 % si au moins la moitié juste.
   function carteRecompenseTest(reaction, reussies, total) {
@@ -97,8 +125,14 @@
   function carteGagneeHTML(pick) {
     if (!pick) return "";
     return '<button class="carte-gagnee" id="carteGagnee" type="button" aria-label="Voir ma collection">' +
-      '<div class="cg-txt"><b>🎁 Nouvelle carte !</b><small>' + esc(pick.c.nom) + ' · album « ' + esc(pick.al.nom) + ' »</small></div>' +
+      '<div class="cg-txt"><b>🎁 Nouvelle carte !</b><small>' + esc(pick.c.nom) + ' · album « ' + esc(pick.al.nom) + ' »</small>' +
+      (pick.albumFini ? '<small class="cg-bonus">🏅 Album complété ! ✨ +' + pick.bonus + ' étoiles</small>' : '') + '</div>' +
       carteFaceHTML(pick.c, "mini") + '</button>';
+  }
+  // Bloc « doublon » : carte déjà possédée convertie en étoiles de fête (coffres/boutique).
+  function carteDoublonHTML(tir) {
+    if (!tir || !tir.doublon) return "";
+    return '<div class="carte-gagnee doublon"><div class="cg-txt"><b>🃏 Carte en double</b><small>' + esc(tir.carte.nom) + ' · convertie en ✨ +' + tir.etoiles + ' étoiles</small></div>' + carteFaceHTML(tir.carte, "mini") + '</div>';
   }
 
   // Écran « Ma collection » : albums, cartes obtenues (face + info au clic) / manquantes (verrouillées).
@@ -108,19 +142,24 @@
     const owned = collecGet(), total = collecCartes().length, nb = collecTotalPossede();
     cpTitle.textContent = "Ma collection"; cpSub.textContent = nb + " / " + total + " cartes · touche une carte pour lire son info";
     const albums = CARTES_ALBUMS.map(al => {
-      const poss = al.cartes.filter(c => owned[c.id]).length;
+      const poss = al.cartes.filter(c => owned[c.id]).length, complet = poss === al.cartes.length, pct = Math.round(poss / al.cartes.length * 100);
       const cartes = al.cartes.map(c => {
         if (!owned[c.id]) return '<div class="carte vide" aria-label="Carte à débloquer"><span class="carte-em" aria-hidden="true">❓</span><small>À débloquer</small></div>';
         if (collecRetourne[c.id]) return '<button class="carte dos ' + CARTE_RARETE[c.rarete][0] + '" type="button" data-flip="' + c.id + '"><small class="carte-info">' + esc(c.info) + '</small></button>';
         return '<button class="carte ' + CARTE_RARETE[c.rarete][0] + '" type="button" data-flip="' + c.id + '"><span class="carte-em" aria-hidden="true">' + c.emoji + '</span><b class="carte-nom">' + esc(c.nom) + '</b><span class="carte-rar">' + CARTE_RARETE[c.rarete][1] + '</span></button>';
       }).join("");
-      return '<section class="home-sec"><div class="sec-head"><h2 class="eyebrow">' + al.icone + ' ' + esc(al.nom) + '</h2><span class="muted">' + poss + '/' + al.cartes.length + '</span></div><div class="carte-grid">' + cartes + '</div></section>';
+      return '<section class="home-sec"><div class="sec-head"><h2 class="eyebrow">' + al.icone + ' ' + esc(al.nom) + (complet ? ' <span class="alb-ok">✅ Complet</span>' : '') + '</h2><span class="muted">' + poss + '/' + al.cartes.length + '</span></div>' +
+        '<div class="alb-bar"><i style="width:' + Math.max(3, pct) + '%"></i></div>' +
+        '<div class="carte-grid">' + cartes + '</div></section>';
     }).join("");
-    cpBody.innerHTML = '<div class="qcard collec-tot"><b>' + nb + ' / ' + total + '</b><small>cartes collectionnées</small></div>' + albums +
+    const finis = collecAlbumsFinis(), dupE = collecDupEtoiles();
+    cpBody.innerHTML = '<div class="qcard collec-tot"><b>' + nb + ' / ' + total + '</b><small>cartes collectionnées · ' + finis + '/' + CARTES_ALBUMS.length + ' albums complets</small></div>' +
+      '<p class="muted collec-info">Gagne des cartes au défi du jour, dans les événements et en réussissant tes tests. Compléter un album rapporte ✨ ' + CARTE_ALBUM_BONUS + ' étoiles. Une carte en double se transforme en étoiles de fête' + (dupE > 0 ? ' (déjà ✨ ' + dupE + ' gagnées ainsi)' : '') + '.</p>' +
+      albums +
       (nb === 0 ? '<p class="muted">Réussis des tests pour gagner tes premières cartes ! Un sans-faute ou un record en donne une à coup sûr.</p>' : '');
     cpBody.querySelectorAll("[data-flip]").forEach(b => b.onclick = () => { const id = b.dataset.flip; collecRetourne[id] = !collecRetourne[id]; viewCollection(); });
   }
 
   /*TEST-DEV-DEBUT*/
-  if (location.hash === "#test") window.__COLLEC = { gagner: carteGagner, total: collecTotalPossede, voir: () => viewCollection(), cartes: collecCartes };
+  if (location.hash === "#test") window.__COLLEC = { gagner: carteGagner, tirer: carteTirer, total: collecTotalPossede, voir: () => viewCollection(), cartes: collecCartes, albumsFinis: collecAlbumsFinis, dupEtoiles: collecDupEtoiles };
   /*TEST-DEV-FIN*/
