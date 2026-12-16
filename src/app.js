@@ -106,15 +106,17 @@
     // Les matières « Bientôt » (aucun contenu) ne sont pas montrées sur l'accueil
     const mine = mats.filter(x => x.r.ready && x.m.section === "matieres").concat(mats.filter(x => x.m.section === "langues" && x.r.ready)).slice(0, 8);
     $("homeBody").innerHTML =
+      (cl && typeof banniereHomeHTML === "function" ? banniereHomeHTML() : "") +
       '<header class="app-head"><div class="brandbar"><span class="logo" aria-hidden="true">' + LOGO_SVG + '</span><span class="brand-txt"><span class="app-name">Application éducative</span><span class="app-tag">Du CP à la Terminale</span></span></div>' +
       (cl && typeof avatarBadgeHTML === "function" ? avatarBadgeHTML() : "") +
       '<h1 class="greet">' + hello + '</h1><p class="greet-sub">' + (cl ? 'Classe de <b>' + NIV(cl).nom + '</b> · <button class="linkish" id="chgClass" type="button">changer</button>' : 'Qu\'est-ce qu\'on apprend aujourd\'hui ?') + '</p>' + (cl && typeof titBadgeHTML === "function" ? titBadgeHTML() : "") + '</header>' +
       (cl && typeof mascotteHomeHTML === "function" ? mascotteHomeHTML() : "") +
+      (cl && typeof aventHomeHTML === "function" ? aventHomeHTML() : "") +
       (cl && typeof djHomeHTML === "function" ? djHomeHTML() : "") +
       '<button class="home-search" id="homeSearch" type="button"><span class="hs-ico" aria-hidden="true">🔎</span><span>Rechercher un chapitre, une notion…</span></button>' +
       '<button class="home-search" id="homeAide" type="button"><span class="hs-ico" aria-hidden="true">📘</span><span>Aide-mémoire : conjugaison, formules, dates…</span></button>' +
       (cl ? '<button class="home-search" id="homeQuiz" type="button"><span class="hs-ico" aria-hidden="true">⚡</span><span>Quiz rapide général : toutes tes matières, chrono…</span></button>' : "") +
-      (cl && typeof collecTotalPossede === "function" ? '<button class="home-search" id="homeCollec" type="button"><span class="hs-ico" aria-hidden="true">🃏</span><span>Ma collection de cartes · ' + collecTotalPossede() + ' obtenues</span></button>' : "") +
+      (cl && typeof viewMaCollection === "function" ? '<button class="home-search" id="homeCollec" type="button"><span class="hs-ico" aria-hidden="true">🎁</span><span>Ma collection · mascottes, thèmes, cartes…</span></button>' : "") +
       (cl && typeof xpBarHTML === "function" ? xpBarHTML(true) : "") +
       (cl && typeof objHebdoHTML === "function" ? objHebdoHTML(objEditing) : "") +
       (!cl ? '<section class="home-sec first" aria-label="Ma classe"><h2 class="eyebrow">Choisis ta classe</h2><div class="chips wrap" role="group" aria-label="Choisir ma classe">' +
@@ -146,7 +148,8 @@
     if ($("homeSearch")) $("homeSearch").onclick = () => viewRecherche("");
     if ($("homeAide")) $("homeAide").onclick = () => viewAideMemoire();
     if ($("homeQuiz")) $("homeQuiz").onclick = () => viewQuizRapide();
-    if ($("homeCollec") && typeof viewCollection === "function") $("homeCollec").onclick = () => viewCollection();
+    if ($("homeCollec") && typeof viewMaCollection === "function") $("homeCollec").onclick = () => viewMaCollection();
+    if ($("homeAvent") && typeof viewAvent === "function") $("homeAvent").onclick = () => viewAvent();
     if ($("djBtn") && typeof djLancer === "function") $("djBtn").onclick = () => djLancer();
     if (typeof objWire === "function") objWire(hb, renderHome);
     if ($("seanceBtn")) $("seanceBtn").onclick = () => seanceDuJour();

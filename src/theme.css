@@ -900,3 +900,73 @@ button.carte:active { transform: scale(.95); }
 .part-btns { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
 .part-btns .btn { margin: 0; }
 :root.anim-reduites .part-ov { animation: none; }
+
+  /* =============================================================
+     ÉVÉNEMENTS — LOT 1 (collection, monnaie) + LOT 2 (Avent)
+     ============================================================= */
+  /* Portefeuille « étoiles de fête » */
+  .wallet { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: var(--brand-soft); color: var(--brand-ink); font-weight: 800; font-size: 0.9rem; }
+  .wallet-ico { font-size: 0.95rem; }
+  /* Bannière de profil (haut de l'accueil) */
+  .home-banniere { height: 54px; border-radius: 16px; margin-bottom: 14px; box-shadow: var(--sh-1); position: relative; overflow: hidden; }
+  .home-banniere::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.25), transparent); transform: translateX(-100%); animation: ban-shine 5s ease-in-out infinite; }
+  @keyframes ban-shine { 0%,60% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+  :root.anim-reduites .home-banniere::after { animation: none; }
+  /* Anneau « cadre d'avatar » sur la pastille d'accueil */
+  .greet-ava { box-shadow: 0 0 0 3px var(--cadre, transparent), var(--sh-1); }
+  /* Hub « Ma collection » */
+  .collec-hero { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+  .collec-hero > div { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 8px; text-align: center; box-shadow: var(--sh-1); }
+  .collec-hero b { display: block; font-size: 1.25rem; }
+  .collec-hero small { color: var(--muted); font-size: 0.74rem; }
+  .ch-wallet { background: linear-gradient(140deg, var(--brand), var(--brand-600)) !important; border: none !important; color: #fff; }
+  .ch-wallet small { color: rgba(255,255,255,.85); }
+  .ch-star { font-size: 1.1rem; }
+  .collec-intro { margin: 0 0 8px; }
+  /* Grilles bannières / cadres */
+  .ban-card, .cad-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 8px; text-align: center; cursor: pointer; font: inherit; color: inherit; box-shadow: var(--sh-1); }
+  .ban-card b, .cad-card b { display: block; font-size: 0.82rem; margin-top: 6px; }
+  .ban-card small, .cad-card small { display: block; color: var(--muted); font-size: 0.72rem; }
+  .ban-card.sel, .cad-card.sel { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand-soft); }
+  .ban-card.lock, .cad-card.lock { opacity: .55; cursor: default; }
+  .ban-prev { display: block; height: 34px; border-radius: 9px; border: 1px solid var(--line); }
+  .cad-prev { display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 999px; }
+  .cad-prev i { width: 26px; height: 26px; border-radius: 999px; background: var(--surface); display: block; }
+  /* Carte d'accueil « Calendrier de l'Avent » */
+  .home-avent { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; cursor: pointer; font: inherit; color: #fff; border: none; border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; background: linear-gradient(135deg, #c81e3a, #166534); box-shadow: var(--sh-2); position: relative; overflow: hidden; }
+  .home-avent::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(circle, rgba(255,255,255,.9) 1px, transparent 1.5px); background-size: 22px 22px; opacity: .25; }
+  .hav-ico { font-size: 1.7rem; position: relative; }
+  .hav-txt { flex: 1; position: relative; } .hav-txt b { display: block; font-size: 1rem; } .hav-txt small { color: rgba(255,255,255,.9); font-size: 0.82rem; }
+  .hav-badge { position: relative; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; background: #fff; color: #c81e3a; font-weight: 800; font-size: 0.85rem; display: grid; place-items: center; }
+  .hav-chev { position: relative; font-size: 1.4rem; opacity: .85; }
+  /* Écran du calendrier de l'Avent */
+  .av-entete { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .av-intro { margin: 0; color: var(--text-2); font-size: 0.9rem; flex: 1; min-width: 180px; }
+  .av-grille { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media (min-width: 560px) { .av-grille { grid-template-columns: repeat(5, 1fr); } }
+  .av-case { position: relative; aspect-ratio: 1 / 1; border-radius: 14px; border: 2px solid transparent; cursor: pointer; font: inherit; display: grid; place-items: center; background: linear-gradient(145deg, #d6264a, #a3153a); color: #fff; box-shadow: var(--sh-1); overflow: hidden; }
+  .av-case:nth-child(2n) { background: linear-gradient(145deg, #1b8a4e, #146b3a); }
+  .av-num { font-size: 1.35rem; font-weight: 800; text-shadow: 0 1px 2px rgba(0,0,0,.25); }
+  .av-cad { position: absolute; bottom: 5px; right: 6px; font-size: 0.8rem; opacity: .9; }
+  .av-rec { font-size: 1.7rem; }
+  .av-case.ouvert { background: var(--surface); border-color: var(--line); color: var(--text); box-shadow: none; }
+  .av-case.ouvrable { animation: av-pulse 1.8s ease-in-out infinite; border-color: #fde68a; }
+  @keyframes av-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(253,224,71,.6); } 50% { box-shadow: 0 0 0 6px rgba(253,224,71,0); } }
+  :root.anim-reduites .av-case.ouvrable { animation: none; }
+  .av-case.futur { background: var(--surface-2); color: var(--muted); cursor: default; box-shadow: none; border: 1px dashed var(--line); }
+  .av-case.futur .av-num { text-shadow: none; }
+  .av-case.noel { grid-column: span 2; aspect-ratio: 2 / 1; background: linear-gradient(145deg, #b8860b, #7c3aed); }
+  .av-case.noel.ouvert { background: var(--surface); }
+  /* Neige décorative discrète en haut de l'écran */
+  .av-snow { position: absolute; left: 0; right: 0; height: 0; pointer-events: none; }
+  /* Pop de révélation */
+  .av-pop { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px; background: rgba(10,12,24,.55); }
+  .av-pop[hidden] { display: none; }
+  .av-pop-card { width: 100%; max-width: 340px; background: var(--surface); border-radius: 20px; padding: 24px; text-align: center; box-shadow: var(--sh-3); animation: av-pop-in .25s ease; }
+  @keyframes av-pop-in { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  :root.anim-reduites .av-pop-card { animation: none; }
+  .av-pop-em { font-size: 3rem; display: block; }
+  .av-pop-card b { display: block; font-size: 1.1rem; margin: 8px 0 4px; }
+  .av-pop-card p { margin: 0 0 16px; color: var(--text-2); font-size: 0.92rem; }
+  .av-pop-card .btn { margin: 0; }
+  .rc-xpinfo { margin: -4px 0 16px; }

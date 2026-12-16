@@ -1451,6 +1451,76 @@ button.carte:active { transform: scale(.95); }
 .part-btns .btn { margin: 0; }
 :root.anim-reduites .part-ov { animation: none; }
 
+  /* =============================================================
+     ÉVÉNEMENTS — LOT 1 (collection, monnaie) + LOT 2 (Avent)
+     ============================================================= */
+  /* Portefeuille « étoiles de fête » */
+  .wallet { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: var(--brand-soft); color: var(--brand-ink); font-weight: 800; font-size: 0.9rem; }
+  .wallet-ico { font-size: 0.95rem; }
+  /* Bannière de profil (haut de l'accueil) */
+  .home-banniere { height: 54px; border-radius: 16px; margin-bottom: 14px; box-shadow: var(--sh-1); position: relative; overflow: hidden; }
+  .home-banniere::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.25), transparent); transform: translateX(-100%); animation: ban-shine 5s ease-in-out infinite; }
+  @keyframes ban-shine { 0%,60% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+  :root.anim-reduites .home-banniere::after { animation: none; }
+  /* Anneau « cadre d'avatar » sur la pastille d'accueil */
+  .greet-ava { box-shadow: 0 0 0 3px var(--cadre, transparent), var(--sh-1); }
+  /* Hub « Ma collection » */
+  .collec-hero { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+  .collec-hero > div { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 8px; text-align: center; box-shadow: var(--sh-1); }
+  .collec-hero b { display: block; font-size: 1.25rem; }
+  .collec-hero small { color: var(--muted); font-size: 0.74rem; }
+  .ch-wallet { background: linear-gradient(140deg, var(--brand), var(--brand-600)) !important; border: none !important; color: #fff; }
+  .ch-wallet small { color: rgba(255,255,255,.85); }
+  .ch-star { font-size: 1.1rem; }
+  .collec-intro { margin: 0 0 8px; }
+  /* Grilles bannières / cadres */
+  .ban-card, .cad-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 8px; text-align: center; cursor: pointer; font: inherit; color: inherit; box-shadow: var(--sh-1); }
+  .ban-card b, .cad-card b { display: block; font-size: 0.82rem; margin-top: 6px; }
+  .ban-card small, .cad-card small { display: block; color: var(--muted); font-size: 0.72rem; }
+  .ban-card.sel, .cad-card.sel { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand-soft); }
+  .ban-card.lock, .cad-card.lock { opacity: .55; cursor: default; }
+  .ban-prev { display: block; height: 34px; border-radius: 9px; border: 1px solid var(--line); }
+  .cad-prev { display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 999px; }
+  .cad-prev i { width: 26px; height: 26px; border-radius: 999px; background: var(--surface); display: block; }
+  /* Carte d'accueil « Calendrier de l'Avent » */
+  .home-avent { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; cursor: pointer; font: inherit; color: #fff; border: none; border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; background: linear-gradient(135deg, #c81e3a, #166534); box-shadow: var(--sh-2); position: relative; overflow: hidden; }
+  .home-avent::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(circle, rgba(255,255,255,.9) 1px, transparent 1.5px); background-size: 22px 22px; opacity: .25; }
+  .hav-ico { font-size: 1.7rem; position: relative; }
+  .hav-txt { flex: 1; position: relative; } .hav-txt b { display: block; font-size: 1rem; } .hav-txt small { color: rgba(255,255,255,.9); font-size: 0.82rem; }
+  .hav-badge { position: relative; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; background: #fff; color: #c81e3a; font-weight: 800; font-size: 0.85rem; display: grid; place-items: center; }
+  .hav-chev { position: relative; font-size: 1.4rem; opacity: .85; }
+  /* Écran du calendrier de l'Avent */
+  .av-entete { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .av-intro { margin: 0; color: var(--text-2); font-size: 0.9rem; flex: 1; min-width: 180px; }
+  .av-grille { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media (min-width: 560px) { .av-grille { grid-template-columns: repeat(5, 1fr); } }
+  .av-case { position: relative; aspect-ratio: 1 / 1; border-radius: 14px; border: 2px solid transparent; cursor: pointer; font: inherit; display: grid; place-items: center; background: linear-gradient(145deg, #d6264a, #a3153a); color: #fff; box-shadow: var(--sh-1); overflow: hidden; }
+  .av-case:nth-child(2n) { background: linear-gradient(145deg, #1b8a4e, #146b3a); }
+  .av-num { font-size: 1.35rem; font-weight: 800; text-shadow: 0 1px 2px rgba(0,0,0,.25); }
+  .av-cad { position: absolute; bottom: 5px; right: 6px; font-size: 0.8rem; opacity: .9; }
+  .av-rec { font-size: 1.7rem; }
+  .av-case.ouvert { background: var(--surface); border-color: var(--line); color: var(--text); box-shadow: none; }
+  .av-case.ouvrable { animation: av-pulse 1.8s ease-in-out infinite; border-color: #fde68a; }
+  @keyframes av-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(253,224,71,.6); } 50% { box-shadow: 0 0 0 6px rgba(253,224,71,0); } }
+  :root.anim-reduites .av-case.ouvrable { animation: none; }
+  .av-case.futur { background: var(--surface-2); color: var(--muted); cursor: default; box-shadow: none; border: 1px dashed var(--line); }
+  .av-case.futur .av-num { text-shadow: none; }
+  .av-case.noel { grid-column: span 2; aspect-ratio: 2 / 1; background: linear-gradient(145deg, #b8860b, #7c3aed); }
+  .av-case.noel.ouvert { background: var(--surface); }
+  /* Neige décorative discrète en haut de l'écran */
+  .av-snow { position: absolute; left: 0; right: 0; height: 0; pointer-events: none; }
+  /* Pop de révélation */
+  .av-pop { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px; background: rgba(10,12,24,.55); }
+  .av-pop[hidden] { display: none; }
+  .av-pop-card { width: 100%; max-width: 340px; background: var(--surface); border-radius: 20px; padding: 24px; text-align: center; box-shadow: var(--sh-3); animation: av-pop-in .25s ease; }
+  @keyframes av-pop-in { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  :root.anim-reduites .av-pop-card { animation: none; }
+  .av-pop-em { font-size: 3rem; display: block; }
+  .av-pop-card b { display: block; font-size: 1.1rem; margin: 8px 0 4px; }
+  .av-pop-card p { margin: 0 0 16px; color: var(--text-2); font-size: 0.92rem; }
+  .av-pop-card .btn { margin: 0; }
+  .rc-xpinfo { margin: -4px 0 16px; }
+
 </style>
 </head>
 <body>
@@ -7985,15 +8055,17 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     // Les matières « Bientôt » (aucun contenu) ne sont pas montrées sur l'accueil
     const mine = mats.filter(x => x.r.ready && x.m.section === "matieres").concat(mats.filter(x => x.m.section === "langues" && x.r.ready)).slice(0, 8);
     $("homeBody").innerHTML =
+      (cl && typeof banniereHomeHTML === "function" ? banniereHomeHTML() : "") +
       '<header class="app-head"><div class="brandbar"><span class="logo" aria-hidden="true">' + LOGO_SVG + '</span><span class="brand-txt"><span class="app-name">Application éducative</span><span class="app-tag">Du CP à la Terminale</span></span></div>' +
       (cl && typeof avatarBadgeHTML === "function" ? avatarBadgeHTML() : "") +
       '<h1 class="greet">' + hello + '</h1><p class="greet-sub">' + (cl ? 'Classe de <b>' + NIV(cl).nom + '</b> · <button class="linkish" id="chgClass" type="button">changer</button>' : 'Qu\'est-ce qu\'on apprend aujourd\'hui ?') + '</p>' + (cl && typeof titBadgeHTML === "function" ? titBadgeHTML() : "") + '</header>' +
       (cl && typeof mascotteHomeHTML === "function" ? mascotteHomeHTML() : "") +
+      (cl && typeof aventHomeHTML === "function" ? aventHomeHTML() : "") +
       (cl && typeof djHomeHTML === "function" ? djHomeHTML() : "") +
       '<button class="home-search" id="homeSearch" type="button"><span class="hs-ico" aria-hidden="true">🔎</span><span>Rechercher un chapitre, une notion…</span></button>' +
       '<button class="home-search" id="homeAide" type="button"><span class="hs-ico" aria-hidden="true">📘</span><span>Aide-mémoire : conjugaison, formules, dates…</span></button>' +
       (cl ? '<button class="home-search" id="homeQuiz" type="button"><span class="hs-ico" aria-hidden="true">⚡</span><span>Quiz rapide général : toutes tes matières, chrono…</span></button>' : "") +
-      (cl && typeof collecTotalPossede === "function" ? '<button class="home-search" id="homeCollec" type="button"><span class="hs-ico" aria-hidden="true">🃏</span><span>Ma collection de cartes · ' + collecTotalPossede() + ' obtenues</span></button>' : "") +
+      (cl && typeof viewMaCollection === "function" ? '<button class="home-search" id="homeCollec" type="button"><span class="hs-ico" aria-hidden="true">🎁</span><span>Ma collection · mascottes, thèmes, cartes…</span></button>' : "") +
       (cl && typeof xpBarHTML === "function" ? xpBarHTML(true) : "") +
       (cl && typeof objHebdoHTML === "function" ? objHebdoHTML(objEditing) : "") +
       (!cl ? '<section class="home-sec first" aria-label="Ma classe"><h2 class="eyebrow">Choisis ta classe</h2><div class="chips wrap" role="group" aria-label="Choisir ma classe">' +
@@ -8025,7 +8097,8 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     if ($("homeSearch")) $("homeSearch").onclick = () => viewRecherche("");
     if ($("homeAide")) $("homeAide").onclick = () => viewAideMemoire();
     if ($("homeQuiz")) $("homeQuiz").onclick = () => viewQuizRapide();
-    if ($("homeCollec") && typeof viewCollection === "function") $("homeCollec").onclick = () => viewCollection();
+    if ($("homeCollec") && typeof viewMaCollection === "function") $("homeCollec").onclick = () => viewMaCollection();
+    if ($("homeAvent") && typeof viewAvent === "function") $("homeAvent").onclick = () => viewAvent();
     if ($("djBtn") && typeof djLancer === "function") $("djBtn").onclick = () => djLancer();
     if (typeof objWire === "function") objWire(hb, renderHome);
     if ($("seanceBtn")) $("seanceBtn").onclick = () => seanceDuJour();
@@ -12492,32 +12565,35 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   //  conserve volontairement profil et réglages (comme le thème) ; si le niveau
   //  rechute, un choix redevenu verrouillé revient simplement au défaut à l'affichage.
   // =====================================================================
+  // Avatars (emoji) — déblocage via ÉVÉNEMENT (cosmoPossede). 🦊 et 🐱 gratuits.
   const RC_AVATARS = [
-    ["🦊", "Renard", 1], ["🐱", "Chat", 1], ["🐼", "Panda", 2], ["🦉", "Hibou", 3],
-    ["🐯", "Tigre", 4], ["🐺", "Loup", 5], ["🦁", "Lion", 6], ["🐲", "Dragon", 7],
-    ["🦄", "Licorne", 8], ["🚀", "Fusée", 9], ["🌟", "Étoile", 10], ["👑", "Couronne", 12]
+    ["🦊", "Renard"], ["🐱", "Chat"], ["🐼", "Panda"], ["🦉", "Hibou"],
+    ["🐯", "Tigre"], ["🐺", "Loup"], ["🦁", "Lion"], ["🐲", "Dragon"],
+    ["🦄", "Licorne"], ["🚀", "Fusée"], ["🌟", "Étoile"], ["👑", "Couronne"]
   ];
   const RC_AVATAR_DEF = "🦊";
-  // id, nom, couleur de base (le clair/sombre s'adapte via color-mix), niveau requis
+  // id, nom, couleur de base (clair/sombre via color-mix) — déblocage via ÉVÉNEMENT. « indigo » gratuit.
   const RC_THEMES = [
-    ["indigo", "Indigo", "#4f46e5", 1], ["ocean", "Océan", "#0891b2", 2],
-    ["foret", "Forêt", "#059669", 3], ["rose", "Rose", "#e11d8f", 4],
-    ["violet", "Violet", "#7c3aed", 5], ["rubis", "Rubis", "#dc2626", 7],
-    ["ardoise", "Ardoise", "#475569", 9]
+    ["indigo", "Indigo", "#4f46e5"], ["ocean", "Océan", "#0891b2"],
+    ["foret", "Forêt", "#059669"], ["rose", "Rose", "#e11d8f"],
+    ["violet", "Violet", "#7c3aed"], ["rubis", "Rubis", "#dc2626"],
+    ["ardoise", "Ardoise", "#475569"]
   ];
+  function avaPossede(id) { return typeof cosmoPossede === "function" ? cosmoPossede("av:" + id) : true; }
+  function themePossede(id) { return typeof cosmoPossede === "function" ? cosmoPossede("th:" + id) : true; }
 
   function recompNiv() {
     try { return niveauXP(xpTotal()).lvl; } catch (e) { return 1; }
   }
-  // Avatar effectivement affiché : le choix s'il est encore débloqué, sinon le défaut.
+  // Avatar effectivement affiché : le choix s'il est débloqué (événement), sinon le défaut.
   function avatarChoisi() {
     const a = profil().avatar || RC_AVATAR_DEF, e = RC_AVATARS.find(x => x[0] === a);
-    return (e && e[2] <= recompNiv()) ? a : RC_AVATAR_DEF;
+    return (e && avaPossede(a)) ? a : RC_AVATAR_DEF;
   }
-  // Thème de couleur effectif (objet [id,nom,couleur,niv]).
+  // Thème de couleur effectif (objet [id,nom,couleur]).
   function accentChoisi() {
     const id = regl().accent || "indigo", t = RC_THEMES.find(x => x[0] === id);
-    return (t && t[3] <= recompNiv()) ? t : RC_THEMES[0];
+    return (t && themePossede(id)) ? t : RC_THEMES[0];
   }
   // Surcharge les variables --brand* sur :root (color-mix s'adapte au clair/sombre).
   function appliquerAccent() {
@@ -12537,46 +12613,49 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
 
   function enregistrerAvatar(em) { lsSet(PROFIL, Object.assign(profil(), { avatar: em })); }
 
-  function viewRecompenses() {
-    st = null; T = null; nav = { view: "recompenses" }; show("cp"); enter("recompenses", viewRecompenses);
-    cpTitle.textContent = "Récompenses"; cpSub.textContent = "Avatars et couleurs à débloquer avec tes XP";
-    const lvl = recompNiv(), avaSel = avatarChoisi(), accSel = (regl().accent || "indigo");
+  // Sections réutilisables (dans « Ma collection ») — déblocage par ÉVÉNEMENT.
+  function avatarsSectionHTML() {
+    const avaSel = avatarChoisi();
     const avaCards = RC_AVATARS.map(a => {
-      const open = a[2] <= lvl, on = a[0] === avaSel;
+      const open = avaPossede(a[0]), on = a[0] === avaSel;
       return '<button class="rc-ava' + (on ? " on" : "") + (open ? "" : " lock") + '" type="button"' +
         (open ? ' data-ava="' + a[0] + '"' : ' disabled aria-disabled="true"') + '>' +
         '<span class="rc-em" aria-hidden="true">' + a[0] + '</span><b>' + a[1] + '</b>' +
-        '<small>' + (open ? (on ? "✓ Choisi" : "Choisir") : "🔒 Niveau " + a[2]) + '</small></button>';
+        '<small>' + (open ? (on ? "✓ Choisi" : "Choisir") : "🔒 En événement") + '</small></button>';
     }).join("");
+    return '<section class="home-sec"><h2 class="eyebrow">🙂 Mon avatar</h2><div class="rc-grid">' + avaCards + '</div></section>';
+  }
+  function avatarsSectionWire(root, rerender) {
+    (root || document).querySelectorAll("[data-ava]").forEach(b => b.onclick = () => { enregistrerAvatar(b.dataset.ava); if (typeof rerender === "function") rerender(); });
+  }
+  function themesSectionHTML() {
+    const accSel = (regl().accent || "indigo");
     const thCards = RC_THEMES.map(t => {
-      const open = t[3] <= lvl, on = t[0] === accSel;
+      const open = themePossede(t[0]), on = t[0] === accSel;
       return '<button class="rc-th' + (on ? " on" : "") + (open ? "" : " lock") + '" type="button"' +
         ' style="--sw:' + t[2] + '"' + (open ? ' data-th="' + t[0] + '"' : ' disabled aria-disabled="true"') + '>' +
         '<span class="rc-sw" aria-hidden="true"></span><b>' + t[1] + '</b>' +
-        '<small>' + (open ? (on ? "✓ Choisi" : "Choisir") : "🔒 Niveau " + t[3]) + '</small></button>';
+        '<small>' + (open ? (on ? "✓ Choisi" : "Choisir") : "🔒 En événement") + '</small></button>';
     }).join("");
-    const nextA = RC_AVATARS.filter(a => a[2] > lvl).sort((a, b) => a[2] - b[2])[0];
-    const nextT = RC_THEMES.filter(t => t[3] > lvl).sort((a, b) => a[3] - b[3])[0];
-    const prochain = (nextA || nextT)
-      ? '<p class="rc-next">Prochain déblocage : ' + (nextA && (!nextT || nextA[2] <= nextT[3])
-          ? nextA[0] + ' ' + nextA[1] + ' au niveau ' + nextA[2]
-          : nextT[1] + ' au niveau ' + nextT[3]) + '.</p>'
-      : '<p class="rc-next">Tout est débloqué, bravo ! 🎉</p>';
+    return '<section class="home-sec"><h2 class="eyebrow">🎨 Couleur de l\'appli</h2><div class="rc-grid">' + thCards + '</div></section>';
+  }
+  function themesSectionWire(root, rerender) {
+    (root || document).querySelectorAll("[data-th]").forEach(b => b.onclick = () => { setRegl({ accent: b.dataset.th }); if (typeof appliquerAccent === "function") appliquerAccent(); if (typeof rerender === "function") rerender(); });
+  }
+
+  // Écran « Récompenses » : PROGRESSION (XP, niveau, titres) + lien vers la collection.
+  //  Les cosmétiques ne sont plus ici : ils se gagnent dans les ÉVÉNEMENTS (Ma collection).
+  function viewRecompenses() {
+    st = null; T = null; nav = { view: "recompenses" }; show("cp"); enter("recompenses", viewRecompenses);
+    cpTitle.textContent = "Ma progression"; cpSub.textContent = "Niveau, titres et collection";
     cpBody.innerHTML =
       xpBarHTML() +
-      (typeof mascSectionHTML === "function" ? mascSectionHTML() : "") +
+      '<p class="muted rc-xpinfo">Ton niveau mesure ta progression et compte pour le classement. Les mascottes, thèmes et autres objets se gagnent dans les <b>événements</b>.</p>' +
       (typeof titSectionHTML === "function" ? titSectionHTML() : "") +
-      (typeof ambSectionHTML === "function" ? ambSectionHTML() : "") +
-      '<section class="home-sec"><h2 class="eyebrow">🙂 Mon avatar</h2>' +
-      '<div class="rc-grid">' + avaCards + '</div></section>' +
-      '<section class="home-sec"><h2 class="eyebrow">🎨 Couleur de l\'appli</h2>' +
-      '<div class="rc-grid">' + thCards + '</div></section>' +
-      prochain;
-    cpBody.querySelectorAll("[data-ava]").forEach(b => b.onclick = () => { enregistrerAvatar(b.dataset.ava); viewRecompenses(); });
-    cpBody.querySelectorAll("[data-th]").forEach(b => b.onclick = () => { setRegl({ accent: b.dataset.th }); viewRecompenses(); });
-    if (typeof mascSectionWire === "function") mascSectionWire(cpBody, viewRecompenses);
+      '<section class="home-sec"><h2 class="eyebrow">🎁 Ma collection</h2>' +
+      '<button class="qcard sc-lien" id="rcCollec" type="button"><b>Voir ma collection &amp; mes cosmétiques</b><small>Mascottes, thèmes, bannières, cadres, cartes…</small></button></section>';
     if (typeof titSectionWire === "function") titSectionWire(cpBody, viewRecompenses);
-    if (typeof ambSectionWire === "function") ambSectionWire(cpBody, viewRecompenses);
+    if ($("rcCollec") && typeof viewMaCollection === "function") $("rcCollec").onclick = () => viewMaCollection();
   }
 
   // =====================================================================
@@ -12594,35 +12673,57 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   //  (niveau en baisse) revient simplement au défaut à l'affichage.
   //  Activable dans Réglages (REGL.mascotte) ; respecte « animations réduites ».
   // =====================================================================
-  // id, nom, niveau requis
+  // id, nom — déblocage via ÉVÉNEMENTS (cosmoPossede), plus par niveau.
+  //  « classique » est le défaut gratuit (COSMO_DEFAUTS). Vise 15-20 apparences.
   const MASC_SKINS = [
-    ["classique", "Classique", 1],
-    ["pousse", "Petite pousse", 2],
-    ["etoile", "Étoile", 3],
-    ["explorateur", "Explorateur", 5],
-    ["diplome", "Diplômé", 7],
-    ["royal", "Royal", 10]
+    ["classique", "Classique"],
+    ["pousse", "Petite pousse"],
+    ["etoile", "Étoile"],
+    ["explorateur", "Explorateur"],
+    ["diplome", "Diplômé"],
+    ["royal", "Royal"],
+    ["noeud", "Nœud chic"],
+    ["casque", "Casque audio"],
+    ["fleur", "Fleur"],
+    ["bonnet", "Bonnet d'hiver"],
+    ["noel", "Bonnet de Noël"],
+    ["sorciere", "Sorcière"],
+    ["antennes", "Petit robot"],
+    ["ange", "Angelot"],
+    ["licorne", "Licorne"],
+    ["couronnefleurs", "Couronne de fleurs"],
+    ["hautdeforme", "Haut-de-forme"],
+    ["feuille", "Feuille d'automne"],
+    ["coeur", "Tout cœur"],
+    ["arcenciel", "Arc-en-ciel"]
   ];
-  // id, nom, couleur du corps, niveau requis
+  // id, nom, couleur du corps — déblocage via ÉVÉNEMENTS. « menthe » et « ciel » gratuits.
   const MASC_COLORS = [
-    ["menthe", "Menthe", "#2dd4a7", 1],
-    ["ciel", "Ciel", "#38bdf8", 1],
-    ["citron", "Citron", "#f5c026", 2],
-    ["corail", "Corail", "#fb7185", 3],
-    ["lavande", "Lavande", "#a78bfa", 4],
-    ["mangue", "Mangue", "#fb923c", 6],
-    ["rubis", "Rubis", "#f43f5e", 8]
+    ["menthe", "Menthe", "#2dd4a7"],
+    ["ciel", "Ciel", "#38bdf8"],
+    ["citron", "Citron", "#f5c026"],
+    ["corail", "Corail", "#fb7185"],
+    ["lavande", "Lavande", "#a78bfa"],
+    ["mangue", "Mangue", "#fb923c"],
+    ["rubis", "Rubis", "#f43f5e"],
+    ["prune", "Prune", "#c084fc"],
+    ["emeraude", "Émeraude", "#34d399"],
+    ["rose", "Rose bonbon", "#f472b6"],
+    ["nuit", "Bleu nuit", "#60a5fa"],
+    ["chocolat", "Chocolat", "#b5784f"]
   ];
   const MASC_INK = "#243244";
 
   function mascPick(a) { return a[Math.floor(Math.random() * a.length)]; }
   function mascNivActuel() { try { return recompNiv(); } catch (e) { return 1; } }
 
-  // Apparence et couleur effectives : le choix s'il est encore débloqué, sinon le défaut.
+  // Apparence et couleur effectives : le choix s'il est encore débloqué (événement), sinon le défaut.
+  function mascSkinPossede(id) { return typeof cosmoPossede === "function" ? cosmoPossede("ms:" + id) : true; }
+  function mascColPossede(id) { return typeof cosmoPossede === "function" ? cosmoPossede("mc:" + id) : true; }
   function mascParams() {
-    const m = profil().masc || {}, lvl = mascNivActuel();
-    let s = MASC_SKINS.find(x => x[0] === m.skin); if (!s || s[2] > lvl) s = MASC_SKINS[0];
-    let c = MASC_COLORS.find(x => x[0] === m.color); if (!c || c[3] > lvl) c = MASC_COLORS[0];
+    const m = profil().masc || {};
+    let s = MASC_SKINS.find(x => x[0] === m.skin); if (!s || !mascSkinPossede(s[0])) s = MASC_SKINS[0];
+    let c = MASC_COLORS.find(x => x[0] === m.color); if (!c || !mascColPossede(c[0])) c = MASC_COLORS[0];
     return { skinId: s[0], colorId: c[0], color: c[2] };
   }
   function mascSet(patch) {
@@ -12678,6 +12779,55 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       case "royal":
         return '<path d="M33 41 L33 23 L42 31 L50 19 L58 31 L67 23 L67 41 Z" fill="#f5c026" stroke="' + MASC_INK + '" stroke-width="2.3" stroke-linejoin="round"/>' +
           '<circle cx="50" cy="19" r="2.6" fill="#f43f5e"/>';
+      case "noeud":
+        return '<path d="M50 36 L38 28 L38 42 Z" fill="#fb7185" stroke="' + MASC_INK + '" stroke-width="2"/>' +
+          '<path d="M50 36 L62 28 L62 42 Z" fill="#fb7185" stroke="' + MASC_INK + '" stroke-width="2"/>' +
+          '<circle cx="50" cy="35" r="3.4" fill="#f43f5e" stroke="' + MASC_INK + '" stroke-width="1.6"/>';
+      case "casque":
+        return '<path d="M26 44 Q26 20 50 20 Q74 20 74 44" fill="none" stroke="' + MASC_INK + '" stroke-width="4"/>' +
+          '<rect x="20" y="40" width="10" height="16" rx="4" fill="#6366f1" stroke="' + MASC_INK + '" stroke-width="2"/>' +
+          '<rect x="70" y="40" width="10" height="16" rx="4" fill="#6366f1" stroke="' + MASC_INK + '" stroke-width="2"/>';
+      case "fleur":
+        return '<g stroke="' + MASC_INK + '" stroke-width="1.6">' +
+          [0, 72, 144, 216, 288].map(a => { const x = 50 + 8 * Math.cos(a * Math.PI / 180), y = 26 + 8 * Math.sin(a * Math.PI / 180); return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="5" fill="#fb7185"/>'; }).join("") +
+          '<circle cx="50" cy="26" r="4" fill="#f5c026"/></g>';
+      case "bonnet":
+        return '<path d="M28 42 Q30 22 50 22 Q70 22 72 42 Z" fill="#3b82f6" stroke="' + MASC_INK + '" stroke-width="2.3"/>' +
+          '<rect x="26" y="40" width="48" height="7" rx="3.5" fill="#dbeafe" stroke="' + MASC_INK + '" stroke-width="2"/>' +
+          '<circle cx="50" cy="20" r="5" fill="#dbeafe" stroke="' + MASC_INK + '" stroke-width="2"/>';
+      case "noel":
+        return '<path d="M28 42 Q30 20 50 20 Q72 22 72 42 Z" fill="#dc2626" stroke="' + MASC_INK + '" stroke-width="2.3"/>' +
+          '<rect x="26" y="40" width="48" height="7" rx="3.5" fill="#fff" stroke="' + MASC_INK + '" stroke-width="2"/>' +
+          '<path d="M50 20 Q66 16 70 10" fill="none" stroke="#dc2626" stroke-width="6" stroke-linecap="round"/>' +
+          '<circle cx="71" cy="9" r="5" fill="#fff" stroke="' + MASC_INK + '" stroke-width="2"/>';
+      case "sorciere":
+        return '<path d="M30 43 L70 43 L50 9 Z" fill="#6d28d9" stroke="' + MASC_INK + '" stroke-width="2.3" stroke-linejoin="round"/>' +
+          '<rect x="26" y="41" width="48" height="6" rx="3" fill="#4c1d95" stroke="' + MASC_INK + '" stroke-width="2"/>' +
+          '<rect x="44" y="30" width="12" height="7" rx="1.5" fill="#f5c026"/>';
+      case "antennes":
+        return '<line x1="40" y1="40" x2="34" y2="24" stroke="' + MASC_INK + '" stroke-width="2.6"/><circle cx="33" cy="22" r="4" fill="#38bdf8" stroke="' + MASC_INK + '" stroke-width="2"/>' +
+          '<line x1="60" y1="40" x2="66" y2="24" stroke="' + MASC_INK + '" stroke-width="2.6"/><circle cx="67" cy="22" r="4" fill="#f43f5e" stroke="' + MASC_INK + '" stroke-width="2"/>';
+      case "ange":
+        return '<ellipse cx="50" cy="20" rx="13" ry="5" fill="none" stroke="#f5c026" stroke-width="3.2"/>';
+      case "licorne":
+        return '<path d="M50 40 L45 18 L55 18 Z" fill="#f5c026" stroke="' + MASC_INK + '" stroke-width="2"/>' +
+          '<line x1="47" y1="30" x2="53" y2="28" stroke="' + MASC_INK + '" stroke-width="1.4"/><line x1="46" y1="24" x2="54" y2="22" stroke="' + MASC_INK + '" stroke-width="1.4"/>';
+      case "couronnefleurs":
+        return '<path d="M26 44 Q50 34 74 44" fill="none" stroke="#2f9e52" stroke-width="5" stroke-linecap="round"/>' +
+          '<circle cx="30" cy="42" r="4" fill="#fb7185"/><circle cx="42" cy="37" r="4" fill="#f5c026"/><circle cx="58" cy="37" r="4" fill="#a78bfa"/><circle cx="70" cy="42" r="4" fill="#fb7185"/>';
+      case "hautdeforme":
+        return '<rect x="36" y="16" width="28" height="22" rx="2" fill="' + MASC_INK + '"/>' +
+          '<rect x="28" y="36" width="44" height="6" rx="3" fill="' + MASC_INK + '"/>' +
+          '<rect x="36" y="31" width="28" height="5" fill="#f43f5e"/>';
+      case "feuille":
+        return '<path d="M50 40 C40 34 40 20 50 12 C60 20 60 34 50 40 Z" fill="#ea8f3e" stroke="' + MASC_INK + '" stroke-width="2"/>' +
+          '<line x1="50" y1="38" x2="50" y2="16" stroke="' + MASC_INK + '" stroke-width="1.4"/>';
+      case "coeur":
+        return '<path d="M50 40 C40 30 40 20 47 20 C50 20 50 24 50 24 C50 24 50 20 53 20 C60 20 60 30 50 40 Z" fill="#f43f5e" stroke="' + MASC_INK + '" stroke-width="2"/>';
+      case "arcenciel":
+        return '<g fill="none" stroke-width="3.4" stroke-linecap="round">' +
+          '<path d="M30 42 Q50 20 70 42" stroke="#ef4444"/><path d="M34 42 Q50 26 66 42" stroke="#f59e0b"/>' +
+          '<path d="M38 42 Q50 31 62 42" stroke="#10b981"/><path d="M42 42 Q50 36 58 42" stroke="#3b82f6"/></g>';
       default: return '';
     }
   }
@@ -12742,22 +12892,22 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     return reaction.levelUp ? "niveau" : reaction.perfect ? "sansfaute" : reaction.record ? "record" : null;
   }
 
-  // Section « Ma mascotte » de l'écran Récompenses (apparences + couleurs à débloquer).
+  // Section « Ma mascotte » (apparences + couleurs). Déblocage par ÉVÉNEMENT (cosmoPossede).
   function mascSectionHTML() {
-    const lvl = mascNivActuel(), p = mascParams();
+    const p = mascParams();
     const skins = MASC_SKINS.map(s => {
-      const open = s[2] <= lvl, on = s[0] === p.skinId;
+      const open = mascSkinPossede(s[0]), on = s[0] === p.skinId;
       return '<button class="rc-ava' + (on ? " on" : "") + (open ? "" : " lock") + '" type="button"' +
         (open ? ' data-mskin="' + s[0] + '"' : ' disabled aria-disabled="true"') + '>' +
         '<span class="masc-mini" aria-hidden="true">' + mascotteSVG("idle", { skin: s[0], size: 44 }) + '</span>' +
-        '<b>' + s[1] + '</b><small>' + (open ? (on ? "✓ Choisi" : "Choisir") : "🔒 Niveau " + s[2]) + '</small></button>';
+        '<b>' + s[1] + '</b><small>' + (open ? (on ? "✓ Choisi" : "Choisir") : "🔒 En événement") + '</small></button>';
     }).join("");
     const cols = MASC_COLORS.map(c => {
-      const open = c[3] <= lvl, on = c[0] === p.colorId;
+      const open = mascColPossede(c[0]), on = c[0] === p.colorId;
       return '<button class="rc-th' + (on ? " on" : "") + (open ? "" : " lock") + '" type="button" style="--sw:' + c[2] + '"' +
         (open ? ' data-mcol="' + c[0] + '"' : ' disabled aria-disabled="true"') + '>' +
         '<span class="rc-sw" aria-hidden="true"></span><b>' + c[1] + '</b>' +
-        '<small>' + (open ? (on ? "✓ Choisi" : "Choisir") : "🔒 Niveau " + c[3]) + '</small></button>';
+        '<small>' + (open ? (on ? "✓ Choisi" : "Choisir") : "🔒 En événement") + '</small></button>';
     }).join("");
     return '<section class="home-sec first"><h2 class="eyebrow">🐣 Ma mascotte</h2>' +
       '<div class="masc-preview">' + mascotteSVG("content", { size: 120 }) + '</div>' +
@@ -12990,6 +13140,365 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   /*TEST-DEV-FIN*/
 
   // =====================================================================
+  //  ÉVÉNEMENTS — LOT 1 : FONDATION (collection + monnaie d'événement)
+  //  RÈGLE CLÉ : les cosmétiques (mascottes, couleurs, thèmes, ambiances,
+  //  bannières, cadres, avatars) se gagnent UNIQUEMENT dans les ÉVÉNEMENTS,
+  //  plus jamais avec l'XP / le niveau. L'XP ne sert qu'à la progression et au
+  //  classement. Ici on pose l'inventaire partagé et la monnaie « étoiles de
+  //  fête », consommés par l'Avent (LOT 2) et les lots suivants.
+  //
+  //  Donnée persistante : INV = "jeux-inventaire" = { etoiles:Number, objets:{id:ts} }
+  //  AJOUTÉE à l'Export/Import ET au « Réinitialiser » (voir shell.js).
+  //  Les choix (mascotte, couleur, thème, ambiance, bannière, cadre, avatar)
+  //  restent rangés comme avant dans PROFIL / REGL (donc déjà sauvegardés) ;
+  //  l'inventaire décide seulement de ce qui est DÉBLOQUÉ.
+  // =====================================================================
+  const INV = "jeux-inventaire";
+  //  Clé d'inventaire = catégorie + ":" + id, pour éviter toute collision entre
+  //  catégories (ex. thème « rose » vs couleur de mascotte « rose »).
+  //  Catégories : ms (mascotte skin) · mc (mascotte couleur) · th (thème/accent)
+  //  · amb (ambiance) · av (avatar emoji) · ban (bannière) · cad (cadre).
+  function cosmoK(cat, id) { return cat + ":" + id; }
+  // Objets TOUJOURS possédés (gratuits de base) : repli quand rien n'est gagné.
+  const COSMO_DEF_SET = new Set(["ms:classique", "mc:menthe", "mc:ciel", "th:indigo", "amb:defaut", "av:🦊", "av:🐱", "ban:aucune", "cad:aucun"]);
+
+  function invData() {
+    const d = lsGet(INV, null);
+    if (d && typeof d === "object") { d.etoiles = +d.etoiles || 0; d.objets = d.objets || {}; return d; }
+    return { etoiles: 0, objets: {} };
+  }
+  function invSave(d) { lsSet(INV, { etoiles: Math.max(0, Math.round(d.etoiles || 0)), objets: d.objets || {}, _mig: d._mig ? 1 : 0 }); }
+  function etoiles() { return invData().etoiles; }
+  function etoilesAjout(n) { const d = invData(); d.etoiles = Math.max(0, d.etoiles + (+n || 0)); invSave(d); return d.etoiles; }
+  function etoilesRetire(n) { return etoilesAjout(-Math.abs(+n || 0)); }
+  // Possède un cosmétique ? (clé = "cat:id"). Défaut gratuit OU débloqué dans l'inventaire.
+  function cosmoPossede(key) { return COSMO_DEF_SET.has(key) || !!invData().objets[key]; }
+  // Débloque un objet (clé "cat:id") ; renvoie true seulement si c'est NOUVEAU.
+  function cosmoDebloquer(key) {
+    if (!key || cosmoPossede(key)) return false;
+    const d = invData(); d.objets[key] = Date.now(); invSave(d); return true;
+  }
+
+  // -------- Bannières de profil (NOUVEAU) : bandeau décoratif en haut de l'accueil --------
+  //  [id, nom, dégradé CSS]  — "aucune" = pas de bannière.
+  const BANNIERES = [
+    ["aucune", "Aucune", "none"],
+    ["aurore", "Aurore", "linear-gradient(120deg,#6366f1,#ec4899)"],
+    ["ocean", "Océan", "linear-gradient(120deg,#0ea5e9,#2dd4bf)"],
+    ["foret", "Forêt", "linear-gradient(120deg,#16a34a,#84cc16)"],
+    ["coucher", "Coucher de soleil", "linear-gradient(120deg,#f97316,#ef4444)"],
+    ["bonbon", "Bonbon", "linear-gradient(120deg,#ec4899,#a855f7)"],
+    ["nuit", "Ciel étoilé", "linear-gradient(120deg,#1e293b,#4338ca)"],
+    ["neige", "Flocons", "linear-gradient(120deg,#0e7490,#93c5fd)"],
+    ["or", "Doré", "linear-gradient(120deg,#d97706,#fbbf24)"]
+  ];
+  function banniereChoisie() {
+    const id = (typeof regl === "function" ? regl().banniere : "") || "aucune";
+    const b = BANNIERES.find(x => x[0] === id);
+    return (b && cosmoPossede(cosmoK("ban", id))) ? b : BANNIERES[0];
+  }
+  // Bandeau affiché en haut de l'accueil (rien si "aucune").
+  function banniereHomeHTML() {
+    const b = banniereChoisie();
+    if (b[0] === "aucune") return "";
+    return '<div class="home-banniere" aria-hidden="true" style="background:' + b[2] + '"></div>';
+  }
+
+  // -------- Cadres d'avatar (NOUVEAU) : anneau autour de la pastille d'avatar --------
+  //  [id, nom, aperçu CSS (dégradé), couleur unie de l'anneau]  — "aucun" = pas de cadre.
+  const CADRES = [
+    ["aucun", "Aucun", "transparent", "transparent"],
+    ["or", "Or", "linear-gradient(135deg,#fbbf24,#d97706)", "#eab308"],
+    ["argent", "Argent", "linear-gradient(135deg,#e2e8f0,#94a3b8)", "#94a3b8"],
+    ["arcenciel", "Arc-en-ciel", "conic-gradient(from 0deg,#ef4444,#f59e0b,#10b981,#3b82f6,#a855f7,#ef4444)", "#a855f7"],
+    ["flamme", "Flammes", "linear-gradient(135deg,#f97316,#ef4444)", "#f97316"],
+    ["glace", "Glace", "linear-gradient(135deg,#38bdf8,#a5f3fc)", "#38bdf8"],
+    ["houx", "Houx de Noël", "linear-gradient(135deg,#16a34a,#dc2626)", "#16a34a"]
+  ];
+  function cadreChoisi() {
+    const id = (typeof regl === "function" ? regl().cadre : "") || "aucun";
+    const c = CADRES.find(x => x[0] === id);
+    return (c && cosmoPossede(cosmoK("cad", id))) ? c : CADRES[0];
+  }
+  // Pose la couleur d'anneau choisie sur :root (--cadre), utilisée par la pastille d'avatar.
+  function appliquerCadre() {
+    const c = cadreChoisi();
+    try { document.documentElement.style.setProperty("--cadre", c[0] === "aucun" ? "transparent" : c[3]); } catch (e) {}
+  }
+
+  // -------- Migration douce : on garde l'apparence ACTUELLE du joueur --------
+  //  Les cosmétiques étaient débloqués par niveau ; maintenant par événement.
+  //  Pour ne rien casser, on débloque une seule fois ce que le joueur a DÉJÀ choisi.
+  //  APPELÉE AU DÉMARRAGE (shell.js), quand profil()/REGL/lsGet existent déjà.
+  function invMigration() {
+    try {
+      if (typeof lsGet !== "function") return;
+      const d = invData();
+      if (d._mig) return;
+      const p = (typeof profil === "function" ? profil() : {}) || {};
+      const r = (typeof lsGet === "function" ? lsGet(REGL, {}) : {}) || {};
+      const garder = [];
+      if (p.masc && p.masc.skin) garder.push(cosmoK("ms", p.masc.skin));
+      if (p.masc && p.masc.color) garder.push(cosmoK("mc", p.masc.color));
+      if (p.avatar) garder.push(cosmoK("av", p.avatar));
+      if (r.accent) garder.push(cosmoK("th", r.accent));
+      if (r.ambiance) garder.push(cosmoK("amb", r.ambiance));
+      garder.forEach(key => { if (key && !COSMO_DEF_SET.has(key)) d.objets[key] = d.objets[key] || Date.now(); });
+      d._mig = 1; invSave(d);
+    } catch (e) {}
+  }
+
+  // -------- Petit portefeuille « étoiles de fête » (réutilisé partout) --------
+  function walletHTML() {
+    return '<span class="wallet"><span class="wallet-ico" aria-hidden="true">✨</span>' + etoiles() + '</span>';
+  }
+
+  // -------- Écran « Ma collection » : le HUB de tout ce qu'on a / reste à gagner --------
+  //  Réutilise les sections cosmétiques des autres modules (décrochées du niveau).
+  function collecCosmosStats() {
+    // compte total d'objets cosmétiques et combien sont possédés (hors "aucun/aucune")
+    let tot = 0, ok = 0;
+    const ajoute = (cat, ids) => ids.forEach(id => { if (id === "aucun" || id === "aucune") return; tot++; if (cosmoPossede(cosmoK(cat, id))) ok++; });
+    try { ajoute("ms", MASC_SKINS.map(x => x[0])); } catch (e) {}
+    try { ajoute("mc", MASC_COLORS.map(x => x[0])); } catch (e) {}
+    try { ajoute("th", RC_THEMES.map(x => x[0])); } catch (e) {}
+    try { ajoute("amb", AMBIANCES.map(x => x[0])); } catch (e) {}
+    try { ajoute("av", RC_AVATARS.map(x => x[0])); } catch (e) {}
+    ajoute("ban", BANNIERES.map(x => x[0]));
+    ajoute("cad", CADRES.map(x => x[0]));
+    return { tot: tot, ok: ok };
+  }
+
+  // Section générique « à choisir / à gagner » pour bannières.
+  function bannieresSectionHTML() {
+    const sel = banniereChoisie()[0];
+    const cards = BANNIERES.map(b => {
+      const owned = cosmoPossede(cosmoK("ban", b[0])), on = b[0] === sel;
+      const prev = b[2] === "none" ? 'linear-gradient(120deg,var(--surface-2),var(--line))' : b[2];
+      return '<button class="ban-card' + (on ? " sel" : "") + (owned ? "" : " lock") + '" type="button"' +
+        (owned ? ' data-ban="' + b[0] + '"' : ' disabled aria-disabled="true"') + '>' +
+        '<span class="ban-prev" style="background:' + prev + '"></span>' +
+        '<b>' + esc(b[1]) + '</b><small>' + (owned ? (on ? "✓ Choisie" : "Choisir") : "🔒 En événement") + '</small></button>';
+    }).join("");
+    return '<section class="home-sec"><h2 class="eyebrow">🎀 Bannières de profil</h2><div class="rc-grid ban-grid">' + cards + '</div></section>';
+  }
+  function cadresSectionHTML() {
+    const sel = cadreChoisi()[0];
+    const cards = CADRES.map(c => {
+      const owned = cosmoPossede(cosmoK("cad", c[0])), on = c[0] === sel;
+      const prev = c[0] === "aucun" ? 'var(--line)' : c[2];
+      return '<button class="cad-card' + (on ? " sel" : "") + (owned ? "" : " lock") + '" type="button"' +
+        (owned ? ' data-cad="' + c[0] + '"' : ' disabled aria-disabled="true"') + '>' +
+        '<span class="cad-prev" style="background:' + prev + '"><i></i></span>' +
+        '<b>' + esc(c[1]) + '</b><small>' + (owned ? (on ? "✓ Choisi" : "Choisir") : "🔒 En événement") + '</small></button>';
+    }).join("");
+    return '<section class="home-sec"><h2 class="eyebrow">🖼️ Cadres d\'avatar</h2><div class="rc-grid cad-grid">' + cards + '</div></section>';
+  }
+
+  function viewMaCollection() {
+    st = null; T = null; nav = { view: "ma-collection" }; show("cp"); enter("ma-collection", viewMaCollection);
+    const cs = collecCosmosStats();
+    let cartesOk = 0, cartesTot = 0;
+    try { cartesOk = collecTotalPossede(); cartesTot = collecCartes().length; } catch (e) {}
+    cpTitle.textContent = "Ma collection"; cpSub.textContent = "Tout se gagne dans les événements";
+    cpBody.innerHTML =
+      '<div class="collec-hero"><div class="ch-wallet"><span class="ch-star" aria-hidden="true">✨</span><b>' + etoiles() + '</b><small>étoiles de fête</small></div>' +
+      '<div class="ch-stat"><b>' + cs.ok + ' / ' + cs.tot + '</b><small>cosmétiques</small></div>' +
+      '<div class="ch-stat"><b>' + cartesOk + ' / ' + cartesTot + '</b><small>cartes</small></div></div>' +
+      '<p class="muted collec-intro">Les mascottes, couleurs, thèmes, bannières, cadres et cartes se débloquent dans les <b>événements</b> (calendrier de l\'Avent, défis, coffres, boutique…), pas avec les niveaux.</p>' +
+      (typeof mascSectionHTML === "function" ? mascSectionHTML() : "") +
+      (typeof themesSectionHTML === "function" ? themesSectionHTML() : "") +
+      (typeof ambSectionHTML === "function" ? ambSectionHTML() : "") +
+      bannieresSectionHTML() +
+      cadresSectionHTML() +
+      (typeof avatarsSectionHTML === "function" ? avatarsSectionHTML() : "") +
+      '<section class="home-sec"><div class="sec-head"><h2 class="eyebrow">🃏 Cartes à collectionner</h2><span class="muted">' + cartesOk + '/' + cartesTot + '</span></div>' +
+      '<button class="qcard sc-lien" id="collecCartes" type="button"><b>Voir mes albums de cartes</b><small>Animaux, pays, espace, sciences, monuments…</small></button></section>';
+    // Branchements (chaque section se recharge via viewMaCollection)
+    if (typeof mascSectionWire === "function") mascSectionWire(cpBody, viewMaCollection);
+    if (typeof themesSectionWire === "function") themesSectionWire(cpBody, viewMaCollection);
+    if (typeof ambSectionWire === "function") ambSectionWire(cpBody, viewMaCollection);
+    if (typeof avatarsSectionWire === "function") avatarsSectionWire(cpBody, viewMaCollection);
+    cpBody.querySelectorAll("[data-ban]").forEach(b => b.onclick = () => { setRegl({ banniere: b.dataset.ban }); viewMaCollection(); });
+    cpBody.querySelectorAll("[data-cad]").forEach(b => b.onclick = () => { setRegl({ cadre: b.dataset.cad }); if (typeof appliquerCadre === "function") appliquerCadre(); viewMaCollection(); });
+    if ($("collecCartes") && typeof viewCollection === "function") $("collecCartes").onclick = () => viewCollection();
+    window.scrollTo(0, 0);
+  }
+
+  /*TEST-DEV-DEBUT*/
+  if (location.hash === "#test") window.__EVT = {
+    etoiles: etoiles, ajout: etoilesAjout, possede: cosmoPossede, debloquer: cosmoDebloquer,
+    defauts: COSMO_DEF_SET, bannieres: BANNIERES, cadres: CADRES, voir: () => viewMaCollection(), data: invData
+  };
+  /*TEST-DEV-FIN*/
+
+  // =====================================================================
+  //  ÉVÉNEMENTS — LOT 2 : CALENDRIER DE L'AVENT (saisonnier, décembre)
+  //  Du 1er au 25 décembre : une case par jour, ouverte pour gagner une
+  //  récompense (mascotte de Noël, bannière, carte, thème, étoiles de fête,
+  //  joker…). Les récompenses viennent de l'inventaire d'événement (LOT 1).
+  //  Première année : on autorise à RATTRAPER les cases passées (on est déjà
+  //  mi-décembre) pour ne pénaliser personne ; les cases futures restent fermées.
+  //  Visible seulement en décembre (disparaît ensuite). Lisible clair ET sombre.
+  //
+  //  Donnée persistante : AVENT = "jeux-avent" = { "2026": { 1:ts, 2:ts, … } }
+  //  AJOUTÉE à l'Export/Import ET au « Réinitialiser » (voir shell.js).
+  // =====================================================================
+  const AVENT = "jeux-avent";
+  // Récompense de chaque jour (1→25). k: etoiles | carte | joker | cosmo | multi.
+  //  key d'un cosmo = "cat:id" (voir evenements.js). e = emoji, t = libellé.
+  const AVENT_JOURS = {
+    1:  { e: "✨", t: "10 étoiles de fête", k: "etoiles", n: 10 },
+    2:  { e: "🎨", t: "Couleur « Citron »", k: "cosmo", key: "mc:citron" },
+    3:  { e: "🃏", t: "Une carte surprise", k: "carte" },
+    4:  { e: "🎀", t: "Mascotte « Nœud chic »", k: "cosmo", key: "ms:noeud" },
+    5:  { e: "✨", t: "15 étoiles de fête", k: "etoiles", n: 15 },
+    6:  { e: "❄️", t: "Bannière « Flocons »", k: "cosmo", key: "ban:neige" },
+    7:  { e: "🎨", t: "Couleur « Corail »", k: "cosmo", key: "mc:corail" },
+    8:  { e: "🛡️", t: "Un joker de série", k: "joker" },
+    9:  { e: "🌊", t: "Thème « Océan »", k: "cosmo", key: "th:ocean" },
+    10: { e: "🃏", t: "Une carte surprise", k: "carte" },
+    11: { e: "🧢", t: "Mascotte « Bonnet d'hiver »", k: "cosmo", key: "ms:bonnet" },
+    12: { e: "✨", t: "20 étoiles de fête", k: "etoiles", n: 20 },
+    13: { e: "🖼️", t: "Cadre « Argent »", k: "cosmo", key: "cad:argent" },
+    14: { e: "🎨", t: "Couleur « Lavande »", k: "cosmo", key: "mc:lavande" },
+    15: { e: "🌿", t: "Ambiance « Nature »", k: "cosmo", key: "amb:nature" },
+    16: { e: "🃏", t: "Une carte surprise", k: "carte" },
+    17: { e: "🤖", t: "Mascotte « Petit robot »", k: "cosmo", key: "ms:antennes" },
+    18: { e: "✨", t: "25 étoiles de fête", k: "etoiles", n: 25 },
+    19: { e: "🏅", t: "Bannière « Dorée »", k: "cosmo", key: "ban:or" },
+    20: { e: "🌸", t: "Thème « Rose »", k: "cosmo", key: "th:rose" },
+    21: { e: "🦄", t: "Mascotte « Licorne »", k: "cosmo", key: "ms:licorne" },
+    22: { e: "🃏", t: "Une carte surprise", k: "carte" },
+    23: { e: "🧊", t: "Cadre « Glace »", k: "cosmo", key: "cad:glace" },
+    24: { e: "🎅", t: "Mascotte « Bonnet de Noël »", k: "cosmo", key: "ms:noel" },
+    25: { e: "🎁", t: "Cadeau de Noël : Cadre « Houx » + 50 étoiles", k: "multi",
+          items: [{ k: "cosmo", key: "cad:houx" }, { k: "etoiles", n: 50 }] }
+  };
+
+  function aventData() { const d = lsGet(AVENT, {}) || {}; return (d && typeof d === "object") ? d : {}; }
+  function aventAnnee() { return String(new Date().getFullYear()); }
+  function aventOuverts() { const d = aventData()[aventAnnee()]; return (d && typeof d === "object") ? d : {}; }
+  // Décembre uniquement (mois 11). En dehors, le calendrier disparaît.
+  function aventActif() { return new Date().getMonth() === 11; }
+  // Jour courant du mois (1..31) ; borné à 25 pour l'ouverture.
+  function aventJourCourant() { return aventActif() ? new Date().getDate() : 0; }
+  function aventEstOuvert(n) { return !!aventOuverts()[n]; }
+  // Ouvrable = en décembre, jour <= aujourd'hui (rattrapage des jours passés), pas déjà ouvert.
+  function aventOuvrable(n) { return aventActif() && n >= 1 && n <= 25 && n <= aventJourCourant() && !aventEstOuvert(n); }
+  function aventRestantsOuvrables() { let c = 0; for (let n = 1; n <= 25; n++) if (aventOuvrable(n)) c++; return c; }
+
+  // Applique UNE récompense atomique ; renvoie un texte de détail.
+  function aventAppliquerUn(rec) {
+    if (rec.k === "etoiles") { if (typeof etoilesAjout === "function") etoilesAjout(rec.n); return "+" + rec.n + " étoiles de fête ✨"; }
+    if (rec.k === "carte") {
+      const pick = typeof carteGagner === "function" ? carteGagner() : null;
+      if (pick) return "Carte « " + pick.c.nom + " » (album " + pick.al.nom + ")";
+      if (typeof etoilesAjout === "function") etoilesAjout(12);
+      return "Album déjà complet → +12 étoiles ✨";
+    }
+    if (rec.k === "joker") {
+      try {
+        const s = jokState();
+        if (s.n < 2) { s.n = Math.min(2, s.n + 1); jokSave(s); return "Un joker de série en réserve 🛡️"; }
+      } catch (e) {}
+      if (typeof etoilesAjout === "function") etoilesAjout(15);
+      return "Réserve de jokers pleine → +15 étoiles ✨";
+    }
+    if (rec.k === "cosmo") {
+      const neuf = typeof cosmoDebloquer === "function" ? cosmoDebloquer(rec.key) : false;
+      if (neuf) return "Débloqué ! À équiper dans « Ma collection ».";
+      if (typeof etoilesAjout === "function") etoilesAjout(10);
+      return "Déjà possédé → +10 étoiles ✨";
+    }
+    return "";
+  }
+  // Ouvre la case n (si ouvrable) : marque, applique, renvoie { jour, def, detail } ou null.
+  function aventOuvrir(n) {
+    if (!aventOuvrable(n)) return null;
+    const def = AVENT_JOURS[n]; if (!def) return null;
+    const d = aventData(), an = aventAnnee(); d[an] = d[an] || {}; d[an][n] = Date.now(); lsSet(AVENT, d);
+    let detail;
+    if (def.k === "multi") detail = def.items.map(aventAppliquerUn).join(" · ");
+    else detail = aventAppliquerUn(def);
+    return { jour: n, def: def, detail: detail };
+  }
+
+  // -------- Carte d'accueil (seulement en décembre) --------
+  function aventHomeHTML() {
+    if (!aventActif()) return "";
+    const aOuvrir = aventRestantsOuvrables();
+    const jc = Math.min(25, aventJourCourant());
+    const sous = aOuvrir > 0
+      ? (aOuvrir === 1 ? "1 case à ouvrir aujourd'hui !" : aOuvrir + " cases à ouvrir !")
+      : (jc >= 25 ? "Joyeux Noël ! 🎄" : "Reviens demain pour la case suivante.");
+    return '<button class="home-avent" id="homeAvent" type="button">' +
+      '<span class="hav-ico" aria-hidden="true">🎄</span>' +
+      '<span class="hav-txt"><b>Calendrier de l\'Avent</b><small>' + sous + '</small></span>' +
+      (aOuvrir > 0 ? '<span class="hav-badge" aria-hidden="true">' + aOuvrir + '</span>' : '<span class="hav-chev" aria-hidden="true">›</span>') +
+      '</button>';
+  }
+
+  // -------- Écran du calendrier --------
+  function viewAvent() {
+    st = null; T = null; nav = { view: "avent" }; show("cp"); enter("avent", viewAvent);
+    cpTitle.textContent = "Calendrier de l'Avent"; cpSub.textContent = "Décembre · une surprise par jour";
+    const jc = aventJourCourant(), ouverts = aventOuverts();
+    const cases = [];
+    for (let n = 1; n <= 25; n++) {
+      const ouvert = !!ouverts[n], ouvrable = aventOuvrable(n), futur = n > jc;
+      const def = AVENT_JOURS[n];
+      const cls = "av-case" + (ouvert ? " ouvert" : "") + (ouvrable ? " ouvrable" : "") + (futur ? " futur" : "") + (n === 25 ? " noel" : "");
+      const inner = ouvert
+        ? '<span class="av-rec" aria-hidden="true">' + def.e + '</span>'
+        : '<span class="av-num">' + n + '</span>' + (futur ? '' : '<span class="av-cad" aria-hidden="true">🎁</span>');
+      cases.push('<button class="' + cls + '" type="button"' + (ouvrable || ouvert ? ' data-av="' + n + '"' : ' disabled aria-disabled="true"') +
+        ' aria-label="Jour ' + n + (ouvert ? ' · ' + esc(def.t) : futur ? ' · à venir' : ' · à ouvrir') + '">' + inner + '</button>');
+    }
+    const restants = aventRestantsOuvrables();
+    cpBody.innerHTML =
+      '<div class="av-snow" aria-hidden="true"></div>' +
+      '<div class="av-entete"><div class="av-wallet">' + (typeof walletHTML === "function" ? walletHTML() : "") + '</div>' +
+      '<p class="av-intro">' + (restants > 0
+        ? 'Tu peux ouvrir <b>' + restants + '</b> case' + (restants > 1 ? "s" : "") + ' ! Les jours déjà passés sont rattrapables cette année. 🎄'
+        : (jc >= 25 ? 'Tu as ouvert toutes les cases disponibles. Joyeux Noël ! 🎄' : 'Reviens demain pour ouvrir la case suivante.')) + '</p></div>' +
+      '<div class="av-grille">' + cases.join("") + '</div>' +
+      '<div class="av-pop" id="avPop" hidden role="alertdialog" aria-labelledby="avPopT"><div class="av-pop-card">' +
+      '<span class="av-pop-em" id="avPopEm" aria-hidden="true">🎁</span><b id="avPopT"></b><p id="avPopD"></p>' +
+      '<button class="btn" id="avPopOk" type="button">Super !</button></div></div>';
+    const pop = $("avPop");
+    let doitRafraichir = false;
+    const fermer = () => { if (pop) pop.hidden = true; if (doitRafraichir) viewAvent(); };
+    cpBody.querySelectorAll("[data-av]").forEach(b => b.onclick = () => {
+      const n = +b.dataset.av;
+      if (aventEstOuvert(n)) {   // revoir la récompense déjà obtenue (pas de rafraîchissement)
+        const def = AVENT_JOURS[n];
+        doitRafraichir = false;
+        montrerReveal(def.e, "Jour " + n, def.t);
+        return;
+      }
+      const r = aventOuvrir(n);
+      if (!r) return;
+      if (typeof celebrer === "function") try { celebrer("record"); } catch (e) {}
+      doitRafraichir = true;   // à la fermeture, on recharge la grille (case ouverte + portefeuille)
+      montrerReveal(r.def.e, "Jour " + n + " · " + r.def.t, r.detail);
+    });
+    function montrerReveal(em, titre, detail) {
+      if (!pop) return;
+      $("avPopEm").textContent = em; $("avPopT").textContent = titre; $("avPopD").textContent = detail || "";
+      pop.hidden = false; const ok = $("avPopOk"); if (ok) { ok.onclick = fermer; ok.focus(); }
+    }
+    window.scrollTo(0, 0);
+  }
+
+  /*TEST-DEV-DEBUT*/
+  if (location.hash === "#test") window.__AVENT = {
+    actif: aventActif, jour: aventJourCourant, ouvrable: aventOuvrable, ouvrir: aventOuvrir,
+    ouverts: aventOuverts, restants: aventRestantsOuvrables, voir: () => viewAvent(), jours: AVENT_JOURS
+  };
+  /*TEST-DEV-FIN*/
+
+  // =====================================================================
   //  LOT 4 — DÉFI DU JOUR  (préfixe dj* / DEFIJOUR pour éviter toute
   //  collision avec le « défi entre amis » d'amis.js : defiLancer, etc.)
   //  Un petit challenge quotidien (10 questions tirées dans les matières de la
@@ -13169,41 +13678,39 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   //  déjà dans l'Export/Import). « Classique » = pas d'ambiance (désactivé).
   //  Choix dans Récompenses ; une ambiance verrouillée retombe sur Classique.
   // =====================================================================
-  //  [id, nom, emoji, aperçu-fond, aperçu-couleur, niveau requis]
+  //  [id, nom, emoji, aperçu-fond, aperçu-couleur]  — déblocage via ÉVÉNEMENT.
   const AMBIANCES = [
-    ["defaut", "Classique", "🎨", "#f6f7fb", "#4f46e5", 1],
-    ["nature", "Nature", "🌿", "#eef6ec", "#2f9e52", 2],
-    ["bonbon", "Bonbon", "🍭", "#fdeef6", "#e0479b", 4],
-    ["retro", "Rétro", "📻", "#f3e9d2", "#c2611f", 6],
-    ["espace", "Espace", "🚀", "#0a0e23", "#8b7cf6", 8],
-    ["neon", "Néon", "⚡", "#0b0b14", "#ff3dbb", 11]
+    ["defaut", "Classique", "🎨", "#f6f7fb", "#4f46e5"],
+    ["nature", "Nature", "🌿", "#eef6ec", "#2f9e52"],
+    ["bonbon", "Bonbon", "🍭", "#fdeef6", "#e0479b"],
+    ["retro", "Rétro", "📻", "#f3e9d2", "#c2611f"],
+    ["espace", "Espace", "🚀", "#0a0e23", "#8b7cf6"],
+    ["neon", "Néon", "⚡", "#0b0b14", "#ff3dbb"]
   ];
+  function ambPossede(id) { return typeof cosmoPossede === "function" ? cosmoPossede("amb:" + id) : true; }
   function ambianceChoisie() {
     const id = (typeof regl === "function" ? regl().ambiance : "") || "defaut";
-    const a = AMBIANCES.find(x => x[0] === id), lvl = typeof recompNiv === "function" ? recompNiv() : 1;
-    return (a && a[5] <= lvl) ? a : AMBIANCES[0];
+    const a = AMBIANCES.find(x => x[0] === id);
+    return (a && ambPossede(id)) ? a : AMBIANCES[0];
   }
   function appliquerAmbiance() {
     const root = document.documentElement, a = ambianceChoisie();
     if (a[0] === "defaut") root.removeAttribute("data-ambiance"); else root.setAttribute("data-ambiance", a[0]);
   }
 
-  // Section « Thème de couleur » dans Récompenses.
+  // Section « Ambiance » (thème complet). Déblocage via ÉVÉNEMENT (cosmoPossede).
   function ambSectionHTML() {
-    const lvl = typeof recompNiv === "function" ? recompNiv() : 1, sel = ambianceChoisie()[0];
+    const sel = ambianceChoisie()[0];
     const cards = AMBIANCES.map(a => {
-      const ok = a[5] <= lvl;
+      const ok = ambPossede(a[0]);
       return '<button class="amb-card' + (sel === a[0] && ok ? " sel" : "") + (ok ? "" : " lock") + '" type="button"' +
         (ok ? ' data-amb="' + a[0] + '"' : ' disabled aria-disabled="true"') + ' title="' + esc(a[1]) + '">' +
         '<span class="amb-prev" aria-hidden="true" style="background:' + a[3] + '"><i style="background:' + a[4] + '"></i></span>' +
-        '<b>' + a[2] + ' ' + esc(a[1]) + '</b><small>' + (ok ? (sel === a[0] ? "Choisi" : "Débloqué") : "Niveau " + a[5]) + '</small></button>';
+        '<b>' + a[2] + ' ' + esc(a[1]) + '</b><small>' + (ok ? (sel === a[0] ? "Choisi" : "Choisir") : "🔒 En événement") + '</small></button>';
     }).join("");
-    const next = AMBIANCES.filter(a => a[5] > lvl).sort((x, y) => x[5] - y[5])[0];
-    return '<section class="home-sec"><h2 class="eyebrow">🌈 Thème de couleur</h2>' +
+    return '<section class="home-sec"><h2 class="eyebrow">🌈 Ambiance complète</h2>' +
       '<p class="muted" style="margin:-4px 0 10px">Change toute l\'ambiance de l\'appli. S\'ajoute à Clair / Sombre.</p>' +
-      '<div class="rc-grid amb-grid">' + cards + '</div>' +
-      (next ? '<p class="rc-next">Prochaine ambiance : ' + next[2] + ' ' + esc(next[1]) + ' au niveau ' + next[5] + '.</p>' : '') +
-      '</section>';
+      '<div class="rc-grid amb-grid">' + cards + '</div></section>';
   }
   function ambSectionWire(root, rerender) {
     (root || document).querySelectorAll("[data-amb]").forEach(b => {
@@ -13363,7 +13870,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   //  Nouvelles clés localStorage : jeux-profil, jeux-reglages, jeux-jours-actifs, jeux-compteurs,
   //  jeux-notions-a-revoir (les clés existantes ne changent pas).
   // =====================================================================
-  const APP_VERSION = "2.29";   // remplacé par build.py (versionName de android/AndroidManifest.xml)
+  const APP_VERSION = "2.30";   // remplacé par build.py (versionName de android/AndroidManifest.xml)
   // Empreinte publique du certificat de la clé officielle (pas un secret) : un APK signé par une autre clé est signalé.
   const SIGNATURE_OFFICIELLE = "973c2f8862e25399a2d05f4dd323d6c011f0516244c7ed194714ec97e6ba7c38";
   function aproposVerif() {
@@ -13385,7 +13892,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   const HISTO = "jeux-historique-scores";   // Lot B3 : courbe des scores dans le temps (agrégé par jour)
   const FLASH = "jeux-flashcards";     // Lot B5 : cartes recto/verso créées par l'élève (révision espacée)
   const profil = () => lsGet(PROFIL, {});
-  const regl = () => Object.assign({ zoom: 0, son: true, vitesse: 1, hauteur: 1, volume: 1, voix: {}, theme: "auto", police: "defaut", lecture: false, daltonien: false, mascotte: true, animReduites: false, effets: true, sfx: true, jokers: true, titres: true, ambiance: "defaut", partage: true, musique: false, musiqueVol: 0.6 }, lsGet(REGL, {}));
+  const regl = () => Object.assign({ zoom: 0, son: true, vitesse: 1, hauteur: 1, volume: 1, voix: {}, theme: "auto", police: "defaut", lecture: false, daltonien: false, mascotte: true, animReduites: false, effets: true, sfx: true, jokers: true, titres: true, ambiance: "defaut", partage: true, musique: false, musiqueVol: 0.6, banniere: "aucune", cadre: "aucun" }, lsGet(REGL, {}));
   function bump(k) { const c = lsGet(COMPT, {}); c[k] = (c[k] || 0) + 1; lsSet(COMPT, c); if (typeof syncAuto === "function") syncAuto(); if (typeof amisAuto === "function") amisAuto(); }
   const ymd = t => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   // Historique des scores (Lot B3) : un point agrégé par jour { s: somme des % (0..1), n: nombre de tests }.
@@ -13793,6 +14300,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     if (typeof musRefresh === "function") musRefresh();   // volume/activation de la musique de concentration (LOT 9)
     if (typeof appliquerAmbiance === "function") appliquerAmbiance();   // ambiance de couleur débloquée (LOT 7)
     if (typeof appliquerAccent === "function") appliquerAccent();   // thème de couleur débloqué (Priorité 5)
+    if (typeof appliquerCadre === "function") appliquerCadre();   // cadre d'avatar (événements, LOT 1)
     updateBars();
   }
   // Couleur de la barre d'état (navigateur et Android) assortie au thème
@@ -13900,7 +14408,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   }
   function donneesSauvegarde() {
     const data = {};
-    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code", "jeux-prononciation", "jeux-collection", "jeux-defi", "jeux-jokers"].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
+    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code", "jeux-prononciation", "jeux-collection", "jeux-defi", "jeux-jokers", "jeux-inventaire", "jeux-avent"].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
     // SÉCURITÉ : aucune donnée Pronote/École (emploi du temps, devoirs, notes, identifiants, coffre)
     // ne doit JAMAIS sortir de l'appareil. Elle n'est de toute façon pas dans la liste blanche ci-dessus
     // (elle vit dans le coffre chiffré de l'appareil), mais on retire par précaution toute clé qui y ressemblerait.
@@ -13945,6 +14453,18 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     if (Array.isArray(d[FLASH])) {
       const m = {}; (lsGet(FLASH, []) || []).concat(d[FLASH]).forEach(c => { if (c && c.id && (!m[c.id] || (c.maj || 0) > (m[c.id].maj || 0))) m[c.id] = c; });
       lsSet(FLASH, Object.values(m).sort((a, b) => (b.maj || 0) - (a.maj || 0)).slice(0, 2000));
+    }
+    // inventaire d'événement : objets cosmétiques RÉUNIS (débloqué = pour toujours),
+    // étoiles de fête au MAXIMUM (idempotent à la ré-importation).
+    if (d["jeux-inventaire"]) {
+      const a = lsGet("jeux-inventaire", {}) || {}, b = d["jeux-inventaire"] || {};
+      lsSet("jeux-inventaire", { etoiles: Math.max(+a.etoiles || 0, +b.etoiles || 0), objets: Object.assign({}, a.objets || {}, b.objets || {}), _mig: (a._mig || b._mig) ? 1 : 0 });
+    }
+    // calendrier de l'Avent : cases ouvertes RÉUNIES par année (idempotent).
+    if (d["jeux-avent"]) {
+      const a = lsGet("jeux-avent", {}) || {}, b = d["jeux-avent"] || {}, out = Object.assign({}, a);
+      for (const an in b) out[an] = Object.assign({}, a[an] || {}, b[an] || {});
+      lsSet("jeux-avent", out);
     }
     // compteurs : rangés par appareil, puis additionnés (idempotent à la ré-importation)
     const autres = lsGet(SAUV_AUTRES, {}), moi = appareilUID();
@@ -14154,7 +14674,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     $("resetBtn2").onclick = () => { confirmBox.hidden = false; $("cfNo").focus(); };
     $("cfNo").onclick = () => { confirmBox.hidden = true; };
     $("cfYes").onclick = () => {
-      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code", "jeux-ecole-rappels-manuels", "jeux-prononciation", "jeux-collection", "jeux-defi", "jeux-jokers"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code", "jeux-ecole-rappels-manuels", "jeux-prononciation", "jeux-collection", "jeux-defi", "jeux-jokers", "jeux-inventaire", "jeux-avent"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
       try { lsSet(PROFIL, Object.assign(profil(), { titre: "" })); } catch (e) {}   // le titre dépend de la progression, remise à zéro
       srs = {}; confirmBox.hidden = true; $("resetDone").hidden = false;
       if (typeof planifierRappels === "function") try { planifierRappels(); } catch (e) {}   // le rappel de révision ayant été retiré, on annule ses notifications
@@ -14274,6 +14794,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       localStorage.setItem(FLAG, "1");
     } catch (e) {}
   })();
+  if (typeof invMigration === "function") try { invMigration(); } catch (e) {}   // décroche les cosmétiques du niveau en gardant l'apparence actuelle (événements, LOT 1)
   applyReglages();
   if (!profil().onboarded) startOnboarding(); else renderHome();
   if (typeof syncAuto === "function") syncAuto();   // synchro automatique au démarrage (si activée)

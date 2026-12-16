@@ -13,35 +13,57 @@
   //  (niveau en baisse) revient simplement au défaut à l'affichage.
   //  Activable dans Réglages (REGL.mascotte) ; respecte « animations réduites ».
   // =====================================================================
-  // id, nom, niveau requis
+  // id, nom — déblocage via ÉVÉNEMENTS (cosmoPossede), plus par niveau.
+  //  « classique » est le défaut gratuit (COSMO_DEFAUTS). Vise 15-20 apparences.
   const MASC_SKINS = [
-    ["classique", "Classique", 1],
-    ["pousse", "Petite pousse", 2],
-    ["etoile", "Étoile", 3],
-    ["explorateur", "Explorateur", 5],
-    ["diplome", "Diplômé", 7],
-    ["royal", "Royal", 10]
+    ["classique", "Classique"],
+    ["pousse", "Petite pousse"],
+    ["etoile", "Étoile"],
+    ["explorateur", "Explorateur"],
+    ["diplome", "Diplômé"],
+    ["royal", "Royal"],
+    ["noeud", "Nœud chic"],
+    ["casque", "Casque audio"],
+    ["fleur", "Fleur"],
+    ["bonnet", "Bonnet d'hiver"],
+    ["noel", "Bonnet de Noël"],
+    ["sorciere", "Sorcière"],
+    ["antennes", "Petit robot"],
+    ["ange", "Angelot"],
+    ["licorne", "Licorne"],
+    ["couronnefleurs", "Couronne de fleurs"],
+    ["hautdeforme", "Haut-de-forme"],
+    ["feuille", "Feuille d'automne"],
+    ["coeur", "Tout cœur"],
+    ["arcenciel", "Arc-en-ciel"]
   ];
-  // id, nom, couleur du corps, niveau requis
+  // id, nom, couleur du corps — déblocage via ÉVÉNEMENTS. « menthe » et « ciel » gratuits.
   const MASC_COLORS = [
-    ["menthe", "Menthe", "#2dd4a7", 1],
-    ["ciel", "Ciel", "#38bdf8", 1],
-    ["citron", "Citron", "#f5c026", 2],
-    ["corail", "Corail", "#fb7185", 3],
-    ["lavande", "Lavande", "#a78bfa", 4],
-    ["mangue", "Mangue", "#fb923c", 6],
-    ["rubis", "Rubis", "#f43f5e", 8]
+    ["menthe", "Menthe", "#2dd4a7"],
+    ["ciel", "Ciel", "#38bdf8"],
+    ["citron", "Citron", "#f5c026"],
+    ["corail", "Corail", "#fb7185"],
+    ["lavande", "Lavande", "#a78bfa"],
+    ["mangue", "Mangue", "#fb923c"],
+    ["rubis", "Rubis", "#f43f5e"],
+    ["prune", "Prune", "#c084fc"],
+    ["emeraude", "Émeraude", "#34d399"],
+    ["rose", "Rose bonbon", "#f472b6"],
+    ["nuit", "Bleu nuit", "#60a5fa"],
+    ["chocolat", "Chocolat", "#b5784f"]
   ];
   const MASC_INK = "#243244";
 
   function mascPick(a) { return a[Math.floor(Math.random() * a.length)]; }
   function mascNivActuel() { try { return recompNiv(); } catch (e) { return 1; } }
 
-  // Apparence et couleur effectives : le choix s'il est encore débloqué, sinon le défaut.
+  // Apparence et couleur effectives : le choix s'il est encore débloqué (événement), sinon le défaut.
+  function mascSkinPossede(id) { return typeof cosmoPossede === "function" ? cosmoPossede("ms:" + id) : true; }
+  function mascColPossede(id) { return typeof cosmoPossede === "function" ? cosmoPossede("mc:" + id) : true; }
   function mascParams() {
-    const m = profil().masc || {}, lvl = mascNivActuel();
-    let s = MASC_SKINS.find(x => x[0] === m.skin); if (!s || s[2] > lvl) s = MASC_SKINS[0];
-    let c = MASC_COLORS.find(x => x[0] === m.color); if (!c || c[3] > lvl) c = MASC_COLORS[0];
+    const m = profil().masc || {};
+    let s = MASC_SKINS.find(x => x[0] === m.skin); if (!s || !mascSkinPossede(s[0])) s = MASC_SKINS[0];
+    let c = MASC_COLORS.find(x => x[0] === m.color); if (!c || !mascColPossede(c[0])) c = MASC_COLORS[0];
     return { skinId: s[0], colorId: c[0], color: c[2] };
   }
   function mascSet(patch) {
@@ -97,6 +119,55 @@
       case "royal":
         return '<path d="M33 41 L33 23 L42 31 L50 19 L58 31 L67 23 L67 41 Z" fill="#f5c026" stroke="' + MASC_INK + '" stroke-width="2.3" stroke-linejoin="round"/>' +
           '<circle cx="50" cy="19" r="2.6" fill="#f43f5e"/>';
+      case "noeud":
+        return '<path d="M50 36 L38 28 L38 42 Z" fill="#fb7185" stroke="' + MASC_INK + '" stroke-width="2"/>' +
+          '<path d="M50 36 L62 28 L62 42 Z" fill="#fb7185" stroke="' + MASC_INK + '" stroke-width="2"/>' +
+          '<circle cx="50" cy="35" r="3.4" fill="#f43f5e" stroke="' + MASC_INK + '" stroke-width="1.6"/>';
+      case "casque":
+        return '<path d="M26 44 Q26 20 50 20 Q74 20 74 44" fill="none" stroke="' + MASC_INK + '" stroke-width="4"/>' +
+          '<rect x="20" y="40" width="10" height="16" rx="4" fill="#6366f1" stroke="' + MASC_INK + '" stroke-width="2"/>' +
+          '<rect x="70" y="40" width="10" height="16" rx="4" fill="#6366f1" stroke="' + MASC_INK + '" stroke-width="2"/>';
+      case "fleur":
+        return '<g stroke="' + MASC_INK + '" stroke-width="1.6">' +
+          [0, 72, 144, 216, 288].map(a => { const x = 50 + 8 * Math.cos(a * Math.PI / 180), y = 26 + 8 * Math.sin(a * Math.PI / 180); return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="5" fill="#fb7185"/>'; }).join("") +
+          '<circle cx="50" cy="26" r="4" fill="#f5c026"/></g>';
+      case "bonnet":
+        return '<path d="M28 42 Q30 22 50 22 Q70 22 72 42 Z" fill="#3b82f6" stroke="' + MASC_INK + '" stroke-width="2.3"/>' +
+          '<rect x="26" y="40" width="48" height="7" rx="3.5" fill="#dbeafe" stroke="' + MASC_INK + '" stroke-width="2"/>' +
+          '<circle cx="50" cy="20" r="5" fill="#dbeafe" stroke="' + MASC_INK + '" stroke-width="2"/>';
+      case "noel":
+        return '<path d="M28 42 Q30 20 50 20 Q72 22 72 42 Z" fill="#dc2626" stroke="' + MASC_INK + '" stroke-width="2.3"/>' +
+          '<rect x="26" y="40" width="48" height="7" rx="3.5" fill="#fff" stroke="' + MASC_INK + '" stroke-width="2"/>' +
+          '<path d="M50 20 Q66 16 70 10" fill="none" stroke="#dc2626" stroke-width="6" stroke-linecap="round"/>' +
+          '<circle cx="71" cy="9" r="5" fill="#fff" stroke="' + MASC_INK + '" stroke-width="2"/>';
+      case "sorciere":
+        return '<path d="M30 43 L70 43 L50 9 Z" fill="#6d28d9" stroke="' + MASC_INK + '" stroke-width="2.3" stroke-linejoin="round"/>' +
+          '<rect x="26" y="41" width="48" height="6" rx="3" fill="#4c1d95" stroke="' + MASC_INK + '" stroke-width="2"/>' +
+          '<rect x="44" y="30" width="12" height="7" rx="1.5" fill="#f5c026"/>';
+      case "antennes":
+        return '<line x1="40" y1="40" x2="34" y2="24" stroke="' + MASC_INK + '" stroke-width="2.6"/><circle cx="33" cy="22" r="4" fill="#38bdf8" stroke="' + MASC_INK + '" stroke-width="2"/>' +
+          '<line x1="60" y1="40" x2="66" y2="24" stroke="' + MASC_INK + '" stroke-width="2.6"/><circle cx="67" cy="22" r="4" fill="#f43f5e" stroke="' + MASC_INK + '" stroke-width="2"/>';
+      case "ange":
+        return '<ellipse cx="50" cy="20" rx="13" ry="5" fill="none" stroke="#f5c026" stroke-width="3.2"/>';
+      case "licorne":
+        return '<path d="M50 40 L45 18 L55 18 Z" fill="#f5c026" stroke="' + MASC_INK + '" stroke-width="2"/>' +
+          '<line x1="47" y1="30" x2="53" y2="28" stroke="' + MASC_INK + '" stroke-width="1.4"/><line x1="46" y1="24" x2="54" y2="22" stroke="' + MASC_INK + '" stroke-width="1.4"/>';
+      case "couronnefleurs":
+        return '<path d="M26 44 Q50 34 74 44" fill="none" stroke="#2f9e52" stroke-width="5" stroke-linecap="round"/>' +
+          '<circle cx="30" cy="42" r="4" fill="#fb7185"/><circle cx="42" cy="37" r="4" fill="#f5c026"/><circle cx="58" cy="37" r="4" fill="#a78bfa"/><circle cx="70" cy="42" r="4" fill="#fb7185"/>';
+      case "hautdeforme":
+        return '<rect x="36" y="16" width="28" height="22" rx="2" fill="' + MASC_INK + '"/>' +
+          '<rect x="28" y="36" width="44" height="6" rx="3" fill="' + MASC_INK + '"/>' +
+          '<rect x="36" y="31" width="28" height="5" fill="#f43f5e"/>';
+      case "feuille":
+        return '<path d="M50 40 C40 34 40 20 50 12 C60 20 60 34 50 40 Z" fill="#ea8f3e" stroke="' + MASC_INK + '" stroke-width="2"/>' +
+          '<line x1="50" y1="38" x2="50" y2="16" stroke="' + MASC_INK + '" stroke-width="1.4"/>';
+      case "coeur":
+        return '<path d="M50 40 C40 30 40 20 47 20 C50 20 50 24 50 24 C50 24 50 20 53 20 C60 20 60 30 50 40 Z" fill="#f43f5e" stroke="' + MASC_INK + '" stroke-width="2"/>';
+      case "arcenciel":
+        return '<g fill="none" stroke-width="3.4" stroke-linecap="round">' +
+          '<path d="M30 42 Q50 20 70 42" stroke="#ef4444"/><path d="M34 42 Q50 26 66 42" stroke="#f59e0b"/>' +
+          '<path d="M38 42 Q50 31 62 42" stroke="#10b981"/><path d="M42 42 Q50 36 58 42" stroke="#3b82f6"/></g>';
       default: return '';
     }
   }
@@ -161,22 +232,22 @@
     return reaction.levelUp ? "niveau" : reaction.perfect ? "sansfaute" : reaction.record ? "record" : null;
   }
 
-  // Section « Ma mascotte » de l'écran Récompenses (apparences + couleurs à débloquer).
+  // Section « Ma mascotte » (apparences + couleurs). Déblocage par ÉVÉNEMENT (cosmoPossede).
   function mascSectionHTML() {
-    const lvl = mascNivActuel(), p = mascParams();
+    const p = mascParams();
     const skins = MASC_SKINS.map(s => {
-      const open = s[2] <= lvl, on = s[0] === p.skinId;
+      const open = mascSkinPossede(s[0]), on = s[0] === p.skinId;
       return '<button class="rc-ava' + (on ? " on" : "") + (open ? "" : " lock") + '" type="button"' +
         (open ? ' data-mskin="' + s[0] + '"' : ' disabled aria-disabled="true"') + '>' +
         '<span class="masc-mini" aria-hidden="true">' + mascotteSVG("idle", { skin: s[0], size: 44 }) + '</span>' +
-        '<b>' + s[1] + '</b><small>' + (open ? (on ? "✓ Choisi" : "Choisir") : "🔒 Niveau " + s[2]) + '</small></button>';
+        '<b>' + s[1] + '</b><small>' + (open ? (on ? "✓ Choisi" : "Choisir") : "🔒 En événement") + '</small></button>';
     }).join("");
     const cols = MASC_COLORS.map(c => {
-      const open = c[3] <= lvl, on = c[0] === p.colorId;
+      const open = mascColPossede(c[0]), on = c[0] === p.colorId;
       return '<button class="rc-th' + (on ? " on" : "") + (open ? "" : " lock") + '" type="button" style="--sw:' + c[2] + '"' +
         (open ? ' data-mcol="' + c[0] + '"' : ' disabled aria-disabled="true"') + '>' +
         '<span class="rc-sw" aria-hidden="true"></span><b>' + c[1] + '</b>' +
-        '<small>' + (open ? (on ? "✓ Choisi" : "Choisir") : "🔒 Niveau " + c[3]) + '</small></button>';
+        '<small>' + (open ? (on ? "✓ Choisi" : "Choisir") : "🔒 En événement") + '</small></button>';
     }).join("");
     return '<section class="home-sec first"><h2 class="eyebrow">🐣 Ma mascotte</h2>' +
       '<div class="masc-preview">' + mascotteSVG("content", { size: 120 }) + '</div>' +

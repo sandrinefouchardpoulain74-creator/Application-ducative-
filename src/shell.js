@@ -26,7 +26,7 @@
   const HISTO = "jeux-historique-scores";   // Lot B3 : courbe des scores dans le temps (agrégé par jour)
   const FLASH = "jeux-flashcards";     // Lot B5 : cartes recto/verso créées par l'élève (révision espacée)
   const profil = () => lsGet(PROFIL, {});
-  const regl = () => Object.assign({ zoom: 0, son: true, vitesse: 1, hauteur: 1, volume: 1, voix: {}, theme: "auto", police: "defaut", lecture: false, daltonien: false, mascotte: true, animReduites: false, effets: true, sfx: true, jokers: true, titres: true, ambiance: "defaut", partage: true, musique: false, musiqueVol: 0.6 }, lsGet(REGL, {}));
+  const regl = () => Object.assign({ zoom: 0, son: true, vitesse: 1, hauteur: 1, volume: 1, voix: {}, theme: "auto", police: "defaut", lecture: false, daltonien: false, mascotte: true, animReduites: false, effets: true, sfx: true, jokers: true, titres: true, ambiance: "defaut", partage: true, musique: false, musiqueVol: 0.6, banniere: "aucune", cadre: "aucun" }, lsGet(REGL, {}));
   function bump(k) { const c = lsGet(COMPT, {}); c[k] = (c[k] || 0) + 1; lsSet(COMPT, c); if (typeof syncAuto === "function") syncAuto(); if (typeof amisAuto === "function") amisAuto(); }
   const ymd = t => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   // Historique des scores (Lot B3) : un point agrégé par jour { s: somme des % (0..1), n: nombre de tests }.
@@ -434,6 +434,7 @@
     if (typeof musRefresh === "function") musRefresh();   // volume/activation de la musique de concentration (LOT 9)
     if (typeof appliquerAmbiance === "function") appliquerAmbiance();   // ambiance de couleur débloquée (LOT 7)
     if (typeof appliquerAccent === "function") appliquerAccent();   // thème de couleur débloqué (Priorité 5)
+    if (typeof appliquerCadre === "function") appliquerCadre();   // cadre d'avatar (événements, LOT 1)
     updateBars();
   }
   // Couleur de la barre d'état (navigateur et Android) assortie au thème
@@ -541,7 +542,7 @@
   }
   function donneesSauvegarde() {
     const data = {};
-    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code", "jeux-prononciation", "jeux-collection", "jeux-defi", "jeux-jokers"].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
+    [PROFIL, MYCLASS, REGL, JOURS, COMPT, BEST, TR_PROG, TR_REC, SAUV_PRIM, NOTIONS, MESREV, CSCORES, LAST, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code", "jeux-prononciation", "jeux-collection", "jeux-defi", "jeux-jokers", "jeux-inventaire", "jeux-avent"].forEach(k => { const v = localStorage.getItem(k); if (v !== null) try { data[k] = JSON.parse(v); } catch (e) {} });
     // SÉCURITÉ : aucune donnée Pronote/École (emploi du temps, devoirs, notes, identifiants, coffre)
     // ne doit JAMAIS sortir de l'appareil. Elle n'est de toute façon pas dans la liste blanche ci-dessus
     // (elle vit dans le coffre chiffré de l'appareil), mais on retire par précaution toute clé qui y ressemblerait.
@@ -586,6 +587,18 @@
     if (Array.isArray(d[FLASH])) {
       const m = {}; (lsGet(FLASH, []) || []).concat(d[FLASH]).forEach(c => { if (c && c.id && (!m[c.id] || (c.maj || 0) > (m[c.id].maj || 0))) m[c.id] = c; });
       lsSet(FLASH, Object.values(m).sort((a, b) => (b.maj || 0) - (a.maj || 0)).slice(0, 2000));
+    }
+    // inventaire d'événement : objets cosmétiques RÉUNIS (débloqué = pour toujours),
+    // étoiles de fête au MAXIMUM (idempotent à la ré-importation).
+    if (d["jeux-inventaire"]) {
+      const a = lsGet("jeux-inventaire", {}) || {}, b = d["jeux-inventaire"] || {};
+      lsSet("jeux-inventaire", { etoiles: Math.max(+a.etoiles || 0, +b.etoiles || 0), objets: Object.assign({}, a.objets || {}, b.objets || {}), _mig: (a._mig || b._mig) ? 1 : 0 });
+    }
+    // calendrier de l'Avent : cases ouvertes RÉUNIES par année (idempotent).
+    if (d["jeux-avent"]) {
+      const a = lsGet("jeux-avent", {}) || {}, b = d["jeux-avent"] || {}, out = Object.assign({}, a);
+      for (const an in b) out[an] = Object.assign({}, a[an] || {}, b[an] || {});
+      lsSet("jeux-avent", out);
     }
     // compteurs : rangés par appareil, puis additionnés (idempotent à la ré-importation)
     const autres = lsGet(SAUV_AUTRES, {}), moi = appareilUID();
@@ -795,7 +808,7 @@
     $("resetBtn2").onclick = () => { confirmBox.hidden = false; $("cfNo").focus(); };
     $("cfNo").onclick = () => { confirmBox.hidden = true; };
     $("cfYes").onclick = () => {
-      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code", "jeux-ecole-rappels-manuels", "jeux-prononciation", "jeux-collection", "jeux-defi", "jeux-jokers"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+      [BEST, "jeux-primaire-progression", TR_PROG, TR_REC, LAST, JOURS, COMPT, NOTIONS, CSCORES, SEANCE, EXAMENS, HISTO, FLASH, OBJ, "jeux-rappel-revision", "jeux-ecoute", "jeux-temps", "jeux-obj-trophees", "jeux-parent-code", "jeux-ecole-rappels-manuels", "jeux-prononciation", "jeux-collection", "jeux-defi", "jeux-jokers", "jeux-inventaire", "jeux-avent"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
       try { lsSet(PROFIL, Object.assign(profil(), { titre: "" })); } catch (e) {}   // le titre dépend de la progression, remise à zéro
       srs = {}; confirmBox.hidden = true; $("resetDone").hidden = false;
       if (typeof planifierRappels === "function") try { planifierRappels(); } catch (e) {}   // le rappel de révision ayant été retiré, on annule ses notifications
@@ -915,6 +928,7 @@
       localStorage.setItem(FLAG, "1");
     } catch (e) {}
   })();
+  if (typeof invMigration === "function") try { invMigration(); } catch (e) {}   // décroche les cosmétiques du niveau en gardant l'apparence actuelle (événements, LOT 1)
   applyReglages();
   if (!profil().onboarded) startOnboarding(); else renderHome();
   if (typeof syncAuto === "function") syncAuto();   // synchro automatique au démarrage (si activée)

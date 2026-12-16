@@ -8,32 +8,35 @@
   //  conserve volontairement profil et réglages (comme le thème) ; si le niveau
   //  rechute, un choix redevenu verrouillé revient simplement au défaut à l'affichage.
   // =====================================================================
+  // Avatars (emoji) — déblocage via ÉVÉNEMENT (cosmoPossede). 🦊 et 🐱 gratuits.
   const RC_AVATARS = [
-    ["🦊", "Renard", 1], ["🐱", "Chat", 1], ["🐼", "Panda", 2], ["🦉", "Hibou", 3],
-    ["🐯", "Tigre", 4], ["🐺", "Loup", 5], ["🦁", "Lion", 6], ["🐲", "Dragon", 7],
-    ["🦄", "Licorne", 8], ["🚀", "Fusée", 9], ["🌟", "Étoile", 10], ["👑", "Couronne", 12]
+    ["🦊", "Renard"], ["🐱", "Chat"], ["🐼", "Panda"], ["🦉", "Hibou"],
+    ["🐯", "Tigre"], ["🐺", "Loup"], ["🦁", "Lion"], ["🐲", "Dragon"],
+    ["🦄", "Licorne"], ["🚀", "Fusée"], ["🌟", "Étoile"], ["👑", "Couronne"]
   ];
   const RC_AVATAR_DEF = "🦊";
-  // id, nom, couleur de base (le clair/sombre s'adapte via color-mix), niveau requis
+  // id, nom, couleur de base (clair/sombre via color-mix) — déblocage via ÉVÉNEMENT. « indigo » gratuit.
   const RC_THEMES = [
-    ["indigo", "Indigo", "#4f46e5", 1], ["ocean", "Océan", "#0891b2", 2],
-    ["foret", "Forêt", "#059669", 3], ["rose", "Rose", "#e11d8f", 4],
-    ["violet", "Violet", "#7c3aed", 5], ["rubis", "Rubis", "#dc2626", 7],
-    ["ardoise", "Ardoise", "#475569", 9]
+    ["indigo", "Indigo", "#4f46e5"], ["ocean", "Océan", "#0891b2"],
+    ["foret", "Forêt", "#059669"], ["rose", "Rose", "#e11d8f"],
+    ["violet", "Violet", "#7c3aed"], ["rubis", "Rubis", "#dc2626"],
+    ["ardoise", "Ardoise", "#475569"]
   ];
+  function avaPossede(id) { return typeof cosmoPossede === "function" ? cosmoPossede("av:" + id) : true; }
+  function themePossede(id) { return typeof cosmoPossede === "function" ? cosmoPossede("th:" + id) : true; }
 
   function recompNiv() {
     try { return niveauXP(xpTotal()).lvl; } catch (e) { return 1; }
   }
-  // Avatar effectivement affiché : le choix s'il est encore débloqué, sinon le défaut.
+  // Avatar effectivement affiché : le choix s'il est débloqué (événement), sinon le défaut.
   function avatarChoisi() {
     const a = profil().avatar || RC_AVATAR_DEF, e = RC_AVATARS.find(x => x[0] === a);
-    return (e && e[2] <= recompNiv()) ? a : RC_AVATAR_DEF;
+    return (e && avaPossede(a)) ? a : RC_AVATAR_DEF;
   }
-  // Thème de couleur effectif (objet [id,nom,couleur,niv]).
+  // Thème de couleur effectif (objet [id,nom,couleur]).
   function accentChoisi() {
     const id = regl().accent || "indigo", t = RC_THEMES.find(x => x[0] === id);
-    return (t && t[3] <= recompNiv()) ? t : RC_THEMES[0];
+    return (t && themePossede(id)) ? t : RC_THEMES[0];
   }
   // Surcharge les variables --brand* sur :root (color-mix s'adapte au clair/sombre).
   function appliquerAccent() {
@@ -53,44 +56,47 @@
 
   function enregistrerAvatar(em) { lsSet(PROFIL, Object.assign(profil(), { avatar: em })); }
 
-  function viewRecompenses() {
-    st = null; T = null; nav = { view: "recompenses" }; show("cp"); enter("recompenses", viewRecompenses);
-    cpTitle.textContent = "Récompenses"; cpSub.textContent = "Avatars et couleurs à débloquer avec tes XP";
-    const lvl = recompNiv(), avaSel = avatarChoisi(), accSel = (regl().accent || "indigo");
+  // Sections réutilisables (dans « Ma collection ») — déblocage par ÉVÉNEMENT.
+  function avatarsSectionHTML() {
+    const avaSel = avatarChoisi();
     const avaCards = RC_AVATARS.map(a => {
-      const open = a[2] <= lvl, on = a[0] === avaSel;
+      const open = avaPossede(a[0]), on = a[0] === avaSel;
       return '<button class="rc-ava' + (on ? " on" : "") + (open ? "" : " lock") + '" type="button"' +
         (open ? ' data-ava="' + a[0] + '"' : ' disabled aria-disabled="true"') + '>' +
         '<span class="rc-em" aria-hidden="true">' + a[0] + '</span><b>' + a[1] + '</b>' +
-        '<small>' + (open ? (on ? "✓ Choisi" : "Choisir") : "🔒 Niveau " + a[2]) + '</small></button>';
+        '<small>' + (open ? (on ? "✓ Choisi" : "Choisir") : "🔒 En événement") + '</small></button>';
     }).join("");
+    return '<section class="home-sec"><h2 class="eyebrow">🙂 Mon avatar</h2><div class="rc-grid">' + avaCards + '</div></section>';
+  }
+  function avatarsSectionWire(root, rerender) {
+    (root || document).querySelectorAll("[data-ava]").forEach(b => b.onclick = () => { enregistrerAvatar(b.dataset.ava); if (typeof rerender === "function") rerender(); });
+  }
+  function themesSectionHTML() {
+    const accSel = (regl().accent || "indigo");
     const thCards = RC_THEMES.map(t => {
-      const open = t[3] <= lvl, on = t[0] === accSel;
+      const open = themePossede(t[0]), on = t[0] === accSel;
       return '<button class="rc-th' + (on ? " on" : "") + (open ? "" : " lock") + '" type="button"' +
         ' style="--sw:' + t[2] + '"' + (open ? ' data-th="' + t[0] + '"' : ' disabled aria-disabled="true"') + '>' +
         '<span class="rc-sw" aria-hidden="true"></span><b>' + t[1] + '</b>' +
-        '<small>' + (open ? (on ? "✓ Choisi" : "Choisir") : "🔒 Niveau " + t[3]) + '</small></button>';
+        '<small>' + (open ? (on ? "✓ Choisi" : "Choisir") : "🔒 En événement") + '</small></button>';
     }).join("");
-    const nextA = RC_AVATARS.filter(a => a[2] > lvl).sort((a, b) => a[2] - b[2])[0];
-    const nextT = RC_THEMES.filter(t => t[3] > lvl).sort((a, b) => a[3] - b[3])[0];
-    const prochain = (nextA || nextT)
-      ? '<p class="rc-next">Prochain déblocage : ' + (nextA && (!nextT || nextA[2] <= nextT[3])
-          ? nextA[0] + ' ' + nextA[1] + ' au niveau ' + nextA[2]
-          : nextT[1] + ' au niveau ' + nextT[3]) + '.</p>'
-      : '<p class="rc-next">Tout est débloqué, bravo ! 🎉</p>';
+    return '<section class="home-sec"><h2 class="eyebrow">🎨 Couleur de l\'appli</h2><div class="rc-grid">' + thCards + '</div></section>';
+  }
+  function themesSectionWire(root, rerender) {
+    (root || document).querySelectorAll("[data-th]").forEach(b => b.onclick = () => { setRegl({ accent: b.dataset.th }); if (typeof appliquerAccent === "function") appliquerAccent(); if (typeof rerender === "function") rerender(); });
+  }
+
+  // Écran « Récompenses » : PROGRESSION (XP, niveau, titres) + lien vers la collection.
+  //  Les cosmétiques ne sont plus ici : ils se gagnent dans les ÉVÉNEMENTS (Ma collection).
+  function viewRecompenses() {
+    st = null; T = null; nav = { view: "recompenses" }; show("cp"); enter("recompenses", viewRecompenses);
+    cpTitle.textContent = "Ma progression"; cpSub.textContent = "Niveau, titres et collection";
     cpBody.innerHTML =
       xpBarHTML() +
-      (typeof mascSectionHTML === "function" ? mascSectionHTML() : "") +
+      '<p class="muted rc-xpinfo">Ton niveau mesure ta progression et compte pour le classement. Les mascottes, thèmes et autres objets se gagnent dans les <b>événements</b>.</p>' +
       (typeof titSectionHTML === "function" ? titSectionHTML() : "") +
-      (typeof ambSectionHTML === "function" ? ambSectionHTML() : "") +
-      '<section class="home-sec"><h2 class="eyebrow">🙂 Mon avatar</h2>' +
-      '<div class="rc-grid">' + avaCards + '</div></section>' +
-      '<section class="home-sec"><h2 class="eyebrow">🎨 Couleur de l\'appli</h2>' +
-      '<div class="rc-grid">' + thCards + '</div></section>' +
-      prochain;
-    cpBody.querySelectorAll("[data-ava]").forEach(b => b.onclick = () => { enregistrerAvatar(b.dataset.ava); viewRecompenses(); });
-    cpBody.querySelectorAll("[data-th]").forEach(b => b.onclick = () => { setRegl({ accent: b.dataset.th }); viewRecompenses(); });
-    if (typeof mascSectionWire === "function") mascSectionWire(cpBody, viewRecompenses);
+      '<section class="home-sec"><h2 class="eyebrow">🎁 Ma collection</h2>' +
+      '<button class="qcard sc-lien" id="rcCollec" type="button"><b>Voir ma collection &amp; mes cosmétiques</b><small>Mascottes, thèmes, bannières, cadres, cartes…</small></button></section>';
     if (typeof titSectionWire === "function") titSectionWire(cpBody, viewRecompenses);
-    if (typeof ambSectionWire === "function") ambSectionWire(cpBody, viewRecompenses);
+    if ($("rcCollec") && typeof viewMaCollection === "function") $("rcCollec").onclick = () => viewMaCollection();
   }
