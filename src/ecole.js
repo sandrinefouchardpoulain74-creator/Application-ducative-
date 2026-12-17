@@ -95,7 +95,11 @@
     if (/BadCredentials/.test(n)) return "Identifiant, mot de passe ou code incorrect.";
     if (/SuspendedIP|RateLimited/.test(n)) return "Trop de tentatives : Pronote bloque provisoirement les connexions. Réessaie plus tard.";
     if (/PageUnavailable|Unreachable/.test(n)) return "Adresse Pronote introuvable : vérifie l'adresse de ton établissement.";
-    if (/BusyPage|indisponible|réseau/i.test(n)) return "Pronote ne répond pas : vérifie ta connexion Internet.";
+    if (/BusyPage/i.test(n)) return "Pronote est momentanément occupé (trop de connexions en même temps). Réessaie dans un moment.";
+    // On ne parle de « connexion Internet » QUE pour une vraie panne réseau (hors ligne / transport),
+    // jamais quand c'est Pronote qui a répondu une erreur.
+    if ((e && e.horsLigne) || estReseau(e)) return "Pas de connexion à Internet : vérifie ta connexion, puis réessaie.";
+    if (/indisponible|réseau/i.test(n)) return "Pronote ne répond pas pour le moment. Réessaie plus tard.";
     if (/Security|DoubleAuth/.test(n)) return "Ton compte demande une double authentification : connecte-toi plutôt avec le QR code.";
     if (/AccountDisabled/.test(n)) return "Ce compte est désactivé.";
     return "La connexion à Pronote a échoué (" + esc(String(e && e.message || e)).slice(0, 120) + ").";
@@ -147,12 +151,15 @@
   }
   function peindreConnexion(msg) {
     const qr = !!window.AndroidQr, pont = ecolePont(), ent = !!(pont && pont.ouvrirEnt);
-    const etat = t => { const b = $("ecEtat"); if (b) b.innerHTML = t ? '<p class="' + (/…|Ouverture|Vérif/.test(t) ? "muted" : "rv-vide") + '">' + t + '</p>' : ""; };
+    // Amène le message à l'écran (sur ordinateur la fenêtre est haute : un message en bas pouvait rester hors vue).
+    const voir = b => { try { b.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {} };
+    const etat = t => { const b = $("ecEtat"); if (b) { b.innerHTML = t ? '<p class="' + (/…|Ouverture|Vérif/.test(t) ? "muted" : "rv-vide") + '">' + t + '</p>' : ""; if (t) voir(b); } };
     // Comme etat(), mais avec un bouton de repli vers le QR code (le QR marche avec tous les ENT).
     const etatQr = t => {
       const b = $("ecEtat"); if (!b) return;
       b.innerHTML = '<p class="rv-vide">' + t + '</p><button class="btn" id="ecReplQr" type="button">📷 Utiliser le QR code à la place</button>';
       const r = $("ecReplQr"); if (r) r.onclick = () => { const z = $("ecQrZone") || $("ecQr"); if (z) z.scrollIntoView({ block: "center" }); };
+      voir(b);
     };
     // Sur ordinateur (Tauri), l'ENT est souvent capricieux : on met le QR code en tête, l'identifiant
     // direct en secours, et l'ENT en dernier recours. Sur mobile, le scanner natif reste la méthode 1.
@@ -289,7 +296,7 @@
     cpBody.querySelectorAll("button").forEach(b => { b.disabled = true; });
     chargerPawnote().then(P => f(P).then(([s, r]) => apresConnexion(P, s, r))).then(() => { if (nav.view === "ecole") peindreConnecte(); return actualiser(); }, e => {
       cpBody.querySelectorAll("button").forEach(b => { b.disabled = false; });
-      $("ecEtat").innerHTML = '<p class="rv-vide">' + messageErreur(e) + '</p>';
+      const be = $("ecEtat"); if (be) { be.innerHTML = '<p class="rv-vide">' + messageErreur(e) + '</p>'; try { be.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (x) {} }
     });
   }
   // ----- Données hors ligne (chiffrées dans le coffre) et synchronisation -----

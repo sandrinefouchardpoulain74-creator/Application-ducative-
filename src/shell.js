@@ -99,10 +99,20 @@
     window.scrollTo(0, 0);
     return true;
   }
+  // Un test est « en cours » quand une question est affichée et pas encore terminée : série d'entraînement
+  // (écran trainQ, état TS) ou quiz rapide (état qrS). Le bilan/les résultats ne comptent pas.
+  function testEnCours() {
+    try { if (nav && nav.view === "trainQ" && typeof TS !== "undefined" && TS) return true; } catch (e) {}
+    if (typeof qrS !== "undefined" && qrS) return true;
+    return false;
+  }
+  // Avant d'abandonner un test (flèche retour, onglet, bouton retour système) : demande confirmation.
+  function okQuitterTest() { return !testEnCours() || confirm("Quitter le test en cours ? Tes réponses de ce test ne seront pas enregistrées."); }
   // Retour demandé par l'interface (flèche en haut à gauche) : passe par l'historique du navigateur s'il existe
-  function uiBack() { if (!navBack() && (!CUR || CUR.key !== "home")) goHome(); }
+  function uiBack() { if (!okQuitterTest()) return; if (!navBack() && (!CUR || CUR.key !== "home")) goHome(); }
   window.addEventListener("popstate", () => {
     sentinel = false;
+    if (!okQuitterTest()) { ensureSentinel(); return; }  // on reste dans le test, on recrée la sentinelle
     if (!navBack() && CUR && CUR.key !== "home") goHome();
     ensureSentinel();
   });
@@ -110,6 +120,7 @@
   window.__androidBack = () => {
     if (!screens.onb.hidden) return onbBack();
     if (confirmOpen()) return true;
+    if (!okQuitterTest()) return true;   // test en cours, l'élève a annulé : on reste
     if (STACK.length) { navBack(); return true; }
     if (CUR && CUR.key !== "home") { goHome(); return true; }
     return false;
@@ -123,6 +134,7 @@
   document.body.appendChild(tabbar);
   tabbar.querySelectorAll(".tab").forEach(b => b.onclick = () => goTab(b.dataset.tab));
   function goTab(t) {
+    if (!okQuitterTest()) return;   // changer d'onglet pendant un test = l'abandonner : confirmation
     stopSay(); clearTimeout(tickT); TS = null; T = null; st = null;
     if (typeof ecoleDetacher === "function") ecoleDetacher();   // onglet École : couper les gestes « tirer pour actualiser »
     if (t === "home") goHome(); else if (t === "matieres") viewCatalog(); else if (t === "revision") viewRevision(); else if (t === "ecole") viewEcole(); else if (t === "jeux") viewJeux(); else viewProgres();
@@ -313,6 +325,16 @@
   // Temps actif : +15 s par tranche de 15 s tant que l'appli est visible et qu'une action a eu lieu il y a < 90 s.
   let objDerniereAction = Date.now();
   ["pointerdown", "keydown", "touchstart"].forEach(ev => { try { window.addEventListener(ev, () => { objDerniereAction = Date.now(); }, { passive: true }); } catch (e) {} });
+  // Windows (Tauri) : le menu clic droit par défaut de la WebView propose « Actualiser », qui recharge
+  // l'appli et interrompt un jeu/une dictée en cours. On le désactive — sauf sur les champs de saisie,
+  // où copier/coller reste utile.
+  if (window.__TAURI__) {
+    try { window.addEventListener("contextmenu", e => {
+      const t = e.target;
+      if (t && t.closest && t.closest('input, textarea, [contenteditable=""], [contenteditable=true], [contenteditable=plaintext-only]')) return;
+      e.preventDefault();
+    }); } catch (e) {}
+  }
   function objTick() {
     try {
       if (document.hidden || Date.now() - objDerniereAction > 90000) return;

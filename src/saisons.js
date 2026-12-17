@@ -96,8 +96,11 @@
     const st = saisonEtat(ev.id), dispo = saisonReclamable(ev), jr = saisonJoursRestants(ev);
     cpTitle.textContent = ev.nom; cpSub.textContent = "Événement de saison · bonus quotidien";
     const paliers = ev.paliers.map(pl => {
-      const fait = typeof cosmoPossede === "function" && cosmoPossede(pl[1]);
+      // Un palier n'est « obtenu » que si le jour requis est ATTEINT *et* le cosmétique possédé.
+      // Sinon un cosmétique obtenu autrement (boutique, coffre, édition précédente) marquait à tort
+      // le palier « Jour 9 » comme obtenu alors qu'on n'y est pas encore arrivé cette fois-ci.
       const atteint = st.jours >= pl[0];
+      const fait = atteint && typeof cosmoPossede === "function" && cosmoPossede(pl[1]);
       return '<div class="sai-palier' + (fait ? " ok" : atteint ? " pret" : "") + '"><span class="sai-jour">Jour ' + pl[0] + '</span>' +
         '<span class="sai-reco">' + esc(saisonNomCosmo(pl[1])) + '</span>' +
         '<span class="sai-etat">' + (fait ? "✓ obtenu" : atteint ? "à récupérer" : "🔒") + '</span></div>';

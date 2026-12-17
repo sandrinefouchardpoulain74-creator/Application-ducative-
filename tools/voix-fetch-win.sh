@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Prépare la voix embarquée pour la version Windows (Tauri) : binaire local Piper + 2 voix Piper
-# (français « upmc », anglais britannique « cori »). Appelé par .github/workflows/windows.yml avant
+# (français « siwis-medium », anglais britannique « cori-medium ») — compatibles avec ce binaire Piper
+# (l'ancien « upmc » plantait). Appelé par .github/workflows/windows.yml avant
 # « tauri build », qui embarque le dossier obtenu comme ressources (voir bundle.resources).
 # Usage : bash tools/voix-fetch-win.sh [dossier-destination]   (défaut : src-tauri/voix)
 set -euo pipefail
@@ -30,13 +31,13 @@ if [ ! -d "$tmp/piper" ]; then echo "ERREUR : dossier piper introuvable après e
 rm -rf "$DEST/piper"
 mv "$tmp/piper" "$DEST/piper"
 
-echo "→ Voix française (fr_FR-upmc-medium)…"
-curl -fsSL "$HF/fr/fr_FR/upmc/medium/fr_FR-upmc-medium.onnx"      -o "$DEST/fr-en/fr_FR-upmc-medium.onnx"
-curl -fsSL "$HF/fr/fr_FR/upmc/medium/fr_FR-upmc-medium.onnx.json" -o "$DEST/fr-en/fr_FR-upmc-medium.onnx.json"
+echo "→ Voix française (fr_FR-siwis-medium)…"
+curl -fsSL "$HF/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx"      -o "$DEST/fr-en/fr_FR-siwis-medium.onnx"
+curl -fsSL "$HF/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx.json" -o "$DEST/fr-en/fr_FR-siwis-medium.onnx.json"
 
-echo "→ Voix anglaise (en_GB-cori-high)…"
-curl -fsSL "$HF/en/en_GB/cori/high/en_GB-cori-high.onnx"          -o "$DEST/fr-en/en_GB-cori-high.onnx"
-curl -fsSL "$HF/en/en_GB/cori/high/en_GB-cori-high.onnx.json"     -o "$DEST/fr-en/en_GB-cori-high.onnx.json"
+echo "→ Voix anglaise britannique (en_GB-cori-medium)…"
+curl -fsSL "$HF/en/en_GB/cori/medium/en_GB-cori-medium.onnx"          -o "$DEST/fr-en/en_GB-cori-medium.onnx"
+curl -fsSL "$HF/en/en_GB/cori/medium/en_GB-cori-medium.onnx.json"     -o "$DEST/fr-en/en_GB-cori-medium.onnx.json"
 
 echo "✓ Voix Windows prête dans $DEST"
 ls -l "$DEST/piper/piper.exe" "$DEST/fr-en/"*.onnx "$DEST/fr-en/"*.json

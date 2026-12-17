@@ -9,27 +9,39 @@
   // =====================================================================
   const SERVER_URL = "https://lively-feather-1f7a.sandrine-fouchardpoulain74.workers.dev";   // modifiable par le développeur
   const CPT = "jeux-compte";
-  const cptCfg = () => { try { return Object.assign({ pseudo: "", id: "", token: "", ek: "" }, JSON.parse(localStorage.getItem(CPT) || "{}")); } catch (e) { return { pseudo: "", id: "", token: "", ek: "" }; } };
+  const cptCfg = () => { try { return Object.assign({ pseudo: "", id: "", token: "", ek: "", maj: 0 }, JSON.parse(localStorage.getItem(CPT) || "{}")); } catch (e) { return { pseudo: "", id: "", token: "", ek: "", maj: 0 }; } };
   const cptSet = o => { try { localStorage.setItem(CPT, JSON.stringify(Object.assign(cptCfg(), o))); } catch (e) {} };
   const cptConnecte = () => { const c = cptCfg(); return !!(c.token && c.ek); };
+  // Diagnostic (surtout Windows) : dernière synchro réussie et dernière erreur, lisibles à l'écran et en console.
+  let _syncErr = "";
+  function _syncQuand(t) { if (!t) return "pas encore synchronisé"; const d = new Date(t), p = n => (n < 10 ? "0" : "") + n; const auj = new Date(); const mm = (d.toDateString() === auj.toDateString()) ? "aujourd'hui" : d.toLocaleDateString("fr-FR"); return mm + " à " + p(d.getHours()) + ":" + p(d.getMinutes()); }
+  function syncEtatTxt() { const c = cptCfg(); return (_syncErr ? "⚠️ " + _syncErr + " · " : "") + "dernière synchro : " + _syncQuand(c.maj); }
+  // Le chiffrement exige crypto.subtle (contexte sécurisé). On le vérifie pour échouer avec un message clair
+  // plutôt qu'en silence, et pour garantir une dérivation de clé IDENTIQUE à Android (même WebCrypto).
+  const _crypto = () => { if (!(typeof crypto !== "undefined" && crypto.subtle)) throw new Error("Le chiffrement n'est pas disponible sur cet appareil."); return crypto.subtle; };
   const _b64 = buf => btoa(String.fromCharCode.apply(null, new Uint8Array(buf)));
   const _deb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-  async function _sha256hex(txt) { const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt)); return Array.from(new Uint8Array(h), b => b.toString(16).padStart(2, "0")).join(""); }
+  async function _sha256hex(txt) { const h = await _crypto().digest("SHA-256", new TextEncoder().encode(txt)); return Array.from(new Uint8Array(h), b => b.toString(16).padStart(2, "0")).join(""); }
   async function _idPseudo(pseudo) { return _sha256hex("pseudo:" + String(pseudo).trim().toLowerCase()); }
   // Dérive de (mot de passe + sel) : 64 octets → 32 pour chiffrer, 32 pour authentifier.
   async function _derive(pw, saltB64) {
-    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveBits"]);
-    const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: _deb64(saltB64), iterations: 310000, hash: "SHA-256" }, base, 512);
+    const base = await _crypto().importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveBits"]);
+    const bits = await _crypto().deriveBits({ name: "PBKDF2", salt: _deb64(saltB64), iterations: 310000, hash: "SHA-256" }, base, 512);
     const all = new Uint8Array(bits), ekRaw = all.slice(0, 32), akRaw = all.slice(32, 64);
-    const authHash = _b64(await crypto.subtle.digest("SHA-256", akRaw));
+    const authHash = _b64(await _crypto().digest("SHA-256", akRaw));
     return { ekRaw: _b64(ekRaw), authHash: authHash };
   }
-  const _ekImport = ekB64 => crypto.subtle.importKey("raw", _deb64(ekB64), { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
-  async function _chiffrer(ekB64, texte) { const k = await _ekImport(ekB64), iv = crypto.getRandomValues(new Uint8Array(12)); const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, k, new TextEncoder().encode(texte)); const out = new Uint8Array(12 + ct.byteLength); out.set(iv); out.set(new Uint8Array(ct), 12); return _b64(out); }
-  async function _dechiffrer(ekB64, blobB64) { const k = await _ekImport(ekB64), raw = _deb64(blobB64); const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: raw.slice(0, 12) }, k, raw.slice(12)); return new TextDecoder().decode(pt); }
+  const _ekImport = ekB64 => _crypto().importKey("raw", _deb64(ekB64), { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
+  async function _chiffrer(ekB64, texte) { const k = await _ekImport(ekB64), iv = crypto.getRandomValues(new Uint8Array(12)); const ct = await _crypto().encrypt({ name: "AES-GCM", iv: iv }, k, new TextEncoder().encode(texte)); const out = new Uint8Array(12 + ct.byteLength); out.set(iv); out.set(new Uint8Array(ct), 12); return _b64(out); }
+  async function _dechiffrer(ekB64, blobB64) { const k = await _ekImport(ekB64), raw = _deb64(blobB64); const pt = await _crypto().decrypt({ name: "AES-GCM", iv: raw.slice(0, 12) }, k, raw.slice(12)); return new TextDecoder().decode(pt); }
   async function _api(path, body) {
-    const r = await fetch(SERVER_URL.replace(/\/+$/, "") + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    // On logge chaque appel (statut + éventuelle erreur) : indispensable pour diagnostiquer la synchro sur Windows
+    // (console des DevTools) ; une panne réseau remonte une erreur CLAIRE au lieu d'échouer en silence.
+    let r;
+    try { r = await fetch(SERVER_URL.replace(/\/+$/, "") + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); }
+    catch (e) { try { console.warn("[synchro] échec réseau", path, String(e && e.message || e)); } catch (_) {} throw Object.assign(new Error("Serveur injoignable (vérifie ta connexion Internet)."), { reseau: true }); }
     let data = {}; try { data = await r.json(); } catch (e) {}
+    try { console.log("[synchro]", path, "→", r.status, data && data.erreur ? data.erreur : "ok"); } catch (_) {}
     return { status: r.status, ok: r.ok, data: data };
   }
   const MSG = { "pseudo-pris": "Ce pseudo est déjà pris, choisis-en un autre.", "compte-inconnu": "Aucun compte avec ce pseudo.", "mot-de-passe-incorrect": "Mot de passe incorrect.", "trop-de-tentatives": "Trop d'essais : réessaie dans quelques minutes.", "session-expiree": "Session expirée : reconnecte-toi." };
@@ -56,8 +68,8 @@
   }
   async function cptDeconnexion() { const c = cptCfg(); if (c.token) { try { await _api("/c/logout", { token: c.token }); } catch (e) {} } try { localStorage.removeItem(CPT); } catch (e) {} }
   async function cptPousser() { const c = cptCfg(); if (!cptConnecte()) return; const blob = await _chiffrer(c.ek, JSON.stringify(donneesSauvegarde())); const r = await _api("/c/push", { id: c.id, token: c.token, blob: blob }); if (r.status === 401) { throw new Error(msgErr("session-expiree")); } if (!r.ok) throw new Error(msgErr(r.data.erreur)); }
-  async function cptTirer() { const c = cptCfg(); if (!cptConnecte()) return false; const r = await _api("/c/pull", { id: c.id, token: c.token }); if (r.status === 401) throw new Error(msgErr("session-expiree")); if (!r.ok) throw new Error(msgErr(r.data.erreur)); if (r.data.blob) { try { importerSauvegarde(JSON.parse(await _dechiffrer(c.ek, r.data.blob))); } catch (e) {} } return true; }
-  async function cptSynchro() { await cptTirer(); await cptPousser(); }
+  async function cptTirer() { const c = cptCfg(); if (!cptConnecte()) return false; const r = await _api("/c/pull", { id: c.id, token: c.token }); if (r.status === 401) throw new Error(msgErr("session-expiree")); if (!r.ok) throw new Error(msgErr(r.data.erreur)); if (r.data.blob) { try { importerSauvegarde(JSON.parse(await _dechiffrer(c.ek, r.data.blob))); } catch (e) { console.warn("[synchro] blob illisible (clé différente ?)", String(e && e.message || e)); } } return true; }
+  async function cptSynchro() { await cptTirer(); await cptPousser(); _syncErr = ""; cptSet({ maj: Date.now() }); }
   async function cptChangerMdp(nouveau) {
     const c = cptCfg(); if (!cptConnecte()) throw new Error("Connecte-toi d'abord."); if (String(nouveau).length < 6) throw new Error("Mot de passe trop court (6 caractères minimum).");
     const salt = _b64(crypto.getRandomValues(new Uint8Array(16))), d = await _derive(nouveau, salt);
@@ -77,7 +89,12 @@
     if (!cptConnecte()) return;
     if (_syncEnCours) { _syncAtt = true; return; }
     _syncEnCours = true;
-    cptSynchro().catch(function () {}).then(function () { _syncEnCours = false; if (_syncAtt) { _syncAtt = false; syncAuto(); } });
+    cptSynchro().catch(function (e) { _syncErr = (e && e.message) || String(e); }).then(function () {
+      _syncEnCours = false;
+      // Rafraîchit l'état affiché dans Réglages si on y est (sans recharger l'écran).
+      var q = (typeof $ === "function") && $("syQuand"); if (q) q.textContent = syncEtatTxt();
+      if (_syncAtt) { _syncAtt = false; syncAuto(); }
+    });
   }
 
   // --- Réglages › Synchronisation ---
@@ -87,7 +104,8 @@
     return '<section class="set-sec"><h2 class="eyebrow">Synchronisation (mon compte)</h2><div class="qcard set-card">' +
       '<div class="set-note">Facultatif : connecte-toi pour retrouver ta progression sur tous tes appareils.<details class="info-i"><summary aria-label="En savoir plus">ⓘ</summary><span>Avec un <b>e-mail ou pseudo + mot de passe</b>. Ta progression est <b>chiffrée sur l\'appareil</b> ; le serveur ne peut jamais la lire, et aucune donnée Pronote n\'est jamais envoyée.</span></details></div>' +
       (co
-        ? '<p><b>Connecté : ' + esc(c.pseudo) + '</b></p><div id="syEtat" aria-live="polite"></div>' +
+        ? '<p><b>Connecté en tant que ' + esc(c.pseudo) + '</b></p><p class="muted" id="syQuand">' + esc(syncEtatTxt()) + '</p><div id="syEtat" aria-live="polite"></div>' +
+          '<div class="set-note">Tes progrès se synchronisent tout seuls. Pour fusionner avec un autre appareil, connecte-toi au <b>même compte</b> dessus.</div>' +
           '<div class="sc-btns"><button class="btn" id="syNow" type="button">Synchroniser maintenant</button></div>' +
           '<div class="sc-btns"><button class="btn alt" id="syMdp" type="button">Changer de mot de passe</button><button class="btn alt" id="syOut" type="button">Se déconnecter</button></div>' +
           '<div class="sc-btns"><button class="btn danger" id="sySuppr" type="button">Supprimer mon compte et mes données</button></div>'
@@ -100,13 +118,20 @@
   }
   function brancherSync() {
     const etat = t => { const b = $("syEtat"); if (b) b.innerHTML = t ? '<p class="' + (/…|incorrect|pris|inconnu|perdu|expir|court|Choisis|Problème|tentatives/i.test(t) ? "rv-vide" : "muted") + '">' + esc(t) + '</p>' : ""; };
-    if ($("syReg")) $("syReg").onclick = () => { etat("Création du compte…"); cptCreer($("syPseudo").value, $("syPw").value).then(() => { etat("Compte créé ✓"); viewReglages(); }, e => etat(e.message || String(e))); };
-    if ($("syLogin")) $("syLogin").onclick = () => { etat("Connexion…"); cptConnexion($("syPseudo").value, $("syPw").value).then(() => { etat("Connecté ✓"); viewReglages(); }, e => etat(e.message || String(e))); };
-    if ($("syNow")) $("syNow").onclick = () => { etat("Synchronisation…"); cptSynchro().then(() => etat("À jour ✓"), e => etat(e.message || String(e))); };
+    const guide = m => /déjà pris/i.test(m) ? m + " Si c'est TON compte, utilise plutôt « Se connecter »." : /Aucun compte/i.test(m) ? m + " Vérifie l'orthographe, ou utilise « Créer un compte »." : m;
+    if ($("syReg")) $("syReg").onclick = () => { etat("Création du compte…"); cptCreer($("syPseudo").value, $("syPw").value).then(() => { etat("Compte créé ✓"); viewReglages(); }, e => etat(guide(e.message || String(e)))); };
+    if ($("syLogin")) $("syLogin").onclick = () => { etat("Connexion…"); cptConnexion($("syPseudo").value, $("syPw").value).then(() => { etat("Connecté ✓"); viewReglages(); }, e => etat(guide(e.message || String(e)))); };
+    if ($("syNow")) $("syNow").onclick = () => { etat("Synchronisation…"); cptSynchro().then(() => { etat("À jour ✓"); const q = $("syQuand"); if (q) q.textContent = syncEtatTxt(); }, e => etat(e.message || String(e))); };
     if ($("syMdp")) $("syMdp").onclick = () => { const n = (prompt("Nouveau mot de passe (6 caractères minimum) :") || ""); if (!n) return; etat("Changement…"); cptChangerMdp(n).then(() => etat("Mot de passe changé ✓"), e => etat(e.message || String(e))); };
     if ($("syOut")) $("syOut").onclick = () => { if (!confirm("Se déconnecter sur cet appareil ? (Ta progression reste sur l'appareil.)")) return; etat("Déconnexion…"); cptDeconnexion().then(() => viewReglages(), () => viewReglages()); };
     if ($("sySuppr")) $("sySuppr").onclick = () => { if (!confirm("Supprimer définitivement ton compte et tes données sur le serveur ? (La progression locale reste sur cet appareil.)")) return; cptSupprimer().then(() => viewReglages()); };
   }
+  // Déclencheurs de synchro (identiques sur Android ET Windows) : au démarrage (shell.js) + après chaque activité
+  // (bump, shell.js) + CHAQUE FOIS qu'on revient sur l'appli (retour au premier plan / fenêtre reprise le focus).
+  try {
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") syncAuto(); });
+    window.addEventListener("focus", function () { syncAuto(); });
+  } catch (e) {}
   /*TEST-DEV-DEBUT*/
-  if (location.hash === "#test") window.__SYNC = { url: SERVER_URL, cfg: cptCfg, connecte: cptConnecte, creer: cptCreer, connexion: cptConnexion, deconnexion: cptDeconnexion, synchro: cptSynchro, pousser: cptPousser, tirer: cptTirer, changerMdp: cptChangerMdp, supprimer: cptSupprimer, idPseudo: _idPseudo };
+  if (location.hash === "#test") window.__SYNC = { url: SERVER_URL, cfg: cptCfg, connecte: cptConnecte, creer: cptCreer, connexion: cptConnexion, deconnexion: cptDeconnexion, synchro: cptSynchro, pousser: cptPousser, tirer: cptTirer, changerMdp: cptChangerMdp, supprimer: cptSupprimer, idPseudo: _idPseudo, etatTxt: syncEtatTxt };
   /*TEST-DEV-FIN*/

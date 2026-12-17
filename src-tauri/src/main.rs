@@ -245,60 +245,163 @@ fn ouvrir_ent(app: tauri::AppHandle, id: String, cas: String, base: String) -> R
     Ok(())
 }
 
-// Synthèse vocale hors ligne : on appelle le binaire local Piper (dossier voix/piper, livré avec
-// l'appli) avec l'un des deux modèles embarqués (français ou anglais). Le texte arrive par l'entrée
-// standard, Piper écrit un WAV temporaire, qu'on renvoie en base64. Aucun réseau. En cas d'échec,
-// la page bascule d'elle-même sur la voix du système.
+// Synthèse vocale hors ligne : binaire local Piper (dossier voix/piper, livré avec l'appli) + un modèle
+// embarqué (français fr_FR-siwis-medium, anglais britannique en_GB-cori-medium — compatibles avec ce Piper).
+// IMPORTANT : on ne passe à Piper que des chemins RELATIFS (cwd = dossier Piper) — jamais le chemin absolu
+// d'installation, qui peut contenir un « é » (nom d'utilisateur Windows accentué) et faisait planter la voix.
+// Un Piper PERSISTANT garde le modèle chargé entre deux phrases (supprime le délai d'~1,5 s à chaque phrase) ;
+// au moindre souci on retombe sur une synthèse « à la demande » (robuste). Aucun réseau.
+use std::io::Write as _IoWrite;
+
+struct Moteur { enfant: std::process::Child, entree: std::process::ChildStdin, cle: String }
+static MOTEUR: Mutex<Option<Moteur>> = Mutex::new(None);
 static VOIX_NUM: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+fn voix_modele(anglais: bool) -> &'static str {
+    if anglais { "en_GB-cori-medium.onnx" } else { "fr_FR-siwis-medium.onnx" }
+}
+#[cfg(windows)]
+fn voix_sans_fenetre(cmd: &mut std::process::Command) { use std::os::windows::process::CommandExt; cmd.creation_flags(0x08000000); }
+#[cfg(not(windows))]
+fn voix_sans_fenetre(_cmd: &mut std::process::Command) {}
+
+fn wavs(dir: &std::path::Path) -> std::collections::HashSet<std::path::PathBuf> {
+    let mut s = std::collections::HashSet::new();
+    if let Ok(rd) = std::fs::read_dir(dir) { for e in rd.flatten() { let p = e.path(); if p.extension().map(|x| x == "wav").unwrap_or(false) { s.insert(p); } } }
+    s
+}
+
+// Chemin rapide : réutilise (ou démarre) un Piper persistant pour ce (modèle, vitesse), écrit la phrase sur
+// son entrée standard et récupère le WAV écrit dans le sous-dossier « sortie ». Erreur => le moteur est tué
+// et l'appelant bascule sur la synthèse à la demande.
+fn synth_persistant(piper: &std::path::Path, dossier: &std::path::Path, modele_rel: &str, ls: &str, ligne: &str) -> Result<Vec<u8>, String> {
+    let sortie_dir = dossier.join("sortie");
+    let _ = std::fs::create_dir_all(&sortie_dir);
+    let cle = format!("{}|{}", modele_rel, ls);
+    let mut garde = MOTEUR.lock().map_err(|_| "verrou")?;
+    // (Re)démarre le moteur si absent, mort, ou si le modèle/la vitesse ont changé.
+    let relancer = match garde.as_mut() {
+        Some(m) => m.cle != cle || m.enfant.try_wait().map(|o| o.is_some()).unwrap_or(true),
+        None => true,
+    };
+    if relancer {
+        *garde = None;
+        for f in wavs(&sortie_dir) { let _ = std::fs::remove_file(f); }
+        let mut cmd = std::process::Command::new(piper);
+        cmd.arg("--model").arg(modele_rel)
+            .arg("--espeak_data").arg("espeak-ng-data")
+            .arg("--length_scale").arg(ls)
+            .arg("--output_dir").arg("sortie")
+            .current_dir(dossier)
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null());
+        voix_sans_fenetre(&mut cmd);
+        let mut enfant = cmd.spawn().map_err(|e| e.to_string())?;
+        let entree = enfant.stdin.take().ok_or("stdin")?;
+        *garde = Some(Moteur { enfant, entree, cle });
+    }
+    let avant = wavs(&sortie_dir);
+    {
+        let m = garde.as_mut().ok_or("moteur")?;
+        m.entree.write_all(ligne.as_bytes()).map_err(|e| e.to_string())?;
+        m.entree.write_all(b"\n").map_err(|e| e.to_string())?;
+        m.entree.flush().map_err(|e| e.to_string())?;
+    }
+    // Attend le nouveau WAV (modèle à charger au 1er appel ; ensuite quasi instantané).
+    let debut = std::time::Instant::now();
+    loop {
+        std::thread::sleep(std::time::Duration::from_millis(40));
+        let nouveau: Vec<std::path::PathBuf> = wavs(&sortie_dir).difference(&avant).cloned().collect();
+        if let Some(f) = nouveau.into_iter().next() {
+            // attend que l'écriture soit finie (taille stable + non vide)
+            let mut t1 = std::fs::metadata(&f).map(|m| m.len()).unwrap_or(0);
+            loop {
+                std::thread::sleep(std::time::Duration::from_millis(40));
+                let t2 = std::fs::metadata(&f).map(|m| m.len()).unwrap_or(0);
+                if t2 > 0 && t2 == t1 { break; }
+                t1 = t2;
+                if debut.elapsed() > std::time::Duration::from_secs(8) { break; }
+            }
+            let octets = std::fs::read(&f).map_err(|e| e.to_string())?;
+            let _ = std::fs::remove_file(&f);
+            if octets.is_empty() { return Err("audio vide".into()); }
+            return Ok(octets);
+        }
+        if let Some(m) = garde.as_mut() { if m.enfant.try_wait().map(|o| o.is_some()).unwrap_or(false) { *garde = None; return Err("moteur arrêté".into()); } }
+        if debut.elapsed() > std::time::Duration::from_secs(8) { *garde = None; return Err("délai dépassé".into()); }
+    }
+}
+
+// Chemin de secours : un Piper « à la demande » (comme avant), avec chemins RELATIFS et sortie dans le dossier Piper.
+fn synth_demande(piper: &std::path::Path, dossier: &std::path::Path, modele_rel: &str, ls: &str, ligne: &str) -> Result<Vec<u8>, String> {
+    let n = VOIX_NUM.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let nom = format!("voixn_{}_{}.wav", std::process::id(), n);
+    let abs = dossier.join(&nom);
+    let mut cmd = std::process::Command::new(piper);
+    cmd.arg("--model").arg(modele_rel)
+        .arg("--output_file").arg(&nom)
+        .arg("--espeak_data").arg("espeak-ng-data")
+        .arg("--length_scale").arg(ls)
+        .current_dir(dossier)
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null());
+    voix_sans_fenetre(&mut cmd);
+    let mut enfant = cmd.spawn().map_err(|e| e.to_string())?;
+    enfant.stdin.take().ok_or("stdin")?.write_all(ligne.as_bytes()).map_err(|e| e.to_string())?;
+    let etat = enfant.wait().map_err(|e| e.to_string())?;
+    if !etat.success() { let _ = std::fs::remove_file(&abs); return Err("échec de la synthèse Piper".into()); }
+    let octets = std::fs::read(&abs).map_err(|e| e.to_string())?;
+    let _ = std::fs::remove_file(&abs);
+    if octets.is_empty() { return Err("audio vide".into()); }
+    Ok(octets)
+}
 
 #[tauri::command]
 fn voix_synth(app: tauri::AppHandle, text: String, lang: String, speed: f32) -> Result<String, String> {
-    use std::io::Write;
     let texte = text.trim();
     if texte.is_empty() { return Err("texte vide".into()); }
+    // Une phrase = une ligne : on neutralise les retours à la ligne (une ligne de plus = une synthèse de plus côté Piper).
+    let ligne: String = texte.chars().map(|c| if c == '\n' || c == '\r' { ' ' } else { c }).collect();
     let res = |p: &str| app.path().resolve(p, tauri::path::BaseDirectory::Resource).map_err(|e| e.to_string());
     let piper = res("voix/piper/piper.exe")?;
     let dossier = piper.parent().ok_or("dossier piper introuvable")?.to_path_buf();
     let anglais = lang.to_lowercase().starts_with("en");
-    let modele = res(if anglais { "voix/fr-en/en_GB-cori-high.onnx" } else { "voix/fr-en/fr_FR-upmc-medium.onnx" })?;
+    let modele_rel = format!("../fr-en/{}", voix_modele(anglais));
     // Piper : length_scale > 1 ralentit, < 1 accélère ; on inverse donc la vitesse demandée.
     let v = if speed.is_finite() && speed > 0.1 { speed } else { 1.0 };
-    let length_scale = (1.0_f32 / v).clamp(0.4, 2.5);
+    let ls = format!("{:.3}", (1.0_f32 / v).clamp(0.4, 2.5));
 
-    let n = VOIX_NUM.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    let mut sortie = std::env::temp_dir();
-    sortie.push(format!("voixn_{}_{}.wav", std::process::id(), n));
-
-    let mut cmd = std::process::Command::new(&piper);
-    cmd.arg("--model").arg(&modele)
-        .arg("--output_file").arg(&sortie)
-        .arg("--espeak_data").arg(dossier.join("espeak-ng-data"))
-        .arg("--length_scale").arg(format!("{:.3}", length_scale))
-        .current_dir(&dossier) // Piper trouve ainsi ses DLL et ses données espeak-ng
-        .stdin(std::process::Stdio::piped())
-        .stdout(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null());
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        cmd.creation_flags(0x08000000); // CREATE_NO_WINDOW : pas de fenêtre console qui clignote
-    }
-    let mut enfant = cmd.spawn().map_err(|e| e.to_string())?;
-    enfant.stdin.take().ok_or("stdin")?.write_all(texte.as_bytes()).map_err(|e| e.to_string())?;
-    // stdin refermé ci-dessus (fin de portée) => Piper reçoit EOF et synthétise.
-    let etat = enfant.wait().map_err(|e| e.to_string())?;
-    if !etat.success() {
-        let _ = std::fs::remove_file(&sortie);
-        return Err("échec de la synthèse Piper".into());
-    }
-    let octets = std::fs::read(&sortie).map_err(|e| e.to_string())?;
-    let _ = std::fs::remove_file(&sortie);
-    if octets.is_empty() { return Err("audio vide".into()); }
+    let octets = match synth_persistant(&piper, &dossier, &modele_rel, &ls, &ligne) {
+        Ok(o) => o,
+        Err(_) => synth_demande(&piper, &dossier, &modele_rel, &ls, &ligne)?, // repli robuste
+    };
     Ok(B64.encode(octets))
 }
 
 fn main() {
     tauri::Builder::default()
+        .setup(|app| {
+            // La fenêtre ne doit jamais être plus grande que l'écran (sinon le bas, dont la barre d'onglets,
+            // dépasse) : on borne sa taille à la zone d'affichage du moniteur, puis on la centre.
+            if let Some(win) = app.get_webview_window("main") {
+                if let Ok(Some(mon)) = win.current_monitor() {
+                    let sf = mon.scale_factor();
+                    let ecran = mon.size().to_logical::<f64>(sf);
+                    let maxw = (ecran.width - 40.0).max(360.0);
+                    let maxh = (ecran.height - 80.0).max(480.0); // marge : barre des tâches + cadre
+                    if let Ok(cur) = win.inner_size() {
+                        let c = cur.to_logical::<f64>(sf);
+                        let w = c.width.min(maxw);
+                        let h = c.height.min(maxh);
+                        if w + 1.0 < c.width || h + 1.0 < c.height { let _ = win.set_size(tauri::LogicalSize::new(w, h)); }
+                    }
+                    let _ = win.center();
+                }
+            }
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![requete, ecole_hote, coffre_lire_tout, coffre_sauver, coffre_effacer, ouvrir_ent, voix_synth])
         .run(tauri::generate_context!())
         .expect("impossible de lancer l'Application éducative");
