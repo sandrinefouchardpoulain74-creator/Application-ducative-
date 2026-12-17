@@ -19,14 +19,84 @@ static VERROU: Mutex<()> = Mutex::new(());
 const SERVICE: &str = "application-educative";
 const COMPTE: &str = "ecole-coffre";
 
+// Liste blanche de la commande `requete` : seuls ces hôtes sont joignables, plus l'hôte Pronote de l'établissement
+// enregistré au moment de la connexion (voir `ecole_hote`). Tout le reste est refusé.
+static HOTES: Mutex<Vec<String>> = Mutex::new(Vec::new());
+// Infrastructure officielle toujours autorisée : Pronote hébergé (index-education.net), EduConnect / GAR / services
+// publics (education.gouv.fr, education.fr, api.gouv.fr) et le serveur de synchro de l'appli.
+const HOTES_SUFFIXES: &[&str] = &["index-education.net", "education.gouv.fr", "education.fr", "api.gouv.fr"];
+const HOTES_EXACTS: &[&str] = &["lively-feather-1f7a.sandrine-fouchardpoulain74.workers.dev"];
+
+// Une adresse IP interne / privée / loopback ne doit jamais être jointe (anti-SSRF).
+fn ip_interne(ip: std::net::IpAddr) -> bool {
+    use std::net::IpAddr;
+    match ip {
+        IpAddr::V4(a) => a.is_loopback() || a.is_private() || a.is_link_local() || a.is_unspecified()
+            || a.is_broadcast() || a.is_multicast() || a.octets()[0] == 0
+            || (a.octets()[0] == 100 && (a.octets()[1] & 0xc0) == 64), // 100.64/10 (CGNAT)
+        IpAddr::V6(a) => {
+            if a.is_loopback() || a.is_unspecified() || a.is_multicast() { return true; }
+            let s = a.segments();
+            if (s[0] & 0xffc0) == 0xfe80 { return true; } // lien-local fe80::/10
+            if (s[0] & 0xfe00) == 0xfc00 { return true; } // unique-local fc00::/7
+            if let Some(v4) = a.to_ipv4_mapped() { return ip_interne(std::net::IpAddr::V4(v4)); }
+            false
+        }
+    }
+}
+// Nom d'hôte interne / non qualifié (localhost, .local, intranet…) : refusé.
+fn hote_interne(host: &str) -> bool {
+    let h = host.trim_end_matches('.').to_lowercase();
+    if h.is_empty() { return true; }
+    if let Ok(ip) = h.parse::<std::net::IpAddr>() { return ip_interne(ip); }
+    if !h.contains('.') { return true; }
+    if h == "localhost" { return true; }
+    [".local", ".internal", ".lan", ".intranet", ".home", ".home.arpa", ".localhost"]
+        .iter().any(|suf| h.ends_with(suf))
+}
+fn hote_autorise(host: &str) -> bool {
+    let h = host.trim_end_matches('.').to_lowercase();
+    if HOTES_EXACTS.iter().any(|x| h == *x) { return true; }
+    if HOTES_SUFFIXES.iter().any(|s| h == *s || h.ends_with(&format!(".{}", s))) { return true; }
+    HOTES.lock().map(|v| v.iter().any(|x| *x == h)).unwrap_or(false)
+}
+// Le nom est-il résolu vers une IP interne ? (bloque le rebinding DNS vers le réseau local)
+fn resout_interne(host: &str) -> bool {
+    use std::net::ToSocketAddrs;
+    match (host, 443u16).to_socket_addrs() {
+        Ok(addrs) => addrs.into_iter().any(|sa| ip_interne(sa.ip())),
+        Err(_) => false, // échec de résolution : l'allowlist gère déjà l'accès, on ne bloque pas ici
+    }
+}
+
+/// Enregistre l'hôte Pronote de l'établissement (appelé au moment où l'élève choisit son établissement),
+/// pour l'autoriser dans `requete` sans ouvrir la porte à des adresses quelconques.
+#[tauri::command]
+fn ecole_hote(host: String) {
+    let h = host.trim().trim_end_matches('.').to_lowercase();
+    if h.is_empty() || hote_interne(&h) || h.parse::<std::net::IpAddr>().is_ok() { return; }
+    if let Ok(mut v) = HOTES.lock() { if v.len() < 32 && !v.iter().any(|x| *x == h) { v.push(h); } }
+}
+
 #[derive(Serialize)]
 struct Reponse { statut: u16, entetes: String, corps: String }
 
-/// Requête HTTPS vers Pronote (https uniquement). Redirections suivies seulement si la page le demande.
+/// Requête HTTPS vers Pronote (https uniquement) + liste blanche d'hôtes + blocage des adresses internes (SSRF).
+/// Redirections suivies seulement si la page le demande.
 #[tauri::command]
 async fn requete(methode: String, url: String, entetes: String, corps: String, suivre: bool) -> Result<Reponse, String> {
     if !url.starts_with("https://") { return Err("connexion non sécurisée refusée".into()); }
-    let politique = if suivre { reqwest::redirect::Policy::limited(10) } else { reqwest::redirect::Policy::none() };
+    let hh = tauri::Url::parse(&url).ok().and_then(|u| u.host_str().map(|s| s.to_string())).unwrap_or_default();
+    if hh.is_empty() || hote_interne(&hh) { return Err("adresse refusée".into()); }
+    if !hote_autorise(&hh) { return Err("hôte non autorisé".into()); }
+    if resout_interne(&hh) { return Err("adresse interne refusée".into()); }
+    // Les redirections ne doivent jamais mener vers une adresse interne (SSRF via 3xx).
+    let max = if suivre { 10usize } else { 0usize };
+    let politique = reqwest::redirect::Policy::custom(move |attempt| {
+        if attempt.previous().len() >= max { return attempt.stop(); }
+        let interne = attempt.url().host_str().map(hote_interne).unwrap_or(true);
+        if interne { attempt.error("redirection vers une adresse interne refusée") } else { attempt.follow() }
+    });
     let client = reqwest::Client::builder().redirect(politique).timeout(Duration::from_secs(30)).build().map_err(|e| e.to_string())?;
     let mut rb = if methode == "POST" { client.post(&url).body(corps) } else { client.get(&url) };
     let h: HashMap<String, String> = serde_json::from_str(if entetes.is_empty() { "{}" } else { &entetes }).unwrap_or_default();
@@ -134,9 +204,10 @@ if(n>120){clearInterval(t);location.href=S+encodeURIComponent("");}
 fn ouvrir_ent(app: tauri::AppHandle, id: String, cas: String, base: String) -> Result<(), String> {
     let base = base.trim_end_matches('/').to_string();
     let host = hote(&base);
-    if host.is_empty() { return Err("adresse Pronote invalide".into()); }
+    if host.is_empty() || hote_interne(&host) { return Err("adresse Pronote invalide".into()); }
     let cas_url = tauri::Url::parse(&cas).map_err(|_| "adresse ENT invalide".to_string())?;
     if cas_url.scheme() != "https" { return Err("connexion ENT non sécurisée refusée".into()); }
+    if cas_url.host_str().map(hote_interne).unwrap_or(true) { return Err("adresse ENT refusée".into()); }
     let sentinelle = "https://ent-jeton.local/?p=";
     let script = SCRIPT.replace("__HOST__", &host).replace("__BASE__", &base).replace("__SENT__", sentinelle);
 
@@ -228,7 +299,7 @@ fn voix_synth(app: tauri::AppHandle, text: String, lang: String, speed: f32) -> 
 
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![requete, coffre_lire_tout, coffre_sauver, coffre_effacer, ouvrir_ent, voix_synth])
+        .invoke_handler(tauri::generate_handler![requete, ecole_hote, coffre_lire_tout, coffre_sauver, coffre_effacer, ouvrir_ent, voix_synth])
         .run(tauri::generate_context!())
         .expect("impossible de lancer l'Application éducative");
 }

@@ -6,22 +6,31 @@
   //  se retirer du serveur. Les défis se partagent par lien/QR (pseudo + score + questions), sans rien d'autre.
   // =====================================================================
   const AMIS = "jeux-amis";
-  const amisCfg = () => { try { return Object.assign({ on: false, pseudo: "", code: "", liste: [], bloques: [] }, JSON.parse(localStorage.getItem(AMIS) || "{}")); } catch (e) { return { on: false, pseudo: "", code: "", liste: [], bloques: [] }; } };
+  const amisCfg = () => { try { return Object.assign({ on: false, pseudo: "", code: "", wk: "", liste: [], bloques: [] }, JSON.parse(localStorage.getItem(AMIS) || "{}")); } catch (e) { return { on: false, pseudo: "", code: "", wk: "", liste: [], bloques: [] }; } };
   const amisSet = o => { try { localStorage.setItem(AMIS, JSON.stringify(Object.assign(amisCfg(), o))); } catch (e) {} };
-  function amisMonCode() { const c = amisCfg(); if (c.code) return c.code; const code = Array.from(crypto.getRandomValues(new Uint8Array(6)), b => b.toString(16).padStart(2, "0")).join(""); amisSet({ code: code }); return code; }
+  const amisHex = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, "0")).join("");
+  function amisMonCode() { const c = amisCfg(); if (c.code) return c.code; const code = amisHex(6); amisSet({ code: code }); return code; }
+  // Clé d'écriture (capability) : reste SUR L'APPAREIL, n'est jamais partagée ni affichée. Le serveur n'en garde que
+  // l'empreinte : sans elle, personne ne peut écrire ni effacer mon enregistrement public (pseudo + score).
+  function amisClePriv() { const c = amisCfg(); if (c.wk) return c.wk; const wk = amisHex(16); amisSet({ wk: wk }); return wk; }
   const amisServeur = () => (typeof SERVER_URL === "string" ? SERVER_URL : "");
-  function amisFetch(code, opts) { const u = amisServeur(); if (!u) return Promise.reject(new Error("Configure d'abord le serveur dans Réglages › Synchronisation.")); return fetch(u.replace(/\/+$/, "") + "/f/" + code, opts); }
+  function amisFetch(code, opts, wk) { const u = amisServeur(); if (!u) return Promise.reject(new Error("Configure d'abord le serveur dans Réglages › Synchronisation.")); opts = opts || {}; if (wk) opts.headers = Object.assign({}, opts.headers, { "x-wk": wk }); return fetch(u.replace(/\/+$/, "") + "/f/" + code, opts); }
   // Publier MON enregistrement public (pseudo + XP seulement).
   async function amisPublier() {
     const c = amisCfg(); if (!c.on || !amisServeur()) return;
-    const rec = { pseudo: (c.pseudo || "Moi").slice(0, 24), xp: (typeof xpTotal === "function" ? xpTotal() : 0), maj: Date.now() };
-    try { await amisFetch(amisMonCode(), { method: "PUT", body: JSON.stringify(rec) }); } catch (e) {}
+    const rec = { pseudo: amisPseudoPropre(c.pseudo || "Moi"), xp: amisXpPropre(typeof xpTotal === "function" ? xpTotal() : 0), maj: Date.now() };
+    try { await amisFetch(amisMonCode(), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(rec) }, amisClePriv()); } catch (e) {}
   }
+  // SÉCURITÉ : un enregistrement d'ami vient du serveur = données d'un AUTRE joueur, donc NON FIABLES. On n'en garde
+  // qu'un pseudo (texte, tronqué) et un XP (entier positif borné). Jamais de HTML, jamais de champ inattendu : impossible
+  // d'injecter du code (ni de lire une donnée Pronote) via le pseudo/score d'un « ami ».
+  const amisPseudoPropre = v => String(v == null ? "" : v).replace(/[\u0000-\u001f]/g, " ").slice(0, 24);
+  const amisXpPropre = v => { const n = Math.floor(Number(v)); return Number.isFinite(n) && n > 0 ? Math.min(n, 1e9) : 0; };
   // Rafraîchir le pseudo + XP de chaque ami.
   async function amisRafraichir() {
     const c = amisCfg(); if (!amisServeur()) return;
     for (const a of c.liste) {
-      try { const r = await amisFetch(a.code); if (r.ok) { const o = JSON.parse(await r.text()); a.pseudo = (o.pseudo || a.pseudo || "Ami").slice(0, 24); a.xp = o.xp || 0; } } catch (e) {}
+      try { const r = await amisFetch(a.code); if (r.ok) { const o = JSON.parse(await r.text()) || {}; a.pseudo = amisPseudoPropre(o.pseudo || a.pseudo || "Ami"); a.xp = amisXpPropre(o.xp); } } catch (e) {}
     }
     amisSet({ liste: c.liste });
   }
@@ -38,11 +47,22 @@
   }
   function amisRetirerAmi(code) { const c = amisCfg(); amisSet({ liste: c.liste.filter(a => a.code !== code), bloques: c.bloques.filter(x => x !== code) }); }
   function amisBloquer(code) { const c = amisCfg(); if (c.bloques.indexOf(code) < 0) c.bloques.push(code); amisSet({ bloques: c.bloques }); }
-  async function amisSeRetirer() { try { await amisFetch(amisMonCode(), { method: "DELETE" }); } catch (e) {} }
+  async function amisSeRetirer() { try { await amisFetch(amisMonCode(), { method: "DELETE" }, amisClePriv()); } catch (e) {} }
 
   // --- Défis : une série de questions + le score du défiant, partagée par lien/QR (option a intégrée au point b) ---
   function defiEncoder(obj) { try { return btoa(unescape(encodeURIComponent(JSON.stringify(obj)))); } catch (e) { return ""; } }
-  function defiDecoder(s) { try { return JSON.parse(decodeURIComponent(escape(atob(s)))); } catch (e) { return null; } }
+  // SÉCURITÉ : un code de défi vient d'un autre joueur = données NON FIABLES. On reconstruit un objet STRICT :
+  //   p (pseudo texte borné), s/n/v (entiers), niv (identifiant de classe restreint à [a-z0-9-]), q (liste bornée
+  //   d'identifiants de questions, texte seulement). Aucun champ n'est inséré tel quel dans du HTML et les scores
+  //   sont forcés en nombres : un défi ne peut donc pas injecter de code ni exposer la moindre donnée Pronote.
+  function defiEntier(v) { const n = Math.floor(Number(v)); return Number.isFinite(n) && n >= 0 ? Math.min(n, 1e6) : 0; }
+  function defiDecoder(s) {
+    let d; try { d = JSON.parse(decodeURIComponent(escape(atob(s)))); } catch (e) { return null; }
+    if (!d || typeof d !== "object") return null;
+    const niv = String(d.niv == null ? "" : d.niv).toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 12);
+    const q = Array.isArray(d.q) ? d.q.slice(0, 60).map(x => String(x == null ? "" : x).replace(/[\u0000-\u001f]/g, "").slice(0, 200)) : [];
+    return { v: defiEntier(d.v) || 1, p: amisPseudoPropre(d.p || "un ami"), s: defiEntier(d.s), n: defiEntier(d.n), niv: niv, q: q };
+  }
   // Prépare la série de questions d'un défi (identités exactes pour que l'ami ait EXACTEMENT les mêmes).
   function defiQuestions(niv, mid, n) {
     const coches = []; const m = MAT(mid); if (m) (m.chapitres[niv] || []).forEach((c, i) => { if (hasTest(c)) coches.push(mid + "|" + i); });
@@ -92,7 +112,7 @@
   }
   function defiFinRelever(t) {
     nav = { view: "bilan" }; enter("bilan", null, true);
-    const n = t.qs.length, d = t.defiContre, moi = t.score, lui = d.s || 0;
+    const n = t.qs.length, d = t.defiContre, moi = t.score, lui = defiEntier(d.s);
     const verdict = moi > lui ? "🏆 Tu gagnes !" : moi < lui ? "Pas cette fois…" : "Égalité !";
     cpTitle.textContent = "Résultat du défi"; cpSub.textContent = verdict;
     cpBody.innerHTML = '<div class="qcard"><div class="score">' + moi + '<small> / ' + n + '</small></div>' +

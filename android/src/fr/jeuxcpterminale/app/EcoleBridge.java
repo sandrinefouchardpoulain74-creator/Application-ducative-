@@ -19,6 +19,10 @@ public final class EcoleBridge {
         new Thread(new EcoleRequete(h, id, methode, url, entetes, corps, suivre)).start();
     }
 
+    /** Autorise l'hôte Pronote de l'établissement dans la liste blanche de requete() (appelé à la connexion). */
+    @JavascriptInterface
+    public void autoriserHote(String host) { EcoleRequete.autoriser(host); }
+
     /** Connexion par ENT / ÉduConnect : ouvre la page officielle de l'ENT (l'appli ne voit pas les identifiants). */
     @JavascriptInterface
     public void ouvrirEnt(String id, String casURL, String base) {

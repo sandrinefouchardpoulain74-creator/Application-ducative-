@@ -2,6 +2,11 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<!-- Content-Security-Policy stricte (WebView Android ET Tauri/Windows) : tout vient de l'appli ; la SEULE destination
+     réseau autorisée depuis la page est le serveur de synchro (Pronote passe par le pont natif, hors page). Donc même
+     si un contenu hostile se glissait quelque part, il ne pourrait NI charger une ressource externe NI exfiltrer la
+     moindre donnée. object/base/form verrouillés. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://lively-feather-1f7a.sandrine-fouchardpoulain74.workers.dev; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2750,7 +2755,9 @@ button.carte:active { transform: scale(.95); }
   const SUBJECT_SET = 25, CLASS_SET = 50, MAX_TRIES = 2, ACQUIRED = 0.7;
   let lvl = null, lvlKey = null, nav = { view: "class" }, st = null;
   const cpBody = $("cpBody"), cpTitle = $("cpTitle"), cpSub = $("cpSub");
-  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  // Échappe TOUS les caractères dangereux en HTML : & < > " ' — pour fermer les injections par
+  // contenu de texte ET par attribut (une valeur comme  x" onfocus="…  ne peut plus sortir d'un attribut).
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   const plain = h => String(h).replace(/<[^>]*>/g, "");
 
   const row = (key, ico, title, small, extra) => '<button class="row' + (extra || "") + '" type="button" data-s="' + key + '"><span class="ico"' + (ico[1] ? ' style="--tone:' + ico[1] + '"' : "") + '>' + ico[0] + '</span><span><b>' + title + '</b><small>' + small + '</small></span><span class="chev">›</span></button>';
@@ -11531,22 +11538,31 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   //  se retirer du serveur. Les défis se partagent par lien/QR (pseudo + score + questions), sans rien d'autre.
   // =====================================================================
   const AMIS = "jeux-amis";
-  const amisCfg = () => { try { return Object.assign({ on: false, pseudo: "", code: "", liste: [], bloques: [] }, JSON.parse(localStorage.getItem(AMIS) || "{}")); } catch (e) { return { on: false, pseudo: "", code: "", liste: [], bloques: [] }; } };
+  const amisCfg = () => { try { return Object.assign({ on: false, pseudo: "", code: "", wk: "", liste: [], bloques: [] }, JSON.parse(localStorage.getItem(AMIS) || "{}")); } catch (e) { return { on: false, pseudo: "", code: "", wk: "", liste: [], bloques: [] }; } };
   const amisSet = o => { try { localStorage.setItem(AMIS, JSON.stringify(Object.assign(amisCfg(), o))); } catch (e) {} };
-  function amisMonCode() { const c = amisCfg(); if (c.code) return c.code; const code = Array.from(crypto.getRandomValues(new Uint8Array(6)), b => b.toString(16).padStart(2, "0")).join(""); amisSet({ code: code }); return code; }
+  const amisHex = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, "0")).join("");
+  function amisMonCode() { const c = amisCfg(); if (c.code) return c.code; const code = amisHex(6); amisSet({ code: code }); return code; }
+  // Clé d'écriture (capability) : reste SUR L'APPAREIL, n'est jamais partagée ni affichée. Le serveur n'en garde que
+  // l'empreinte : sans elle, personne ne peut écrire ni effacer mon enregistrement public (pseudo + score).
+  function amisClePriv() { const c = amisCfg(); if (c.wk) return c.wk; const wk = amisHex(16); amisSet({ wk: wk }); return wk; }
   const amisServeur = () => (typeof SERVER_URL === "string" ? SERVER_URL : "");
-  function amisFetch(code, opts) { const u = amisServeur(); if (!u) return Promise.reject(new Error("Configure d'abord le serveur dans Réglages › Synchronisation.")); return fetch(u.replace(/\/+$/, "") + "/f/" + code, opts); }
+  function amisFetch(code, opts, wk) { const u = amisServeur(); if (!u) return Promise.reject(new Error("Configure d'abord le serveur dans Réglages › Synchronisation.")); opts = opts || {}; if (wk) opts.headers = Object.assign({}, opts.headers, { "x-wk": wk }); return fetch(u.replace(/\/+$/, "") + "/f/" + code, opts); }
   // Publier MON enregistrement public (pseudo + XP seulement).
   async function amisPublier() {
     const c = amisCfg(); if (!c.on || !amisServeur()) return;
-    const rec = { pseudo: (c.pseudo || "Moi").slice(0, 24), xp: (typeof xpTotal === "function" ? xpTotal() : 0), maj: Date.now() };
-    try { await amisFetch(amisMonCode(), { method: "PUT", body: JSON.stringify(rec) }); } catch (e) {}
+    const rec = { pseudo: amisPseudoPropre(c.pseudo || "Moi"), xp: amisXpPropre(typeof xpTotal === "function" ? xpTotal() : 0), maj: Date.now() };
+    try { await amisFetch(amisMonCode(), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(rec) }, amisClePriv()); } catch (e) {}
   }
+  // SÉCURITÉ : un enregistrement d'ami vient du serveur = données d'un AUTRE joueur, donc NON FIABLES. On n'en garde
+  // qu'un pseudo (texte, tronqué) et un XP (entier positif borné). Jamais de HTML, jamais de champ inattendu : impossible
+  // d'injecter du code (ni de lire une donnée Pronote) via le pseudo/score d'un « ami ».
+  const amisPseudoPropre = v => String(v == null ? "" : v).replace(/[\u0000-\u001f]/g, " ").slice(0, 24);
+  const amisXpPropre = v => { const n = Math.floor(Number(v)); return Number.isFinite(n) && n > 0 ? Math.min(n, 1e9) : 0; };
   // Rafraîchir le pseudo + XP de chaque ami.
   async function amisRafraichir() {
     const c = amisCfg(); if (!amisServeur()) return;
     for (const a of c.liste) {
-      try { const r = await amisFetch(a.code); if (r.ok) { const o = JSON.parse(await r.text()); a.pseudo = (o.pseudo || a.pseudo || "Ami").slice(0, 24); a.xp = o.xp || 0; } } catch (e) {}
+      try { const r = await amisFetch(a.code); if (r.ok) { const o = JSON.parse(await r.text()) || {}; a.pseudo = amisPseudoPropre(o.pseudo || a.pseudo || "Ami"); a.xp = amisXpPropre(o.xp); } } catch (e) {}
     }
     amisSet({ liste: c.liste });
   }
@@ -11563,11 +11579,22 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   }
   function amisRetirerAmi(code) { const c = amisCfg(); amisSet({ liste: c.liste.filter(a => a.code !== code), bloques: c.bloques.filter(x => x !== code) }); }
   function amisBloquer(code) { const c = amisCfg(); if (c.bloques.indexOf(code) < 0) c.bloques.push(code); amisSet({ bloques: c.bloques }); }
-  async function amisSeRetirer() { try { await amisFetch(amisMonCode(), { method: "DELETE" }); } catch (e) {} }
+  async function amisSeRetirer() { try { await amisFetch(amisMonCode(), { method: "DELETE" }, amisClePriv()); } catch (e) {} }
 
   // --- Défis : une série de questions + le score du défiant, partagée par lien/QR (option a intégrée au point b) ---
   function defiEncoder(obj) { try { return btoa(unescape(encodeURIComponent(JSON.stringify(obj)))); } catch (e) { return ""; } }
-  function defiDecoder(s) { try { return JSON.parse(decodeURIComponent(escape(atob(s)))); } catch (e) { return null; } }
+  // SÉCURITÉ : un code de défi vient d'un autre joueur = données NON FIABLES. On reconstruit un objet STRICT :
+  //   p (pseudo texte borné), s/n/v (entiers), niv (identifiant de classe restreint à [a-z0-9-]), q (liste bornée
+  //   d'identifiants de questions, texte seulement). Aucun champ n'est inséré tel quel dans du HTML et les scores
+  //   sont forcés en nombres : un défi ne peut donc pas injecter de code ni exposer la moindre donnée Pronote.
+  function defiEntier(v) { const n = Math.floor(Number(v)); return Number.isFinite(n) && n >= 0 ? Math.min(n, 1e6) : 0; }
+  function defiDecoder(s) {
+    let d; try { d = JSON.parse(decodeURIComponent(escape(atob(s)))); } catch (e) { return null; }
+    if (!d || typeof d !== "object") return null;
+    const niv = String(d.niv == null ? "" : d.niv).toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 12);
+    const q = Array.isArray(d.q) ? d.q.slice(0, 60).map(x => String(x == null ? "" : x).replace(/[\u0000-\u001f]/g, "").slice(0, 200)) : [];
+    return { v: defiEntier(d.v) || 1, p: amisPseudoPropre(d.p || "un ami"), s: defiEntier(d.s), n: defiEntier(d.n), niv: niv, q: q };
+  }
   // Prépare la série de questions d'un défi (identités exactes pour que l'ami ait EXACTEMENT les mêmes).
   function defiQuestions(niv, mid, n) {
     const coches = []; const m = MAT(mid); if (m) (m.chapitres[niv] || []).forEach((c, i) => { if (hasTest(c)) coches.push(mid + "|" + i); });
@@ -11617,7 +11644,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   }
   function defiFinRelever(t) {
     nav = { view: "bilan" }; enter("bilan", null, true);
-    const n = t.qs.length, d = t.defiContre, moi = t.score, lui = d.s || 0;
+    const n = t.qs.length, d = t.defiContre, moi = t.score, lui = defiEntier(d.s);
     const verdict = moi > lui ? "🏆 Tu gagnes !" : moi < lui ? "Pas cette fois…" : "Égalité !";
     cpTitle.textContent = "Résultat du défi"; cpSub.textContent = verdict;
     cpBody.innerHTML = '<div class="qcard"><div class="score">' + moi + '<small> / ' + n + '</small></div>' +
@@ -11685,6 +11712,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     window.AndroidEcole = {
       requete: (id, m, u, h, c, f) => inv("requete", { methode: m, url: u, entetes: h, corps: c, suivre: f })
         .then(r => window.__ecoleRetour(id, r.statut, r.entetes, r.corps, null), e => window.__ecoleRetour(id, 0, "{}", "", String(e || "réseau indisponible"))),
+      autoriserHote: host => { inv("ecole_hote", { host: host }).catch(() => {}); },
       coffreDisponible: () => true, lire: k => coffre[k] || "",
       sauver: (k, v) => { coffre[k] = v; inv("coffre_sauver", { nom: k, valeur: v }).catch(() => {}); return true; },
       effacerTout: () => { for (const k in coffre) delete coffre[k]; inv("coffre_effacer").catch(() => {}); },
@@ -11699,6 +11727,18 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     };
   }
   const ecolePont = () => window.AndroidEcole || null;
+  // Windows (Tauri) : avant de joindre le serveur Pronote de l'établissement, on l'ajoute à la liste blanche native
+  // (commande `ecole_hote`). Ainsi la commande `requete` n'accepte QUE Pronote + l'infrastructure officielle, jamais
+  // une adresse quelconque. Sans effet ailleurs (Android filtre côté pont natif / services officiels).
+  function ecoleAutoriserHote(u) {
+    try {
+      const h = new URL(u).host; if (!h) return Promise.resolve();
+      if (window.AndroidEcole && typeof window.AndroidEcole.autoriserHote === "function") { try { window.AndroidEcole.autoriserHote(h); } catch (e) {} return Promise.resolve(); }
+      const inv = window.__TAURI__ && window.__TAURI__.core && window.__TAURI__.core.invoke;
+      if (!inv) return Promise.resolve();
+      return Promise.resolve(inv("ecole_hote", { host: h })).catch(() => {});
+    } catch (e) { return Promise.resolve(); }
+  }
   // Requêtes HTTP de Pawnote -> pont natif (pas de CORS, pas de serveur intermédiaire)
   function ecoleFetcher(req) {
     return new Promise((ok, ko) => {
@@ -11776,6 +11816,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     const P = await chargerPawnote(), c = nettoyerCompte(coffreLire()); if (!c) return false;
     ECO.compte = c;
     const base = { url: c.url, kind: c.kind, username: c.username, deviceUUID: appareilId(), navigatorIdentifier: c.navigatorIdentifier || undefined };
+    await ecoleAutoriserHote(c.url);
     try { const s = P.createSessionHandle(ecoleFetcher); const r = await P.loginToken(s, Object.assign({ token: c.token }, base)); await apresConnexion(P, s, r); return true; }
     catch (e) {
       // Réseau coupé : on NE dit PAS « session expirée » (le jeton n'a pas été refusé) ; on reste hors ligne sur le cache.
@@ -11892,7 +11933,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     }
     $("ecQrGo").onclick = () => {
       const pin = $("ecPin").value.trim(); if (!/^\d{4}$/.test(pin) || !qrLu) { etat("Le code doit avoir 4 chiffres (celui que tu as choisi au moment de générer le QR code)."); return; }
-      connecter(P => { const s = P.createSessionHandle(ecoleFetcher); return P.loginQrCode(s, { deviceUUID: appareilId(), pin: pin, qr: qrLu }).then(r => [s, r, ""]); });
+      ecoleAutoriserHote(qrLu.url).then(() => connecter(P => { const s = P.createSessionHandle(ecoleFetcher); return P.loginQrCode(s, { deviceUUID: appareilId(), pin: pin, qr: qrLu }).then(r => [s, r, ""]); }));
     };
     if (ent && $("ecEnt")) $("ecEnt").onclick = () => connecterEnt(etat, etatQr);
     brancherRecherche();
@@ -11908,7 +11949,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     };
   }
   // Instance Pronote (détecte l'ENT via casURL)
-  function instancePronote(url) { return chargerPawnote().then(P => P.instance(P.cleanURL(url), ecoleFetcher)); }
+  function instancePronote(url) { return ecoleAutoriserHote(url).then(() => chargerPawnote()).then(P => P.instance(P.cleanURL(url), ecoleFetcher)); }
   // Connexion par ENT / ÉduConnect : l'élève s'authentifie sur la page officielle de l'ENT (l'appli ne voit pas ses
   // identifiants), puis on récupère le jeton de connexion de l'appli mobile Pronote et on se connecte par loginToken.
   function connecterEnt(etat, etatQr) {

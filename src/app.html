@@ -2,6 +2,11 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<!-- Content-Security-Policy stricte (WebView Android ET Tauri/Windows) : tout vient de l'appli ; la SEULE destination
+     réseau autorisée depuis la page est le serveur de synchro (Pronote passe par le pont natif, hors page). Donc même
+     si un contenu hostile se glissait quelque part, il ne pourrait NI charger une ressource externe NI exfiltrer la
+     moindre donnée. object/base/form verrouillés. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://lively-feather-1f7a.sandrine-fouchardpoulain74.workers.dev; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1308,7 +1313,9 @@
   const SUBJECT_SET = 25, CLASS_SET = 50, MAX_TRIES = 2, ACQUIRED = 0.7;
   let lvl = null, lvlKey = null, nav = { view: "class" }, st = null;
   const cpBody = $("cpBody"), cpTitle = $("cpTitle"), cpSub = $("cpSub");
-  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  // Échappe TOUS les caractères dangereux en HTML : & < > " ' — pour fermer les injections par
+  // contenu de texte ET par attribut (une valeur comme  x" onfocus="…  ne peut plus sortir d'un attribut).
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   const plain = h => String(h).replace(/<[^>]*>/g, "");
 
   const row = (key, ico, title, small, extra) => '<button class="row' + (extra || "") + '" type="button" data-s="' + key + '"><span class="ico"' + (ico[1] ? ' style="--tone:' + ico[1] + '"' : "") + '>' + ico[0] + '</span><span><b>' + title + '</b><small>' + small + '</small></span><span class="chev">›</span></button>';

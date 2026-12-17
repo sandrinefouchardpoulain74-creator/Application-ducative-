@@ -11,9 +11,11 @@
  *   d:<id>  -> blob chiffré (progression)
  *   s:<token> -> { id, ver }                     (session, 30 jours ; révoquée si ver ne correspond plus au compte)
  *   r:<id>  -> nombre de tentatives de login     (anti-force-brute, 15 min ; blocage à 5 échecs)
- *   f:<codeAmi> -> { pseudo, xp, maj }           (défis / classement, point 14)
+ *   f:<codeAmi>  -> { pseudo, xp, maj }          (défis / classement, point 14 ; lecture publique)
+ *   fw:<codeAmi> -> empreinte SHA-256 de la clé d'écriture (capability) du propriétaire du code ami ; SANS elle,
+ *                   impossible d'écrire ou d'effacer l'enregistrement d'un autre joueur (en-tête « x-wk »).
  */
-const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET,PUT,POST,DELETE,OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "86400" };
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET,PUT,POST,DELETE,OPTIONS", "Access-Control-Allow-Headers": "Content-Type, x-wk", "Access-Control-Max-Age": "86400" };
 const json = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: Object.assign({ "Content-Type": "application/json" }, CORS) });
 const texte = (b, s) => new Response(b, { status: s || 200, headers: Object.assign({ "Content-Type": "text/plain" }, CORS) });
 const estId = s => /^[0-9a-f]{64}$/.test(s || "");
@@ -24,6 +26,7 @@ const BLOB_MAX = 512 * 1024;
 const jeton = () => Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, "0")).join("");
 
 async function corps(request) { try { return await request.json(); } catch (e) { return {}; } }
+async function sha256hex(txt) { const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(txt))); return Array.from(new Uint8Array(h), b => b.toString(16).padStart(2, "0")).join(""); }
 // Comparaison en temps constant (évite les attaques temporelles sur l'empreinte d'auth).
 function eqConst(a, b) { if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; }
 // Rend l'id du compte si le jeton est valide ET si sa version correspond encore au compte (révocation au changement de mot de passe / suppression).
@@ -103,10 +106,26 @@ export default {
       }
       // ---------- Défis / amis (point 14) : pseudo + score seulement ----------
       if (parts[0] === "f" && estAmi(parts[1])) {
-        const id = "f:" + parts[1];
-        if (request.method === "PUT") { const body = await request.text(); if (body.length > 64 * 1024) return texte("trop volumineux", 413); await kv.put(id, body, { expirationTtl: 400 * 86400 }); return json({ ok: true }); }
+        const code = parts[1], id = "f:" + code, idw = "fw:" + code;
+        // Lecture : PUBLIQUE (pseudo + score, aucune donnée sensible) — c'est ainsi qu'un ami voit mon classement.
         if (request.method === "GET") { const v = await kv.get(id); return v === null ? texte("{}", 404) : texte(v); }
-        if (request.method === "DELETE") { await kv.delete(id); return json({ ok: true }); }
+        // Écriture / suppression : AUTHENTIFIÉES par la clé d'écriture (capability) du propriétaire du code.
+        // Le serveur n'en garde que l'empreinte ; sans la clé, impossible d'écrire ou d'effacer le profil d'autrui.
+        const wk = request.headers.get("x-wk") || "";
+        if (!/^[0-9a-f]{16,64}$/.test(wk)) return json({ erreur: "cle-requise" }, 401);
+        const emp = await sha256hex(wk), cur = await kv.get(idw);
+        if (cur !== null && !eqConst(cur, emp)) return json({ erreur: "code-pris" }, 403);
+        if (request.method === "PUT") {
+          let rec; try { rec = JSON.parse(await request.text()); } catch (e) { rec = null; }
+          if (!rec || typeof rec !== "object") return json({ erreur: "requête invalide" }, 400);
+          // On NE STOCKE QUE des champs connus, nettoyés : jamais de HTML ni de clé inattendue n'atteint un lecteur.
+          const pseudo = String(rec.pseudo == null ? "" : rec.pseudo).replace(/[\u0000-\u001f]/g, " ").slice(0, 24);
+          const xp = Math.min(1e9, Math.max(0, Math.floor(Number(rec.xp)) || 0));
+          await kv.put(idw, emp, { expirationTtl: 400 * 86400 });
+          await kv.put(id, JSON.stringify({ pseudo, xp, maj: Date.now() }), { expirationTtl: 400 * 86400 });
+          return json({ ok: true });
+        }
+        if (request.method === "DELETE") { await kv.delete(id); await kv.delete(idw); return json({ ok: true }); }
       }
       return texte("", 404);
     } catch (e) { return json({ erreur: String(e) }, 500); }

@@ -16,6 +16,7 @@
     window.AndroidEcole = {
       requete: (id, m, u, h, c, f) => inv("requete", { methode: m, url: u, entetes: h, corps: c, suivre: f })
         .then(r => window.__ecoleRetour(id, r.statut, r.entetes, r.corps, null), e => window.__ecoleRetour(id, 0, "{}", "", String(e || "réseau indisponible"))),
+      autoriserHote: host => { inv("ecole_hote", { host: host }).catch(() => {}); },
       coffreDisponible: () => true, lire: k => coffre[k] || "",
       sauver: (k, v) => { coffre[k] = v; inv("coffre_sauver", { nom: k, valeur: v }).catch(() => {}); return true; },
       effacerTout: () => { for (const k in coffre) delete coffre[k]; inv("coffre_effacer").catch(() => {}); },
@@ -30,6 +31,18 @@
     };
   }
   const ecolePont = () => window.AndroidEcole || null;
+  // Windows (Tauri) : avant de joindre le serveur Pronote de l'établissement, on l'ajoute à la liste blanche native
+  // (commande `ecole_hote`). Ainsi la commande `requete` n'accepte QUE Pronote + l'infrastructure officielle, jamais
+  // une adresse quelconque. Sans effet ailleurs (Android filtre côté pont natif / services officiels).
+  function ecoleAutoriserHote(u) {
+    try {
+      const h = new URL(u).host; if (!h) return Promise.resolve();
+      if (window.AndroidEcole && typeof window.AndroidEcole.autoriserHote === "function") { try { window.AndroidEcole.autoriserHote(h); } catch (e) {} return Promise.resolve(); }
+      const inv = window.__TAURI__ && window.__TAURI__.core && window.__TAURI__.core.invoke;
+      if (!inv) return Promise.resolve();
+      return Promise.resolve(inv("ecole_hote", { host: h })).catch(() => {});
+    } catch (e) { return Promise.resolve(); }
+  }
   // Requêtes HTTP de Pawnote -> pont natif (pas de CORS, pas de serveur intermédiaire)
   function ecoleFetcher(req) {
     return new Promise((ok, ko) => {
@@ -107,6 +120,7 @@
     const P = await chargerPawnote(), c = nettoyerCompte(coffreLire()); if (!c) return false;
     ECO.compte = c;
     const base = { url: c.url, kind: c.kind, username: c.username, deviceUUID: appareilId(), navigatorIdentifier: c.navigatorIdentifier || undefined };
+    await ecoleAutoriserHote(c.url);
     try { const s = P.createSessionHandle(ecoleFetcher); const r = await P.loginToken(s, Object.assign({ token: c.token }, base)); await apresConnexion(P, s, r); return true; }
     catch (e) {
       // Réseau coupé : on NE dit PAS « session expirée » (le jeton n'a pas été refusé) ; on reste hors ligne sur le cache.
@@ -223,7 +237,7 @@
     }
     $("ecQrGo").onclick = () => {
       const pin = $("ecPin").value.trim(); if (!/^\d{4}$/.test(pin) || !qrLu) { etat("Le code doit avoir 4 chiffres (celui que tu as choisi au moment de générer le QR code)."); return; }
-      connecter(P => { const s = P.createSessionHandle(ecoleFetcher); return P.loginQrCode(s, { deviceUUID: appareilId(), pin: pin, qr: qrLu }).then(r => [s, r, ""]); });
+      ecoleAutoriserHote(qrLu.url).then(() => connecter(P => { const s = P.createSessionHandle(ecoleFetcher); return P.loginQrCode(s, { deviceUUID: appareilId(), pin: pin, qr: qrLu }).then(r => [s, r, ""]); }));
     };
     if (ent && $("ecEnt")) $("ecEnt").onclick = () => connecterEnt(etat, etatQr);
     brancherRecherche();
@@ -239,7 +253,7 @@
     };
   }
   // Instance Pronote (détecte l'ENT via casURL)
-  function instancePronote(url) { return chargerPawnote().then(P => P.instance(P.cleanURL(url), ecoleFetcher)); }
+  function instancePronote(url) { return ecoleAutoriserHote(url).then(() => chargerPawnote()).then(P => P.instance(P.cleanURL(url), ecoleFetcher)); }
   // Connexion par ENT / ÉduConnect : l'élève s'authentifie sur la page officielle de l'ENT (l'appli ne voit pas ses
   // identifiants), puis on récupère le jeton de connexion de l'appli mobile Pronote et on se connecte par loginToken.
   function connecterEnt(etat, etatQr) {
