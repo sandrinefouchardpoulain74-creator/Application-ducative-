@@ -13,10 +13,11 @@ import java.util.Map;
 
 /** Une requête HTTPS vers Pronote, faite hors du fil de l'interface ; la réponse est renvoyée à la page. */
 public final class EcoleRequete implements Runnable {
-    // Liste blanche : seuls Pronote (hébergé), l'infrastructure officielle et l'hôte Pronote de l'établissement
-    // enregistré à la connexion sont joignables. Tout le reste est refusé (anti-exfiltration / anti-SSRF).
-    private static final java.util.Set<String> HOTES = java.util.Collections.synchronizedSet(new java.util.HashSet<String>());
-    private static final String[] SUFFIXES = { "index-education.net", "education.gouv.fr", "education.fr", "api.gouv.fr" };
+    // Liste blanche FIXE : seuls Pronote hébergé + l'annuaire des établissements (index-education.net / .com) et
+    // l'infrastructure officielle sont joignables. Elle est CÂBLÉE ici et ne peut PAS être étendue par le JavaScript
+    // de la page (plus de méthode `autoriser`/`autoriserHote`) : aucun script ne peut ajouter une adresse pour y
+    // exfiltrer des données. Tout le reste est refusé (anti-exfiltration / anti-SSRF).
+    private static final String[] SUFFIXES = { "index-education.net", "index-education.com", "education.gouv.fr", "education.fr", "api.gouv.fr" };
     private static final String[] EXACTS = { "lively-feather-1f7a.sandrine-fouchardpoulain74.workers.dev" };
     private static final String[] INTERNES = { ".local", ".internal", ".lan", ".intranet", ".home", ".home.arpa", ".localhost" };
 
@@ -24,17 +25,11 @@ public final class EcoleRequete implements Runnable {
     private static boolean estIp(String h) { return h.indexOf(':') >= 0 || h.matches("^[0-9.]+$"); }
     private static boolean ipInterne(java.net.InetAddress ip) { return ip.isLoopbackAddress() || ip.isSiteLocalAddress() || ip.isLinkLocalAddress() || ip.isAnyLocalAddress() || ip.isMulticastAddress(); }
 
-    /** Enregistre l'hôte Pronote de l'établissement (appelé à la connexion), pour l'autoriser sans ouvrir aux autres. */
-    static void autoriser(String host) {
-        String h = norm(host);
-        if (h.isEmpty() || estIp(h) || interne(h)) return;
-        if (HOTES.size() < 64) HOTES.add(h);
-    }
     static boolean autorise(String host) {
         String h = norm(host);
         for (String x : EXACTS) if (h.equals(x)) return true;
         for (String s : SUFFIXES) if (h.equals(s) || h.endsWith("." + s)) return true;
-        return HOTES.contains(h);
+        return false;
     }
     static boolean interne(String host) {
         String h = norm(host);

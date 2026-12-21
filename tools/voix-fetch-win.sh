@@ -39,5 +39,8 @@ echo "→ Voix anglaise britannique (en_GB-cori-medium)…"
 curl -fsSL "$HF/en/en_GB/cori/medium/en_GB-cori-medium.onnx"          -o "$DEST/fr-en/en_GB-cori-medium.onnx"
 curl -fsSL "$HF/en/en_GB/cori/medium/en_GB-cori-medium.onnx.json"     -o "$DEST/fr-en/en_GB-cori-medium.onnx.json"
 
+echo "→ Nettoyage des voix (clés de diphtongues incompatibles avec ce Piper)…"
+node tools/voix-nettoie.js "$DEST/fr-en/fr_FR-siwis-medium.onnx.json" "$DEST/fr-en/en_GB-cori-medium.onnx.json"
+
 echo "✓ Voix Windows prête dans $DEST"
 ls -l "$DEST/piper/piper.exe" "$DEST/fr-en/"*.onnx "$DEST/fr-en/"*.json

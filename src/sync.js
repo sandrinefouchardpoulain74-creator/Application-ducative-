@@ -46,6 +46,21 @@
   }
   const MSG = { "pseudo-pris": "Ce pseudo est déjà pris, choisis-en un autre.", "compte-inconnu": "Aucun compte avec ce pseudo.", "mot-de-passe-incorrect": "Mot de passe incorrect.", "trop-de-tentatives": "Trop d'essais : réessaie dans quelques minutes.", "session-expiree": "Session expirée : reconnecte-toi." };
   const msgErr = e => MSG[e] || "Problème de connexion au serveur. Réessaie.";
+  // ⚠️ SÉCURITÉ DES DONNÉES : si les données chiffrées déjà présentes sur le serveur ne peuvent PAS être lues avec
+  // la clé actuelle (mot de passe/clé qui ne correspond pas à CES données), on NE POUSSE JAMAIS par-dessus : on
+  // n'écrase pas des données qu'on ne sait pas déchiffrer (sinon la progression en ligne serait perdue).
+  const ERR_CLE = "Mot de passe incorrect pour ces données : impossible de lire ta progression enregistrée en ligne. Elle n'a pas été modifiée. Reconnecte-toi avec le bon mot de passe, ou importe une sauvegarde.";
+  const ERR_CLE_COURT = "mot de passe incorrect pour ces données (non écrasées)";
+  // Applique le blob chiffré reçu du serveur. Retourne "ok" (appliqué), "vide" (aucun blob) ou "illisible"
+  // (déchiffrement/lecture impossible ⇒ l'appelant NE DOIT PAS pousser, pour ne pas écraser le serveur).
+  async function _appliquerBlob(ekB64, blob) {
+    if (!blob) return "vide";
+    let texte;
+    try { texte = await _dechiffrer(ekB64, blob); }
+    catch (e) { try { console.warn("[synchro] blob illisible (clé différente ?)", String(e && e.message || e)); } catch (_) {} return "illisible"; }
+    try { importerSauvegarde(JSON.parse(texte)); return "ok"; }
+    catch (e) { try { console.warn("[synchro] blob corrompu", String(e && e.message || e)); } catch (_) {} return "illisible"; }
+  }
 
   async function cptCreer(pseudo, pw) {
     pseudo = String(pseudo).trim(); if (pseudo.length < 2) throw new Error("Choisis un pseudo (2 caractères minimum).");
@@ -62,14 +77,25 @@
     const s = await _api("/c/salt", { id: id }); if (!s.ok) throw new Error(msgErr(s.data.erreur));
     const d = await _derive(pw, s.data.salt);
     const r = await _api("/c/login", { id: id, authHash: d.authHash }); if (!r.ok) throw new Error(msgErr(r.data.erreur));
+    // Données déjà en ligne illisibles avec cette clé : on NE termine PAS la connexion et on NE pousse PAS
+    // (sinon on écraserait une progression qu'on ne sait pas déchiffrer). Serveur laissé intact, message clair.
+    if (r.data.blob) {
+      const etat = await _appliquerBlob(d.ekRaw, r.data.blob);
+      if (etat === "illisible") throw new Error(ERR_CLE);
+    }
     cptSet({ pseudo: pseudo, id: id, token: r.data.token, ek: d.ekRaw });
-    if (r.data.blob) { try { importerSauvegarde(JSON.parse(await _dechiffrer(d.ekRaw, r.data.blob))); } catch (e) {} }
     await cptPousser();
   }
   async function cptDeconnexion() { const c = cptCfg(); if (c.token) { try { await _api("/c/logout", { token: c.token }); } catch (e) {} } try { localStorage.removeItem(CPT); } catch (e) {} }
   async function cptPousser() { const c = cptCfg(); if (!cptConnecte()) return; const blob = await _chiffrer(c.ek, JSON.stringify(donneesSauvegarde())); const r = await _api("/c/push", { id: c.id, token: c.token, blob: blob }); if (r.status === 401) { throw new Error(msgErr("session-expiree")); } if (!r.ok) throw new Error(msgErr(r.data.erreur)); }
-  async function cptTirer() { const c = cptCfg(); if (!cptConnecte()) return false; const r = await _api("/c/pull", { id: c.id, token: c.token }); if (r.status === 401) throw new Error(msgErr("session-expiree")); if (!r.ok) throw new Error(msgErr(r.data.erreur)); if (r.data.blob) { try { importerSauvegarde(JSON.parse(await _dechiffrer(c.ek, r.data.blob))); } catch (e) { console.warn("[synchro] blob illisible (clé différente ?)", String(e && e.message || e)); } } return true; }
-  async function cptSynchro() { await cptTirer(); await cptPousser(); _syncErr = ""; cptSet({ maj: Date.now() }); }
+  // Retourne "deconnecte" | "ok" | "vide" | "illisible".
+  async function cptTirer() { const c = cptCfg(); if (!cptConnecte()) return "deconnecte"; const r = await _api("/c/pull", { id: c.id, token: c.token }); if (r.status === 401) throw new Error(msgErr("session-expiree")); if (!r.ok) throw new Error(msgErr(r.data.erreur)); return await _appliquerBlob(c.ek, r.data.blob); }
+  async function cptSynchro() {
+    const etat = await cptTirer();
+    // Données en ligne illisibles avec la clé actuelle : on NE POUSSE PAS (ne pas écraser ce qu'on ne sait pas lire).
+    if (etat === "illisible") { _syncErr = ERR_CLE_COURT; throw new Error(ERR_CLE); }
+    await cptPousser(); _syncErr = ""; cptSet({ maj: Date.now() });
+  }
   async function cptChangerMdp(nouveau) {
     const c = cptCfg(); if (!cptConnecte()) throw new Error("Connecte-toi d'abord."); if (String(nouveau).length < 6) throw new Error("Mot de passe trop court (6 caractères minimum).");
     const salt = _b64(crypto.getRandomValues(new Uint8Array(16))), d = await _derive(nouveau, salt);

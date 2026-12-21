@@ -19,12 +19,12 @@ static VERROU: Mutex<()> = Mutex::new(());
 const SERVICE: &str = "application-educative";
 const COMPTE: &str = "ecole-coffre";
 
-// Liste blanche de la commande `requete` : seuls ces hôtes sont joignables, plus l'hôte Pronote de l'établissement
-// enregistré au moment de la connexion (voir `ecole_hote`). Tout le reste est refusé.
-static HOTES: Mutex<Vec<String>> = Mutex::new(Vec::new());
-// Infrastructure officielle toujours autorisée : Pronote hébergé (index-education.net), EduConnect / GAR / services
-// publics (education.gouv.fr, education.fr, api.gouv.fr) et le serveur de synchro de l'appli.
-const HOTES_SUFFIXES: &[&str] = &["index-education.net", "education.gouv.fr", "education.fr", "api.gouv.fr"];
+// Liste blanche FIXE de la commande `requete` : seuls ces hôtes sont joignables. Elle est CÂBLÉE dans le binaire et
+// ne peut PAS être étendue par le JavaScript de la page : aucun script (même injecté) ne peut ajouter une adresse
+// quelconque pour y exfiltrer des données. Tout le reste est refusé.
+// Pronote hébergé + annuaire des établissements (index-education.net / .com, y c. www.index-education.com),
+// EduConnect / GAR / services publics (education.gouv.fr, education.fr, api.gouv.fr) et le serveur de synchro.
+const HOTES_SUFFIXES: &[&str] = &["index-education.net", "index-education.com", "education.gouv.fr", "education.fr", "api.gouv.fr"];
 const HOTES_EXACTS: &[&str] = &["lively-feather-1f7a.sandrine-fouchardpoulain74.workers.dev"];
 
 // Une adresse IP interne / privée / loopback ne doit jamais être jointe (anti-SSRF).
@@ -57,8 +57,7 @@ fn hote_interne(host: &str) -> bool {
 fn hote_autorise(host: &str) -> bool {
     let h = host.trim_end_matches('.').to_lowercase();
     if HOTES_EXACTS.iter().any(|x| h == *x) { return true; }
-    if HOTES_SUFFIXES.iter().any(|s| h == *s || h.ends_with(&format!(".{}", s))) { return true; }
-    HOTES.lock().map(|v| v.iter().any(|x| *x == h)).unwrap_or(false)
+    HOTES_SUFFIXES.iter().any(|s| h == *s || h.ends_with(&format!(".{}", s)))
 }
 // Le nom est-il résolu vers une IP interne ? (bloque le rebinding DNS vers le réseau local)
 fn resout_interne(host: &str) -> bool {
@@ -67,15 +66,6 @@ fn resout_interne(host: &str) -> bool {
         Ok(addrs) => addrs.into_iter().any(|sa| ip_interne(sa.ip())),
         Err(_) => false, // échec de résolution : l'allowlist gère déjà l'accès, on ne bloque pas ici
     }
-}
-
-/// Enregistre l'hôte Pronote de l'établissement (appelé au moment où l'élève choisit son établissement),
-/// pour l'autoriser dans `requete` sans ouvrir la porte à des adresses quelconques.
-#[tauri::command]
-fn ecole_hote(host: String) {
-    let h = host.trim().trim_end_matches('.').to_lowercase();
-    if h.is_empty() || hote_interne(&h) || h.parse::<std::net::IpAddr>().is_ok() { return; }
-    if let Ok(mut v) = HOTES.lock() { if v.len() < 32 && !v.iter().any(|x| *x == h) { v.push(h); } }
 }
 
 #[derive(Serialize)]
@@ -358,8 +348,16 @@ fn synth_demande(piper: &std::path::Path, dossier: &std::path::Path, modele_rel:
     Ok(octets)
 }
 
+// La synthèse (lancement de Piper + attente du WAV) est bloquante : on la fait sur un fil dédié (spawn_blocking),
+// jamais sur le fil de l'interface — ainsi la fenêtre ne se fige plus pendant que la phrase est générée.
 #[tauri::command]
-fn voix_synth(app: tauri::AppHandle, text: String, lang: String, speed: f32) -> Result<String, String> {
+async fn voix_synth(app: tauri::AppHandle, text: String, lang: String, speed: f32) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || voix_synth_bloquant(app, text, lang, speed))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+fn voix_synth_bloquant(app: tauri::AppHandle, text: String, lang: String, speed: f32) -> Result<String, String> {
     let texte = text.trim();
     if texte.is_empty() { return Err("texte vide".into()); }
     // Une phrase = une ligne : on neutralise les retours à la ligne (une ligne de plus = une synthèse de plus côté Piper).
@@ -400,9 +398,14 @@ fn main() {
                     let _ = win.center();
                 }
             }
+            // Préchargement du moteur vocal : on charge le modèle français en tâche de fond pour supprimer le
+            // délai de la toute première phrase. Silencieux (le WAV produit est jeté) ; sans effet si la voix
+            // n'est pas disponible (ex. en développement).
+            let pre = app.handle().clone();
+            tauri::async_runtime::spawn_blocking(move || { let _ = voix_synth_bloquant(pre, "a".into(), "fr".into(), 1.0); });
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![requete, ecole_hote, coffre_lire_tout, coffre_sauver, coffre_effacer, ouvrir_ent, voix_synth])
+        .invoke_handler(tauri::generate_handler![requete, coffre_lire_tout, coffre_sauver, coffre_effacer, ouvrir_ent, voix_synth])
         .run(tauri::generate_context!())
         .expect("impossible de lancer l'Application éducative");
 }
