@@ -9,35 +9,126 @@
   const infoReg = id => { const r = CARTES_REGIONS[id] || {}; return { nom: r.nom || id, cap: r.cap || "", capLabel: "Chef-lieu", drapeau: "", note: "", pays: false }; };
   const infoListe = T => id => { const x = T[id] || {}; return { nom: x.nom || id, cap: "", drapeau: "", note: x.note || "", pays: false }; };
   const paysDe = co => Object.keys(CARTES_PAYS).filter(id => CARTES_PAYS[id].co.includes(co));
-  const MODES_PAYS = ["trouve", "quel", "cap", "drap", "libre"];   // pas de « num » : réservé aux départements
+  const MODES_PAYS = ["trouve", "epingle", "quel", "cap", "drap", "libre"];   // pas de « num » : réservé aux départements
+  // Sous-régions : mêmes modes que les continents (Capitales et Drapeaux déclinés automatiquement).
+  // On réutilise la carte « monde » et on cadre sur les pays de la liste ; la liste est TOUJOURS recoupée
+  // avec les pays réellement présents dans les données (un code absent est simplement ignoré, jamais d'erreur).
+  const srListe = ids => () => ids.filter(x => CARTES_PAYS[x]);
+  const sousRegion = (id, titre, sous, ico, classes, ids) =>
+    ({ id: id, titre: titre, sous: sous, ico: ico, classes: classes, fichier: "monde", jouables: srListe(ids), cadreDe: srListe(ids), mot: "pays", modes: MODES_PAYS });
+  const CARTES_SR_AM = [
+    sousRegion("am-nord", "Amérique du Nord", "Canada, États-Unis, Mexique", "🌎", "6e – 3e", ["CAN", "USA", "MEX"]),
+    sousRegion("am-centrale", "Amérique centrale", "Du Belize au Panama (7 pays)", "🌎", "6e – 3e", ["BLZ", "CRI", "SLV", "GTM", "HND", "NIC", "PAN"]),
+    sousRegion("am-caraibes", "Caraïbes", "Les îles de la mer des Caraïbes", "🏝️", "6e – 3e", ["CUB", "HTI", "DOM", "JAM", "BHS", "TTO", "BRB", "DMA", "GRD", "VCT", "LCA", "ATG", "KNA"]),
+    sousRegion("am-sud", "Amérique du Sud", "Les 12 pays d'Amérique du Sud", "🌎", "6e – 3e", ["ARG", "BOL", "BRA", "CHL", "COL", "ECU", "GUY", "PRY", "PER", "SUR", "URY", "VEN"])
+  ];
+  const CARTES_SR_AS = [
+    sousRegion("as-est", "Asie de l'Est", "Chine, Japon, Corées, Mongolie, Taïwan", "🌏", "6e – 3e", ["CHN", "JPN", "KOR", "PRK", "MNG", "TWN"]),
+    sousRegion("as-sudest", "Asie du Sud-Est", "De la Birmanie aux Philippines (11 pays)", "🌏", "6e – 3e", ["BRN", "KHM", "IDN", "LAO", "MYS", "MMR", "PHL", "SGP", "THA", "TLS", "VNM"]),
+    sousRegion("as-sud", "Asie du Sud", "Inde, Pakistan et pays voisins", "🌏", "6e – 3e", ["AFG", "BGD", "BTN", "IND", "MDV", "NPL", "PAK", "LKA"]),
+    sousRegion("as-centrale", "Asie centrale", "Les cinq pays en « -stan »", "🌏", "6e – 3e", ["KAZ", "KGZ", "TJK", "TKM", "UZB"]),
+    sousRegion("as-moyenorient", "Moyen-Orient", "Du Proche-Orient au golfe Persique", "🕌", "Collège – lycée", ["ARE", "ARM", "AZE", "BHR", "CYP", "GEO", "IRQ", "IRN", "ISR", "JOR", "KWT", "LBN", "OMN", "QAT", "SAU", "SYR", "TUR", "YEM", "PSX"])
+  ];
+  const CARTES_SR_AF = [
+    sousRegion("af-nord", "Afrique du Nord", "Du Maroc au Soudan (6 pays)", "🌍", "6e – 3e", ["DZA", "EGY", "LBY", "MAR", "TUN", "SDN"]),
+    sousRegion("af-ouest", "Afrique de l'Ouest", "Du Sénégal au Nigeria (16 pays)", "🌍", "6e – 3e", ["BEN", "BFA", "CPV", "CIV", "GMB", "GHA", "GIN", "GNB", "LBR", "MLI", "MRT", "NER", "NGA", "SEN", "SLE", "TGO"]),
+    sousRegion("af-centrale", "Afrique centrale", "Du Cameroun à la RD Congo (9 pays)", "🌍", "6e – 3e", ["AGO", "CMR", "CAF", "TCD", "COG", "COD", "GNQ", "GAB", "STP"]),
+    sousRegion("af-est", "Afrique de l'Est", "De l'Éthiopie au Mozambique (18 pays)", "🌍", "6e – 3e", ["BDI", "COM", "DJI", "ERI", "ETH", "KEN", "MDG", "MWI", "MUS", "MOZ", "RWA", "SYC", "SOM", "SDS", "TZA", "UGA", "ZMB", "ZWE"]),
+    sousRegion("af-australe", "Afrique australe", "Afrique du Sud et pays voisins", "🌍", "6e – 3e", ["BWA", "SWZ", "LSO", "NAM", "ZAF"])
+  ];
+  // Géographie physique : une carte par thème (fichier maps/<id>.js). Contenu recoupé avec CARTES_PHYS :
+  // un identifiant absent des données est ignoré (jamais d'erreur). Pas de capitale ni de drapeau ici.
+  const carteP = (id, titre, sous, ico, classes, mot, motF) =>
+    ({ id: id, titre: titre, sous: sous, ico: ico, classes: classes, fichier: id,
+       jouables: () => (PHYS_CARTES[id] || []).filter(x => CARTES_PHYS[x]), info: infoListe(CARTES_PHYS),
+       mot: mot, motF: !!motF, modes: ["trouve", "epingle", "quel", "libre"] });
+  const CARTES_PHYS_L = [
+    carteP("monde-mers", "Mers et océans du monde", "Les 5 océans et les grandes mers", "🌊", "6e – 3e", "mer ou océan"),
+    carteP("monde-fleuves", "Fleuves du monde", "Les grands fleuves de la planète", "🏞️", "6e – 3e", "fleuve"),
+    carteP("monde-montagnes", "Montagnes du monde", "Les grandes chaînes de montagnes", "⛰️", "6e – 3e", "massif"),
+    carteP("monde-deserts", "Déserts du monde", "Les grands déserts de la planète", "🏜️", "6e – 3e", "désert"),
+    carteP("monde-lacs", "Lacs du monde", "Les plus grands lacs", "💧", "6e – 3e", "lac"),
+    carteP("europe-fleuves", "Europe : fleuves", "Les grands fleuves d'Europe", "🏞️", "CM2 – 3e", "fleuve"),
+    carteP("europe-montagnes", "Europe : montagnes", "Les chaînes de montagnes d'Europe", "⛰️", "CM2 – 3e", "massif"),
+    carteP("europe-mers", "Europe : mers", "Les mers qui bordent l'Europe", "🌊", "CM2 – 3e", "mer ou océan")
+  ];
+  // Relief décliné par continent : réutilise les cartes monde-* en les cadrant sur le continent.
+  // Une liste de moins de 3 éléments ne donne pas de carte (quiz trop court).
+  const RELIEF_TYPES = {
+    eaux: { fichier: "monde-mers", titre: "Mers et océans", sous: "Les mers et océans", mot: "mer ou océan", ico: "🌊" },
+    fleuves: { fichier: "monde-fleuves", titre: "Fleuves", sous: "Les grands fleuves", mot: "fleuve", ico: "🏞️" },
+    montagnes: { fichier: "monde-montagnes", titre: "Montagnes", sous: "Les chaînes de montagnes", mot: "massif", ico: "⛰️" }
+  };
+  const CONT_NOM = { af: "Afrique", as: "Asie", amn: "Amérique du Nord", ams: "Amérique du Sud", oc: "Océanie" };
+  const CARTES_RELIEF = [];
+  Object.keys(PHYS_CONT).forEach(co => Object.keys(RELIEF_TYPES).forEach(t => {
+    const ids = (PHYS_CONT[co][t] || []).filter(x => CARTES_PHYS[x]);
+    if (ids.length < 3) return;
+    const r = RELIEF_TYPES[t];
+    CARTES_RELIEF.push({
+      id: co + "-" + t, grp: co, titre: r.titre + " · " + CONT_NOM[co], sous: r.sous + " d'" + CONT_NOM[co],
+      ico: r.ico, classes: "6e – 3e", fichier: r.fichier,
+      jouables: () => ids.slice(), cadreDe: () => ids.slice(), info: infoListe(CARTES_PHYS),
+      mot: r.mot, modes: ["trouve", "quel", "epingle", "libre"]
+    });
+  }));
+  // Sous-régions d'Europe (pays + capitales + drapeaux), carte « monde » cadrée.
+  const CARTES_SR_EU = [
+    sousRegion("eu-ouest", "Europe de l'Ouest", "France, Allemagne et pays voisins", "🇪🇺", "CM2 – 3e", ["FRA", "BEL", "NLD", "LUX", "DEU", "AUT", "CHE", "LIE", "MCO"]),
+    sousRegion("eu-nord", "Europe du Nord", "Pays nordiques, baltes et îles Britanniques", "🇪🇺", "CM2 – 3e", ["ISL", "IRL", "GBR", "DNK", "NOR", "SWE", "FIN", "EST", "LVA", "LTU"]),
+    sousRegion("eu-sud", "Europe du Sud", "De la péninsule Ibérique aux Balkans", "🇪🇺", "CM2 – 3e", ["PRT", "ESP", "AND", "ITA", "VAT", "SMR", "MLT", "GRC", "SVN", "HRV", "BIH", "SRB", "MNE", "MKD", "ALB", "KOS"]),
+    sousRegion("eu-est", "Europe de l'Est", "De la Pologne à la Russie", "🇪🇺", "CM2 – 3e", ["POL", "CZE", "SVK", "HUN", "ROU", "BGR", "MDA", "UKR", "BLR", "RUS"])
+  ];
   const CARTES = [
     { id: "monde", titre: "Monde", sous: "Tous les pays", ico: "🌍", classes: "Collège (5e – 3e) et lycée", fichier: "monde", depart: [1080, 330],
       jouables: () => Object.keys(CARTES_PAYS), mot: "pays", modes: MODES_PAYS },
     { id: "fr-regions", titre: "France : régions", sous: "Les 18 régions et leurs chefs-lieux", ico: "🇫🇷", classes: "CM1 – 6e", fichier: "france-regions",
-      jouables: () => Object.keys(CARTES_REGIONS), info: infoReg, mot: "région", motF: true, capNom: "Chefs-lieux", modes: ["trouve", "quel", "cap", "libre"] },
+      jouables: () => Object.keys(CARTES_REGIONS), info: infoReg, mot: "région", motF: true, capNom: "Chefs-lieux", modes: ["trouve", "epingle", "quel", "cap", "libre"] },
     { id: "fr-departements", titre: "France : départements", sous: "Nom et numéro des 101 départements", ico: "🔢", classes: "CM2 – 3e", fichier: "france-departements",
-      jouables: () => Object.keys(CARTES_DEPS), info: infoDep, mot: "département", modes: ["trouve", "num", "quel", "libre"] },
+      jouables: () => Object.keys(CARTES_DEPS), info: infoDep, mot: "département", modes: ["trouve", "epingle", "num", "quel", "libre"] },
     { id: "fr-prefectures", titre: "France : préfectures", sous: "La préfecture de chaque département", ico: "🏛️", classes: "CM2 – 3e", fichier: "france-departements",
       jouables: () => Object.keys(CARTES_DEPS), info: infoDep, mot: "département", capNom: "Préfectures", modes: ["cap", "libre"] },
     { id: "fr-fleuves", titre: "France : fleuves", sous: "Seine, Loire, Garonne, Rhône, Rhin", ico: "🌊", classes: "CM1 – 6e", fichier: "france-fleuves",
-      jouables: () => Object.keys(CARTES_FLEUVES), info: infoListe(CARTES_FLEUVES), mot: "fleuve", modes: ["trouve", "quel", "libre"] },
+      jouables: () => Object.keys(CARTES_FLEUVES), info: infoListe(CARTES_FLEUVES), mot: "fleuve", modes: ["trouve", "epingle", "quel", "libre"] },
     { id: "fr-massifs", titre: "France : massifs montagneux", sous: "Alpes, Pyrénées, Massif central, Jura, Vosges, Ardennes", ico: "⛰️", classes: "CM1 – 6e", fichier: "france-massifs",
-      jouables: () => Object.keys(CARTES_MASSIFS), info: infoListe(CARTES_MASSIFS), mot: "massif", modes: ["trouve", "quel", "libre"] },
+      jouables: () => Object.keys(CARTES_MASSIFS), info: infoListe(CARTES_MASSIFS), mot: "massif", modes: ["trouve", "epingle", "quel", "libre"] },
     { id: "europe", titre: "Europe", sous: "Les pays d'Europe et leurs capitales", ico: "🇪🇺", classes: "CM2 – 3e", fichier: "monde",
       jouables: () => paysDe("EU"), cadreDe: () => paysDe("EU").filter(x => x !== "RUS"), mot: "pays", modes: MODES_PAYS },
+    ...CARTES_SR_EU,
     { id: "ue", titre: "Union européenne", sous: "Les 27 États membres", ico: "⭐", classes: "CM2 – 3e", fichier: "monde",
       jouables: () => CARTES_UE.slice(), mot: "pays", modes: MODES_PAYS },
     { id: "afrique", titre: "Afrique", sous: "Les 54 pays d'Afrique", ico: "🌍", classes: "6e – 3e", fichier: "monde",
       jouables: () => paysDe("AF"), mot: "pays", modes: MODES_PAYS },
+    ...CARTES_SR_AF,
     { id: "asie", titre: "Asie", sous: "Les pays d'Asie et leurs capitales", ico: "🌏", classes: "6e – 3e", fichier: "monde",
       jouables: () => paysDe("AS"), cadreDe: () => paysDe("AS").filter(x => x !== "RUS"), mot: "pays", modes: MODES_PAYS },
+    ...CARTES_SR_AS,
     { id: "ameriques", titre: "Amériques", sous: "Amérique du Nord, centrale et du Sud", ico: "🌎", classes: "6e – 3e", fichier: "monde",
       jouables: () => paysDe("AM"), mot: "pays", modes: MODES_PAYS },
+    ...CARTES_SR_AM,
     { id: "oceanie", titre: "Océanie", sous: "Australie, Nouvelle-Zélande et îles du Pacifique", ico: "🏝️", classes: "6e – 3e", fichier: "oceanie",
       jouables: () => paysDe("OC"), cadreDe: () => paysDe("OC"), mot: "pays", modes: MODES_PAYS },
     { id: "continents", titre: "Continents et océans", sous: "Les 6 continents et les 5 océans", ico: "🧒", classes: "CP – CE2", fichier: "continents",
-      jouables: () => Object.keys(CARTES_CONTINENTS), info: infoListe(CARTES_CONTINENTS), mot: "continent ou océan", modes: ["trouve", "quel", "libre"] }
+      jouables: () => Object.keys(CARTES_CONTINENTS), info: infoListe(CARTES_CONTINENTS), mot: "continent ou océan", modes: ["trouve", "epingle", "quel", "libre"] },
+    ...CARTES_PHYS_L,
+    ...CARTES_RELIEF
   ];
+  // Groupe « continent » de chaque carte, pour le menu rangé par continent.
+  // Ordre d'affichage des groupes :
+  const GRP_ORDRE = ["eu", "amn", "ams", "af", "as", "oc", "monde", "fr"];
+  const GRP_NOM = { eu: "Europe", amn: "Amérique du Nord", ams: "Amérique du Sud", af: "Afrique", as: "Asie", oc: "Océanie", monde: "Monde", fr: "France" };
+  const GRP_ICO = { eu: "🇪🇺", amn: "🌎", ams: "🌎", af: "🌍", as: "🌏", oc: "🏝️", monde: "🌐", fr: "🇫🇷" };
+  function grpParId(id) {
+    if (id.indexOf("fr-") === 0) return "fr";
+    if (id === "europe" || id === "ue" || id.indexOf("eu-") === 0 || id.indexOf("europe-") === 0) return "eu";
+    if (id === "am-nord" || id === "am-centrale" || id === "am-caraibes" || id.indexOf("amn-") === 0) return "amn";
+    if (id === "am-sud" || id.indexOf("ams-") === 0) return "ams";
+    if (id === "afrique" || id.indexOf("af-") === 0) return "af";
+    if (id === "asie" || id.indexOf("as-") === 0) return "as";
+    if (id === "oceanie" || id.indexOf("oc-") === 0) return "oc";
+    return "monde";   // monde, ameriques, continents, monde-*
+  }
+  CARTES.forEach(c => { if (!c.grp) c.grp = grpParId(c.id); });
   const CARTE = id => CARTES.find(c => c.id === id);
 
   // ----- Chargement à la demande -----
@@ -82,8 +173,8 @@
     svg.setAttribute("viewBox", "0 0 " + data.w + " " + data.h);
     svg.setAttribute("class", "carte-svg"); svg.setAttribute("role", "application");
     svg.setAttribute("aria-label", opt.label || "Carte"); svg.setAttribute("tabindex", "0");
-    svg.innerHTML = '<rect class="mer" x="-5000" y="-5000" width="' + (data.w + 10000) + '" height="' + (data.h + 10000) + '"/><g class="vp"><g class="deco">' + (data.deco || "") + '</g><g class="terres"></g><g class="cercles"></g><g class="points"></g><g class="curseur"></g></g>';
-    const vp = svg.querySelector(".vp"), gT = svg.querySelector(".terres"), gC = svg.querySelector(".cercles"), gK = svg.querySelector(".curseur"), gP = svg.querySelector(".points");
+    svg.innerHTML = '<rect class="mer" x="-5000" y="-5000" width="' + (data.w + 10000) + '" height="' + (data.h + 10000) + '"/><g class="vp"><g class="deco">' + (data.deco || "") + '</g><g class="terres"></g><g class="cercles"></g><g class="points"></g><g class="marques"></g><g class="curseur"></g></g>';
+    const vp = svg.querySelector(".vp"), gT = svg.querySelector(".terres"), gC = svg.querySelector(".cercles"), gK = svg.querySelector(".curseur"), gP = svg.querySelector(".points"), gM = svg.querySelector(".marques");
     const EL = {};   // id -> { path, circ, item }
     let html = "", chtml = "", phtml = "";
     data.items.forEach(it => {
@@ -194,8 +285,13 @@
       if (pts.size < 2) pinc = null;
       if (pts.size === 0) {
         if (!glisse && depart && e.type === "pointerup") {
-          const t = (depart.cible && depart.cible.closest) ? depart.cible.closest("[data-id]") : null;
-          if (t && opt.onChoix) opt.onChoix(t.dataset.id);
+          if (opt.onPoint) {                       // mode épingle : on renvoie le point touché (unités carte)
+            const u = versUnites(e.clientX, e.clientY);
+            opt.onPoint((u[0] - v.tx) / v.s, (u[1] - v.ty) / v.s);
+          } else {
+            const t = (depart.cible && depart.cible.closest) ? depart.cible.closest("[data-id]") : null;
+            if (t && opt.onChoix) opt.onChoix(t.dataset.id);
+          }
         }
         depart = null;
       } else if (pts.size === 1) {     // on reprend le glisser avec le doigt restant
@@ -260,12 +356,25 @@
       const e = EL[id]; if (!e) return;
       [e.path, e.circ, e.pt].forEach(x => { if (x) x.classList.toggle(cls, on !== false); });
     }
+    // --- épingles (mode « placer l'épingle ») : repères posés dans le groupe .marques (suivent le zoom) ---
+    const R_PIN = Math.max(data.w, data.h) * 0.012;
+    function marque(x, y, cls) {
+      const g = document.createElementNS(SVGNS, "circle");
+      g.setAttribute("class", "epin " + (cls || "")); g.setAttribute("cx", x); g.setAttribute("cy", y); g.setAttribute("r", R_PIN);
+      gM.appendChild(g); return g;
+    }
+    function ligne(x1, y1, x2, y2) {
+      const l = document.createElementNS(SVGNS, "line");
+      l.setAttribute("class", "epline"); l.setAttribute("x1", x1); l.setAttribute("y1", y1); l.setAttribute("x2", x2); l.setAttribute("y2", y2);
+      gM.insertBefore(l, gM.firstChild);
+    }
     return {
-      svg: svg, el: EL,
+      svg: svg, el: EL, w: data.w, h: data.h, cadre: opt.cadre || null,
       zoom: f => zoomAutour(f, (data.w / 2 - v.tx) / v.s, (data.h / 2 - v.ty) / v.s),
       reinit: reinit, cadrer: cadrer,
       montrer: id => { const it = EL[id] && EL[id].item; if (it) cadrer(it.b[2] - it.b[0] < 4 ? [it.c[0] - 40, it.c[1] - 40, it.c[0] + 40, it.c[1] + 40] : it.b, 0.6); },
-      etat: etat,
+      etat: etat, marque: marque, ligne: ligne,
+      effacerMarques: () => { gM.innerHTML = ""; },
       effacer: cls => svg.querySelectorAll("." + cls).forEach(x => x.classList.remove(cls)),
       detruire: () => window.removeEventListener("resize", planifier)
     };
@@ -324,10 +433,15 @@
   function viewCartes() {
     arreterPartie(); stopSay(); if (VIS) { VIS.detruire(); VIS = null; }
     st = null; T = null; nav = { view: "cartes" }; show("cp"); enter("cartes", viewCartes);
-    cpTitle.textContent = "Cartes"; cpSub.textContent = "Trouve les pays, les capitales et les drapeaux sur la carte";
-    cpBody.innerHTML = '<section class="home-sec first"><h2 class="eyebrow">Choisis une carte</h2><div class="cartes-grid">' +
-      CARTES.map(c => '<button class="carte-card" type="button" data-carte="' + c.id + '"><span class="cc-ico" aria-hidden="true">' + c.ico + '</span><span class="cc-txt"><b>' + c.titre + '</b><small>' + c.sous + '</small><span class="cc-cl">Conseillé : ' + c.classes + '</span></span></button>').join("") +
-      '</div></section><p class="refs">Cartes réalisées à partir des données Natural Earth (domaine public), simplifiées pour l\'appli.</p>';
+    cpTitle.textContent = "Cartes"; cpSub.textContent = "Choisis un continent, puis une carte : pays, capitales, drapeaux et relief";
+    const carteBtn = c => '<button class="carte-card" type="button" data-carte="' + c.id + '"><span class="cc-ico" aria-hidden="true">' + c.ico + '</span><span class="cc-txt"><b>' + esc(c.titre) + '</b><small>' + esc(c.sous) + '</small><span class="cc-cl">Conseillé : ' + esc(c.classes) + '</span></span></button>';
+    let html = "";
+    GRP_ORDRE.forEach((g, i) => {
+      const liste = CARTES.filter(c => c.grp === g);
+      if (!liste.length) return;
+      html += '<section class="home-sec cartes-cont' + (i === 0 ? " first" : "") + '"><h2 class="eyebrow"><span class="cc-cont-ico" aria-hidden="true">' + GRP_ICO[g] + '</span> ' + GRP_NOM[g] + '</h2><div class="cartes-grid">' + liste.map(carteBtn).join("") + '</div></section>';
+    });
+    cpBody.innerHTML = html + '<p class="refs">Cartes réalisées à partir des données Natural Earth (domaine public), simplifiées pour l\'appli.</p>';
     cpBody.querySelectorAll("[data-carte]").forEach(b => b.onclick = () => viewCarte(b.dataset.carte));
   }
 
@@ -361,6 +475,7 @@
   // ----- Modes de jeu -----
   const CARTES_MODES = [
     { id: "trouve", ico: "📍", nom: "Trouve sur la carte", desc: "Un nom s'affiche : touche le bon territoire." },
+    { id: "epingle", ico: "🎯", nom: "Place l'épingle", desc: "Un nom s'affiche : place l'épingle au bon endroit, le plus près possible." },
     { id: "quel", ico: "❓", nom: "Quel est ce pays ?", desc: "Un territoire est surligné : choisis ou écris son nom." },
     { id: "cap", ico: "🏙️", nom: "Capitales", desc: "Une capitale : trouve le pays, ou l'inverse." },
     { id: "drap", ico: "🚩", nom: "Drapeaux", desc: "Un drapeau s'affiche : touche le bon pays." },
@@ -401,18 +516,33 @@
     cpTitle.textContent = c.ico + " " + c.titre; cpSub.textContent = "Conseillé : " + c.classes;
     const modes = CARTES_MODES.filter(m => !c.modes || c.modes.includes(m.id));
     const chip = (k, v, l) => '<button type="button" class="fchip" data-pk="' + k + '" data-pv="' + v + '" aria-pressed="' + (String(cartePrefs[k]) === String(v)) + '">' + l + '</button>';
+    // Tuiles : le mode « Capitales » est décliné en deux entrées bien distinctes (facile QCM / j'écris).
+    const capN = c.capNom || "Capitales";
+    const tuiles = [];
+    modes.forEach(m => {
+      if (m.id === "cap") {
+        tuiles.push({ mode: "cap", force: "qcm", ico: "🏙️", nom: capN + " — facile", desc: "4 réponses au choix : on tape juste la bonne.", R: meilleur(c.id, "cap") });
+        tuiles.push({ mode: "cap", force: "saisie", ico: "✍️", nom: capN + " — j'écris", desc: "On écrit la réponse (plus difficile).", R: meilleur(c.id, "cap") });
+      } else {
+        const L = modeLib(c, m);
+        tuiles.push({ mode: m.id, force: "", ico: m.ico, nom: L.nom, desc: L.desc, R: m.id === "libre" ? null : meilleur(c.id, m.id) });
+      }
+    });
     cpBody.innerHTML = '<section class="home-sec first"><h2 class="eyebrow">Choisis un mode</h2><div class="cartes-grid">' +
-      modes.map(m => { const L = modeLib(c, m), R = m.id === "libre" ? null : meilleur(c.id, m.id); return '<button class="carte-card" type="button" data-mode="' + m.id + '"><span class="cc-ico" aria-hidden="true">' + m.ico + '</span><span class="cc-txt"><b>' + L.nom + '</b><small>' + L.desc + '</small>' + (R ? '<span class="cc-cl">🏆 ' + recordTxt(R) + '</span>' : "") + '</span></button>'; }).join("") + '</div></section>' +
+      tuiles.map(t => '<button class="carte-card" type="button" data-mode="' + t.mode + '" data-force="' + t.force + '"><span class="cc-ico" aria-hidden="true">' + t.ico + '</span><span class="cc-txt"><b>' + esc(t.nom) + '</b><small>' + esc(t.desc) + '</small>' + (t.R ? '<span class="cc-cl">🏆 ' + recordTxt(t.R) + '</span>' : "") + '</span></button>').join("") + '</div></section>' +
       '<section class="home-sec"><h2 class="eyebrow">Réglages de la partie</h2><div class="qcard set-card">' +
       '<div class="set-row col"><span>Nombre de questions</span><div class="chips" role="group" aria-label="Nombre de questions">' + chip("n", 10, "10") + chip("n", 20, "20") + chip("n", 0, "Tous") + '</div></div>' +
-      (modes.some(m => m.id === "quel" || m.id === "cap") ? '<div class="set-row col"><span>Réponses à donner</span><div class="chips" role="group" aria-label="Difficulté">' + chip("quel", "qcm", "4 réponses") + chip("quel", "saisie", "Difficile : j'écris") + '</div></div>' : "") +
-      (modes.some(m => m.id === "cap") ? (() => { const cn = c.capNom === "Préfectures" ? ["Préfecture", "Département"] : c.capNom === "Chefs-lieux" ? ["Chef-lieu", "Région"] : ["Capitale", "Pays"]; return '<div class="set-row col"><span>' + (c.capNom || "Capitales") + '</span><div class="chips" role="group" aria-label="Sens">' + chip("cap", "cap2pays", cn[0] + " → " + cn[1].toLowerCase()) + chip("cap", "pays2cap", cn[1] + " → " + cn[0].toLowerCase()) + '</div></div>'; })() : "") +
+      (modes.some(m => m.id === "quel") ? '<div class="set-row col"><span>« Quel est-ce ? » : réponses</span><div class="chips" role="group" aria-label="Difficulté">' + chip("quel", "qcm", "4 réponses") + chip("quel", "saisie", "Difficile : j\'écris") + '</div></div>' : "") +
+      (modes.some(m => m.id === "cap") ? (() => { const cn = c.capNom === "Préfectures" ? ["Préfecture", "Département"] : c.capNom === "Chefs-lieux" ? ["Chef-lieu", "Région"] : ["Capitale", "Pays"]; return '<div class="set-row col"><span>' + capN + ' : sens</span><div class="chips" role="group" aria-label="Sens">' + chip("cap", "cap2pays", cn[0] + " → " + cn[1].toLowerCase()) + chip("cap", "pays2cap", cn[1] + " → " + cn[0].toLowerCase()) + '</div></div>'; })() : "") +
       '</div></section>';
     cpBody.querySelectorAll("[data-pk]").forEach(b => b.onclick = () => {
       const k = b.dataset.pk, v = b.dataset.pv; cartePrefs[k] = k === "n" ? +v : v;
       cpBody.querySelectorAll('[data-pk="' + k + '"]').forEach(x => x.setAttribute("aria-pressed", String(x === b)));
     });
-    cpBody.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => b.dataset.mode === "libre" ? viewLibre(cid) : lancerPartie(cid, b.dataset.mode));
+    cpBody.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => {
+      if (b.dataset.force) cartePrefs.quel = b.dataset.force;   // Capitales facile/écrit : force la difficulté
+      b.dataset.mode === "libre" ? viewLibre(cid) : lancerPartie(cid, b.dataset.mode);
+    });
   }
 
   // Meilleur record d'un mode, toutes variantes confondues
@@ -487,7 +617,10 @@
     const m = CARTES_MODES.find(x => x.id === mode);
     gabarit(c, modeLib(c, m).nom);
     const g = CJ;
-    ouvrirVisionneuse(c, { onChoix: id => clicCarte(id), clavierJouables: true }).then(v => {
+    const opts = mode === "epingle"
+      ? { onPoint: (x, y) => placerEpingle(x, y), onChoix: id => { const e = VIS.el[id]; if (e && e.item) placerEpingle(e.item.c[0], e.item.c[1]); }, clavierJouables: true }
+      : { onChoix: id => clicCarte(id), clavierJouables: true };
+    ouvrirVisionneuse(c, opts).then(v => {
       if (!v || CJ !== g) return;
       CJ.t0 = Date.now(); CJ.tick = setInterval(majStats, 1000); question();
     });
@@ -504,9 +637,11 @@
     if (!CJ) return;
     if (CJ.i >= CJ.q.length) return finPartie();
     CJ.err = 0; CJ.verrou = false; VIS.effacer("hl"); VIS.effacer("faux"); VIS.effacer("sel");
+    if (VIS.effacerMarques) VIS.effacerMarques();
     const id = CJ.q[CJ.i], i = CJ.info(id), box = $("carteInfo"), cons = $("carteConsigne");
     majStats();
     if (CJ.mode === "trouve") { cons.textContent = "Trouve : " + i.nom; box.innerHTML = '<p class="ci-vide">Touche ' + esc(i.nom) + ' sur la carte.</p>'; say(i.nom); }
+    else if (CJ.mode === "epingle") { cons.textContent = "Place l'épingle : " + i.nom; box.innerHTML = '<p class="ci-vide">Touche la carte à l\'endroit où se trouve ' + esc(i.nom) + ' (le plus près possible). Au clavier : flèches puis Entrée.</p>'; say(i.nom); }
     else if (CJ.mode === "num") { cons.textContent = "Trouve le n° " + id; box.innerHTML = '<p class="ci-vide">Touche le département qui porte le numéro ' + esc(id) + '.</p>'; say("Numéro " + id.replace(/^0/, "")); }
     else if (CJ.mode === "drap") { cons.innerHTML = 'Trouve ce pays : <span class="cons-drap" role="img" aria-label="drapeau à identifier">' + i.drapeau + '</span>'; box.innerHTML = '<p class="ci-vide">Touche le pays de ce drapeau sur la carte.</p>'; }
     else if (CJ.mode === "cap" && CJ.sub === "cap2pays") { const cl = i.capLabel || "Capitale"; cons.textContent = cl + " : " + i.cap; box.innerHTML = '<p class="ci-vide">Touche ' + (CJ.c.motF ? "la " : "le ") + (CJ.c.mot || "pays") + ' qui a pour ' + cl.toLowerCase() + ' ' + esc(i.cap) + '.</p>'; say(cl + " : " + i.cap); }
@@ -543,6 +678,31 @@
     const i = CJ.info(id);
     VIS.etat(id, "faux"); plusTard(() => VIS.etat(id, "faux", false), 700);
     repondre(false, i.nom);
+  }
+  // Mode « placer l'épingle » : une seule pose, notée selon la distance au bon endroit.
+  function placerEpingle(px, py) {
+    if (!CJ || CJ.fini || CJ.verrou || CJ.mode !== "epingle") return;
+    const id = CJ.q[CJ.i], e = VIS.el[id]; if (!e || !e.item) return;
+    const c = e.item.c, b = e.item.b || [c[0], c[1], c[0], c[1]];
+    // tolérance proportionnelle à la zone VISIBLE (cadre), pas à la carte entière :
+    // ainsi « tout près » veut bien dire près à l'échelle du continent affiché.
+    const cad = VIS.cadre, ref = cad ? Math.max(cad[2] - cad[0], cad[3] - cad[1]) : Math.max(VIS.w || 2000, VIS.h || 1000);
+    const hb = Math.hypot(b[2] - b[0], b[3] - b[1]) / 2;
+    const d = Math.hypot(px - c[0], py - c[1]);
+    const r1 = Math.max(hb + 0.03 * ref, 0.05 * ref), r2 = r1 + 0.10 * ref, r3 = r1 + 0.22 * ref;
+    const tier = d <= r1 ? 1 : d <= r2 ? 0.5 : d <= r3 ? 0.25 : 0;
+    CJ.verrou = true;
+    VIS.effacerMarques();
+    if (tier < 1) { VIS.ligne(px, py, c[0], c[1]); VIS.marque(c[0], c[1], "ep-bon"); }
+    VIS.marque(px, py, "ep-moi" + (tier === 1 ? " ep-ok" : ""));
+    VIS.etat(id, "sel"); VIS.montrer(id);
+    CJ.res[id] = tier; srsUpdate("carte:" + CJ.mode + ":" + id, tier === 1 ? "ok" : tier > 0 ? "presque" : "ko");
+    const i = CJ.info(id), ret = $("ciRetour") || $("carteInfo");
+    const msg = tier === 1 ? "🎯 Dans le mille !" : tier >= 0.5 ? "👍 Tout près !" : tier > 0 ? "🙂 Pas loin." : "✗ C'était là.";
+    if (ret) ret.innerHTML = '<span class="' + (tier ? "bon-txt" : "faux-txt") + '">' + msg + ' ' + esc(i.nom) + '</span>';
+    vibrate(tier ? 30 : [20, 40, 20]); majStats();
+    say(tier === 1 ? "Dans le mille. " + i.nom : tier > 0 ? "Pas loin. " + i.nom : "C'était " + i.nom);
+    plusTard(suivante, tier === 1 ? 900 : 1900);
   }
   function repondre(ok, donne) {
     if (!CJ || CJ.verrou) return;
@@ -582,7 +742,7 @@
     const p1 = ids.filter(x => r[x] === 1).length, p2 = ids.filter(x => r[x] > 0 && r[x] < 1).length, rates = ids.filter(x => !r[x]);
     let som = 0; ids.forEach(x => som += (r[x] || 0));
     const pct = n ? Math.round(100 * som / n) : 0, temps = Date.now() - CJ.t0;
-    VIS.effacer("hl"); VIS.reinit();
+    VIS.effacer("hl"); if (VIS.effacerMarques) VIS.effacerMarques(); VIS.reinit();
     ids.forEach(x => VIS.etat(x, r[x] === 1 ? "ok1" : r[x] > 0 ? "ok2" : "rate"));
     $("carteConsigne").textContent = "Partie terminée : " + pct + " %";
     const rec = noterPartie(CJ, pct, temps); bump("cartesParties"); markActive();
@@ -597,3 +757,24 @@
     $("cRejouer").onclick = () => lancerPartie(g.cid, g.mode);
     $("cModes").onclick = () => viewCarte(g.cid);
   }
+
+  /*TEST-DEV-DEBUT*/
+  if (location.hash === "#test") window.__CARTES = {
+    liste: () => CARTES.map(c => c.id),
+    jouables: id => { const c = CARTE(id); return c ? c.jouables() : null; },
+    cadreDe: id => { const c = CARTE(id); return c && c.cadreDe ? c.cadreDe() : null; },
+    pool: (id, mode) => { const c = CARTE(id); return c ? poolMode(c, mode) : null; },
+    modes: id => { const c = CARTE(id); return c ? c.modes : null; },
+    grp: id => { const c = CARTE(id); return c ? c.grp : null; },
+    groupes: () => GRP_ORDRE.map(g => ({ g: g, nom: GRP_NOM[g], ids: CARTES.filter(c => c.grp === g).map(c => c.id) })),
+    physKeys: () => Object.keys(CARTES_PHYS),
+    menu: () => viewCartes(),
+    ouvrir: id => viewCarte(id),
+    jouer: (id, mode) => lancerPartie(id, mode),
+    etat: () => CJ ? { mode: CJ.mode, i: CJ.i, n: CJ.q.length, cible: CJ.q[CJ.i], res: CJ.res, verrou: CJ.verrou } : null,
+    poser: (x, y) => placerEpingle(x, y),
+    centre: id => { const e = VIS && VIS.el[id]; return e && e.item ? e.item.c : null; },
+    vis: () => VIS ? { w: VIS.w, h: VIS.h } : null,
+    info: carteInfo
+  };
+  /*TEST-DEV-FIN*/

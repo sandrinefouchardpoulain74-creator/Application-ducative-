@@ -342,11 +342,246 @@ def build_continents(src, simp="0.4%"):
     return {"w": W, "h": round((y1 - y0) * scale), "items": items}
 
 
+# =====================================================================
+# Géographie physique (cartes B) : fleuves, chaînes de montagnes, déserts, lacs, mers du monde et d'Europe.
+# Source : Natural Earth (domaine public). Chaque élément jouable reçoit un identifiant commun monde/Europe
+# (ex. « fl-volga » apparaît dans « fleuves du monde » et « fleuves d'Europe »).
+# =====================================================================
+ROBIN = "+proj=robin"
+EUROPE = "+proj=laea +lat_0=52 +lon_0=15"       # Lambert azimutal équivalent, centré sur l'Europe
+EUROPE_BBOX = "-28,30,68,72"                      # xmin,ymin,xmax,ymax (lon/lat) : de l'Islande à l'Oural
+
+# Fleuves : tronçons Natural Earth (champ « name ») regroupés sous un identifiant.
+FLEUVES = {
+    "Nile": "fl-nil", "Victoria Nile": "fl-nil", "Albert Nile": "fl-nil", "Bahr el Jebel": "fl-nil", "El Bahr el Abyad": "fl-nil",
+    "Amazonas": "fl-amazone", "Ucayali": "fl-amazone",
+    "Mississippi": "fl-mississippi", "Missouri": "fl-mississippi",
+    "Chang Jiang": "fl-yangzi", "Yangtze": "fl-yangzi", "Jinsha": "fl-yangzi", "Tongtian": "fl-yangzi", "Tuotuo": "fl-yangzi",
+    "Huang": "fl-huanghe",
+    "Congo": "fl-congo", "Lualaba": "fl-congo",
+    "Niger": "fl-niger",
+    "Ob": "fl-ob", "Irtysh": "fl-ob", "Ertis": "fl-ob", "Ertix": "fl-ob",
+    "Yenisey": "fl-ienissei", "Angara": "fl-ienissei", "Bol’shoy Yenisey": "fl-ienissei", "Malyy Yenisey": "fl-ienissei",
+    "Lena": "fl-lena",
+    "Amur": "fl-amour", "Heilong Jiang": "fl-amour", "Argun’": "fl-amour", "Shilka": "fl-amour",
+    "Mekong": "fl-mekong", "Lancang": "fl-mekong",
+    "Ganges": "fl-gange", "Padma": "fl-gange",
+    "Indus": "fl-indus",
+    "Brahmaputra": "fl-brahmapoutre", "Dihang": "fl-brahmapoutre", "Maquan": "fl-brahmapoutre",
+    "Volga": "fl-volga", "Danube": "fl-danube", "Donau": "fl-danube",
+    "Paraná": "fl-parana", "Zambezi": "fl-zambeze", "Murray": "fl-murray", "Darling": "fl-murray",
+    # ajouts relief par continent (Amériques, Afrique, Asie) — noms vérifiés dans Natural Earth
+    "Rio Grande": "fl-riogrande", "Yukon": "fl-yukon", "Columbia": "fl-columbia", "Nelson": "fl-nelson",
+    "Orinoco": "fl-orenoque", "São  Francisco": "fl-saofrancisco",
+    "Sénégal": "fl-senegal", "Orange": "fl-orange", "Euphrates": "fl-euphrate", "Tigris": "fl-tigre",
+    # fleuves surtout européens
+    "Rhine": "fl-rhin", "Rhein": "fl-rhin", "Loire": "fl-loire", "Rhône": "fl-rhone", "Seine": "fl-seine",
+    "Garonne": "fl-garonne", "Po": "fl-po", "Elbe": "fl-elbe", "Tajo": "fl-tage", "Duero": "fl-douro",
+    "Ebro": "fl-ebre", "Vistula": "fl-vistule", "Oder": "fl-oder", "Dnipro": "fl-dniepr", "Don": "fl-don",
+}
+MONTAGNES = {
+    "HIMALAYAS": "mt-himalaya", "ANDES": "mt-andes", "ROCKY MOUNTAINS": "mt-rocheuses", "APPALACHIAN MTS.": "mt-appalaches",
+    "ALPS": "mt-alpes", "PYRENEES": "mt-pyrenees", "URAL MOUNTAINS": "mt-oural", "CAUCASUS MTS.": "mt-caucase",
+    "ATLAS MOUNTAINS": "mt-atlas", "GREAT DIVIDING RANGE": "mt-grande-cordillere", "TIAN SHAN": "mt-tianshan",
+    "ZAGROS MOUNTAINS": "mt-zagros", "DRAKENSBERG": "mt-drakensberg", "CARPATHIAN MOUNTAINS": "mt-carpates",
+    "ETHIOPIAN HIGHLANDS": "mt-ethiopien", "APPENNINI": "mt-apennins", "KJØLEN MOUNTAINS": "mt-scandinaves",
+    "Balkan Mts.": "mt-balkans", "Dinaric Alps": "mt-dinariques",
+    # ajouts relief par continent
+    "SIERRA MADRE OCCIDENTAL": "mt-sierramadre", "SIERRA MADRE ORIENTAL": "mt-sierramadre",
+    "ALTAY MOUNTAINS": "mt-altai", "HINDU KUSH": "mt-hindoukouch",
+}
+DESERTS = {
+    "SAHARA": "de-sahara", "RUB’ AL KHALI": "de-arabie", "GOBI DESERT": "de-gobi", "KALAHARI DESERT": "de-kalahari",
+    "NAMIB DESERT": "de-namib", "DESIERTO DE ATACAMA": "de-atacama", "SYRIAN DESERT": "de-syrie",
+    "GREAT VICTORIA DESERT": "de-victoria", "TAKLIMAKAN DESERT": "de-taklamakan", "THAR DESERT": "de-thar",
+    "SONORAN DESERT": "de-sonora", "LIBYAN DESERT": "de-libye",
+}
+LACS = {
+    "Lake Superior": "lac-superieur", "Lake Victoria": "lac-victoria", "Lake Huron": "lac-huron", "Lake Michigan": "lac-michigan",
+    "Lake Tanganyika": "lac-tanganyika", "Lake Baikal": "lac-baikal", "Great Bear Lake": "lac-ours", "Lake Malawi": "lac-malawi",
+    "Great Slave Lake": "lac-esclaves", "Lake Erie": "lac-erie", "Lake Winnipeg": "lac-winnipeg", "Lake Ontario": "lac-ontario",
+    "Lake Ladoga": "lac-ladoga", "Lake Chad": "lac-tchad", "Lago Titicaca": "lac-titicaca", "Lake Balkhash": "lac-balkhach",
+    "Lake Tana": "lac-tana",
+}
+OCEANS = {"océan Pacifique": "oc-pacifique", "océan Atlantique": "oc-atlantique", "océan Indien": "oc-indien",
+          "océan Arctique": "oc-arctique", "océan Austral": "oc-austral"}
+MERS = {
+    "Mediterranean Sea": "mer-mediterranee", "North Sea": "mer-nord", "Baltic Sea": "mer-baltique", "Black Sea": "mer-noire",
+    "Red Sea": "mer-rouge", "Arabian Sea": "mer-arabie", "South China Sea": "mer-chinesud", "Sea of Japan": "mer-japon",
+    "Caribbean Sea": "mer-caraibes", "Coral Sea": "mer-corail", "Caspian Sea": "mer-caspienne",
+    "Adriatic Sea": "mer-adriatique", "Aegean Sea": "mer-egee", "Tyrrhenian Sea": "mer-tyrrhenienne",
+    "Ionian Sea": "mer-ionienne", "Norwegian Sea": "mer-norvege", "English Channel": "mer-manche",
+    "Gulf of Mexico": "g-mexique", "Persian Gulf": "g-persique", "Gulf of Guinea": "g-guinee",
+}
+# Identifiants attendus sur chaque carte (doivent correspondre à src/data/zz-cartes-physique.js)
+IDS = {
+    "monde-mers": ["oc-pacifique", "oc-atlantique", "oc-indien", "oc-arctique", "oc-austral", "mer-mediterranee", "mer-nord",
+                   "mer-baltique", "mer-noire", "mer-rouge", "mer-arabie", "mer-chinesud", "mer-japon", "mer-caraibes",
+                   "mer-corail", "mer-caspienne", "g-mexique", "g-persique", "g-guinee"],
+    "monde-fleuves": ["fl-nil", "fl-amazone", "fl-mississippi", "fl-yangzi", "fl-huanghe", "fl-congo", "fl-niger", "fl-ob",
+                      "fl-ienissei", "fl-lena", "fl-amour", "fl-mekong", "fl-gange", "fl-indus", "fl-brahmapoutre",
+                      "fl-volga", "fl-danube", "fl-parana", "fl-zambeze", "fl-murray",
+                      "fl-riogrande", "fl-yukon", "fl-columbia", "fl-nelson", "fl-orenoque", "fl-saofrancisco",
+                      "fl-senegal", "fl-orange", "fl-euphrate", "fl-tigre"],
+    "monde-montagnes": ["mt-himalaya", "mt-andes", "mt-rocheuses", "mt-appalaches", "mt-alpes", "mt-pyrenees", "mt-oural",
+                        "mt-caucase", "mt-atlas", "mt-grande-cordillere", "mt-tianshan", "mt-zagros", "mt-drakensberg",
+                        "mt-carpates", "mt-ethiopien", "mt-sierramadre", "mt-altai", "mt-hindoukouch"],
+    "monde-deserts": ["de-sahara", "de-arabie", "de-gobi", "de-kalahari", "de-namib", "de-atacama", "de-syrie",
+                      "de-victoria", "de-taklamakan", "de-thar", "de-sonora", "de-libye"],
+    "monde-lacs": ["lac-caspienne", "lac-superieur", "lac-victoria", "lac-huron", "lac-michigan", "lac-tanganyika",
+                   "lac-baikal", "lac-ours", "lac-malawi", "lac-esclaves", "lac-erie", "lac-winnipeg", "lac-ontario",
+                   "lac-ladoga", "lac-tchad", "lac-titicaca", "lac-balkhach", "lac-tana"],
+    "europe-fleuves": ["fl-volga", "fl-danube", "fl-rhin", "fl-loire", "fl-rhone", "fl-seine", "fl-garonne", "fl-po",
+                       "fl-elbe", "fl-tage", "fl-douro", "fl-ebre", "fl-vistule", "fl-oder", "fl-dniepr", "fl-don"],
+    "europe-montagnes": ["mt-alpes", "mt-pyrenees", "mt-carpates", "mt-oural", "mt-caucase", "mt-apennins",
+                         "mt-scandinaves", "mt-balkans", "mt-dinariques"],
+    "europe-mers": ["mer-mediterranee", "mer-nord", "mer-baltique", "mer-noire", "mer-adriatique", "mer-egee",
+                    "mer-tyrrhenienne", "mer-ionienne", "mer-norvege", "mer-manche"],
+}
+
+
+def _fond(src, proj, simp, bbox=None):
+    fra = json.load(open(src / "ne_10m_admin_0_countries_fra.geojson"))
+    feats = [{"type": "Feature", "properties": {"id": "fond-" + f["properties"]["ADM0_A3"]}, "geometry": f["geometry"]}
+             for f in fra["features"] if f["properties"]["ADM0_A3"] not in DROP]
+    return projeter(feats, proj, simp, f"-clip bbox={bbox}" if bbox else "")
+
+
+def _physique(src, proj, jouf, lignes, bbox, fond_simp, jou_simp, W=2000, min_ring=2):
+    fond = _fond(src, proj, fond_simp, bbox)
+    jou = projeter(jouf, proj, jou_simp, f"-clip bbox={bbox}" if bbox else "")
+    x0, y0, x1, y1 = bbox_feats(fond + jou)
+    scale = W / (x1 - x0)
+    items = to_svg(fond, scale, x0, y1, min_ring=min_ring)
+    items += lignes_svg(jou, scale, x0, y1) if lignes else to_svg(jou, scale, x0, y1, min_ring=min_ring)
+    # on garde ce qui tombe dans le cadre (évite les tronçons lointains après un clip)
+    H = round((y1 - y0) * scale)
+    return {"w": W, "h": H, "items": items}
+
+
+def _grouper_lignes(src, mapping, ids):
+    riv = json.load(open(src / "ne_10m_rivers_lake_centerlines.geojson"))
+    groupes = {}
+    for f in riv["features"]:
+        tid = mapping.get(f["properties"].get("name"))
+        if not tid or tid not in ids:
+            continue
+        g = f["geometry"]
+        ls = [g["coordinates"]] if g["type"] == "LineString" else g["coordinates"]
+        groupes.setdefault(tid, []).extend(ls)
+    return [{"type": "Feature", "properties": {"id": k}, "geometry": {"type": "MultiLineString", "coordinates": v}} for k, v in groupes.items()]
+
+
+def _grouper_polys(feats, mapping, ids, filt=None, caspienne=None):
+    groupes = {}
+    for f in feats:
+        p = f["properties"]
+        tid = mapping.get(p.get("name") or p.get("NAME"))
+        if not tid or tid not in ids or (filt and not filt(p)):
+            continue
+        groupes.setdefault(tid, []).append(f["geometry"])
+    if caspienne:
+        groupes.setdefault("lac-caspienne", []).append(caspienne)
+    out = []
+    for k, geoms in groupes.items():
+        coords = []
+        for g in geoms:
+            coords.extend(g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]])
+        out.append({"type": "Feature", "properties": {"id": k}, "geometry": {"type": "MultiPolygon", "coordinates": coords}})
+    return out
+
+
+def _fusionner(feats):
+    """Regroupe les features de même id en une seule (plusieurs polygones → un item surlignable)."""
+    groupes, ordre = {}, []
+    for f in feats:
+        k = f["properties"]["id"]
+        if k not in groupes:
+            groupes[k] = []; ordre.append(k)
+        g = f["geometry"]
+        if g:
+            groupes[k].extend(g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]])
+    return [{"type": "Feature", "properties": {"id": k},
+             "geometry": {"type": "MultiPolygon", "coordinates": groupes[k]}} for k in ordre]
+
+
+def build_fleuves(src, ids, bbox=None, proj=ROBIN, fond_simp="2%"):
+    return _physique(src, proj, _grouper_lignes(src, FLEUVES, set(ids)), True, bbox, fond_simp, "")
+
+
+def build_regions_polys(src, mapping, ids, filt, bbox=None, proj=ROBIN, fond_simp="2%", jou_simp="12%"):
+    geo = json.load(open(src / "ne_10m_geography_regions_polys.geojson"))["features"]
+    return _physique(src, proj, _grouper_polys(geo, mapping, set(ids), filt), False, bbox, fond_simp, jou_simp, min_ring=1)
+
+
+def build_lacs(src, ids, bbox=None, proj=ROBIN, fond_simp="2%"):
+    lk = json.load(open(src / "ne_10m_lakes.geojson"))["features"]
+    casp = None
+    if "lac-caspienne" in ids:
+        mar = json.load(open(src / "ne_50m_geography_marine_polys.geojson"))["features"]
+        for f in mar:
+            if f["properties"].get("name") == "Caspian Sea":
+                casp = f["geometry"]
+    jouf = _grouper_polys(lk, LACS, set(ids), caspienne=casp)
+    return _physique(src, proj, jouf, False, bbox, fond_simp, "10%", min_ring=1)
+
+
+def build_mers(src, ids, bbox=None, proj=ROBIN, fond_simp="2%"):
+    mar = json.load(open(src / "ne_50m_geography_marine_polys.geojson"))["features"]
+    ids = set(ids)
+    water = []
+    for f in mar:
+        p = f["properties"]
+        if p.get("featurecla") == "ocean" and OCEANS.get(p.get("name_fr")) in ids:
+            g = f["geometry"]
+            g["coordinates"] = [pp[:1] for pp in g["coordinates"]] if g["type"] == "MultiPolygon" else g["coordinates"][:1]
+            water.append({"type": "Feature", "properties": {"id": OCEANS[p["name_fr"]]}, "geometry": g})
+        elif MERS.get(p.get("name")) in ids:
+            water.append({"type": "Feature", "properties": {"id": MERS[p["name"]]}, "geometry": f["geometry"]})
+    clip = f"-clip bbox={bbox}" if bbox else ""
+    fond = _fond(src, proj, fond_simp, bbox)
+    wj = projeter(water, proj, "2%", clip)
+    x0, y0, x1, y1 = bbox_feats(fond + wj)
+    W = 2000
+    scale = W / (x1 - x0)
+    ocids = set(OCEANS.values())
+    wj = _fusionner(wj)  # un océan = plusieurs bassins (N/S) → un seul item surlignable
+    ocp = [f for f in wj if f["properties"]["id"] in ocids]
+    sep = [f for f in wj if f["properties"]["id"] not in ocids]
+    items = to_svg(fond, scale, x0, y1, min_ring=4)
+    items += to_svg(ocp, scale, x0, y1, min_ring=6, nd=0)
+    items += to_svg(sep, scale, x0, y1, min_ring=2)
+    for it in items:
+        if it["id"] in ocids:
+            it["o"] = 1
+    return {"w": W, "h": round((y1 - y0) * scale), "items": items}
+
+
+def build_physique(src, mid):
+    ids = IDS[mid]
+    eu = mid.startswith("europe-")
+    bb, pj, fs = (EUROPE_BBOX, EUROPE, "4%") if eu else (None, ROBIN, "2%")
+    if mid.endswith("mers"):
+        return build_mers(src, ids, bb, pj, fs)
+    if mid.endswith("fleuves"):
+        return build_fleuves(src, ids, bb, pj, fs)
+    if mid.endswith("lacs"):
+        return build_lacs(src, ids, bb, pj, fs)
+    if mid.endswith("montagnes"):
+        return build_regions_polys(src, MONTAGNES, ids, lambda p: (p.get("featurecla") or p.get("FEATURECLA")) in ("Range/mtn", "Plateau"), bb, pj, fs)
+    if mid.endswith("deserts"):
+        return build_regions_polys(src, DESERTS, ids, lambda p: (p.get("featurecla") or p.get("FEATURECLA")) == "Desert", bb, pj, fs)
+    raise SystemExit("carte physique inconnue : " + mid)
+
+
 def write(mid, data):
     OUT.mkdir(exist_ok=True)
     js = "CARTE_CHARGEE(" + json.dumps(mid) + "," + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ");\n"
     (OUT / (mid + ".js")).write_text(js, encoding="utf-8")
-    print(mid, len(data["items"]), "territoires,", len(js.encode()) // 1024, "Ko")
+    ids_obt = sorted({it["id"] for it in data["items"] if not str(it["id"]).startswith("fond-")})
+    manquants = [i for i in IDS.get(mid, []) if i not in ids_obt] if mid in IDS else []
+    print(mid, len(data["items"]), "items,", len(js.encode()) // 1024, "Ko",
+          ("| MANQUANTS: " + ",".join(manquants)) if manquants else "| ok")
 
 
 if __name__ == "__main__":
@@ -367,3 +602,7 @@ if __name__ == "__main__":
         write("france-fleuves", build_france_relief(src, "fleuves", fond_simp="12%"))
     if "france-massifs" in cible:
         write("france-massifs", build_france_relief(src, "massifs", fond_simp="12%"))
+    for mid in ["monde-mers", "monde-fleuves", "monde-montagnes", "monde-deserts", "monde-lacs",
+                "europe-fleuves", "europe-montagnes", "europe-mers"]:
+        if mid in cible:
+            write(mid, build_physique(src, mid))

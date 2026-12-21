@@ -222,6 +222,17 @@
 .carte-svg path.t.o { fill: var(--map-ocean); stroke: var(--map-sea); stroke-dasharray: 4 3; }
 @media (hover: hover) { .carte-svg path.t.o.j:hover { fill: color-mix(in srgb, var(--map-ocean) 70%, var(--brand)); } }
 
+/* Mode « placer l'épingle » : repère posé (palette Okabe-Ito, lisible en clair et en sombre) */
+.carte-svg .epin { stroke: #fff; stroke-width: var(--trait-fort, 2); paint-order: stroke; }
+.carte-svg .ep-moi { fill: #d55e00; }
+.carte-svg .ep-moi.ep-ok { fill: #009e73; }
+.carte-svg .ep-bon { fill: #0072b2; }
+.carte-svg .epline { stroke: #d55e00; stroke-width: var(--trait-fort, 2); stroke-dasharray: 3 3; opacity: .85; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .carte-svg .epin { stroke: #10151b; } }
+:root[data-theme="dark"] .carte-svg .epin { stroke: #10151b; }
+/* Menu des cartes rangé par continent */
+.cartes-cont .eyebrow .cc-cont-ico { font-size: 1.15em; margin-right: .2em; }
+
 /* Réglages de la voix */
 .voix-liste { display: grid; gap: 12px; }
 .voix-ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }

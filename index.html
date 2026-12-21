@@ -404,6 +404,17 @@
 .carte-svg path.t.o { fill: var(--map-ocean); stroke: var(--map-sea); stroke-dasharray: 4 3; }
 @media (hover: hover) { .carte-svg path.t.o.j:hover { fill: color-mix(in srgb, var(--map-ocean) 70%, var(--brand)); } }
 
+/* Mode « placer l'épingle » : repère posé (palette Okabe-Ito, lisible en clair et en sombre) */
+.carte-svg .epin { stroke: #fff; stroke-width: var(--trait-fort, 2); paint-order: stroke; }
+.carte-svg .ep-moi { fill: #d55e00; }
+.carte-svg .ep-moi.ep-ok { fill: #009e73; }
+.carte-svg .ep-bon { fill: #0072b2; }
+.carte-svg .epline { stroke: #d55e00; stroke-width: var(--trait-fort, 2); stroke-dasharray: 3 3; opacity: .85; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .carte-svg .epin { stroke: #10151b; } }
+:root[data-theme="dark"] .carte-svg .epin { stroke: #10151b; }
+/* Menu des cartes rangé par continent */
+.cartes-cont .eyebrow .cc-cont-ico { font-size: 1.15em; margin-right: .2em; }
+
 /* Réglages de la voix */
 .voix-liste { display: grid; gap: 12px; }
 .voix-ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -7744,6 +7755,180 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   // Les 27 États membres de l'Union européenne (depuis 2020)
   const CARTES_UE = "AUT BEL BGR HRV CYP CZE DNK EST FIN FRA DEU GRC HUN IRL ITA LVA LTU LUX MLT NLD POL PRT ROU SVK SVN ESP SWE".split(" ");
 
+// Géographie physique du monde et de l'Europe (jeu « Cartes »).
+// Noms français + courtes notes originales (géographie standard, non recopiées d'un site).
+// Les identifiants doivent correspondre à ceux des cartes maps/monde-* et maps/europe-* (voir tools/build_maps.py, dict IDS).
+const CARTES_PHYS = {
+  // Océans
+  "oc-pacifique": { nom: "Océan Pacifique", note: "Le plus vaste et le plus profond des océans ; il sépare l'Asie de l'Amérique." },
+  "oc-atlantique": { nom: "Océan Atlantique", note: "Deuxième océan par la taille, entre l'Amérique d'un côté, l'Europe et l'Afrique de l'autre." },
+  "oc-indien": { nom: "Océan Indien", note: "Océan situé au sud de l'Asie, bordé par l'Afrique à l'ouest et l'Australie à l'est." },
+  "oc-arctique": { nom: "Océan Arctique", note: "Le plus petit océan, autour du pôle Nord, en grande partie couvert de glace." },
+  "oc-austral": { nom: "Océan Austral", note: "Océan qui entoure l'Antarctique, autour du pôle Sud." },
+  // Mers et golfes
+  "mer-mediterranee": { nom: "Mer Méditerranée", note: "Mer presque fermée entre l'Europe, l'Afrique et l'Asie, reliée à l'Atlantique par le détroit de Gibraltar." },
+  "mer-nord": { nom: "Mer du Nord", note: "Mer de l'Atlantique qui borde le nord-ouest de l'Europe." },
+  "mer-baltique": { nom: "Mer Baltique", note: "Mer peu salée du nord de l'Europe, entre la Scandinavie et le continent." },
+  "mer-noire": { nom: "Mer Noire", note: "Mer intérieure entre l'Europe et l'Asie, reliée à la Méditerranée par les détroits turcs." },
+  "mer-rouge": { nom: "Mer Rouge", note: "Mer étroite entre l'Afrique et la péninsule Arabique, ouverte sur l'océan Indien." },
+  "mer-arabie": { nom: "Mer d'Arabie", note: "Partie de l'océan Indien entre la péninsule Arabique et l'Inde." },
+  "mer-chinesud": { nom: "Mer de Chine méridionale", note: "Mer de l'ouest du Pacifique, bordée par la Chine et l'Asie du Sud-Est." },
+  "mer-japon": { nom: "Mer du Japon", note: "Mer entre le Japon et le continent asiatique." },
+  "mer-caraibes": { nom: "Mer des Caraïbes", note: "Mer tropicale entre l'Amérique centrale, l'Amérique du Sud et les Antilles." },
+  "mer-corail": { nom: "Mer de Corail", note: "Mer du Pacifique au nord-est de l'Australie, connue pour ses récifs." },
+  "mer-caspienne": { nom: "Mer Caspienne", note: "La plus grande étendue d'eau fermée du monde, entre l'Europe et l'Asie." },
+  "mer-adriatique": { nom: "Mer Adriatique", note: "Bras de la Méditerranée entre l'Italie et la péninsule des Balkans." },
+  "mer-egee": { nom: "Mer Égée", note: "Partie de la Méditerranée entre la Grèce et la Turquie, parsemée d'îles." },
+  "mer-tyrrhenienne": { nom: "Mer Tyrrhénienne", note: "Partie de la Méditerranée, à l'ouest de l'Italie." },
+  "mer-ionienne": { nom: "Mer Ionienne", note: "Partie de la Méditerranée entre le sud de l'Italie et la Grèce." },
+  "mer-norvege": { nom: "Mer de Norvège", note: "Mer de l'Atlantique nord, le long des côtes de la Norvège." },
+  "mer-manche": { nom: "La Manche", note: "Bras de mer étroit entre la France et l'Angleterre." },
+  "g-mexique": { nom: "Golfe du Mexique", note: "Grand golfe de l'Atlantique bordé par les États-Unis et le Mexique." },
+  "g-persique": { nom: "Golfe Persique", note: "Golfe de l'océan Indien entre la péninsule Arabique et l'Iran, riche en pétrole." },
+  "g-guinee": { nom: "Golfe de Guinée", note: "Golfe de l'Atlantique au large de l'Afrique de l'Ouest." },
+  // Fleuves
+  "fl-nil": { nom: "Nil", note: "Un des plus longs fleuves du monde ; il traverse le nord-est de l'Afrique et se jette en Méditerranée." },
+  "fl-amazone": { nom: "Amazone", note: "Fleuve d'Amérique du Sud au plus grand débit du monde ; il traverse la forêt amazonienne." },
+  "fl-mississippi": { nom: "Mississippi", note: "Principal fleuve des États-Unis, il se jette dans le golfe du Mexique." },
+  "fl-yangzi": { nom: "Yangzi (fleuve Bleu)", note: "Le plus long fleuve d'Asie ; il traverse la Chine d'ouest en est." },
+  "fl-huanghe": { nom: "Huang He (fleuve Jaune)", note: "Grand fleuve du nord de la Chine, berceau de la civilisation chinoise." },
+  "fl-congo": { nom: "Congo", note: "Grand fleuve d'Afrique centrale, au débit considérable, qui franchit deux fois l'équateur." },
+  "fl-niger": { nom: "Niger", note: "Principal fleuve d'Afrique de l'Ouest, en forme de grande boucle." },
+  "fl-ob": { nom: "Ob", note: "Grand fleuve de Sibérie occidentale qui coule vers l'océan Arctique." },
+  "fl-ienissei": { nom: "Ienisseï", note: "Fleuve de Sibérie qui se jette dans l'océan Arctique." },
+  "fl-lena": { nom: "Léna", note: "Fleuve de Sibérie orientale coulant vers l'océan Arctique." },
+  "fl-amour": { nom: "Amour", note: "Fleuve qui marque en partie la frontière entre la Russie et la Chine." },
+  "fl-mekong": { nom: "Mékong", note: "Grand fleuve d'Asie du Sud-Est traversant plusieurs pays jusqu'au Viêt Nam." },
+  "fl-gange": { nom: "Gange", note: "Fleuve sacré de l'Inde, qui descend de l'Himalaya." },
+  "fl-indus": { nom: "Indus", note: "Grand fleuve d'Asie du Sud, surtout au Pakistan." },
+  "fl-brahmapoutre": { nom: "Brahmapoutre", note: "Fleuve d'Asie du Sud qui rejoint le Gange dans un vaste delta." },
+  "fl-volga": { nom: "Volga", note: "Le plus long fleuve d'Europe ; il se jette dans la mer Caspienne." },
+  "fl-danube": { nom: "Danube", note: "Deuxième fleuve d'Europe, il traverse de nombreux pays jusqu'à la mer Noire." },
+  "fl-parana": { nom: "Paraná", note: "Grand fleuve du sud de l'Amérique du Sud." },
+  "fl-zambeze": { nom: "Zambèze", note: "Fleuve d'Afrique australe, célèbre pour les chutes Victoria." },
+  "fl-murray": { nom: "Murray", note: "Principal fleuve d'Australie, au sud-est du pays." },
+  "fl-rhin": { nom: "Rhin", note: "Grand fleuve d'Europe de l'Ouest qui se jette dans la mer du Nord." },
+  "fl-loire": { nom: "Loire", note: "Le plus long fleuve de France." },
+  "fl-rhone": { nom: "Rhône", note: "Fleuve qui relie les Alpes à la Méditerranée, en France." },
+  "fl-seine": { nom: "Seine", note: "Fleuve qui traverse Paris et se jette dans la Manche." },
+  "fl-garonne": { nom: "Garonne", note: "Fleuve du sud-ouest de la France." },
+  "fl-po": { nom: "Pô", note: "Principal fleuve d'Italie, au nord du pays." },
+  "fl-elbe": { nom: "Elbe", note: "Fleuve d'Europe centrale traversant la Tchéquie et l'Allemagne." },
+  "fl-tage": { nom: "Tage", note: "Le plus long fleuve de la péninsule Ibérique ; il passe par Lisbonne." },
+  "fl-douro": { nom: "Douro", note: "Fleuve de la péninsule Ibérique, entre l'Espagne et le Portugal." },
+  "fl-ebre": { nom: "Èbre", note: "Grand fleuve du nord-est de l'Espagne." },
+  "fl-vistule": { nom: "Vistule", note: "Principal fleuve de Pologne." },
+  "fl-oder": { nom: "Oder", note: "Fleuve qui marque une partie de la frontière entre l'Allemagne et la Pologne." },
+  "fl-dniepr": { nom: "Dniepr", note: "Grand fleuve d'Europe de l'Est traversant l'Ukraine." },
+  "fl-don": { nom: "Don", note: "Fleuve de Russie qui se jette dans la mer d'Azov, près de la mer Noire." },
+  "fl-riogrande": { nom: "Rio Grande", note: "Fleuve qui marque une grande partie de la frontière entre les États-Unis et le Mexique." },
+  "fl-yukon": { nom: "Yukon", note: "Grand fleuve du nord-ouest de l'Amérique du Nord (Canada et Alaska)." },
+  "fl-columbia": { nom: "Columbia", note: "Fleuve du nord-ouest de l'Amérique du Nord qui se jette dans le Pacifique." },
+  "fl-nelson": { nom: "Nelson", note: "Fleuve du centre du Canada qui se jette dans la baie d'Hudson." },
+  "fl-orenoque": { nom: "Orénoque", note: "Grand fleuve du nord de l'Amérique du Sud, surtout au Venezuela." },
+  "fl-saofrancisco": { nom: "São Francisco", note: "Grand fleuve de l'est du Brésil." },
+  "fl-senegal": { nom: "Sénégal", note: "Fleuve d'Afrique de l'Ouest, frontière entre le Sénégal et la Mauritanie." },
+  "fl-orange": { nom: "Orange", note: "Principal fleuve d'Afrique du Sud." },
+  "fl-euphrate": { nom: "Euphrate", note: "Fleuve du Moyen-Orient ; avec le Tigre, il encadrait l'antique Mésopotamie." },
+  "fl-tigre": { nom: "Tigre", note: "Fleuve du Moyen-Orient qui rejoint l'Euphrate avant le golfe Persique." },
+  // Montagnes
+  "mt-himalaya": { nom: "Himalaya", note: "La plus haute chaîne du monde, en Asie ; elle abrite l'Everest." },
+  "mt-andes": { nom: "Andes", note: "La plus longue chaîne de montagnes du monde, le long de l'Amérique du Sud." },
+  "mt-rocheuses": { nom: "Montagnes Rocheuses", note: "Grande chaîne de l'ouest de l'Amérique du Nord." },
+  "mt-appalaches": { nom: "Appalaches", note: "Anciennes montagnes de l'est de l'Amérique du Nord." },
+  "mt-alpes": { nom: "Alpes", note: "Principale chaîne d'Europe de l'Ouest ; elle abrite le mont Blanc." },
+  "mt-pyrenees": { nom: "Pyrénées", note: "Chaîne de montagnes entre la France et l'Espagne." },
+  "mt-oural": { nom: "Oural", note: "Chaîne qui marque la limite entre l'Europe et l'Asie." },
+  "mt-caucase": { nom: "Caucase", note: "Chaîne entre la mer Noire et la mer Caspienne, à la limite de l'Europe et de l'Asie." },
+  "mt-atlas": { nom: "Atlas", note: "Chaîne de montagnes du nord-ouest de l'Afrique." },
+  "mt-grande-cordillere": { nom: "Cordillère australienne", note: "Chaîne de montagnes de l'est de l'Australie." },
+  "mt-tianshan": { nom: "Tian Shan", note: "Haute chaîne de montagnes d'Asie centrale." },
+  "mt-zagros": { nom: "Zagros", note: "Chaîne de montagnes de l'ouest de l'Iran." },
+  "mt-drakensberg": { nom: "Drakensberg", note: "Principale chaîne de montagnes d'Afrique australe." },
+  "mt-carpates": { nom: "Carpates", note: "Grande chaîne d'Europe centrale et orientale, en forme d'arc." },
+  "mt-ethiopien": { nom: "Hauts plateaux éthiopiens", note: "Vaste région de montagnes de l'est de l'Afrique." },
+  "mt-apennins": { nom: "Apennins", note: "Chaîne de montagnes qui parcourt l'Italie du nord au sud." },
+  "mt-scandinaves": { nom: "Alpes scandinaves", note: "Chaîne de montagnes le long de la Norvège et de la Suède." },
+  "mt-balkans": { nom: "Balkans", note: "Chaîne de montagnes du sud-est de l'Europe, surtout en Bulgarie." },
+  "mt-dinariques": { nom: "Alpes dinariques", note: "Chaîne de montagnes le long de la côte adriatique, dans les Balkans." },
+  "mt-sierramadre": { nom: "Sierra Madre", note: "Chaînes de montagnes qui parcourent le Mexique." },
+  "mt-altai": { nom: "Altaï", note: "Chaîne de montagnes d'Asie centrale, à la rencontre de plusieurs pays." },
+  "mt-hindoukouch": { nom: "Hindou Kouch", note: "Haute chaîne de montagnes d'Afghanistan et des régions voisines." },
+  // Déserts
+  "de-sahara": { nom: "Sahara", note: "Le plus grand désert chaud du monde, en Afrique du Nord." },
+  "de-arabie": { nom: "Désert d'Arabie", note: "Grand désert couvrant une bonne partie de la péninsule Arabique." },
+  "de-gobi": { nom: "Désert de Gobi", note: "Grand désert froid d'Asie, entre la Chine et la Mongolie." },
+  "de-kalahari": { nom: "Kalahari", note: "Désert d'Afrique australe." },
+  "de-namib": { nom: "Namib", note: "Désert côtier d'Afrique australe, le long de l'océan Atlantique." },
+  "de-atacama": { nom: "Désert d'Atacama", note: "Un des endroits les plus secs du monde, au Chili." },
+  "de-syrie": { nom: "Désert de Syrie", note: "Désert du Moyen-Orient, à l'ouest de l'Asie." },
+  "de-victoria": { nom: "Grand désert de Victoria", note: "Le plus grand désert d'Australie." },
+  "de-taklamakan": { nom: "Taklamakan", note: "Grand désert de sable de l'ouest de la Chine." },
+  "de-thar": { nom: "Désert du Thar", note: "Désert entre l'Inde et le Pakistan." },
+  "de-sonora": { nom: "Désert de Sonora", note: "Désert d'Amérique du Nord, entre les États-Unis et le Mexique." },
+  "de-libye": { nom: "Désert de Libye", note: "Partie orientale du Sahara, surtout en Libye et en Égypte." },
+  // Lacs
+  "lac-superieur": { nom: "Lac Supérieur", note: "Le plus grand lac d'eau douce du monde par la surface, en Amérique du Nord." },
+  "lac-victoria": { nom: "Lac Victoria", note: "Le plus grand lac d'Afrique ; une des sources du Nil." },
+  "lac-huron": { nom: "Lac Huron", note: "Un des Grands Lacs d'Amérique du Nord." },
+  "lac-michigan": { nom: "Lac Michigan", note: "Seul des Grands Lacs entièrement situé aux États-Unis." },
+  "lac-tanganyika": { nom: "Lac Tanganyika", note: "Long lac très profond d'Afrique de l'Est." },
+  "lac-baikal": { nom: "Lac Baïkal", note: "Le lac le plus profond du monde, en Sibérie." },
+  "lac-ours": { nom: "Grand lac de l'Ours", note: "Grand lac du nord du Canada." },
+  "lac-malawi": { nom: "Lac Malawi", note: "Grand lac d'Afrique de l'Est." },
+  "lac-esclaves": { nom: "Grand lac des Esclaves", note: "Lac profond du nord du Canada." },
+  "lac-erie": { nom: "Lac Érié", note: "Un des Grands Lacs, entre les États-Unis et le Canada." },
+  "lac-winnipeg": { nom: "Lac Winnipeg", note: "Grand lac du centre du Canada." },
+  "lac-ontario": { nom: "Lac Ontario", note: "Le plus petit des cinq Grands Lacs." },
+  "lac-ladoga": { nom: "Lac Ladoga", note: "Le plus grand lac d'Europe, en Russie." },
+  "lac-tchad": { nom: "Lac Tchad", note: "Lac d'Afrique, au bord du Sahara, dont la taille varie beaucoup." },
+  "lac-titicaca": { nom: "Lac Titicaca", note: "Grand lac d'altitude des Andes, entre le Pérou et la Bolivie." },
+  "lac-balkhach": { nom: "Lac Balkhach", note: "Grand lac d'Asie centrale, au Kazakhstan." },
+  "lac-tana": { nom: "Lac Tana", note: "Plus grand lac d'Éthiopie ; source du Nil Bleu." },
+  "lac-caspienne": { nom: "Mer Caspienne", note: "La plus grande étendue d'eau fermée du monde ; souvent comptée comme un lac." },
+};
+// Contenu de chaque carte physique (doit correspondre aux items des fichiers maps/ correspondants).
+const PHYS_CARTES = {
+  "monde-mers": ["oc-arctique", "oc-austral", "oc-atlantique", "oc-pacifique", "oc-indien", "mer-noire", "mer-chinesud", "mer-arabie", "mer-caraibes", "g-mexique", "mer-caspienne", "mer-rouge", "g-persique", "mer-mediterranee", "mer-corail", "mer-japon", "g-guinee", "mer-baltique", "mer-nord"],
+  "monde-fleuves": ["fl-columbia", "fl-saofrancisco", "fl-amazone", "fl-riogrande", "fl-ienissei", "fl-ob", "fl-yangzi", "fl-lena", "fl-senegal", "fl-tigre", "fl-nil", "fl-mississippi", "fl-orange", "fl-danube", "fl-nelson", "fl-brahmapoutre", "fl-parana", "fl-congo", "fl-mekong", "fl-yukon", "fl-murray", "fl-gange", "fl-indus", "fl-amour", "fl-niger", "fl-euphrate", "fl-huanghe", "fl-volga", "fl-zambeze", "fl-orenoque"],
+  "monde-montagnes": ["mt-drakensberg", "mt-carpates", "mt-pyrenees", "mt-sierramadre", "mt-ethiopien", "mt-zagros", "mt-altai", "mt-hindoukouch", "mt-atlas", "mt-appalaches", "mt-grande-cordillere", "mt-alpes", "mt-tianshan", "mt-oural", "mt-caucase", "mt-himalaya", "mt-andes", "mt-rocheuses"],
+  "monde-deserts": ["de-sonora", "de-taklamakan", "de-namib", "de-libye", "de-victoria", "de-thar", "de-syrie", "de-atacama", "de-arabie", "de-kalahari", "de-gobi", "de-sahara"],
+  "monde-lacs": ["lac-ours", "lac-esclaves", "lac-winnipeg", "lac-erie", "lac-ontario", "lac-superieur", "lac-michigan", "lac-huron", "lac-ladoga", "lac-balkhach", "lac-baikal", "lac-malawi", "lac-tanganyika", "lac-victoria", "lac-tchad", "lac-tana", "lac-titicaca", "lac-caspienne"],
+  "europe-fleuves": ["fl-rhin", "fl-dniepr", "fl-seine", "fl-oder", "fl-ebre", "fl-elbe", "fl-tage", "fl-vistule", "fl-rhone", "fl-danube", "fl-don", "fl-douro", "fl-volga", "fl-garonne", "fl-loire", "fl-po"],
+  "europe-montagnes": ["mt-balkans", "mt-dinariques", "mt-scandinaves", "mt-carpates", "mt-apennins", "mt-pyrenees", "mt-alpes", "mt-oural", "mt-caucase"],
+  "europe-mers": ["mer-noire", "mer-mediterranee", "mer-norvege", "mer-baltique", "mer-nord", "mer-tyrrhenienne", "mer-manche", "mer-adriatique", "mer-ionienne", "mer-egee"],
+};
+// Relief décliné par continent : sous-ensembles des cartes monde-* (réutilisées + cadrées).
+// eaux → carte monde-mers · fleuves → monde-fleuves · montagnes → monde-montagnes.
+// Les listes trop courtes (< 3) ne donnent pas de carte (voir src/cartes.js).
+const PHYS_CONT = {
+  "af": {
+    eaux: ["mer-mediterranee", "mer-rouge", "g-guinee", "oc-atlantique", "oc-indien"],
+    fleuves: ["fl-nil", "fl-congo", "fl-niger", "fl-zambeze", "fl-senegal", "fl-orange"],
+    montagnes: ["mt-atlas", "mt-drakensberg", "mt-ethiopien"],
+  },
+  "as": {
+    eaux: ["mer-chinesud", "mer-japon", "mer-arabie", "g-persique", "mer-caspienne", "mer-rouge", "oc-indien", "oc-pacifique", "oc-arctique"],
+    fleuves: ["fl-yangzi", "fl-huanghe", "fl-ob", "fl-ienissei", "fl-lena", "fl-amour", "fl-mekong", "fl-gange", "fl-indus", "fl-brahmapoutre", "fl-euphrate", "fl-tigre"],
+    montagnes: ["mt-himalaya", "mt-tianshan", "mt-zagros", "mt-oural", "mt-caucase", "mt-altai", "mt-hindoukouch"],
+  },
+  "amn": {
+    eaux: ["g-mexique", "mer-caraibes", "oc-atlantique", "oc-pacifique", "oc-arctique"],
+    fleuves: ["fl-mississippi", "fl-riogrande", "fl-yukon", "fl-columbia", "fl-nelson"],
+    montagnes: ["mt-rocheuses", "mt-appalaches", "mt-sierramadre"],
+  },
+  "ams": {
+    eaux: ["mer-caraibes", "oc-atlantique", "oc-pacifique"],
+    fleuves: ["fl-amazone", "fl-parana", "fl-orenoque", "fl-saofrancisco"],
+    montagnes: ["mt-andes"],
+  },
+  "oc": {
+    eaux: ["mer-corail", "oc-pacifique", "oc-indien"],
+    fleuves: ["fl-murray"],
+    montagnes: ["mt-grande-cordillere"],
+  },
+};
+
   DONNEES_A_CHARGER(["allemand", "anglais", "arabe", "basque", "breton", "catalan", "chinois", "corse", "creole", "dgemc", "emc", "ens-sci", "espagnol", "francais", "geographie", "grec", "hebreu", "hggsp", "histoire", "hlp", "italien", "japonais", "latin", "llcer", "lsf", "maths", "neerlandais", "nsi", "occitan", "pc", "polonais", "portugais", "russe", "sciences", "ses", "si", "snt", "svt", "techno", "turc"]);
   ajouterChapitres("allemand", "1re", [{"titre":"Innovations scientifiques et responsabilité","theme":"Axe 4","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"L'être humain et la nature","theme":"Axe 5","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"L'Allemagne dans le monde","theme":"Axe 6","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Identités et échanges","theme":"Axe 1","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Diversité et inclusion","theme":"Axe 2","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Art et pouvoir","theme":"Axe 3","fiche":1,"questions":{"length":15},"lazy":1}]);
   ajouterChapitres("allemand", "2nde", [{"titre":"Défis et transitions","theme":"Axe 4","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Créer et recréer","theme":"Axe 5","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Les pays germanophones au carrefour de l'Europe","theme":"Axe 6","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Représentation de soi et rapport à autrui","theme":"Axe 1","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Vivre entre générations","theme":"Axe 2","fiche":1,"questions":{"length":15},"lazy":1},{"titre":"Le passé dans le présent","theme":"Axe 3","fiche":1,"questions":{"length":15},"lazy":1}]);
@@ -10172,35 +10357,126 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   const infoReg = id => { const r = CARTES_REGIONS[id] || {}; return { nom: r.nom || id, cap: r.cap || "", capLabel: "Chef-lieu", drapeau: "", note: "", pays: false }; };
   const infoListe = T => id => { const x = T[id] || {}; return { nom: x.nom || id, cap: "", drapeau: "", note: x.note || "", pays: false }; };
   const paysDe = co => Object.keys(CARTES_PAYS).filter(id => CARTES_PAYS[id].co.includes(co));
-  const MODES_PAYS = ["trouve", "quel", "cap", "drap", "libre"];   // pas de « num » : réservé aux départements
+  const MODES_PAYS = ["trouve", "epingle", "quel", "cap", "drap", "libre"];   // pas de « num » : réservé aux départements
+  // Sous-régions : mêmes modes que les continents (Capitales et Drapeaux déclinés automatiquement).
+  // On réutilise la carte « monde » et on cadre sur les pays de la liste ; la liste est TOUJOURS recoupée
+  // avec les pays réellement présents dans les données (un code absent est simplement ignoré, jamais d'erreur).
+  const srListe = ids => () => ids.filter(x => CARTES_PAYS[x]);
+  const sousRegion = (id, titre, sous, ico, classes, ids) =>
+    ({ id: id, titre: titre, sous: sous, ico: ico, classes: classes, fichier: "monde", jouables: srListe(ids), cadreDe: srListe(ids), mot: "pays", modes: MODES_PAYS });
+  const CARTES_SR_AM = [
+    sousRegion("am-nord", "Amérique du Nord", "Canada, États-Unis, Mexique", "🌎", "6e – 3e", ["CAN", "USA", "MEX"]),
+    sousRegion("am-centrale", "Amérique centrale", "Du Belize au Panama (7 pays)", "🌎", "6e – 3e", ["BLZ", "CRI", "SLV", "GTM", "HND", "NIC", "PAN"]),
+    sousRegion("am-caraibes", "Caraïbes", "Les îles de la mer des Caraïbes", "🏝️", "6e – 3e", ["CUB", "HTI", "DOM", "JAM", "BHS", "TTO", "BRB", "DMA", "GRD", "VCT", "LCA", "ATG", "KNA"]),
+    sousRegion("am-sud", "Amérique du Sud", "Les 12 pays d'Amérique du Sud", "🌎", "6e – 3e", ["ARG", "BOL", "BRA", "CHL", "COL", "ECU", "GUY", "PRY", "PER", "SUR", "URY", "VEN"])
+  ];
+  const CARTES_SR_AS = [
+    sousRegion("as-est", "Asie de l'Est", "Chine, Japon, Corées, Mongolie, Taïwan", "🌏", "6e – 3e", ["CHN", "JPN", "KOR", "PRK", "MNG", "TWN"]),
+    sousRegion("as-sudest", "Asie du Sud-Est", "De la Birmanie aux Philippines (11 pays)", "🌏", "6e – 3e", ["BRN", "KHM", "IDN", "LAO", "MYS", "MMR", "PHL", "SGP", "THA", "TLS", "VNM"]),
+    sousRegion("as-sud", "Asie du Sud", "Inde, Pakistan et pays voisins", "🌏", "6e – 3e", ["AFG", "BGD", "BTN", "IND", "MDV", "NPL", "PAK", "LKA"]),
+    sousRegion("as-centrale", "Asie centrale", "Les cinq pays en « -stan »", "🌏", "6e – 3e", ["KAZ", "KGZ", "TJK", "TKM", "UZB"]),
+    sousRegion("as-moyenorient", "Moyen-Orient", "Du Proche-Orient au golfe Persique", "🕌", "Collège – lycée", ["ARE", "ARM", "AZE", "BHR", "CYP", "GEO", "IRQ", "IRN", "ISR", "JOR", "KWT", "LBN", "OMN", "QAT", "SAU", "SYR", "TUR", "YEM", "PSX"])
+  ];
+  const CARTES_SR_AF = [
+    sousRegion("af-nord", "Afrique du Nord", "Du Maroc au Soudan (6 pays)", "🌍", "6e – 3e", ["DZA", "EGY", "LBY", "MAR", "TUN", "SDN"]),
+    sousRegion("af-ouest", "Afrique de l'Ouest", "Du Sénégal au Nigeria (16 pays)", "🌍", "6e – 3e", ["BEN", "BFA", "CPV", "CIV", "GMB", "GHA", "GIN", "GNB", "LBR", "MLI", "MRT", "NER", "NGA", "SEN", "SLE", "TGO"]),
+    sousRegion("af-centrale", "Afrique centrale", "Du Cameroun à la RD Congo (9 pays)", "🌍", "6e – 3e", ["AGO", "CMR", "CAF", "TCD", "COG", "COD", "GNQ", "GAB", "STP"]),
+    sousRegion("af-est", "Afrique de l'Est", "De l'Éthiopie au Mozambique (18 pays)", "🌍", "6e – 3e", ["BDI", "COM", "DJI", "ERI", "ETH", "KEN", "MDG", "MWI", "MUS", "MOZ", "RWA", "SYC", "SOM", "SDS", "TZA", "UGA", "ZMB", "ZWE"]),
+    sousRegion("af-australe", "Afrique australe", "Afrique du Sud et pays voisins", "🌍", "6e – 3e", ["BWA", "SWZ", "LSO", "NAM", "ZAF"])
+  ];
+  // Géographie physique : une carte par thème (fichier maps/<id>.js). Contenu recoupé avec CARTES_PHYS :
+  // un identifiant absent des données est ignoré (jamais d'erreur). Pas de capitale ni de drapeau ici.
+  const carteP = (id, titre, sous, ico, classes, mot, motF) =>
+    ({ id: id, titre: titre, sous: sous, ico: ico, classes: classes, fichier: id,
+       jouables: () => (PHYS_CARTES[id] || []).filter(x => CARTES_PHYS[x]), info: infoListe(CARTES_PHYS),
+       mot: mot, motF: !!motF, modes: ["trouve", "epingle", "quel", "libre"] });
+  const CARTES_PHYS_L = [
+    carteP("monde-mers", "Mers et océans du monde", "Les 5 océans et les grandes mers", "🌊", "6e – 3e", "mer ou océan"),
+    carteP("monde-fleuves", "Fleuves du monde", "Les grands fleuves de la planète", "🏞️", "6e – 3e", "fleuve"),
+    carteP("monde-montagnes", "Montagnes du monde", "Les grandes chaînes de montagnes", "⛰️", "6e – 3e", "massif"),
+    carteP("monde-deserts", "Déserts du monde", "Les grands déserts de la planète", "🏜️", "6e – 3e", "désert"),
+    carteP("monde-lacs", "Lacs du monde", "Les plus grands lacs", "💧", "6e – 3e", "lac"),
+    carteP("europe-fleuves", "Europe : fleuves", "Les grands fleuves d'Europe", "🏞️", "CM2 – 3e", "fleuve"),
+    carteP("europe-montagnes", "Europe : montagnes", "Les chaînes de montagnes d'Europe", "⛰️", "CM2 – 3e", "massif"),
+    carteP("europe-mers", "Europe : mers", "Les mers qui bordent l'Europe", "🌊", "CM2 – 3e", "mer ou océan")
+  ];
+  // Relief décliné par continent : réutilise les cartes monde-* en les cadrant sur le continent.
+  // Une liste de moins de 3 éléments ne donne pas de carte (quiz trop court).
+  const RELIEF_TYPES = {
+    eaux: { fichier: "monde-mers", titre: "Mers et océans", sous: "Les mers et océans", mot: "mer ou océan", ico: "🌊" },
+    fleuves: { fichier: "monde-fleuves", titre: "Fleuves", sous: "Les grands fleuves", mot: "fleuve", ico: "🏞️" },
+    montagnes: { fichier: "monde-montagnes", titre: "Montagnes", sous: "Les chaînes de montagnes", mot: "massif", ico: "⛰️" }
+  };
+  const CONT_NOM = { af: "Afrique", as: "Asie", amn: "Amérique du Nord", ams: "Amérique du Sud", oc: "Océanie" };
+  const CARTES_RELIEF = [];
+  Object.keys(PHYS_CONT).forEach(co => Object.keys(RELIEF_TYPES).forEach(t => {
+    const ids = (PHYS_CONT[co][t] || []).filter(x => CARTES_PHYS[x]);
+    if (ids.length < 3) return;
+    const r = RELIEF_TYPES[t];
+    CARTES_RELIEF.push({
+      id: co + "-" + t, grp: co, titre: r.titre + " · " + CONT_NOM[co], sous: r.sous + " d'" + CONT_NOM[co],
+      ico: r.ico, classes: "6e – 3e", fichier: r.fichier,
+      jouables: () => ids.slice(), cadreDe: () => ids.slice(), info: infoListe(CARTES_PHYS),
+      mot: r.mot, modes: ["trouve", "quel", "epingle", "libre"]
+    });
+  }));
+  // Sous-régions d'Europe (pays + capitales + drapeaux), carte « monde » cadrée.
+  const CARTES_SR_EU = [
+    sousRegion("eu-ouest", "Europe de l'Ouest", "France, Allemagne et pays voisins", "🇪🇺", "CM2 – 3e", ["FRA", "BEL", "NLD", "LUX", "DEU", "AUT", "CHE", "LIE", "MCO"]),
+    sousRegion("eu-nord", "Europe du Nord", "Pays nordiques, baltes et îles Britanniques", "🇪🇺", "CM2 – 3e", ["ISL", "IRL", "GBR", "DNK", "NOR", "SWE", "FIN", "EST", "LVA", "LTU"]),
+    sousRegion("eu-sud", "Europe du Sud", "De la péninsule Ibérique aux Balkans", "🇪🇺", "CM2 – 3e", ["PRT", "ESP", "AND", "ITA", "VAT", "SMR", "MLT", "GRC", "SVN", "HRV", "BIH", "SRB", "MNE", "MKD", "ALB", "KOS"]),
+    sousRegion("eu-est", "Europe de l'Est", "De la Pologne à la Russie", "🇪🇺", "CM2 – 3e", ["POL", "CZE", "SVK", "HUN", "ROU", "BGR", "MDA", "UKR", "BLR", "RUS"])
+  ];
   const CARTES = [
     { id: "monde", titre: "Monde", sous: "Tous les pays", ico: "🌍", classes: "Collège (5e – 3e) et lycée", fichier: "monde", depart: [1080, 330],
       jouables: () => Object.keys(CARTES_PAYS), mot: "pays", modes: MODES_PAYS },
     { id: "fr-regions", titre: "France : régions", sous: "Les 18 régions et leurs chefs-lieux", ico: "🇫🇷", classes: "CM1 – 6e", fichier: "france-regions",
-      jouables: () => Object.keys(CARTES_REGIONS), info: infoReg, mot: "région", motF: true, capNom: "Chefs-lieux", modes: ["trouve", "quel", "cap", "libre"] },
+      jouables: () => Object.keys(CARTES_REGIONS), info: infoReg, mot: "région", motF: true, capNom: "Chefs-lieux", modes: ["trouve", "epingle", "quel", "cap", "libre"] },
     { id: "fr-departements", titre: "France : départements", sous: "Nom et numéro des 101 départements", ico: "🔢", classes: "CM2 – 3e", fichier: "france-departements",
-      jouables: () => Object.keys(CARTES_DEPS), info: infoDep, mot: "département", modes: ["trouve", "num", "quel", "libre"] },
+      jouables: () => Object.keys(CARTES_DEPS), info: infoDep, mot: "département", modes: ["trouve", "epingle", "num", "quel", "libre"] },
     { id: "fr-prefectures", titre: "France : préfectures", sous: "La préfecture de chaque département", ico: "🏛️", classes: "CM2 – 3e", fichier: "france-departements",
       jouables: () => Object.keys(CARTES_DEPS), info: infoDep, mot: "département", capNom: "Préfectures", modes: ["cap", "libre"] },
     { id: "fr-fleuves", titre: "France : fleuves", sous: "Seine, Loire, Garonne, Rhône, Rhin", ico: "🌊", classes: "CM1 – 6e", fichier: "france-fleuves",
-      jouables: () => Object.keys(CARTES_FLEUVES), info: infoListe(CARTES_FLEUVES), mot: "fleuve", modes: ["trouve", "quel", "libre"] },
+      jouables: () => Object.keys(CARTES_FLEUVES), info: infoListe(CARTES_FLEUVES), mot: "fleuve", modes: ["trouve", "epingle", "quel", "libre"] },
     { id: "fr-massifs", titre: "France : massifs montagneux", sous: "Alpes, Pyrénées, Massif central, Jura, Vosges, Ardennes", ico: "⛰️", classes: "CM1 – 6e", fichier: "france-massifs",
-      jouables: () => Object.keys(CARTES_MASSIFS), info: infoListe(CARTES_MASSIFS), mot: "massif", modes: ["trouve", "quel", "libre"] },
+      jouables: () => Object.keys(CARTES_MASSIFS), info: infoListe(CARTES_MASSIFS), mot: "massif", modes: ["trouve", "epingle", "quel", "libre"] },
     { id: "europe", titre: "Europe", sous: "Les pays d'Europe et leurs capitales", ico: "🇪🇺", classes: "CM2 – 3e", fichier: "monde",
       jouables: () => paysDe("EU"), cadreDe: () => paysDe("EU").filter(x => x !== "RUS"), mot: "pays", modes: MODES_PAYS },
+    ...CARTES_SR_EU,
     { id: "ue", titre: "Union européenne", sous: "Les 27 États membres", ico: "⭐", classes: "CM2 – 3e", fichier: "monde",
       jouables: () => CARTES_UE.slice(), mot: "pays", modes: MODES_PAYS },
     { id: "afrique", titre: "Afrique", sous: "Les 54 pays d'Afrique", ico: "🌍", classes: "6e – 3e", fichier: "monde",
       jouables: () => paysDe("AF"), mot: "pays", modes: MODES_PAYS },
+    ...CARTES_SR_AF,
     { id: "asie", titre: "Asie", sous: "Les pays d'Asie et leurs capitales", ico: "🌏", classes: "6e – 3e", fichier: "monde",
       jouables: () => paysDe("AS"), cadreDe: () => paysDe("AS").filter(x => x !== "RUS"), mot: "pays", modes: MODES_PAYS },
+    ...CARTES_SR_AS,
     { id: "ameriques", titre: "Amériques", sous: "Amérique du Nord, centrale et du Sud", ico: "🌎", classes: "6e – 3e", fichier: "monde",
       jouables: () => paysDe("AM"), mot: "pays", modes: MODES_PAYS },
+    ...CARTES_SR_AM,
     { id: "oceanie", titre: "Océanie", sous: "Australie, Nouvelle-Zélande et îles du Pacifique", ico: "🏝️", classes: "6e – 3e", fichier: "oceanie",
       jouables: () => paysDe("OC"), cadreDe: () => paysDe("OC"), mot: "pays", modes: MODES_PAYS },
     { id: "continents", titre: "Continents et océans", sous: "Les 6 continents et les 5 océans", ico: "🧒", classes: "CP – CE2", fichier: "continents",
-      jouables: () => Object.keys(CARTES_CONTINENTS), info: infoListe(CARTES_CONTINENTS), mot: "continent ou océan", modes: ["trouve", "quel", "libre"] }
+      jouables: () => Object.keys(CARTES_CONTINENTS), info: infoListe(CARTES_CONTINENTS), mot: "continent ou océan", modes: ["trouve", "epingle", "quel", "libre"] },
+    ...CARTES_PHYS_L,
+    ...CARTES_RELIEF
   ];
+  // Groupe « continent » de chaque carte, pour le menu rangé par continent.
+  // Ordre d'affichage des groupes :
+  const GRP_ORDRE = ["eu", "amn", "ams", "af", "as", "oc", "monde", "fr"];
+  const GRP_NOM = { eu: "Europe", amn: "Amérique du Nord", ams: "Amérique du Sud", af: "Afrique", as: "Asie", oc: "Océanie", monde: "Monde", fr: "France" };
+  const GRP_ICO = { eu: "🇪🇺", amn: "🌎", ams: "🌎", af: "🌍", as: "🌏", oc: "🏝️", monde: "🌐", fr: "🇫🇷" };
+  function grpParId(id) {
+    if (id.indexOf("fr-") === 0) return "fr";
+    if (id === "europe" || id === "ue" || id.indexOf("eu-") === 0 || id.indexOf("europe-") === 0) return "eu";
+    if (id === "am-nord" || id === "am-centrale" || id === "am-caraibes" || id.indexOf("amn-") === 0) return "amn";
+    if (id === "am-sud" || id.indexOf("ams-") === 0) return "ams";
+    if (id === "afrique" || id.indexOf("af-") === 0) return "af";
+    if (id === "asie" || id.indexOf("as-") === 0) return "as";
+    if (id === "oceanie" || id.indexOf("oc-") === 0) return "oc";
+    return "monde";   // monde, ameriques, continents, monde-*
+  }
+  CARTES.forEach(c => { if (!c.grp) c.grp = grpParId(c.id); });
   const CARTE = id => CARTES.find(c => c.id === id);
 
   // ----- Chargement à la demande -----
@@ -10245,8 +10521,8 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     svg.setAttribute("viewBox", "0 0 " + data.w + " " + data.h);
     svg.setAttribute("class", "carte-svg"); svg.setAttribute("role", "application");
     svg.setAttribute("aria-label", opt.label || "Carte"); svg.setAttribute("tabindex", "0");
-    svg.innerHTML = '<rect class="mer" x="-5000" y="-5000" width="' + (data.w + 10000) + '" height="' + (data.h + 10000) + '"/><g class="vp"><g class="deco">' + (data.deco || "") + '</g><g class="terres"></g><g class="cercles"></g><g class="points"></g><g class="curseur"></g></g>';
-    const vp = svg.querySelector(".vp"), gT = svg.querySelector(".terres"), gC = svg.querySelector(".cercles"), gK = svg.querySelector(".curseur"), gP = svg.querySelector(".points");
+    svg.innerHTML = '<rect class="mer" x="-5000" y="-5000" width="' + (data.w + 10000) + '" height="' + (data.h + 10000) + '"/><g class="vp"><g class="deco">' + (data.deco || "") + '</g><g class="terres"></g><g class="cercles"></g><g class="points"></g><g class="marques"></g><g class="curseur"></g></g>';
+    const vp = svg.querySelector(".vp"), gT = svg.querySelector(".terres"), gC = svg.querySelector(".cercles"), gK = svg.querySelector(".curseur"), gP = svg.querySelector(".points"), gM = svg.querySelector(".marques");
     const EL = {};   // id -> { path, circ, item }
     let html = "", chtml = "", phtml = "";
     data.items.forEach(it => {
@@ -10357,8 +10633,13 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       if (pts.size < 2) pinc = null;
       if (pts.size === 0) {
         if (!glisse && depart && e.type === "pointerup") {
-          const t = (depart.cible && depart.cible.closest) ? depart.cible.closest("[data-id]") : null;
-          if (t && opt.onChoix) opt.onChoix(t.dataset.id);
+          if (opt.onPoint) {                       // mode épingle : on renvoie le point touché (unités carte)
+            const u = versUnites(e.clientX, e.clientY);
+            opt.onPoint((u[0] - v.tx) / v.s, (u[1] - v.ty) / v.s);
+          } else {
+            const t = (depart.cible && depart.cible.closest) ? depart.cible.closest("[data-id]") : null;
+            if (t && opt.onChoix) opt.onChoix(t.dataset.id);
+          }
         }
         depart = null;
       } else if (pts.size === 1) {     // on reprend le glisser avec le doigt restant
@@ -10423,12 +10704,25 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
       const e = EL[id]; if (!e) return;
       [e.path, e.circ, e.pt].forEach(x => { if (x) x.classList.toggle(cls, on !== false); });
     }
+    // --- épingles (mode « placer l'épingle ») : repères posés dans le groupe .marques (suivent le zoom) ---
+    const R_PIN = Math.max(data.w, data.h) * 0.012;
+    function marque(x, y, cls) {
+      const g = document.createElementNS(SVGNS, "circle");
+      g.setAttribute("class", "epin " + (cls || "")); g.setAttribute("cx", x); g.setAttribute("cy", y); g.setAttribute("r", R_PIN);
+      gM.appendChild(g); return g;
+    }
+    function ligne(x1, y1, x2, y2) {
+      const l = document.createElementNS(SVGNS, "line");
+      l.setAttribute("class", "epline"); l.setAttribute("x1", x1); l.setAttribute("y1", y1); l.setAttribute("x2", x2); l.setAttribute("y2", y2);
+      gM.insertBefore(l, gM.firstChild);
+    }
     return {
-      svg: svg, el: EL,
+      svg: svg, el: EL, w: data.w, h: data.h, cadre: opt.cadre || null,
       zoom: f => zoomAutour(f, (data.w / 2 - v.tx) / v.s, (data.h / 2 - v.ty) / v.s),
       reinit: reinit, cadrer: cadrer,
       montrer: id => { const it = EL[id] && EL[id].item; if (it) cadrer(it.b[2] - it.b[0] < 4 ? [it.c[0] - 40, it.c[1] - 40, it.c[0] + 40, it.c[1] + 40] : it.b, 0.6); },
-      etat: etat,
+      etat: etat, marque: marque, ligne: ligne,
+      effacerMarques: () => { gM.innerHTML = ""; },
       effacer: cls => svg.querySelectorAll("." + cls).forEach(x => x.classList.remove(cls)),
       detruire: () => window.removeEventListener("resize", planifier)
     };
@@ -10487,10 +10781,15 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   function viewCartes() {
     arreterPartie(); stopSay(); if (VIS) { VIS.detruire(); VIS = null; }
     st = null; T = null; nav = { view: "cartes" }; show("cp"); enter("cartes", viewCartes);
-    cpTitle.textContent = "Cartes"; cpSub.textContent = "Trouve les pays, les capitales et les drapeaux sur la carte";
-    cpBody.innerHTML = '<section class="home-sec first"><h2 class="eyebrow">Choisis une carte</h2><div class="cartes-grid">' +
-      CARTES.map(c => '<button class="carte-card" type="button" data-carte="' + c.id + '"><span class="cc-ico" aria-hidden="true">' + c.ico + '</span><span class="cc-txt"><b>' + c.titre + '</b><small>' + c.sous + '</small><span class="cc-cl">Conseillé : ' + c.classes + '</span></span></button>').join("") +
-      '</div></section><p class="refs">Cartes réalisées à partir des données Natural Earth (domaine public), simplifiées pour l\'appli.</p>';
+    cpTitle.textContent = "Cartes"; cpSub.textContent = "Choisis un continent, puis une carte : pays, capitales, drapeaux et relief";
+    const carteBtn = c => '<button class="carte-card" type="button" data-carte="' + c.id + '"><span class="cc-ico" aria-hidden="true">' + c.ico + '</span><span class="cc-txt"><b>' + esc(c.titre) + '</b><small>' + esc(c.sous) + '</small><span class="cc-cl">Conseillé : ' + esc(c.classes) + '</span></span></button>';
+    let html = "";
+    GRP_ORDRE.forEach((g, i) => {
+      const liste = CARTES.filter(c => c.grp === g);
+      if (!liste.length) return;
+      html += '<section class="home-sec cartes-cont' + (i === 0 ? " first" : "") + '"><h2 class="eyebrow"><span class="cc-cont-ico" aria-hidden="true">' + GRP_ICO[g] + '</span> ' + GRP_NOM[g] + '</h2><div class="cartes-grid">' + liste.map(carteBtn).join("") + '</div></section>';
+    });
+    cpBody.innerHTML = html + '<p class="refs">Cartes réalisées à partir des données Natural Earth (domaine public), simplifiées pour l\'appli.</p>';
     cpBody.querySelectorAll("[data-carte]").forEach(b => b.onclick = () => viewCarte(b.dataset.carte));
   }
 
@@ -10524,6 +10823,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   // ----- Modes de jeu -----
   const CARTES_MODES = [
     { id: "trouve", ico: "📍", nom: "Trouve sur la carte", desc: "Un nom s'affiche : touche le bon territoire." },
+    { id: "epingle", ico: "🎯", nom: "Place l'épingle", desc: "Un nom s'affiche : place l'épingle au bon endroit, le plus près possible." },
     { id: "quel", ico: "❓", nom: "Quel est ce pays ?", desc: "Un territoire est surligné : choisis ou écris son nom." },
     { id: "cap", ico: "🏙️", nom: "Capitales", desc: "Une capitale : trouve le pays, ou l'inverse." },
     { id: "drap", ico: "🚩", nom: "Drapeaux", desc: "Un drapeau s'affiche : touche le bon pays." },
@@ -10564,18 +10864,33 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     cpTitle.textContent = c.ico + " " + c.titre; cpSub.textContent = "Conseillé : " + c.classes;
     const modes = CARTES_MODES.filter(m => !c.modes || c.modes.includes(m.id));
     const chip = (k, v, l) => '<button type="button" class="fchip" data-pk="' + k + '" data-pv="' + v + '" aria-pressed="' + (String(cartePrefs[k]) === String(v)) + '">' + l + '</button>';
+    // Tuiles : le mode « Capitales » est décliné en deux entrées bien distinctes (facile QCM / j'écris).
+    const capN = c.capNom || "Capitales";
+    const tuiles = [];
+    modes.forEach(m => {
+      if (m.id === "cap") {
+        tuiles.push({ mode: "cap", force: "qcm", ico: "🏙️", nom: capN + " — facile", desc: "4 réponses au choix : on tape juste la bonne.", R: meilleur(c.id, "cap") });
+        tuiles.push({ mode: "cap", force: "saisie", ico: "✍️", nom: capN + " — j'écris", desc: "On écrit la réponse (plus difficile).", R: meilleur(c.id, "cap") });
+      } else {
+        const L = modeLib(c, m);
+        tuiles.push({ mode: m.id, force: "", ico: m.ico, nom: L.nom, desc: L.desc, R: m.id === "libre" ? null : meilleur(c.id, m.id) });
+      }
+    });
     cpBody.innerHTML = '<section class="home-sec first"><h2 class="eyebrow">Choisis un mode</h2><div class="cartes-grid">' +
-      modes.map(m => { const L = modeLib(c, m), R = m.id === "libre" ? null : meilleur(c.id, m.id); return '<button class="carte-card" type="button" data-mode="' + m.id + '"><span class="cc-ico" aria-hidden="true">' + m.ico + '</span><span class="cc-txt"><b>' + L.nom + '</b><small>' + L.desc + '</small>' + (R ? '<span class="cc-cl">🏆 ' + recordTxt(R) + '</span>' : "") + '</span></button>'; }).join("") + '</div></section>' +
+      tuiles.map(t => '<button class="carte-card" type="button" data-mode="' + t.mode + '" data-force="' + t.force + '"><span class="cc-ico" aria-hidden="true">' + t.ico + '</span><span class="cc-txt"><b>' + esc(t.nom) + '</b><small>' + esc(t.desc) + '</small>' + (t.R ? '<span class="cc-cl">🏆 ' + recordTxt(t.R) + '</span>' : "") + '</span></button>').join("") + '</div></section>' +
       '<section class="home-sec"><h2 class="eyebrow">Réglages de la partie</h2><div class="qcard set-card">' +
       '<div class="set-row col"><span>Nombre de questions</span><div class="chips" role="group" aria-label="Nombre de questions">' + chip("n", 10, "10") + chip("n", 20, "20") + chip("n", 0, "Tous") + '</div></div>' +
-      (modes.some(m => m.id === "quel" || m.id === "cap") ? '<div class="set-row col"><span>Réponses à donner</span><div class="chips" role="group" aria-label="Difficulté">' + chip("quel", "qcm", "4 réponses") + chip("quel", "saisie", "Difficile : j'écris") + '</div></div>' : "") +
-      (modes.some(m => m.id === "cap") ? (() => { const cn = c.capNom === "Préfectures" ? ["Préfecture", "Département"] : c.capNom === "Chefs-lieux" ? ["Chef-lieu", "Région"] : ["Capitale", "Pays"]; return '<div class="set-row col"><span>' + (c.capNom || "Capitales") + '</span><div class="chips" role="group" aria-label="Sens">' + chip("cap", "cap2pays", cn[0] + " → " + cn[1].toLowerCase()) + chip("cap", "pays2cap", cn[1] + " → " + cn[0].toLowerCase()) + '</div></div>'; })() : "") +
+      (modes.some(m => m.id === "quel") ? '<div class="set-row col"><span>« Quel est-ce ? » : réponses</span><div class="chips" role="group" aria-label="Difficulté">' + chip("quel", "qcm", "4 réponses") + chip("quel", "saisie", "Difficile : j\'écris") + '</div></div>' : "") +
+      (modes.some(m => m.id === "cap") ? (() => { const cn = c.capNom === "Préfectures" ? ["Préfecture", "Département"] : c.capNom === "Chefs-lieux" ? ["Chef-lieu", "Région"] : ["Capitale", "Pays"]; return '<div class="set-row col"><span>' + capN + ' : sens</span><div class="chips" role="group" aria-label="Sens">' + chip("cap", "cap2pays", cn[0] + " → " + cn[1].toLowerCase()) + chip("cap", "pays2cap", cn[1] + " → " + cn[0].toLowerCase()) + '</div></div>'; })() : "") +
       '</div></section>';
     cpBody.querySelectorAll("[data-pk]").forEach(b => b.onclick = () => {
       const k = b.dataset.pk, v = b.dataset.pv; cartePrefs[k] = k === "n" ? +v : v;
       cpBody.querySelectorAll('[data-pk="' + k + '"]').forEach(x => x.setAttribute("aria-pressed", String(x === b)));
     });
-    cpBody.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => b.dataset.mode === "libre" ? viewLibre(cid) : lancerPartie(cid, b.dataset.mode));
+    cpBody.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => {
+      if (b.dataset.force) cartePrefs.quel = b.dataset.force;   // Capitales facile/écrit : force la difficulté
+      b.dataset.mode === "libre" ? viewLibre(cid) : lancerPartie(cid, b.dataset.mode);
+    });
   }
 
   // Meilleur record d'un mode, toutes variantes confondues
@@ -10650,7 +10965,10 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     const m = CARTES_MODES.find(x => x.id === mode);
     gabarit(c, modeLib(c, m).nom);
     const g = CJ;
-    ouvrirVisionneuse(c, { onChoix: id => clicCarte(id), clavierJouables: true }).then(v => {
+    const opts = mode === "epingle"
+      ? { onPoint: (x, y) => placerEpingle(x, y), onChoix: id => { const e = VIS.el[id]; if (e && e.item) placerEpingle(e.item.c[0], e.item.c[1]); }, clavierJouables: true }
+      : { onChoix: id => clicCarte(id), clavierJouables: true };
+    ouvrirVisionneuse(c, opts).then(v => {
       if (!v || CJ !== g) return;
       CJ.t0 = Date.now(); CJ.tick = setInterval(majStats, 1000); question();
     });
@@ -10667,9 +10985,11 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     if (!CJ) return;
     if (CJ.i >= CJ.q.length) return finPartie();
     CJ.err = 0; CJ.verrou = false; VIS.effacer("hl"); VIS.effacer("faux"); VIS.effacer("sel");
+    if (VIS.effacerMarques) VIS.effacerMarques();
     const id = CJ.q[CJ.i], i = CJ.info(id), box = $("carteInfo"), cons = $("carteConsigne");
     majStats();
     if (CJ.mode === "trouve") { cons.textContent = "Trouve : " + i.nom; box.innerHTML = '<p class="ci-vide">Touche ' + esc(i.nom) + ' sur la carte.</p>'; say(i.nom); }
+    else if (CJ.mode === "epingle") { cons.textContent = "Place l'épingle : " + i.nom; box.innerHTML = '<p class="ci-vide">Touche la carte à l\'endroit où se trouve ' + esc(i.nom) + ' (le plus près possible). Au clavier : flèches puis Entrée.</p>'; say(i.nom); }
     else if (CJ.mode === "num") { cons.textContent = "Trouve le n° " + id; box.innerHTML = '<p class="ci-vide">Touche le département qui porte le numéro ' + esc(id) + '.</p>'; say("Numéro " + id.replace(/^0/, "")); }
     else if (CJ.mode === "drap") { cons.innerHTML = 'Trouve ce pays : <span class="cons-drap" role="img" aria-label="drapeau à identifier">' + i.drapeau + '</span>'; box.innerHTML = '<p class="ci-vide">Touche le pays de ce drapeau sur la carte.</p>'; }
     else if (CJ.mode === "cap" && CJ.sub === "cap2pays") { const cl = i.capLabel || "Capitale"; cons.textContent = cl + " : " + i.cap; box.innerHTML = '<p class="ci-vide">Touche ' + (CJ.c.motF ? "la " : "le ") + (CJ.c.mot || "pays") + ' qui a pour ' + cl.toLowerCase() + ' ' + esc(i.cap) + '.</p>'; say(cl + " : " + i.cap); }
@@ -10706,6 +11026,31 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     const i = CJ.info(id);
     VIS.etat(id, "faux"); plusTard(() => VIS.etat(id, "faux", false), 700);
     repondre(false, i.nom);
+  }
+  // Mode « placer l'épingle » : une seule pose, notée selon la distance au bon endroit.
+  function placerEpingle(px, py) {
+    if (!CJ || CJ.fini || CJ.verrou || CJ.mode !== "epingle") return;
+    const id = CJ.q[CJ.i], e = VIS.el[id]; if (!e || !e.item) return;
+    const c = e.item.c, b = e.item.b || [c[0], c[1], c[0], c[1]];
+    // tolérance proportionnelle à la zone VISIBLE (cadre), pas à la carte entière :
+    // ainsi « tout près » veut bien dire près à l'échelle du continent affiché.
+    const cad = VIS.cadre, ref = cad ? Math.max(cad[2] - cad[0], cad[3] - cad[1]) : Math.max(VIS.w || 2000, VIS.h || 1000);
+    const hb = Math.hypot(b[2] - b[0], b[3] - b[1]) / 2;
+    const d = Math.hypot(px - c[0], py - c[1]);
+    const r1 = Math.max(hb + 0.03 * ref, 0.05 * ref), r2 = r1 + 0.10 * ref, r3 = r1 + 0.22 * ref;
+    const tier = d <= r1 ? 1 : d <= r2 ? 0.5 : d <= r3 ? 0.25 : 0;
+    CJ.verrou = true;
+    VIS.effacerMarques();
+    if (tier < 1) { VIS.ligne(px, py, c[0], c[1]); VIS.marque(c[0], c[1], "ep-bon"); }
+    VIS.marque(px, py, "ep-moi" + (tier === 1 ? " ep-ok" : ""));
+    VIS.etat(id, "sel"); VIS.montrer(id);
+    CJ.res[id] = tier; srsUpdate("carte:" + CJ.mode + ":" + id, tier === 1 ? "ok" : tier > 0 ? "presque" : "ko");
+    const i = CJ.info(id), ret = $("ciRetour") || $("carteInfo");
+    const msg = tier === 1 ? "🎯 Dans le mille !" : tier >= 0.5 ? "👍 Tout près !" : tier > 0 ? "🙂 Pas loin." : "✗ C'était là.";
+    if (ret) ret.innerHTML = '<span class="' + (tier ? "bon-txt" : "faux-txt") + '">' + msg + ' ' + esc(i.nom) + '</span>';
+    vibrate(tier ? 30 : [20, 40, 20]); majStats();
+    say(tier === 1 ? "Dans le mille. " + i.nom : tier > 0 ? "Pas loin. " + i.nom : "C'était " + i.nom);
+    plusTard(suivante, tier === 1 ? 900 : 1900);
   }
   function repondre(ok, donne) {
     if (!CJ || CJ.verrou) return;
@@ -10745,7 +11090,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     const p1 = ids.filter(x => r[x] === 1).length, p2 = ids.filter(x => r[x] > 0 && r[x] < 1).length, rates = ids.filter(x => !r[x]);
     let som = 0; ids.forEach(x => som += (r[x] || 0));
     const pct = n ? Math.round(100 * som / n) : 0, temps = Date.now() - CJ.t0;
-    VIS.effacer("hl"); VIS.reinit();
+    VIS.effacer("hl"); if (VIS.effacerMarques) VIS.effacerMarques(); VIS.reinit();
     ids.forEach(x => VIS.etat(x, r[x] === 1 ? "ok1" : r[x] > 0 ? "ok2" : "rate"));
     $("carteConsigne").textContent = "Partie terminée : " + pct + " %";
     const rec = noterPartie(CJ, pct, temps); bump("cartesParties"); markActive();
@@ -10760,6 +11105,27 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     $("cRejouer").onclick = () => lancerPartie(g.cid, g.mode);
     $("cModes").onclick = () => viewCarte(g.cid);
   }
+
+  /*TEST-DEV-DEBUT*/
+  if (location.hash === "#test") window.__CARTES = {
+    liste: () => CARTES.map(c => c.id),
+    jouables: id => { const c = CARTE(id); return c ? c.jouables() : null; },
+    cadreDe: id => { const c = CARTE(id); return c && c.cadreDe ? c.cadreDe() : null; },
+    pool: (id, mode) => { const c = CARTE(id); return c ? poolMode(c, mode) : null; },
+    modes: id => { const c = CARTE(id); return c ? c.modes : null; },
+    grp: id => { const c = CARTE(id); return c ? c.grp : null; },
+    groupes: () => GRP_ORDRE.map(g => ({ g: g, nom: GRP_NOM[g], ids: CARTES.filter(c => c.grp === g).map(c => c.id) })),
+    physKeys: () => Object.keys(CARTES_PHYS),
+    menu: () => viewCartes(),
+    ouvrir: id => viewCarte(id),
+    jouer: (id, mode) => lancerPartie(id, mode),
+    etat: () => CJ ? { mode: CJ.mode, i: CJ.i, n: CJ.q.length, cible: CJ.q[CJ.i], res: CJ.res, verrou: CJ.verrou } : null,
+    poser: (x, y) => placerEpingle(x, y),
+    centre: id => { const e = VIS && VIS.el[id]; return e && e.item ? e.item.c : null; },
+    vis: () => VIS ? { w: VIS.w, h: VIS.h } : null,
+    info: carteInfo
+  };
+  /*TEST-DEV-FIN*/
 
   // =====================================================================
   //  ONGLET RÉVISION — « Mon contrôle » (étape 9)
@@ -14645,7 +15011,7 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
   //  Nouvelles clés localStorage : jeux-profil, jeux-reglages, jeux-jours-actifs, jeux-compteurs,
   //  jeux-notions-a-revoir (les clés existantes ne changent pas).
   // =====================================================================
-  const APP_VERSION = "2.38";   // remplacé par build.py (versionName de android/AndroidManifest.xml)
+  const APP_VERSION = "2.39";   // remplacé par build.py (versionName de android/AndroidManifest.xml)
   // Empreinte publique du certificat de la clé officielle (pas un secret) : un APK signé par une autre clé est signalé.
   const SIGNATURE_OFFICIELLE = "973c2f8862e25399a2d05f4dd323d6c011f0516244c7ed194714ec97e6ba7c38";
   function aproposVerif() {
