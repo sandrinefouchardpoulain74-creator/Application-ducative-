@@ -388,6 +388,13 @@
     if (typeof celebrer === "function" && typeof mascFxType === "function") { const fx = mascFxType(reaction); if (fx) celebrer(fx); }
   }
   const APP_BACK = {};
+  // Dans l'appli native (Windows/Tauri ou Android), F5 et Ctrl+R / Cmd+R rechargeraient toute l'appli
+  // (écran blanc, test en cours perdu) : on neutralise ces raccourcis. En navigateur, on n'y touche pas.
+  const estNatif = () => !!(window.__TAURI__ || window.AndroidEcole || window.AndroidQr);
+  window.addEventListener("keydown", e => {
+    if (!estNatif()) return;
+    if (e.key === "F5" || ((e.ctrlKey || e.metaKey) && (e.key === "r" || e.key === "R"))) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
   document.addEventListener("keydown", e => {
     if (screens.cp.hidden || e.ctrlKey || e.metaKey || e.altKey || !T || nav.view !== "test") return;
     const x = T.qs[T.i];

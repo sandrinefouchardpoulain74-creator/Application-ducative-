@@ -27,7 +27,7 @@
   const FLASH = "jeux-flashcards";     // Lot B5 : cartes recto/verso créées par l'élève (révision espacée)
   const profil = () => lsGet(PROFIL, {});
   const regl = () => Object.assign({ zoom: 0, son: true, vitesse: 1, hauteur: 1, volume: 1, voix: {}, theme: "auto", police: "defaut", lecture: false, daltonien: false, mascotte: true, animReduites: false, effets: true, sfx: true, jokers: true, titres: true, ambiance: "defaut", partage: true, musique: false, musiqueVol: 0.6, banniere: "aucune", cadre: "aucun" }, lsGet(REGL, {}));
-  function bump(k) { const c = lsGet(COMPT, {}); c[k] = (c[k] || 0) + 1; lsSet(COMPT, c); if (typeof syncAuto === "function") syncAuto(); if (typeof amisAuto === "function") amisAuto(); }
+  function bump(k) { const c = lsGet(COMPT, {}); c[k] = (c[k] || 0) + 1; lsSet(COMPT, c); if (typeof syncPlanifier === "function") syncPlanifier(true); else if (typeof syncAuto === "function") syncAuto(); if (typeof amisAuto === "function") amisAuto(); }
   const ymd = t => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   // Historique des scores (Lot B3) : un point agrégé par jour { s: somme des % (0..1), n: nombre de tests }.
   // Additif → fusion simple entre appareils. Appelé à la fin d'un test / examen.
@@ -103,6 +103,7 @@
   // (écran trainQ, état TS) ou quiz rapide (état qrS). Le bilan/les résultats ne comptent pas.
   function testEnCours() {
     try { if (nav && nav.view === "trainQ" && typeof TS !== "undefined" && TS) return true; } catch (e) {}
+    try { if (nav && nav.view === "test" && typeof T !== "undefined" && T) return true; } catch (e) {}  // test de chapitre (ou examen) en cours
     if (typeof qrS !== "undefined" && qrS) return true;
     return false;
   }

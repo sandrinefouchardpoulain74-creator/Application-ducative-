@@ -8,7 +8,11 @@
   const infoDep = id => { const d = CARTES_DEPS[id] || {}; return { nom: d.nom || id, num: id, cap: d.cap || "", capLabel: "Préfecture", drapeau: "", note: "Département n° " + id, pays: false }; };
   const infoReg = id => { const r = CARTES_REGIONS[id] || {}; return { nom: r.nom || id, cap: r.cap || "", capLabel: "Chef-lieu", drapeau: "", note: "", pays: false }; };
   const infoListe = T => id => { const x = T[id] || {}; return { nom: x.nom || id, cap: "", drapeau: "", note: x.note || "", pays: false }; };
-  const paysDe = co => Object.keys(CARTES_PAYS).filter(id => CARTES_PAYS[id].co.includes(co));
+  // Territoires présents sur la carte (nom, drapeau, fiche) mais JAMAIS demandés comme « pays » dans les quiz,
+  // par cohérence avec leur fiche : Taïwan, dont la France ne reconnaît pas l'État. On les voit (grisés),
+  // on peut les explorer en mode libre avec l'explication, mais ils ne sont pas une réponse attendue.
+  const NON_ETATS = new Set(["TWN"]);
+  const paysDe = co => Object.keys(CARTES_PAYS).filter(id => !NON_ETATS.has(id) && CARTES_PAYS[id].co.includes(co));
   const MODES_PAYS = ["trouve", "epingle", "quel", "cap", "drap", "libre"];   // pas de « num » : réservé aux départements
   // Sous-régions : mêmes modes que les continents (Capitales et Drapeaux déclinés automatiquement).
   // On réutilise la carte « monde » et on cadre sur les pays de la liste ; la liste est TOUJOURS recoupée
@@ -26,7 +30,7 @@
     sousRegion("am-sud", "Amérique du Sud", "Les 12 pays d'Amérique du Sud", "🌎", "6e – 3e", ["ARG", "BOL", "BRA", "CHL", "COL", "ECU", "GUY", "PRY", "PER", "SUR", "URY", "VEN"])
   ];
   const CARTES_SR_AS = [
-    sousRegion("as-est", "Asie de l'Est", "Chine, Japon, Corées, Mongolie, Taïwan", "🌏", "6e – 3e", ["CHN", "JPN", "KOR", "PRK", "MNG", "TWN"]),
+    sousRegion("as-est", "Asie de l'Est", "Chine, Japon, Corées, Mongolie", "🌏", "6e – 3e", ["CHN", "JPN", "KOR", "PRK", "MNG"]),
     sousRegion("as-sudest", "Asie du Sud-Est", "De la Birmanie aux Philippines (11 pays)", "🌏", "6e – 3e", ["BRN", "KHM", "IDN", "LAO", "MYS", "MMR", "PHL", "SGP", "THA", "TLS", "VNM"]),
     sousRegion("as-sud", "Asie du Sud", "Inde, Pakistan et pays voisins", "🌏", "6e – 3e", ["AFG", "BGD", "BTN", "IND", "MDV", "NPL", "PAK", "LKA"]),
     sousRegion("as-centrale", "Asie centrale", "Les cinq pays en « -stan »", "🌏", "6e – 3e", ["KAZ", "KGZ", "TJK", "TKM", "UZB"]),
@@ -84,7 +88,7 @@
   ];
   const CARTES = [
     { id: "monde", titre: "Monde", sous: "Tous les pays", ico: "🌍", classes: "Collège (5e – 3e) et lycée", fichier: "monde", depart: [1080, 330],
-      jouables: () => Object.keys(CARTES_PAYS), mot: "pays", modes: MODES_PAYS },
+      jouables: () => Object.keys(CARTES_PAYS).filter(id => !NON_ETATS.has(id)), mot: "pays", modes: MODES_PAYS },
     { id: "fr-regions", titre: "France : régions", sous: "Les 18 régions et leurs chefs-lieux", ico: "🇫🇷", classes: "CM1 – 6e", fichier: "france-regions",
       jouables: () => Object.keys(CARTES_REGIONS), info: infoReg, mot: "région", motF: true, capNom: "Chefs-lieux", modes: ["trouve", "epingle", "quel", "cap", "libre"] },
     { id: "fr-departements", titre: "France : départements", sous: "Nom et numéro des 101 départements", ico: "🔢", classes: "CM2 – 3e", fichier: "france-departements",

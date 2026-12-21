@@ -87,7 +87,18 @@
     await cptPousser();
   }
   async function cptDeconnexion() { const c = cptCfg(); if (c.token) { try { await _api("/c/logout", { token: c.token }); } catch (e) {} } try { localStorage.removeItem(CPT); } catch (e) {} }
-  async function cptPousser() { const c = cptCfg(); if (!cptConnecte()) return; const blob = await _chiffrer(c.ek, JSON.stringify(donneesSauvegarde())); const r = await _api("/c/push", { id: c.id, token: c.token, blob: blob }); if (r.status === 401) { throw new Error(msgErr("session-expiree")); } if (!r.ok) throw new Error(msgErr(r.data.erreur)); }
+  let _lastPushSig = null;   // signature du dernier contenu réellement poussé (hors horodatage « at »)
+  async function cptPousser() {
+    const c = cptCfg(); if (!cptConnecte()) return;
+    const snap = donneesSauvegarde();
+    const sig = JSON.stringify({ d: snap.data, a: snap.autres });   // contenu seul : « at » change à chaque appel, on l'ignore
+    if (_lastPushSig !== null && sig === _lastPushSig) return;      // rien de neuf à envoyer : on évite un /c/push inutile
+    const blob = await _chiffrer(c.ek, JSON.stringify(snap));
+    const r = await _api("/c/push", { id: c.id, token: c.token, blob: blob });
+    if (r.status === 401) { throw new Error(msgErr("session-expiree")); }
+    if (!r.ok) throw new Error(msgErr(r.data.erreur));
+    _lastPushSig = sig;
+  }
   // Retourne "deconnecte" | "ok" | "vide" | "illisible".
   async function cptTirer() { const c = cptCfg(); if (!cptConnecte()) return "deconnecte"; const r = await _api("/c/pull", { id: c.id, token: c.token }); if (r.status === 401) throw new Error(msgErr("session-expiree")); if (!r.ok) throw new Error(msgErr(r.data.erreur)); return await _appliquerBlob(c.ek, r.data.blob); }
   async function cptSynchro() {
@@ -108,11 +119,12 @@
   // Synchro automatique (à l'ouverture et après chaque activité), silencieuse et hors-ligne-compatible.
   // Activée : le Worker expose les routes de compte (/c/*). Si le serveur est injoignable (hors ligne),
   // les requêtes échouent silencieusement et la progression reste locale sur l'appareil.
-  let _syncEnCours = false, _syncAtt = false;
+  let _syncEnCours = false, _syncAtt = false, _lastSync = 0, _syncDebT = null, _syncForce = false;
   const COMPTES_PRETS = true;   // routes /c/* déployées sur le Worker
   function syncAuto() {
     if (!COMPTES_PRETS) return;
     if (!cptConnecte()) return;
+    _lastSync = Date.now();
     if (_syncEnCours) { _syncAtt = true; return; }
     _syncEnCours = true;
     cptSynchro().catch(function (e) { _syncErr = (e && e.message) || String(e); }).then(function () {
@@ -121,6 +133,19 @@
       var q = (typeof $ === "function") && $("syQuand"); if (q) q.textContent = syncEtatTxt();
       if (_syncAtt) { _syncAtt = false; syncAuto(); }
     });
+  }
+  // Anti-rebond : regroupe les déclencheurs rapprochés (focus + visibilitychange qui partent ensemble, bascules
+  // de fenêtre répétées) en UNE seule synchro. Sans vrai changement de données (`force`), on ne relance pas une
+  // synchro automatique plus d'une fois toutes les 30 s — c'est ce qui évitait des dizaines de /c/pull inutiles.
+  function syncPlanifier(force) {
+    if (!COMPTES_PRETS || !cptConnecte()) return;
+    if (force) _syncForce = true;
+    clearTimeout(_syncDebT);
+    _syncDebT = setTimeout(function () {
+      if (!_syncForce && Date.now() - _lastSync < 30000) return;
+      _syncForce = false;
+      syncAuto();
+    }, 900);
   }
 
   // --- Réglages › Synchronisation ---
@@ -152,11 +177,13 @@
     if ($("syOut")) $("syOut").onclick = () => { if (!confirm("Se déconnecter sur cet appareil ? (Ta progression reste sur l'appareil.)")) return; etat("Déconnexion…"); cptDeconnexion().then(() => viewReglages(), () => viewReglages()); };
     if ($("sySuppr")) $("sySuppr").onclick = () => { if (!confirm("Supprimer définitivement ton compte et tes données sur le serveur ? (La progression locale reste sur cet appareil.)")) return; cptSupprimer().then(() => viewReglages()); };
   }
-  // Déclencheurs de synchro (identiques sur Android ET Windows) : au démarrage (shell.js) + après chaque activité
-  // (bump, shell.js) + CHAQUE FOIS qu'on revient sur l'appli (retour au premier plan / fenêtre reprise le focus).
+  // Déclencheurs de synchro (identiques sur Android ET Windows) : au démarrage (shell.js, une seule fois) + après
+  // chaque activité (bump, shell.js) + quand on revient sur l'appli. Ces retours au premier plan passent par
+  // l'anti-rebond : focus et visibilitychange partent souvent ensemble, et la fenêtre peut reprendre le focus
+  // des dizaines de fois — on n'en fait qu'une synchro, throttlée, et sans /c/push si rien n'a changé.
   try {
-    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") syncAuto(); });
-    window.addEventListener("focus", function () { syncAuto(); });
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") syncPlanifier(false); });
+    window.addEventListener("focus", function () { syncPlanifier(false); });
   } catch (e) {}
   /*TEST-DEV-DEBUT*/
   if (location.hash === "#test") window.__SYNC = { url: SERVER_URL, cfg: cptCfg, connecte: cptConnecte, creer: cptCreer, connexion: cptConnexion, deconnexion: cptDeconnexion, synchro: cptSynchro, pousser: cptPousser, tirer: cptTirer, changerMdp: cptChangerMdp, supprimer: cptSupprimer, idPseudo: _idPseudo, etatTxt: syncEtatTxt };
