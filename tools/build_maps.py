@@ -103,6 +103,16 @@ def to_svg(features, scale, ox, oy, nd=1, min_ring=0.6):
     return items
 
 
+# Classe un morceau de la France (par centroïde lon/lat) : DROM d'outre-mer ou None = métropole/Corse.
+def _drom_id(lon, lat):
+    if -56 <= lon <= -50 and 1 <= lat <= 7:       return "GUF"   # Guyane
+    if 54 <= lon <= 57 and -23 <= lat <= -19:     return "REU"   # La Réunion
+    if 43 <= lon <= 47 and -14.5 <= lat <= -11.5: return "MYT"   # Mayotte
+    if -62.5 <= lon <= -60.3 and 15.5 <= lat <= 16.7: return "GLP"  # Guadeloupe
+    if -61.6 <= lon <= -60.5 and 14.0 <= lat <= 15.2: return "MTQ"  # Martinique
+    return None
+
+
 def build_monde(src, lon0=0, garder=None, simp="1.6%", nd=1):
     tmp = pathlib.Path(tempfile.mkdtemp())
     fra = json.load(open(src / "ne_10m_admin_0_countries_fra.geojson"))
@@ -113,6 +123,20 @@ def build_monde(src, lon0=0, garder=None, simp="1.6%", nd=1):
         if p["ADM0_A3"] in DROP:
             continue
         if garder and not garder(f):
+            continue
+        if p["ADM0_A3"] == "FRA":
+            # La France métropolitaine et les DROM (Guyane, Guadeloupe, Martinique, La Réunion, Mayotte) sont
+            # un seul tracé dans Natural Earth : on les SÉPARE pour que toucher la Guyane ne compte pas « France »
+            # (et que chaque DROM soit cliquable comme « rattaché à la France »).
+            g = f["geometry"]
+            polys = g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]
+            groupes = {}
+            for poly in polys:
+                c = ring_centroid(poly[0])
+                did = _drom_id(c[0], c[1]) or "FRA"
+                groupes.setdefault(did, []).append(poly)
+            for did, plist in groupes.items():
+                base.append({"type": "Feature", "properties": {"id": did}, "geometry": {"type": "MultiPolygon", "coordinates": plist}})
             continue
         base.append({"type": "Feature", "properties": {"id": p["ADM0_A3"]}, "geometry": f["geometry"]})
     sah = [{"type": "Feature", "properties": {"id": "SAH"}, "geometry": f["geometry"]}

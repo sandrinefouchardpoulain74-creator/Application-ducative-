@@ -227,7 +227,10 @@
 .carte-svg .ep-moi { fill: #d55e00; }
 .carte-svg .ep-moi.ep-ok { fill: #009e73; }
 .carte-svg .ep-bon { fill: #0072b2; }
-.carte-svg .epline { stroke: #d55e00; stroke-width: var(--trait-fort, 2); stroke-dasharray: 3 3; opacity: .85; }
+/* épingle provisoire déplaçable (mode « placer ») : un peu plus grosse, curseur « main » */
+.carte-svg .ep-prov { fill: #d55e00; opacity: .9; cursor: grab; }
+/* trait reliant les deux épingles : épaisseur et pointillés CONSTANTS en pixels écran (non-scaling-stroke) */
+.carte-svg .epline { stroke: #d55e00; stroke-width: 2; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; opacity: .85; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .carte-svg .epin { stroke: #10151b; } }
 :root[data-theme="dark"] .carte-svg .epin { stroke: #10151b; }
 /* Menu des cartes rangé par continent */

@@ -16,10 +16,13 @@
   const srListe = ids => () => ids.filter(x => CARTES_PAYS[x]);
   const sousRegion = (id, titre, sous, ico, classes, ids) =>
     ({ id: id, titre: titre, sous: sous, ico: ico, classes: classes, fichier: "monde", jouables: srListe(ids), cadreDe: srListe(ids), mot: "pays", modes: MODES_PAYS });
+  const AMN_CENTRALE = ["BLZ", "CRI", "SLV", "GTM", "HND", "NIC", "PAN"];
+  const AMN_CARAIBES = ["CUB", "HTI", "DOM", "JAM", "BHS", "TTO", "BRB", "DMA", "GRD", "VCT", "LCA", "ATG", "KNA"];
   const CARTES_SR_AM = [
-    sousRegion("am-nord", "Amérique du Nord", "Canada, États-Unis, Mexique", "🌎", "6e – 3e", ["CAN", "USA", "MEX"]),
-    sousRegion("am-centrale", "Amérique centrale", "Du Belize au Panama (7 pays)", "🌎", "6e – 3e", ["BLZ", "CRI", "SLV", "GTM", "HND", "NIC", "PAN"]),
-    sousRegion("am-caraibes", "Caraïbes", "Les îles de la mer des Caraïbes", "🏝️", "6e – 3e", ["CUB", "HTI", "DOM", "JAM", "BHS", "TTO", "BRB", "DMA", "GRD", "VCT", "LCA", "ATG", "KNA"]),
+    // « Amérique du Nord » au sens géographique : Amérique septentrionale + centrale + Caraïbes (23 pays).
+    sousRegion("am-nord", "Amérique du Nord", "Canada, USA, Mexique, Amérique centrale et Caraïbes", "🌎", "6e – 3e", ["CAN", "USA", "MEX"].concat(AMN_CENTRALE, AMN_CARAIBES)),
+    sousRegion("am-centrale", "Amérique centrale", "Du Belize au Panama (7 pays)", "🌎", "6e – 3e", AMN_CENTRALE),
+    sousRegion("am-caraibes", "Caraïbes", "Les îles de la mer des Caraïbes", "🏝️", "6e – 3e", AMN_CARAIBES),
     sousRegion("am-sud", "Amérique du Sud", "Les 12 pays d'Amérique du Sud", "🌎", "6e – 3e", ["ARG", "BOL", "BRA", "CHL", "COL", "ECU", "GUY", "PRY", "PER", "SUR", "URY", "VEN"])
   ];
   const CARTES_SR_AS = [
@@ -103,8 +106,6 @@
     { id: "asie", titre: "Asie", sous: "Les pays d'Asie et leurs capitales", ico: "🌏", classes: "6e – 3e", fichier: "monde",
       jouables: () => paysDe("AS"), cadreDe: () => paysDe("AS").filter(x => x !== "RUS"), mot: "pays", modes: MODES_PAYS },
     ...CARTES_SR_AS,
-    { id: "ameriques", titre: "Amériques", sous: "Amérique du Nord, centrale et du Sud", ico: "🌎", classes: "6e – 3e", fichier: "monde",
-      jouables: () => paysDe("AM"), mot: "pays", modes: MODES_PAYS },
     ...CARTES_SR_AM,
     { id: "oceanie", titre: "Océanie", sous: "Australie, Nouvelle-Zélande et îles du Pacifique", ico: "🏝️", classes: "6e – 3e", fichier: "oceanie",
       jouables: () => paysDe("OC"), cadreDe: () => paysDe("OC"), mot: "pays", modes: MODES_PAYS },
@@ -196,6 +197,9 @@
 
     // --- vue : échelle s et translation (tx, ty) dans les unités du viewBox ---
     const v = { s: 1, tx: 0, ty: 0 }, MAXS = opt.maxZoom || 40;
+    const RPIN_PX = 8;                 // rayon ÉCRAN (px) des épingles : constant quel que soit le zoom
+    const marques = [];                // épingles posées (rayon recalculé à chaque rendu → taille px fixe)
+    let epProv = null, epProvEl = null, epDrag = false, epFige = false;   // épingle provisoire déplaçable
     let raf = 0;
     const pxPerUnit = () => { const r = svg.getBoundingClientRect(); return Math.min(r.width / data.w, r.height / data.h) || 1; };
     function borner() {
@@ -225,6 +229,8 @@
         const serre = pts.some(f => f !== e && Math.abs(f.item.c[0] - c[0]) < proche && Math.abs(f.item.c[1] - c[1]) < proche);
         e.pt.setAttribute("r", serre ? 0 : PT_PX / k);
       });
+      // épingles : rayon fixe en pixels écran (ne grossit pas avec le zoom)
+      if (marques.length || epProvEl) { const rp = RPIN_PX / k; marques.forEach(el => el.setAttribute("r", rp)); if (epProvEl) epProvEl.setAttribute("r", rp * 1.2); }
       if (cur) curseurDessin();
     }
     const planifier = () => { if (!raf) raf = requestAnimationFrame(dessiner); };
@@ -245,7 +251,9 @@
       v.tx = data.w / 2 - (b[0] + w / 2) * v.s; v.ty = data.h / 2 - (b[1] + h / 2) * v.s; planifier();
     }
     function reinit() {
-      if (opt.cadre) return cadrer(opt.cadre, 0.02);
+      // marge généreuse : la zone n'est jamais rognée, même quand elle est haute et étroite (ex. Amérique du Sud)
+      // dans une fenêtre large et basse (le nord — Venezuela, Colombie… — ne déborde plus en haut).
+      if (opt.cadre) return cadrer(opt.cadre, 0.1);
       // vue de départ : toute la carte est visible, même sur un téléphone en hauteur (rien n'est coupé à droite)
       v.s = 1; v.tx = 0; v.ty = 0;
       planifier();
@@ -257,7 +265,7 @@
     svg.addEventListener("pointerdown", e => {
       svg.setPointerCapture && svg.setPointerCapture(e.pointerId);
       pts.set(e.pointerId, [e.clientX, e.clientY]);
-      if (pts.size === 1) { glisse = false; depart = { x: e.clientX, y: e.clientY, tx: v.tx, ty: v.ty, cible: e.target }; }
+      if (pts.size === 1) { glisse = false; depart = { x: e.clientX, y: e.clientY, tx: v.tx, ty: v.ty, cible: e.target }; epDrag = opt.epingleMode && !epFige && surEpingle(e.clientX, e.clientY); }
       if (pts.size === 2) {
         const [a, b] = [...pts.values()];
         pinc = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), s: v.s, c: versUnites((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), tx: v.tx, ty: v.ty };
@@ -269,6 +277,7 @@
       pts.set(e.pointerId, [e.clientX, e.clientY]);
       const k = pxPerUnit();
       if (pts.size === 1 && depart) {
+        if (epDrag) { const u = versUnites(e.clientX, e.clientY); poserEpingleProv((u[0] - v.tx) / v.s, (u[1] - v.ty) / v.s); glisse = true; return; }
         const dx = e.clientX - depart.x, dy = e.clientY - depart.y;
         if (!glisse && Math.hypot(dx, dy) > 6) glisse = true;
         if (glisse) { v.tx = depart.tx + dx / k; v.ty = depart.ty + dy / k; planifier(); }
@@ -284,10 +293,10 @@
       pts.delete(e.pointerId);
       if (pts.size < 2) pinc = null;
       if (pts.size === 0) {
+        if (epDrag) { epDrag = false; depart = null; return; }
         if (!glisse && depart && e.type === "pointerup") {
-          if (opt.onPoint) {                       // mode épingle : on renvoie le point touché (unités carte)
-            const u = versUnites(e.clientX, e.clientY);
-            opt.onPoint((u[0] - v.tx) / v.s, (u[1] - v.ty) / v.s);
+          if (opt.epingleMode) {                   // mode épingle : un tap pose/déplace l'épingle provisoire
+            if (!epFige) { const u = versUnites(e.clientX, e.clientY); poserEpingleProv((u[0] - v.tx) / v.s, (u[1] - v.ty) / v.s); }
           } else {
             const t = (depart.cible && depart.cible.closest) ? depart.cible.closest("[data-id]") : null;
             if (t && opt.onChoix) opt.onChoix(t.dataset.id);
@@ -322,6 +331,17 @@
       void k;
     }
     svg.addEventListener("keydown", e => {
+      if (opt.epingleMode && !epFige) {   // mode épingle : flèches = déplacer l'épingle, Entrée = valider
+        const ed = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+        if (ed) {
+          e.preventDefault();
+          if (!epProv) { poserEpingleProv((data.w / 2 - v.tx) / v.s, (data.h / 2 - v.ty) / v.s); return; }
+          const pas = Math.max(data.w, data.h) * 0.03 / v.s;
+          poserEpingleProv(epProv.x + ed[0] * pas, epProv.y + ed[1] * pas); return;
+        }
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (opt.onValider) opt.onValider(); return; }
+        // +, −, 0 : on laisse le zoom clavier ci-dessous fonctionner
+      }
       const dirs = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
       if (dirs[e.key]) {
         e.preventDefault();
@@ -356,17 +376,30 @@
       const e = EL[id]; if (!e) return;
       [e.path, e.circ, e.pt].forEach(x => { if (x) x.classList.toggle(cls, on !== false); });
     }
-    // --- épingles (mode « placer l'épingle ») : repères posés dans le groupe .marques (suivent le zoom) ---
-    const R_PIN = Math.max(data.w, data.h) * 0.012;
+    // --- épingles (mode « placer l'épingle ») : repères posés dans .marques, RAYON FIXE EN PIXELS ÉCRAN ---
     function marque(x, y, cls) {
       const g = document.createElementNS(SVGNS, "circle");
-      g.setAttribute("class", "epin " + (cls || "")); g.setAttribute("cx", x); g.setAttribute("cy", y); g.setAttribute("r", R_PIN);
-      gM.appendChild(g); return g;
+      g.setAttribute("class", "epin " + (cls || "")); g.setAttribute("cx", x); g.setAttribute("cy", y);
+      g.setAttribute("r", RPIN_PX / (pxPerUnit() * v.s));
+      gM.appendChild(g); marques.push(g); return g;
     }
     function ligne(x1, y1, x2, y2) {
       const l = document.createElementNS(SVGNS, "line");
       l.setAttribute("class", "epline"); l.setAttribute("x1", x1); l.setAttribute("y1", y1); l.setAttribute("x2", x2); l.setAttribute("y2", y2);
+      l.setAttribute("vector-effect", "non-scaling-stroke");
       gM.insertBefore(l, gM.firstChild);
+    }
+    // épingle provisoire déplaçable : position écran de (x,y) carte, test de proximité, pose et affichage
+    function clientDeMap(x, y) {
+      const r = svg.getBoundingClientRect(), k = pxPerUnit();
+      const ox = (r.width - data.w * k) / 2, oy = (r.height - data.h * k) / 2;
+      return [r.left + ox + (x * v.s + v.tx) * k, r.top + oy + (y * v.s + v.ty) * k];
+    }
+    function surEpingle(cx, cy) { if (!epProv) return false; const p = clientDeMap(epProv.x, epProv.y); return Math.hypot(cx - p[0], cy - p[1]) <= 26; }
+    function poserEpingleProv(x, y) {
+      epProv = { x: x, y: y };
+      if (!epProvEl) { epProvEl = document.createElementNS(SVGNS, "circle"); epProvEl.setAttribute("class", "epin ep-moi ep-prov"); gM.appendChild(epProvEl); }
+      epProvEl.setAttribute("cx", x); epProvEl.setAttribute("cy", y); epProvEl.setAttribute("r", RPIN_PX * 1.2 / (pxPerUnit() * v.s));
     }
     return {
       svg: svg, el: EL, w: data.w, h: data.h, cadre: opt.cadre || null,
@@ -374,7 +407,12 @@
       reinit: reinit, cadrer: cadrer,
       montrer: id => { const it = EL[id] && EL[id].item; if (it) cadrer(it.b[2] - it.b[0] < 4 ? [it.c[0] - 40, it.c[1] - 40, it.c[0] + 40, it.c[1] + 40] : it.b, 0.6); },
       etat: etat, marque: marque, ligne: ligne,
-      effacerMarques: () => { gM.innerHTML = ""; },
+      effacerMarques: () => { gM.innerHTML = ""; marques.length = 0; epProv = null; epProvEl = null; },
+      // mode épingle : pose provisoire au centre de la vue, lecture, verrou pendant la correction
+      poserEpingleCentre: () => poserEpingleProv((data.w / 2 - v.tx) / v.s, (data.h / 2 - v.ty) / v.s),
+      poserEpingle: (x, y) => poserEpingleProv(x, y),
+      epingleProvisoire: () => epProv,
+      figerEpingle: b => { epFige = !!b; },
       effacer: cls => svg.querySelectorAll("." + cls).forEach(x => x.classList.remove(cls)),
       detruire: () => window.removeEventListener("resize", planifier)
     };
@@ -482,7 +520,7 @@
     { id: "num", ico: "🔢", nom: "Numéros", desc: "Un numéro s'affiche : touche le bon département." },
     { id: "libre", ico: "🧭", nom: "Entraînement libre", desc: "Touche un territoire : nom, capitale, drapeau et voix." }
   ];
-  const cartePrefs = { n: 10, quel: "qcm", cap: "cap2pays" };
+  const cartePrefs = { n: 10, quel: "qcm", cap: "cap2pays", capDiff: "qcm" };
   // Intitulés adaptés à la carte (pays, région, département, fleuve, massif)
   function modeLib(c, m) {
     const mot = c.mot || "pays", ce = c.motF ? "cette " : /^[aeiouéèh]/i.test(mot) ? "cet " : "ce ", le = c.motF ? "la bonne " : "le bon ";
@@ -521,8 +559,8 @@
     const tuiles = [];
     modes.forEach(m => {
       if (m.id === "cap") {
-        tuiles.push({ mode: "cap", force: "qcm", ico: "🏙️", nom: capN + " — facile", desc: "4 réponses au choix : on tape juste la bonne.", R: meilleur(c.id, "cap") });
-        tuiles.push({ mode: "cap", force: "saisie", ico: "✍️", nom: capN + " — j'écris", desc: "On écrit la réponse (plus difficile).", R: meilleur(c.id, "cap") });
+        tuiles.push({ mode: "cap", force: "qcm", ico: "🏙️", nom: capN + " — facile", desc: "4 réponses au choix : on tape juste la bonne.", R: meilleurCap(c.id, "qcm") });
+        tuiles.push({ mode: "cap", force: "saisie", ico: "✍️", nom: capN + " — j'écris", desc: "On écrit la réponse — dans les deux sens.", R: meilleurCap(c.id, "saisie") });
       } else {
         const L = modeLib(c, m);
         tuiles.push({ mode: m.id, force: "", ico: m.ico, nom: L.nom, desc: L.desc, R: m.id === "libre" ? null : meilleur(c.id, m.id) });
@@ -540,7 +578,8 @@
       cpBody.querySelectorAll('[data-pk="' + k + '"]').forEach(x => x.setAttribute("aria-pressed", String(x === b)));
     });
     cpBody.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => {
-      if (b.dataset.force) cartePrefs.quel = b.dataset.force;   // Capitales facile/écrit : force la difficulté
+      // Capitales facile/écrit : règle la difficulté PROPRE aux capitales (ne touche pas « Quel est-ce ? »).
+      if (b.dataset.mode === "cap" && b.dataset.force) cartePrefs.capDiff = b.dataset.force;
       b.dataset.mode === "libre" ? viewLibre(cid) : lancerPartie(cid, b.dataset.mode);
     });
   }
@@ -549,6 +588,12 @@
   function meilleur(cid, mode) {
     const B = carteScores().b, k0 = scoreCle(cid, mode);
     return Object.keys(B).filter(k => k === k0 || k.indexOf(k0 + "|") === 0).map(k => B[k]).sort((a, b) => b.p - a.p || a.t - b.t)[0] || null;
+  }
+  // Meilleur record des capitales pour une DIFFICULTÉ donnée (facile/QCM ou écrit), les deux sens confondus :
+  // ainsi « facile » et « j'écris » ont des records SÉPARÉS.
+  function meilleurCap(cid, diff) {
+    const B = carteScores().b, pre = scoreCle(cid, "cap") + "|", suf = "-" + (diff === "saisie" ? "ecrit" : "qcm");
+    return Object.keys(B).filter(k => k.indexOf(pre) === 0 && k.slice(-suf.length) === suf).map(k => B[k]).sort((a, b) => b.p - a.p || a.t - b.t)[0] || null;
   }
 
   // ----- Gabarit commun : barre, carte, panneau -----
@@ -606,26 +651,30 @@
   function lancerPartie(cid, mode, liste) {
     arreterPartie();
     const c = CARTE(cid), info = c.info || carteInfo;
-    const sub = mode === "cap" ? cartePrefs.cap : mode === "quel" ? cartePrefs.quel : "";
+    // sens (cap2pays / pays2cap) pour la LOGIQUE des capitales ; saisie = difficulté (QCM vs écrit), propre à chaque mode.
+    const sens = mode === "cap" ? cartePrefs.cap : "";
+    const saisie = mode === "cap" ? cartePrefs.capDiff === "saisie" : mode === "quel" ? cartePrefs.quel === "saisie" : false;
+    // clé de record : les capitales facile/écrit (et chaque sens) ont des records séparés.
+    const sub = mode === "cap" ? cartePrefs.cap + (saisie ? "-ecrit" : "-qcm") : mode === "quel" ? cartePrefs.quel : "";
     let pool = liste;
     if (!pool) {     // tirage pondéré : les territoires ratés auparavant reviennent plus souvent
       const tous = poolMode(c, mode, sub), n = cartePrefs.n ? Math.min(cartePrefs.n, tous.length) : tous.length;
       pool = melange(srsPick(tous, id => "carte:" + mode + ":" + id, n));
     }
-    CJ = { cid: cid, c: c, info: info, mode: mode, sub: sub, saisie: cartePrefs.quel === "saisie", q: pool, i: 0, err: 0, res: {}, t0: 0, fini: false, tick: 0, verrou: false };
+    CJ = { cid: cid, c: c, info: info, mode: mode, sub: sub, sens: sens, saisie: saisie, q: pool, i: 0, err: 0, res: {}, t0: 0, fini: false, tick: 0, verrou: false };
     stopSay(); show("cp"); enter("cartes:" + cid + ":jeu", () => lancerPartie(cid, mode, pool));
     const m = CARTES_MODES.find(x => x.id === mode);
     gabarit(c, modeLib(c, m).nom);
     const g = CJ;
     const opts = mode === "epingle"
-      ? { onPoint: (x, y) => placerEpingle(x, y), onChoix: id => { const e = VIS.el[id]; if (e && e.item) placerEpingle(e.item.c[0], e.item.c[1]); }, clavierJouables: true }
+      ? { epingleMode: true, onValider: () => validerEpingle(), clavierJouables: true }
       : { onChoix: id => clicCarte(id), clavierJouables: true };
     ouvrirVisionneuse(c, opts).then(v => {
       if (!v || CJ !== g) return;
       CJ.t0 = Date.now(); CJ.tick = setInterval(majStats, 1000); question();
     });
   }
-  const carteSurClic = () => CJ && (CJ.mode === "trouve" || CJ.mode === "drap" || CJ.mode === "num" || (CJ.mode === "cap" && CJ.sub === "cap2pays"));
+  const carteSurClic = () => CJ && (CJ.mode === "trouve" || CJ.mode === "drap" || CJ.mode === "num" || (CJ.mode === "cap" && CJ.sens === "cap2pays" && !CJ.saisie));
   function majStats() {
     if (!CJ || !$("carteStats")) { if (CJ) clearInterval(CJ.tick); return; }
     const done = Object.keys(CJ.res); let sum = 0; done.forEach(id => sum += CJ.res[id]); let seen = done.length;
@@ -641,10 +690,31 @@
     const id = CJ.q[CJ.i], i = CJ.info(id), box = $("carteInfo"), cons = $("carteConsigne");
     majStats();
     if (CJ.mode === "trouve") { cons.textContent = "Trouve : " + i.nom; box.innerHTML = '<p class="ci-vide">Touche ' + esc(i.nom) + ' sur la carte.</p>'; say(i.nom); }
-    else if (CJ.mode === "epingle") { cons.textContent = "Place l'épingle : " + i.nom; box.innerHTML = '<p class="ci-vide">Touche la carte à l\'endroit où se trouve ' + esc(i.nom) + ' (le plus près possible). Au clavier : flèches puis Entrée.</p>'; say(i.nom); }
+    else if (CJ.mode === "epingle") {
+      cons.textContent = "Place l'épingle : " + i.nom;
+      box.innerHTML = '<p class="ci-vide">Place l\'épingle 🔴 sur ' + esc(i.nom) + ' : glisse-la, ou touche la carte, puis valide. Au clavier : flèches puis Entrée.</p>' +
+        '<div class="ci-choix"><button class="btn" type="button" id="epValider">Valider ma réponse</button></div><p class="ci-retour" id="ciRetour"></p>';
+      if (VIS.figerEpingle) VIS.figerEpingle(false);
+      VIS.reinit();                      // chaque question repart du cadre complet de la zone (pas du zoom précédent)
+      if (VIS.poserEpingleCentre) VIS.poserEpingleCentre();
+      const bt = $("epValider"); if (bt) bt.onclick = () => validerEpingle();
+      say(i.nom);
+    }
     else if (CJ.mode === "num") { cons.textContent = "Trouve le n° " + id; box.innerHTML = '<p class="ci-vide">Touche le département qui porte le numéro ' + esc(id) + '.</p>'; say("Numéro " + id.replace(/^0/, "")); }
     else if (CJ.mode === "drap") { cons.innerHTML = 'Trouve ce pays : <span class="cons-drap" role="img" aria-label="drapeau à identifier">' + i.drapeau + '</span>'; box.innerHTML = '<p class="ci-vide">Touche le pays de ce drapeau sur la carte.</p>'; }
-    else if (CJ.mode === "cap" && CJ.sub === "cap2pays") { const cl = i.capLabel || "Capitale"; cons.textContent = cl + " : " + i.cap; box.innerHTML = '<p class="ci-vide">Touche ' + (CJ.c.motF ? "la " : "le ") + (CJ.c.mot || "pays") + ' qui a pour ' + cl.toLowerCase() + ' ' + esc(i.cap) + '.</p>'; say(cl + " : " + i.cap); }
+    else if (CJ.mode === "cap" && CJ.sens === "cap2pays") {
+      const cl = i.capLabel || "Capitale", motDet = CJ.c.motF ? "la " : "le ", mot = CJ.c.mot || "pays";
+      cons.textContent = cl + " : " + i.cap;
+      if (CJ.saisie) {   // « j'écris » dans le sens capitale → pays : on écrit le nom du pays
+        box.innerHTML = '<p class="ci-vide">Écris ' + motDet + mot + ' qui a pour ' + cl.toLowerCase() + ' ' + esc(i.cap) + '.</p>' +
+          '<form class="ci-form" id="repForm"><input class="search" id="repIn" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ta réponse" placeholder="Nom ' + (CJ.c.motF ? "de la " : "du ") + mot + '"><button class="btn" type="submit">Valider</button></form><p class="ci-retour" id="ciRetour"></p>';
+        $("repForm").onsubmit = e => { e.preventDefault(); repondre(reponseOk($("repIn").value, [i.nom].concat(CARTES_ALIAS[id] || [])), $("repIn").value); };
+        setTimeout(() => { const x = $("repIn"); if (x) x.focus({ preventScroll: true }); }, 60);
+      } else {           // facile : on touche le pays sur la carte
+        box.innerHTML = '<p class="ci-vide">Touche ' + motDet + mot + ' qui a pour ' + cl.toLowerCase() + ' ' + esc(i.cap) + '.</p>';
+      }
+      say(cl + " : " + i.cap);
+    }
     else {   // un territoire est surligné : on répond par choix ou par écrit
       VIS.etat(id, "hl"); VIS.montrer(id);
       const capQ = CJ.mode === "cap";
@@ -679,6 +749,13 @@
     VIS.etat(id, "faux"); plusTard(() => VIS.etat(id, "faux", false), 700);
     repondre(false, i.nom);
   }
+  // Valide l'épingle provisoire posée par l'élève (bouton « Valider » ou touche Entrée).
+  function validerEpingle() {
+    if (!CJ || CJ.fini || CJ.verrou || CJ.mode !== "epingle") return;
+    const p = VIS.epingleProvisoire && VIS.epingleProvisoire();
+    if (!p) return;   // rien posé pour l'instant
+    placerEpingle(p.x, p.y);
+  }
   // Mode « placer l'épingle » : une seule pose, notée selon la distance au bon endroit.
   function placerEpingle(px, py) {
     if (!CJ || CJ.fini || CJ.verrou || CJ.mode !== "epingle") return;
@@ -692,10 +769,18 @@
     const r1 = Math.max(hb + 0.03 * ref, 0.05 * ref), r2 = r1 + 0.10 * ref, r3 = r1 + 0.22 * ref;
     const tier = d <= r1 ? 1 : d <= r2 ? 0.5 : d <= r3 ? 0.25 : 0;
     CJ.verrou = true;
+    if (VIS.figerEpingle) VIS.figerEpingle(true);   // gèle l'épingle provisoire pendant la correction
     VIS.effacerMarques();
-    if (tier < 1) { VIS.ligne(px, py, c[0], c[1]); VIS.marque(c[0], c[1], "ep-bon"); }
-    VIS.marque(px, py, "ep-moi" + (tier === 1 ? " ep-ok" : ""));
-    VIS.etat(id, "sel"); VIS.montrer(id);
+    VIS.etat(id, "sel");
+    if (tier < 1) {
+      // montre LES DEUX épingles (la tienne + la bonne) et le trait qui les relie, sans sur-zoomer si proches
+      VIS.ligne(px, py, c[0], c[1]); VIS.marque(c[0], c[1], "ep-bon"); VIS.marque(px, py, "ep-moi");
+      const minSpan = 0.35 * ref, mx = (px + c[0]) / 2, my = (py + c[1]) / 2;
+      const hw = Math.max(Math.abs(px - c[0]) / 2, minSpan / 2), hh = Math.max(Math.abs(py - c[1]) / 2, minSpan / 2);
+      if (VIS.cadrer) VIS.cadrer([mx - hw, my - hh, mx + hw, my + hh], 0.22);
+    } else {
+      VIS.marque(px, py, "ep-moi ep-ok"); VIS.montrer(id);
+    }
     CJ.res[id] = tier; srsUpdate("carte:" + CJ.mode + ":" + id, tier === 1 ? "ok" : tier > 0 ? "presque" : "ko");
     const i = CJ.info(id), ret = $("ciRetour") || $("carteInfo");
     const msg = tier === 1 ? "🎯 Dans le mille !" : tier >= 0.5 ? "👍 Tout près !" : tier > 0 ? "🙂 Pas loin." : "✗ C'était là.";
@@ -710,7 +795,7 @@
     if (ok) {
       CJ.verrou = true; CJ.res[id] = ptsCarte(CJ.err); srsUpdate("carte:" + CJ.mode + ":" + id, CJ.err ? "presque" : "ok");
       VIS.effacer("hl"); VIS.etat(id, CJ.err ? "ok2" : "ok1");
-      const txt = CJ.mode === "cap" && CJ.sub === "pays2cap" ? i.cap + " (" + i.nom + ")" : i.nom;
+      const txt = CJ.mode === "cap" && CJ.sens === "pays2cap" ? i.cap + " (" + i.nom + ")" : i.nom;
       if (ret) ret.innerHTML = '<span class="bon-txt">✓ Bravo : ' + esc(txt) + '</span>';
       vibrate(30); majStats();
       plusTard(suivante, 900);
@@ -720,9 +805,9 @@
     if (CJ.err >= 3) {
       CJ.verrou = true; CJ.res[id] = 0; srsUpdate("carte:" + CJ.mode + ":" + id, "ko");
       VIS.effacer("hl"); VIS.etat(id, "rate"); VIS.etat(id, "clign"); VIS.montrer(id);
-      const rep = CJ.mode === "cap" && CJ.sub === "pays2cap" ? i.cap + " (" + i.nom + ")" : i.nom;
+      const rep = CJ.mode === "cap" && CJ.sens === "pays2cap" ? i.cap + " (" + i.nom + ")" : i.nom;
       if (ret) ret.innerHTML = '<span class="faux-txt">✗ La bonne réponse était : ' + esc(rep) + '</span>';
-      say("C'était " + (CJ.mode === "cap" && CJ.sub === "pays2cap" ? i.cap : i.nom));
+      say("C'était " + (CJ.mode === "cap" && CJ.sens === "pays2cap" ? i.cap : i.nom));
       majStats();
       plusTard(suivante, 2600);
       return;
@@ -771,8 +856,13 @@
     menu: () => viewCartes(),
     ouvrir: id => viewCarte(id),
     jouer: (id, mode) => lancerPartie(id, mode),
-    etat: () => CJ ? { mode: CJ.mode, i: CJ.i, n: CJ.q.length, cible: CJ.q[CJ.i], res: CJ.res, verrou: CJ.verrou } : null,
+    etat: () => CJ ? { mode: CJ.mode, i: CJ.i, n: CJ.q.length, cible: CJ.q[CJ.i], res: CJ.res, verrou: CJ.verrou, sub: CJ.sub, sens: CJ.sens, saisie: CJ.saisie } : null,
     poser: (x, y) => placerEpingle(x, y),
+    prov: () => VIS && VIS.epingleProvisoire ? VIS.epingleProvisoire() : null,
+    poserEpingleAt: (x, y) => VIS && VIS.poserEpingle ? VIS.poserEpingle(x, y) : null,
+    valider: () => validerEpingle(),
+    prefs: () => Object.assign({}, cartePrefs),
+    setPref: (k, v) => { cartePrefs[k] = v; },
     centre: id => { const e = VIS && VIS.el[id]; return e && e.item ? e.item.c : null; },
     vis: () => VIS ? { w: VIS.w, h: VIS.h } : null,
     info: carteInfo

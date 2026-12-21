@@ -226,6 +226,11 @@ SXM|Saint-Martin (partie néerlandaise)|Pays-Bas
 MAF|Saint-Martin|France
 BLM|Saint-Barthélemy|France
 SPM|Saint-Pierre-et-Miquelon|France
+GUF|Guyane française|France
+GLP|Guadeloupe|France
+MTQ|Martinique|France
+REU|La Réunion|France
+MYT|Mayotte|France
 NCL|Nouvelle-Calédonie|France
 PYF|Polynésie française|France
 WLF|Wallis-et-Futuna|France
@@ -257,6 +262,11 @@ SAH|Sahara occidental|territoire au statut non réglé (ONU)`;
     NLD: "Amsterdam est la capitale ; le gouvernement siège à La Haye.",
     BDI: "Gitega est la capitale politique depuis 2019 ; Bujumbura reste la capitale économique.",
     UKR: "On écrit aussi Kiev.",
+    GUF: "Département et région d'outre-mer : partie intégrante de la France et de l'Union européenne (chef-lieu : Cayenne).",
+    GLP: "Département et région d'outre-mer : partie intégrante de la France et de l'Union européenne (chef-lieu : Basse-Terre).",
+    MTQ: "Département et région d'outre-mer : partie intégrante de la France et de l'Union européenne (chef-lieu : Fort-de-France).",
+    REU: "Département et région d'outre-mer : partie intégrante de la France et de l'Union européenne (chef-lieu : Saint-Denis).",
+    MYT: "Département et région d'outre-mer : partie intégrante de la France et de l'Union européenne (chef-lieu : Mamoudzou).",
     GRL: "Territoire autonome du royaume du Danemark (chef-lieu : Nuuk) ; c'est la plus grande île du monde."
   };
   // Drapeau en emoji à partir du code ISO alpha-2
